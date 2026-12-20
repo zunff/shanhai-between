@@ -28,7 +28,7 @@ class UAudioComponent;
 class USoundBase;
 
 enum class EShanhaiMode : uint8 { Truck = 0, Canal = 1 };
-enum class EShanhaiState : uint8 { Menu, Garage, Playing, Paused, Result };
+enum class EShanhaiState : uint8 { Menu, Garage, Ledger, Playing, Paused, Result };
 enum class EShanhaiView : uint8 { Chase, Close, First };
 enum class EAutoScript : uint8 { None, Shots, Test };
 
@@ -92,6 +92,13 @@ struct FShanhaiUi
 	FString InvestSub[5];
 	FString InvestCost[5];
 	bool InvestCan[5] = { false, false, false, false, false };
+	// M1.5 / M1.6 ledger: achievements + company profile + drivers
+	TArray<FString> AchRows;       // title|condition|progress|unlocked(0/1)
+	TArray<FString> LedgerStats;   // label|value
+	TArray<FString> LedgerDrivers; // hired driver names
+	FString CompanyBrandName;
+	FString CompanyMotto;
+	int32 CompanyBrand = 0;
 };
 
 struct FPivotRig
@@ -196,6 +203,9 @@ private:
 	void EnterGarage();
 	void StartContract(const FString& Id);
 	void BuyInvestment(int32 Kind);
+	void OpenLedger();
+	void CloseLedger();
+	void CycleBrand();
 	void TogglePause();
 	void ToggleView();
 	void CycleView();
@@ -370,7 +380,7 @@ private:
 	bool bInThrottle = false, bInBrake = false, bInLeft = false, bInRight = false;
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
-	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevGarageUp = false, bPrevGarageDown = false;
+	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevGarageUp = false, bPrevGarageDown = false;
 	int32 GarageSel = 0;
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;

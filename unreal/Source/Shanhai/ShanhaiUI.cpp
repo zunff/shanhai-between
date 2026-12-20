@@ -58,6 +58,8 @@ namespace ShanhaiUi
 		GarageBuy[2] = FBox2D(FVector2D(1120, 534), FVector2D(1360, 584));
 		GarageBuy[3] = FBox2D(FVector2D(620, 592), FVector2D(920, 642));
 		GarageBuy[4] = FBox2D(FVector2D(930, 592), FVector2D(1230, 642));
+		GarageAch = FBox2D(FVector2D(1240, 592), FVector2D(1360, 642));
+		LedgerBack = FBox2D(FVector2D(84, 822), FVector2D(300, 872));
 	}
 
 	FVector2D FLayout::ToDesign(float X, float Y) const
@@ -253,7 +255,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Box(L0 + 10, 64, 96, 516, 3, 0.f, WithA(Amber, 0.9f));
 		Text(L0 + 10, TEXT("S H A N H A I   L O G I S T I C S   ·   H U B"), 90, 124, 9.5f, WithA(Amber, 0.9f), FontBold);
 		Text(L0 + 10, U.CompanyName, 90, 144, 40.f, Cream, FontDisplay);
-		Text(L0 + 10, TEXT("联运车库 · 调度台"), 90, 208, 12.5f, Muted, FontRegular);
+		Text(L0 + 10, FString::Printf(TEXT("联运车库 · 调度台   ·   品牌 %s"), *U.CompanyBrandName), 90, 208, 12.5f, Muted, FontRegular);
 		// money / level cards
 		Box(L0 + 10, 90, 244, 220, 82, 14.f, SR(13, 18, 27, 0.9f), WithA(Amber, 0.26f), 1.f);
 		Text(L0 + 11, TEXT("营 运 资 金"), 106, 258, 9.5f, Muted, FontBold);
@@ -338,14 +340,14 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			Text(L0 + 11, U.InvestCost[k], IX + IW - 14, IY + 10, 12.5f, bCan ? Amber : WithA(Cream, 0.44f), FontNumeric, 1.f);
 		}
 		Box(L0 + 10, 1240, 592, 120, 50, 12.f, SR(14, 20, 28, 0.94f), SR(255, 255, 255, 0.10f), 1.f);
-		Text(L0 + 11, TEXT("成 就"), 1300, 600, 9.f, Muted, FontBold, 0.5f);
+		Text(L0 + 11, TEXT("成 就 · A"), 1300, 600, 9.f, Muted, FontBold, 0.5f);
 		Text(L0 + 11, FString::Printf(TEXT("%d / %d"), U.CompanyAch, U.CompanyAchTotal), 1300, 614, 17.f, Teal, FontNumeric, 0.5f);
 		// bottom buttons
 		Box(L0 + 10, 620, 660, 240, 52, 26.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
 		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 676, 14.f, Cream, FontBold, 0.5f);
 		Box(L0 + 10, 1120, 660, 240, 52, 26.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
 		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 676, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
-		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 4 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机"), 720, 738, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
+		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 4 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就"), 720, 738, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励 + 车库分成 8% + 司机被动收入  ·  每趟累计 XP、等级与成就"), 720, 760, 10.f, WithA(Cream, 0.40f), FontRegular, 0.5f);
 		// toast feedback for purchases / locked contracts / insufficient funds (garage has no in-game HUD toast)
 		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())
@@ -360,6 +362,76 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			Text(L0 + 13, U.ToastText, 720, TY + 9, 14.5f, WithA(Cream, A), FontBold, 0.5f);
 			if (bSub) Text(L0 + 13, U.ToastSub, 720, TY + 32, 11.5f, WithA(U.ToastAccent, 0.95f * A), FontRegular, 0.5f);
 		}
+		return L0 + 14;
+	}
+
+	// =====================================================================================
+	//  LEDGER: achievements + company profile + drivers roster (M1.5 / M1.6)
+	// =====================================================================================
+	if (U.State == EShanhaiState::Ledger)
+	{
+		const FLinearColor BrandCol = (U.CompanyBrand == 1) ? FLinearColor(0.38f, 0.74f, 0.88f) : (U.CompanyBrand == 2 ? FLinearColor(0.46f, 0.80f, 0.56f) : Amber);
+		Box(L0 + 8, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.74f));
+		Text(L0 + 9, TEXT("S H A N H A I   L O G I S T I C S   ·   L E D G E R"), 84, 56, 9.5f, WithA(BrandCol, 0.92f), FontBold, 1.1f);
+		Text(L0 + 9, TEXT("成就与经营"), 84, 72, 38.f, Cream, FontDisplay);
+		Text(L0 + 9, FString::Printf(TEXT("%s  ·  %s"), *U.CompanyName, *U.CompanyBrandName), 360, 92, 12.f, Muted, FontRegular);
+		Text(L0 + 9, TEXT("按 A / Esc 返回车库   ·   N 更换公司品牌"), 1356, 90, 11.f, WithA(Cream, 0.55f), FontRegular, 1.f);
+
+		// ---- left: company card + stats
+		Box(L0 + 9, 84, 132, 580, 672, 22.f, SR(9, 13, 20, 0.93f), SR(255, 255, 255, 0.10f), 1.2f);
+		Box(L0 + 10, 84, 132, 580, 3, 0.f, WithA(BrandCol, 0.92f));
+		Text(L0 + 10, TEXT("联 运 公 司 名 片"), 112, 156, 9.5f, Muted, FontBold);
+		Text(L0 + 10, U.CompanyName, 112, 174, 34.f, Cream, FontDisplay);
+		Text(L0 + 10, U.CompanyMotto, 112, 228, 11.5f, Muted, FontRegular);
+		Box(L0 + 10, 112, 256, 158, 34, 17.f, WithA(BrandCol, 0.14f), WithA(BrandCol, 0.72f), 1.f);
+		Text(L0 + 11, FString::Printf(TEXT("品牌色 · %s"), *U.CompanyBrandName), 191, 266, 11.f, BrandCol, FontBold, 0.5f);
+		Box(L0 + 10, 112, 310, 524, 1, 0.f, SR(255, 255, 255, 0.08f));
+		for (int32 i = 0; i < U.LedgerStats.Num() && i < 10; ++i)
+		{
+			FString Label, Val;
+			U.LedgerStats[i].Split(TEXT("|"), &Label, &Val);
+			const float RY = 326.f + i * 43.f;
+			Text(L0 + 10, Label, 112, RY, 12.f, Muted, FontRegular);
+			Text(L0 + 10, Val, 620, RY - 1, 12.5f, Cream, FontBold, 1.f);
+			if (i < U.LedgerStats.Num() - 1) Box(L0 + 10, 112, RY + 30, 524, 1, 0.f, SR(255, 255, 255, 0.05f));
+		}
+
+		// ---- right: achievements
+		Box(L0 + 9, 692, 132, 664, 548, 22.f, SR(9, 13, 20, 0.93f), SR(255, 255, 255, 0.10f), 1.2f);
+		Text(L0 + 10, TEXT("成 就 与 里 程 碑"), 720, 154, 9.5f, Muted, FontBold);
+		Text(L0 + 10, FString::Printf(TEXT("%d / %d 已解锁"), U.CompanyAch, U.CompanyAchTotal), 1326, 154, 11.f, WithA(Teal, 0.9f), FontBold, 1.f);
+		for (int32 i = 0; i < U.AchRows.Num() && i < 8; ++i)
+		{
+			TArray<FString> P;
+			U.AchRows[i].ParseIntoArray(P, TEXT("|"), false);
+			if (P.Num() < 4) continue;
+			const bool bUn = P[3] == TEXT("1");
+			const float RY = 186.f + i * 60.f;
+			Box(L0 + 11, 720, RY, 608, 52, 14.f, bUn ? SR(26, 24, 18, 0.9f) : SR(12, 15, 21, 0.72f), bUn ? WithA(Amber, 0.42f) : SR(255, 255, 255, 0.07f), 1.f);
+			Box(L0 + 12, 736, RY + 16, 20, 20, 10.f, bUn ? Amber : SR(255, 255, 255, 0.08f), bUn ? WithA(Cream, 0.8f) : SR(255, 255, 255, 0.14f), 1.f);
+			Box(L0 + 13, 742, RY + 22, 8, 8, 4.f, bUn ? Ink : SR(255, 255, 255, 0.12f));
+			Text(L0 + 12, P[0], 770, RY + 7, 15.5f, bUn ? Cream : WithA(Cream, 0.58f), FontBold);
+			Text(L0 + 12, P[1], 770, RY + 30, 10.5f, bUn ? Muted : WithA(Cream, 0.40f), FontRegular);
+			Text(L0 + 12, P[2], 1300, RY + 17, 12.f, bUn ? Amber : WithA(Cream, 0.48f), FontNumeric, 1.f);
+		}
+
+		// ---- right lower: drivers roster
+		Box(L0 + 11, 720, 688, 608, 100, 14.f, SR(12, 17, 25, 0.88f), SR(255, 255, 255, 0.09f), 1.f);
+		Text(L0 + 12, TEXT("司 机 名 册"), 740, 700, 9.5f, Muted, FontBold);
+		Text(L0 + 12, FString::Printf(TEXT("每趟被动 +¥260 / 名   ·   合计 +¥%d / 趟"), U.LedgerDrivers.Num() * 260), 1316, 700, 10.5f, WithA(Teal, 0.88f), FontBold, 1.f);
+		for (int32 i = 0; i < 3; ++i)
+		{
+			const float DX = 740.f + i * 196.f;
+			const bool bHired = i < U.LedgerDrivers.Num();
+			Box(L0 + 12, DX, 724, 180, 46, 11.f, bHired ? SR(20, 26, 24, 0.9f) : SR(255, 255, 255, 0.04f), bHired ? WithA(Teal, 0.42f) : SR(255, 255, 255, 0.10f), 1.f);
+			Text(L0 + 13, bHired ? FString::Printf(TEXT("司机 · %s"), *U.LedgerDrivers[i]) : FString::Printf(TEXT("空位 %d  ·  车库按 B 雇佣"), i + 1), DX + 90, 731, 11.5f, bHired ? Cream : WithA(Cream, 0.42f), bHired ? FontBold : FontRegular, 0.5f);
+			Text(L0 + 13, bHired ? TEXT("每趟 +¥260") : TEXT("¥6,000 / 名"), DX + 90, 749, 9.5f, bHired ? WithA(Amber, 0.85f) : WithA(Cream, 0.32f), FontRegular, 0.5f);
+		}
+
+		// back button + footer
+		Box(L0 + 10, 84, 822, 216, 50, 25.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
+		Text(L0 + 11, TEXT("返回车库  ·  Esc"), 192, 838, 13.5f, Cream, FontBold, 0.5f);
+		Text(L0 + 11, TEXT("经营数据随每趟结算自动写盘  ·  N 更换品牌色（山海橙 / 雾青 / 松绿）"), 700, 838, 10.5f, WithA(Cream, 0.45f), FontRegular);
 		return L0 + 14;
 	}
 

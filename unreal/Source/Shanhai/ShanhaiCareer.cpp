@@ -89,6 +89,16 @@ namespace ShanhaiCareer
 		return A;
 	}
 
+	const TCHAR* BrandName(int32 Brand)
+	{
+		switch (Brand % 3)
+		{
+		case 1: return TEXT("雾青");
+		case 2: return TEXT("松绿");
+		default: return TEXT("山海橙");
+		}
+	}
+
 	FShanhaiCareer Defaults()
 	{
 		FShanhaiCareer C;
@@ -107,6 +117,7 @@ namespace ShanhaiCareer
 		if (FFileHelper::LoadFileToString(Raw, *File) && FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Raw), O) && O.IsValid())
 		{
 			C.CompanyName = ReadStr(O, TEXT("company"), C.CompanyName);
+			C.Brand = FMath::Clamp(ReadInt(O, TEXT("brand"), 0), 0, 2);
 			C.Money = ReadInt(O, TEXT("money"), C.Money);
 			C.XP = (float)ReadNum(O, TEXT("xp"), C.XP);
 			C.Level = FMath::Max(1, ReadInt(O, TEXT("level"), C.Level));
@@ -144,6 +155,7 @@ namespace ShanhaiCareer
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetNumberField(TEXT("version"), C.Version);
 		O->SetStringField(TEXT("company"), C.CompanyName);
+		O->SetNumberField(TEXT("brand"), C.Brand);
 		O->SetNumberField(TEXT("money"), C.Money);
 		O->SetNumberField(TEXT("xp"), C.XP);
 		O->SetNumberField(TEXT("level"), C.Level);
@@ -191,12 +203,12 @@ namespace ShanhaiCareer
 		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus;
 
 		C.Money += Out.Reward + Out.DriverIncome;
-		if (bCanal) { C.CanalRuns++; C.BestCanal = (C.BestCanal <= 0.f) ? Elapsed : FMath::Min(C.BestCanal, Elapsed); }
+		if (bCanal) { C.CanalRuns++; if (Elapsed >= 20.f) C.BestCanal = (C.BestCanal <= 0.f) ? Elapsed : FMath::Min(C.BestCanal, Elapsed); }
 		else
 		{
 			C.TruckRuns++;
 			if (bHighway) C.HighwayRuns++;
-			C.BestTruck = (C.BestTruck <= 0.f) ? Elapsed : FMath::Min(C.BestTruck, Elapsed);
+			if (Elapsed >= 20.f) C.BestTruck = (C.BestTruck <= 0.f) ? Elapsed : FMath::Min(C.BestTruck, Elapsed);
 		}
 		C.TotalHits += FMath::Max(0, Hits);
 		if (Hits == 0) C.CleanRuns++;

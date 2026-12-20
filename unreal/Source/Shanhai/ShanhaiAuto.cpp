@@ -491,6 +491,30 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			TakeShot(TEXT("ue-gr-10-garage-invested.png"));
 			AutoWait = 0.6f;
 			break;
+		case 24:
+			OpenLedger();
+			AutoWait = 1.2f;
+			break;
+		case 25:
+			TakeShot(TEXT("ue-lg-01-ledger.png"));
+			AutoWait = 0.6f;
+			break;
+		case 26:
+			CycleBrand();
+			AutoWait = 0.9f;
+			break;
+		case 27:
+			TakeShot(TEXT("ue-lg-02-brand.png"));
+			AutoWait = 0.6f;
+			break;
+		case 28:
+			CloseLedger();
+			AutoWait = 1.0f;
+			break;
+		case 29:
+			TakeShot(TEXT("ue-lg-03-garage-brand.png"));
+			AutoWait = 0.5f;
+			break;
 		default:
 			FPlatformMisc::RequestExit(false);
 			break;
