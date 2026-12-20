@@ -103,6 +103,12 @@
 
 ## 6. 工作日志
 
+### 2026-12-21 03:32（续跑第 15 轮 · 目标轮 14 · 全量回归 QA）
+- 全量回归（开发版最新源码 `291d20d`）：`-ShanhaiScript=shots` **16 张**（0 Fatal/Assertion）；`-ShanhaiScript=highway` **6 张**，结算 `reward=3186 base=2100 clean=480 garage=206 weather=0 time=280 eco=120`（0 errors）；`-ShanhaiScript=weather` **6 张**（0 errors）。此前后续轮还分别通过 `garage` 14 张、`coast` 6 张。
+- 截图同步：`docs/screenshots/01–16`（山路/运河/菜单，含新投资卡/5 行合同板/时段胶囊）、`17–22`（高速）、`31–36`（天气）全部刷新为当前版本。
+- QA 结论：全部自动演示脚本（shots 16 / highway 6 / coast 6 / weather 6 / garage 14）在最新源码下全绿、无 Fatal/Assertion；打包 exe 03:24 版与源码 `979b847` 对齐（`291d20d` 仅文档差异）。
+- 下一步：M2.3 城市街区；易碎/温控；跨海桥/渔港；运河小木船；M4 基准/拆分；M5 发布。
+
 ### 2026-12-21 03:26（续跑第 14 轮 · 目标轮 13）
 - 交付验证轮：03:24 重打包（141 秒）把第二辆车切换并入 exe；打包 exe 实跑 `-ShanhaiScript=garage` 通过：14 张、结算 `reward=3186 (… eco=120)`、`lv=3`、音频 7/7、0 Fatal/Assertion；包内档资金不足 ¥22,000 时购买被正确拦截（无异常）。打包版与 `main`（`979b847`）对齐。
 - 下一步：M2.3 城市街区/枢纽场景；易碎/温控；跨海桥/渔港；运河小木船；M4 基准/拆分；M5 发布。
