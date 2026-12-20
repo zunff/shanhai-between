@@ -92,6 +92,7 @@ namespace ShanhaiCareer
 		int32 WeatherBonus = 0; // +10% base reward when dispatched in rain / night (risk premium)
 		int32 TimeBonus = 0;    // early-delivery bonus for timed contracts
 		bool bTimeMet = false;
+		int32 EcoBonus = 0;      // M3.2 smooth-driving bonus: finish a truck run with >= 78% fuel left
 		float XPBefore = 0.f;
 		float XPAfter = 0.f;
 		int32 LevelBefore = 1;
