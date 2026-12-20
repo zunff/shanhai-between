@@ -173,24 +173,24 @@
   "key": "willow",
   "file": "willow.glb",
   "root": "Willow",
-  "tris": 5985,
-  "verts": 4397,
-  "cards": 205,
+  "tris": 7373,
+  "verts": 5801,
+  "cards": 326,
   "tubes": 52,
   "bbox_blender": [
    [
-    -3.415,
-    -3.974,
+    -3.257,
+    -4.035,
     -0.066
    ],
    [
-    5.195,
-    5.005,
-    8.788
+    5.131,
+    4.728,
+    8.819
    ]
   ],
-  "height": 8.853,
-  "bytes": 1770996,
+  "height": 8.885,
+  "bytes": 1824256,
   "materials": [
    "Willow_Bark",
    "Willow_Strands"

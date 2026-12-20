@@ -1,0 +1,5573 @@
+{
+ "kit": [
+  {
+   "file": "ARCH_Awning_Frame.glb",
+   "bytes": 416764,
+   "bin_bytes": 411764,
+   "tris": 1152,
+   "verts": 1756,
+   "bbox": {
+    "min": [
+     -1.55,
+     0.0,
+     -0.03
+    ],
+    "max": [
+     1.55,
+     3.07,
+     2.346
+    ]
+   },
+   "dims": [
+    3.1,
+    3.07,
+    2.376
+   ],
+   "root_nodes": [
+    "ARCH_Awning_Frame"
+   ],
+   "node_names": [
+    "ARCH_Awning_Frame"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Awning_Frame",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1152,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Stone",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 348653,
+   "geometry_bytes": 63111,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_BambooTray.glb",
+   "bytes": 146764,
+   "bin_bytes": 144224,
+   "tris": 794,
+   "verts": 675,
+   "bbox": {
+    "min": [
+     -0.395,
+     -0.001,
+     -0.023
+    ],
+    "max": [
+     0.4,
+     0.872,
+     0.366
+    ]
+   },
+   "dims": [
+    0.795,
+    0.873,
+    0.389
+   ],
+   "root_nodes": [
+    "ARCH_BambooTray"
+   ],
+   "node_names": [
+    "ARCH_BambooTray"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_BambooTray",
+     "depth": 0,
+     "mesh": true,
+     "tris": 794,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_WoodFlat"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "bamboo_base",
+     "mime": "image/jpeg",
+     "bytes": 117859
+    }
+   ],
+   "image_count": 1,
+   "image_bytes": 117859,
+   "geometry_bytes": 26365,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Beam_Main.glb",
+   "bytes": 109184,
+   "bin_bytes": 105452,
+   "tris": 268,
+   "verts": 308,
+   "bbox": {
+    "min": [
+     -1.5,
+     0.0,
+     -0.152
+    ],
+    "max": [
+     1.5,
+     0.34,
+     0.152
+    ]
+   },
+   "dims": [
+    3.0,
+    0.34,
+    0.304
+   ],
+   "root_nodes": [
+    "ARCH_Beam_Main"
+   ],
+   "node_names": [
+    "ARCH_Beam_Main"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Beam_Main",
+     "depth": 0,
+     "mesh": true,
+     "tris": 268,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 11466,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Bollard.glb",
+   "bytes": 37712,
+   "bin_bytes": 35568,
+   "tris": 1272,
+   "verts": 873,
+   "bbox": {
+    "min": [
+     -0.243,
+     -0.004,
+     -0.239
+    ],
+    "max": [
+     0.643,
+     0.855,
+     0.358
+    ]
+   },
+   "dims": [
+    0.886,
+    0.859,
+    0.597
+   ],
+   "root_nodes": [
+    "ARCH_Bollard"
+   ],
+   "node_names": [
+    "ARCH_Bollard"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Bollard",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1272,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Rope",
+    "M_StoneSculpt"
+   ],
+   "material_count": 2,
+   "images": [],
+   "image_count": 0,
+   "image_bytes": 0,
+   "geometry_bytes": 35568,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Bracket_Dougong.glb",
+   "bytes": 367904,
+   "bin_bytes": 363876,
+   "tris": 232,
+   "verts": 432,
+   "bbox": {
+    "min": [
+     -0.49,
+     0.0,
+     -0.46
+    ],
+    "max": [
+     0.49,
+     0.56,
+     0.46
+    ]
+   },
+   "dims": [
+    0.98,
+    0.56,
+    0.92
+   ],
+   "root_nodes": [
+    "ARCH_Bracket_Dougong"
+   ],
+   "node_names": [
+    "ARCH_Bracket_Dougong"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Bracket_Dougong",
+     "depth": 0,
+     "mesh": true,
+     "tris": 232,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Stone",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 348653,
+   "geometry_bytes": 15223,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Column_Base.glb",
+   "bytes": 276180,
+   "bin_bytes": 274580,
+   "tris": 630,
+   "verts": 504,
+   "bbox": {
+    "min": [
+     -0.259,
+     0.0,
+     -0.254
+    ],
+    "max": [
+     0.259,
+     0.255,
+     0.254
+    ]
+   },
+   "dims": [
+    0.518,
+    0.255,
+    0.508
+   ],
+   "root_nodes": [
+    "ARCH_Column_Base"
+   ],
+   "node_names": [
+    "ARCH_Column_Base"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Column_Base",
+     "depth": 0,
+     "mesh": true,
+     "tris": 630,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Stone"
+   ],
+   "material_count": 1,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 254667,
+   "geometry_bytes": 19913,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Column_Round.glb",
+   "bytes": 106016,
+   "bin_bytes": 103204,
+   "tris": 336,
+   "verts": 225,
+   "bbox": {
+    "min": [
+     -0.175,
+     0.0,
+     -0.171
+    ],
+    "max": [
+     0.175,
+     3.0,
+     0.171
+    ]
+   },
+   "dims": [
+    0.35,
+    3.0,
+    0.341
+   ],
+   "root_nodes": [
+    "ARCH_Column_Round"
+   ],
+   "node_names": [
+    "ARCH_Column_Round"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Column_Round",
+     "depth": 0,
+     "mesh": true,
+     "tris": 336,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 9218,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_DockSteps.glb",
+   "bytes": 361416,
+   "bin_bytes": 358520,
+   "tris": 296,
+   "verts": 551,
+   "bbox": {
+    "min": [
+     -1.39,
+     -0.062,
+     -1.134
+    ],
+    "max": [
+     1.39,
+     1.452,
+     1.22
+    ]
+   },
+   "dims": [
+    2.78,
+    1.515,
+    2.354
+   ],
+   "root_nodes": [
+    "ARCH_DockSteps"
+   ],
+   "node_names": [
+    "ARCH_DockSteps"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_DockSteps",
+     "depth": 0,
+     "mesh": true,
+     "tris": 296,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Stone",
+    "M_StoneWet"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 84439
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 339106,
+   "geometry_bytes": 19414,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Door_Board.glb",
+   "bytes": 267000,
+   "bin_bytes": 261052,
+   "tris": 1924,
+   "verts": 1690,
+   "bbox": {
+    "min": [
+     -0.72,
+     0.0,
+     -0.035
+    ],
+    "max": [
+     0.72,
+     2.26,
+     0.109
+    ]
+   },
+   "dims": [
+    1.44,
+    2.26,
+    0.144
+   ],
+   "root_nodes": [
+    "ARCH_Door_Board"
+   ],
+   "node_names": [
+    "ARCH_Door_Board"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Door_Board",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1924,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Iron",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 5,
+   "images": [
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 30719
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 70719
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 195424,
+   "geometry_bytes": 65628,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Door_Frame.glb",
+   "bytes": 366080,
+   "bin_bytes": 361100,
+   "tris": 228,
+   "verts": 346,
+   "bbox": {
+    "min": [
+     -0.92,
+     0.0,
+     -0.14
+    ],
+    "max": [
+     0.92,
+     2.74,
+     0.2
+    ]
+   },
+   "dims": [
+    1.84,
+    2.74,
+    0.34
+   ],
+   "root_nodes": [
+    "ARCH_Door_Frame"
+   ],
+   "node_names": [
+    "ARCH_Door_Frame"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Door_Frame",
+     "depth": 0,
+     "mesh": true,
+     "tris": 228,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Stone",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 348653,
+   "geometry_bytes": 12447,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Door_Lattice.glb",
+   "bytes": 304536,
+   "bin_bytes": 298520,
+   "tris": 1524,
+   "verts": 2086,
+   "bbox": {
+    "min": [
+     -0.73,
+     0.0,
+     -0.045
+    ],
+    "max": [
+     0.73,
+     2.26,
+     0.105
+    ]
+   },
+   "dims": [
+    1.46,
+    2.26,
+    0.15
+   ],
+   "root_nodes": [
+    "ARCH_Door_Lattice"
+   ],
+   "node_names": [
+    "ARCH_Door_Lattice"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Door_Lattice",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1524,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plank",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 5,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 30719
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 70719
+    },
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 27193
+    }
+   ],
+   "image_count": 5,
+   "image_bytes": 222617,
+   "geometry_bytes": 75903,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Eave_Corner_Up.glb",
+   "bytes": 136800,
+   "bin_bytes": 133136,
+   "tris": 942,
+   "verts": 1355,
+   "bbox": {
+    "min": [
+     -0.272,
+     -0.085,
+     -0.272
+    ],
+    "max": [
+     0.837,
+     1.211,
+     0.835
+    ]
+   },
+   "dims": [
+    1.109,
+    1.296,
+    1.107
+   ],
+   "root_nodes": [
+    "ARCH_Eave_Corner_Up"
+   ],
+   "node_names": [
+    "ARCH_Eave_Corner_Up"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Eave_Corner_Up",
+     "depth": 0,
+     "mesh": true,
+     "tris": 942,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_RoofDark",
+    "M_RoofTile"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 84121,
+   "geometry_bytes": 49015,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Eave_Rafter_Set.glb",
+   "bytes": 121712,
+   "bin_bytes": 117892,
+   "tris": 368,
+   "verts": 678,
+   "bbox": {
+    "min": [
+     -0.92,
+     -0.238,
+     -0.228
+    ],
+    "max": [
+     0.92,
+     -0.04,
+     0.66
+    ]
+   },
+   "dims": [
+    1.84,
+    0.198,
+    0.889
+   ],
+   "root_nodes": [
+    "ARCH_Eave_Rafter_Set"
+   ],
+   "node_names": [
+    "ARCH_Eave_Rafter_Set"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Eave_Rafter_Set",
+     "depth": 0,
+     "mesh": true,
+     "tris": 368,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 23906,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Fang_Lintel.glb",
+   "bytes": 114916,
+   "bin_bytes": 111132,
+   "tris": 468,
+   "verts": 448,
+   "bbox": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.11
+    ],
+    "max": [
+     1.2,
+     0.2,
+     0.11
+    ]
+   },
+   "dims": [
+    2.4,
+    0.2,
+    0.219
+   ],
+   "root_nodes": [
+    "ARCH_Fang_Lintel"
+   ],
+   "node_names": [
+    "ARCH_Fang_Lintel"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Fang_Lintel",
+     "depth": 0,
+     "mesh": true,
+     "tris": 468,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 17146,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Flag_Tea.glb",
+   "bytes": 151868,
+   "bin_bytes": 147156,
+   "tris": 472,
+   "verts": 482,
+   "bbox": {
+    "min": [
+     -0.506,
+     -1.275,
+     -0.039
+    ],
+    "max": [
+     0.51,
+     0.045,
+     0.039
+    ]
+   },
+   "dims": [
+    1.016,
+    1.32,
+    0.078
+   ],
+   "root_nodes": [
+    "ARCH_Flag_Tea"
+   ],
+   "node_names": [
+    "ARCH_Flag_Tea"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Flag_Tea",
+     "depth": 0,
+     "mesh": true,
+     "tris": 472,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Flag_Tea",
+    "M_Wood"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "flag_tea",
+     "mime": "image/jpeg",
+     "bytes": 34911
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 128897,
+   "geometry_bytes": 18259,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Flag_Wine.glb",
+   "bytes": 153872,
+   "bin_bytes": 149156,
+   "tris": 472,
+   "verts": 482,
+   "bbox": {
+    "min": [
+     -0.506,
+     -1.275,
+     -0.039
+    ],
+    "max": [
+     0.51,
+     0.045,
+     0.039
+    ]
+   },
+   "dims": [
+    1.016,
+    1.32,
+    0.078
+   ],
+   "root_nodes": [
+    "ARCH_Flag_Wine"
+   ],
+   "node_names": [
+    "ARCH_Flag_Wine"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Flag_Wine",
+     "depth": 0,
+     "mesh": true,
+     "tris": 472,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Flag_Wine",
+    "M_Wood"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "flag_wine",
+     "mime": "image/jpeg",
+     "bytes": 36912
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 130898,
+   "geometry_bytes": 18258,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_FloorPlank.glb",
+   "bytes": 101588,
+   "bin_bytes": 98892,
+   "tris": 124,
+   "verts": 130,
+   "bbox": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.09
+    ],
+    "max": [
+     1.2,
+     0.058,
+     0.09
+    ]
+   },
+   "dims": [
+    2.4,
+    0.058,
+    0.18
+   ],
+   "root_nodes": [
+    "ARCH_FloorPlank"
+   ],
+   "node_names": [
+    "ARCH_FloorPlank"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_FloorPlank",
+     "depth": 0,
+     "mesh": true,
+     "tris": 124,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Wood"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 4906,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_FlowerPot.glb",
+   "bytes": 122636,
+   "bin_bytes": 118108,
+   "tris": 836,
+   "verts": 597,
+   "bbox": {
+    "min": [
+     -0.313,
+     0.0,
+     -0.308
+    ],
+    "max": [
+     0.313,
+     0.959,
+     0.308
+    ]
+   },
+   "dims": [
+    0.626,
+    0.959,
+    0.616
+   ],
+   "root_nodes": [
+    "ARCH_FlowerPot"
+   ],
+   "node_names": [
+    "ARCH_FlowerPot"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_FlowerPot",
+     "depth": 0,
+     "mesh": true,
+     "tris": 836,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Clay",
+    "M_Leaf",
+    "M_Soil",
+    "M_Wood"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 24122,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Gualuo.glb",
+   "bytes": 149036,
+   "bin_bytes": 145220,
+   "tris": 928,
+   "verts": 1427,
+   "bbox": {
+    "min": [
+     -1.2,
+     -0.69,
+     -0.045
+    ],
+    "max": [
+     1.2,
+     -0.003,
+     0.045
+    ]
+   },
+   "dims": [
+    2.4,
+    0.687,
+    0.09
+   ],
+   "root_nodes": [
+    "ARCH_Gualuo"
+   ],
+   "node_names": [
+    "ARCH_Gualuo"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Gualuo",
+     "depth": 0,
+     "mesh": true,
+     "tris": 928,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 51234,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_LanternPost.glb",
+   "bytes": 537212,
+   "bin_bytes": 529096,
+   "tris": 2014,
+   "verts": 2186,
+   "bbox": {
+    "min": [
+     -0.3,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     0.3,
+     3.23,
+     0.94
+    ]
+   },
+   "dims": [
+    0.6,
+    3.23,
+    1.24
+   ],
+   "root_nodes": [
+    "ARCH_LanternPost"
+   ],
+   "node_names": [
+    "ARCH_LanternPost"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_LanternPost",
+     "depth": 0,
+     "mesh": true,
+     "tris": 2014,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Lantern",
+    "M_RoofDark",
+    "M_Stone",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 7,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 98398
+    }
+   ],
+   "image_count": 5,
+   "image_bytes": 447051,
+   "geometry_bytes": 82045,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Lantern_Red.glb",
+   "bytes": 168216,
+   "bin_bytes": 164652,
+   "tris": 1746,
+   "verts": 1743,
+   "bbox": {
+    "min": [
+     -0.24,
+     -1.195,
+     -0.24
+    ],
+    "max": [
+     0.24,
+     0.016,
+     0.24
+    ]
+   },
+   "dims": [
+    0.48,
+    1.211,
+    0.48
+   ],
+   "root_nodes": [
+    "ARCH_Lantern_Red"
+   ],
+   "node_names": [
+    "ARCH_Lantern_Red"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Lantern_Red",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1746,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Lantern"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 98398
+    }
+   ],
+   "image_count": 1,
+   "image_bytes": 98398,
+   "geometry_bytes": 66254,
+   "extensions_used": [
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_LaundryRack.glb",
+   "bytes": 165460,
+   "bin_bytes": 160276,
+   "tris": 744,
+   "verts": 1186,
+   "bbox": {
+    "min": [
+     -1.16,
+     -0.007,
+     -0.428
+    ],
+    "max": [
+     1.16,
+     1.766,
+     0.428
+    ]
+   },
+   "dims": [
+    2.32,
+    1.773,
+    0.857
+   ],
+   "root_nodes": [
+    "ARCH_LaundryRack"
+   ],
+   "node_names": [
+    "ARCH_LaundryRack"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_LaundryRack",
+     "depth": 0,
+     "mesh": true,
+     "tris": 744,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_FabricBlue",
+    "M_FabricCream",
+    "M_FabricRed",
+    "M_Rope"
+   ],
+   "material_count": 5,
+   "images": [
+    {
+     "name": "bamboo_base",
+     "mime": "image/jpeg",
+     "bytes": 117859
+    }
+   ],
+   "image_count": 1,
+   "image_bytes": 117859,
+   "geometry_bytes": 42417,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_MaTouQiang.glb",
+   "bytes": 617084,
+   "bin_bytes": 609844,
+   "tris": 3396,
+   "verts": 4312,
+   "bbox": {
+    "min": [
+     -2.127,
+     0.0,
+     -0.344
+    ],
+    "max": [
+     2.127,
+     4.943,
+     0.344
+    ]
+   },
+   "dims": [
+    4.254,
+    4.943,
+    0.688
+   ],
+   "root_nodes": [
+    "ARCH_MaTouQiang"
+   ],
+   "node_names": [
+    "ARCH_MaTouQiang"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_MaTouQiang",
+     "depth": 0,
+     "mesh": true,
+     "tris": 3396,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Stone",
+    "M_TileEnd"
+   ],
+   "material_count": 6,
+   "images": [
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 37529
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 63052
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 12103
+    }
+   ],
+   "image_count": 7,
+   "image_bytes": 451472,
+   "geometry_bytes": 158372,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Pagoda_Finial.glb",
+   "bytes": 160028,
+   "bin_bytes": 156376,
+   "tris": 2522,
+   "verts": 1785,
+   "bbox": {
+    "min": [
+     -0.43,
+     -0.005,
+     -0.4
+    ],
+    "max": [
+     0.43,
+     2.52,
+     0.4
+    ]
+   },
+   "dims": [
+    0.861,
+    2.525,
+    0.8
+   ],
+   "root_nodes": [
+    "ARCH_Pagoda_Finial"
+   ],
+   "node_names": [
+    "ARCH_Pagoda_Finial"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Pagoda_Finial",
+     "depth": 0,
+     "mesh": true,
+     "tris": 2522,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_RoofDark",
+    "M_RoofTile"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 84121,
+   "geometry_bytes": 72255,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Plaque_Dock.glb",
+   "bytes": 140876,
+   "bin_bytes": 135984,
+   "tris": 622,
+   "verts": 574,
+   "bbox": {
+    "min": [
+     -1.085,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     1.088,
+     0.721,
+     0.161
+    ]
+   },
+   "dims": [
+    2.173,
+    0.786,
+    0.179
+   ],
+   "root_nodes": [
+    "ARCH_Plaque_Dock"
+   ],
+   "node_names": [
+    "ARCH_Plaque_Dock"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Plaque_Dock",
+     "depth": 0,
+     "mesh": true,
+     "tris": 622,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Dock",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "plaque_dock",
+     "mime": "image/jpeg",
+     "bytes": 19893
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 113879,
+   "geometry_bytes": 22105,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Plaque_Tea.glb",
+   "bytes": 142196,
+   "bin_bytes": 137320,
+   "tris": 622,
+   "verts": 574,
+   "bbox": {
+    "min": [
+     -1.045,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     1.048,
+     0.701,
+     0.161
+    ]
+   },
+   "dims": [
+    2.093,
+    0.766,
+    0.179
+   ],
+   "root_nodes": [
+    "ARCH_Plaque_Tea"
+   ],
+   "node_names": [
+    "ARCH_Plaque_Tea"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Plaque_Tea",
+     "depth": 0,
+     "mesh": true,
+     "tris": 622,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Tea",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "plaque_tea",
+     "mime": "image/jpeg",
+     "bytes": 21232
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 115218,
+   "geometry_bytes": 22102,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Plaque_Tongji.glb",
+   "bytes": 145040,
+   "bin_bytes": 140140,
+   "tris": 622,
+   "verts": 574,
+   "bbox": {
+    "min": [
+     -0.685,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     0.688,
+     0.761,
+     0.161
+    ]
+   },
+   "dims": [
+    1.373,
+    0.826,
+    0.179
+   ],
+   "root_nodes": [
+    "ARCH_Plaque_Tongji"
+   ],
+   "node_names": [
+    "ARCH_Plaque_Tongji"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Plaque_Tongji",
+     "depth": 0,
+     "mesh": true,
+     "tris": 622,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Tongji",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "plaque_tongji",
+     "mime": "image/jpeg",
+     "bytes": 24049
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 118035,
+   "geometry_bytes": 22105,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Plaque_Wine.glb",
+   "bytes": 141772,
+   "bin_bytes": 136892,
+   "tris": 622,
+   "verts": 574,
+   "bbox": {
+    "min": [
+     -1.045,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     1.048,
+     0.701,
+     0.161
+    ]
+   },
+   "dims": [
+    2.093,
+    0.766,
+    0.179
+   ],
+   "root_nodes": [
+    "ARCH_Plaque_Wine"
+   ],
+   "node_names": [
+    "ARCH_Plaque_Wine"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Plaque_Wine",
+     "depth": 0,
+     "mesh": true,
+     "tris": 622,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Wine",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "plaque_wine",
+     "mime": "image/jpeg",
+     "bytes": 20804
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 114790,
+   "geometry_bytes": 22102,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Plaque_Zhenhe.glb",
+   "bytes": 139528,
+   "bin_bytes": 134640,
+   "tris": 622,
+   "verts": 574,
+   "bbox": {
+    "min": [
+     -1.045,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     1.048,
+     0.701,
+     0.161
+    ]
+   },
+   "dims": [
+    2.093,
+    0.766,
+    0.179
+   ],
+   "root_nodes": [
+    "ARCH_Plaque_Zhenhe"
+   ],
+   "node_names": [
+    "ARCH_Plaque_Zhenhe"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Plaque_Zhenhe",
+     "depth": 0,
+     "mesh": true,
+     "tris": 622,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Zhenhe",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "plaque_zhenhe",
+     "mime": "image/jpeg",
+     "bytes": 18552
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 112538,
+   "geometry_bytes": 22102,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Plinth_Stone.glb",
+   "bytes": 349532,
+   "bin_bytes": 346672,
+   "tris": 108,
+   "verts": 216,
+   "bbox": {
+    "min": [
+     -1.55,
+     0.0,
+     -0.28
+    ],
+    "max": [
+     1.55,
+     0.72,
+     0.28
+    ]
+   },
+   "dims": [
+    3.1,
+    0.72,
+    0.56
+   ],
+   "root_nodes": [
+    "ARCH_Plinth_Stone"
+   ],
+   "node_names": [
+    "ARCH_Plinth_Stone"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Plinth_Stone",
+     "depth": 0,
+     "mesh": true,
+     "tris": 108,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Stone",
+    "M_StoneWet"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 84439
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 339106,
+   "geometry_bytes": 7566,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Purlin.glb",
+   "bytes": 106928,
+   "bin_bytes": 104260,
+   "tris": 144,
+   "verts": 294,
+   "bbox": {
+    "min": [
+     -1.5,
+     -0.009,
+     -0.104
+    ],
+    "max": [
+     1.5,
+     0.199,
+     0.104
+    ]
+   },
+   "dims": [
+    3.0,
+    0.207,
+    0.207
+   ],
+   "root_nodes": [
+    "ARCH_Purlin"
+   ],
+   "node_names": [
+    "ARCH_Purlin"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Purlin",
+     "depth": 0,
+     "mesh": true,
+     "tris": 144,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 10274,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_QuayWall.glb",
+   "bytes": 356456,
+   "bin_bytes": 352720,
+   "tris": 300,
+   "verts": 369,
+   "bbox": {
+    "min": [
+     -2.0,
+     0.0,
+     -0.41
+    ],
+    "max": [
+     2.0,
+     2.3,
+     0.425
+    ]
+   },
+   "dims": [
+    4.0,
+    2.3,
+    0.835
+   ],
+   "root_nodes": [
+    "ARCH_QuayWall"
+   ],
+   "node_names": [
+    "ARCH_QuayWall"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_QuayWall",
+     "depth": 0,
+     "mesh": true,
+     "tris": 300,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Stone",
+    "M_StoneWet"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 84439
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 339106,
+   "geometry_bytes": 13614,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Rafter.glb",
+   "bytes": 97424,
+   "bin_bytes": 95692,
+   "tris": 28,
+   "verts": 48,
+   "bbox": {
+    "min": [
+     -0.038,
+     -0.045,
+     0.0
+    ],
+    "max": [
+     0.038,
+     0.045,
+     1.5
+    ]
+   },
+   "dims": [
+    0.075,
+    0.09,
+    1.5
+   ],
+   "root_nodes": [
+    "ARCH_Rafter"
+   ],
+   "node_names": [
+    "ARCH_Rafter"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Rafter",
+     "depth": 0,
+     "mesh": true,
+     "tris": 28,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Wood"
+   ],
+   "material_count": 1,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 1706,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Railing_Meirenkao.glb",
+   "bytes": 286248,
+   "bin_bytes": 281228,
+   "tris": 1564,
+   "verts": 2388,
+   "bbox": {
+    "min": [
+     -1.072,
+     0.0,
+     -0.38
+    ],
+    "max": [
+     1.072,
+     1.16,
+     0.474
+    ]
+   },
+   "dims": [
+    2.145,
+    1.16,
+    0.855
+   ],
+   "root_nodes": [
+    "ARCH_Railing_Meirenkao"
+   ],
+   "node_names": [
+    "ARCH_Railing_Meirenkao"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Railing_Meirenkao",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1564,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 30719
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 70719
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 195424,
+   "geometry_bytes": 85804,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Railing_Wood.glb",
+   "bytes": 131432,
+   "bin_bytes": 128596,
+   "tris": 600,
+   "verts": 969,
+   "bbox": {
+    "min": [
+     -1.22,
+     0.0,
+     -0.065
+    ],
+    "max": [
+     1.22,
+     0.997,
+     0.065
+    ]
+   },
+   "dims": [
+    2.44,
+    0.997,
+    0.13
+   ],
+   "root_nodes": [
+    "ARCH_Railing_Wood"
+   ],
+   "node_names": [
+    "ARCH_Railing_Wood"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Railing_Wood",
+     "depth": 0,
+     "mesh": true,
+     "tris": 600,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 34610,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_RainBoard.glb",
+   "bytes": 216652,
+   "bin_bytes": 213660,
+   "tris": 308,
+   "verts": 512,
+   "bbox": {
+    "min": [
+     -0.92,
+     -0.3,
+     -0.001
+    ],
+    "max": [
+     0.92,
+     0.053,
+     0.708
+    ]
+   },
+   "dims": [
+    1.84,
+    0.353,
+    0.709
+   ],
+   "root_nodes": [
+    "ARCH_RainBoard"
+   ],
+   "node_names": [
+    "ARCH_RainBoard"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_RainBoard",
+     "depth": 0,
+     "mesh": true,
+     "tris": 308,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Plank",
+    "M_Wood"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 30719
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 70719
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 195424,
+   "geometry_bytes": 18236,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Ridge_End.glb",
+   "bytes": 19800,
+   "bin_bytes": 17612,
+   "tris": 338,
+   "verts": 487,
+   "bbox": {
+    "min": [
+     -0.08,
+     -0.01,
+     -0.12
+    ],
+    "max": [
+     0.98,
+     1.405,
+     0.12
+    ]
+   },
+   "dims": [
+    1.06,
+    1.415,
+    0.24
+   ],
+   "root_nodes": [
+    "ARCH_Ridge_End"
+   ],
+   "node_names": [
+    "ARCH_Ridge_End"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Ridge_End",
+     "depth": 0,
+     "mesh": true,
+     "tris": 338,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_RoofDark"
+   ],
+   "material_count": 2,
+   "images": [],
+   "image_count": 0,
+   "image_bytes": 0,
+   "geometry_bytes": 17612,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Ridge_Hip.glb",
+   "bytes": 125488,
+   "bin_bytes": 121648,
+   "tris": 551,
+   "verts": 691,
+   "bbox": {
+    "min": [
+     -0.105,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.105,
+     0.252,
+     1.612
+    ]
+   },
+   "dims": [
+    0.21,
+    0.252,
+    1.624
+   ],
+   "root_nodes": [
+    "ARCH_Ridge_Hip"
+   ],
+   "node_names": [
+    "ARCH_Ridge_Hip"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Ridge_Hip",
+     "depth": 0,
+     "mesh": true,
+     "tris": 551,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 12103
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 96224,
+   "geometry_bytes": 25424,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Ridge_Main.glb",
+   "bytes": 131408,
+   "bin_bytes": 127572,
+   "tris": 653,
+   "verts": 857,
+   "bbox": {
+    "min": [
+     -1.22,
+     0.0,
+     -0.14
+    ],
+    "max": [
+     1.22,
+     0.312,
+     0.14
+    ]
+   },
+   "dims": [
+    2.44,
+    0.312,
+    0.28
+   ],
+   "root_nodes": [
+    "ARCH_Ridge_Main"
+   ],
+   "node_names": [
+    "ARCH_Ridge_Main"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Ridge_Main",
+     "depth": 0,
+     "mesh": true,
+     "tris": 653,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 12103
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 96224,
+   "geometry_bytes": 31348,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Ridge_Wenshou.glb",
+   "bytes": 172788,
+   "bin_bytes": 167036,
+   "tris": 1636,
+   "verts": 1906,
+   "bbox": {
+    "min": [
+     -0.671,
+     0.0,
+     -0.225
+    ],
+    "max": [
+     0.605,
+     1.325,
+     0.225
+    ]
+   },
+   "dims": [
+    1.276,
+    1.325,
+    0.45
+   ],
+   "root_nodes": [
+    "ARCH_Ridge_Wenshou"
+   ],
+   "node_names": [
+    "ARCH_Ridge_Wenshou"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Ridge_Wenshou",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1636,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Iron",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "material_count": 5,
+   "images": [
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 12103
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 96224,
+   "geometry_bytes": 70812,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Roof_EaveEnd.glb",
+   "bytes": 115140,
+   "bin_bytes": 111284,
+   "tris": 296,
+   "verts": 415,
+   "bbox": {
+    "min": [
+     -0.576,
+     -0.151,
+     -0.099
+    ],
+    "max": [
+     0.576,
+     0.251,
+     0.24
+    ]
+   },
+   "dims": [
+    1.151,
+    0.401,
+    0.339
+   ],
+   "root_nodes": [
+    "ARCH_Roof_EaveEnd"
+   ],
+   "node_names": [
+    "ARCH_Roof_EaveEnd"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Roof_EaveEnd",
+     "depth": 0,
+     "mesh": true,
+     "tris": 296,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 12103
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 96224,
+   "geometry_bytes": 15060,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Roof_TileBed.glb",
+   "bytes": 102476,
+   "bin_bytes": 99816,
+   "tris": 290,
+   "verts": 436,
+   "bbox": {
+    "min": [
+     -0.92,
+     -0.151,
+     -0.099
+    ],
+    "max": [
+     0.92,
+     0.042,
+     1.2
+    ]
+   },
+   "dims": [
+    1.84,
+    0.193,
+    1.299
+   ],
+   "root_nodes": [
+    "ARCH_Roof_TileBed"
+   ],
+   "node_names": [
+    "ARCH_Roof_TileBed"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Roof_TileBed",
+     "depth": 0,
+     "mesh": true,
+     "tris": 290,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 84121,
+   "geometry_bytes": 15695,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Roof_Walung.glb",
+   "bytes": 119560,
+   "bin_bytes": 115700,
+   "tris": 392,
+   "verts": 535,
+   "bbox": {
+    "min": [
+     -0.576,
+     -0.151,
+     -0.099
+    ],
+    "max": [
+     0.576,
+     0.251,
+     1.2
+    ]
+   },
+   "dims": [
+    1.151,
+    0.401,
+    1.299
+   ],
+   "root_nodes": [
+    "ARCH_Roof_Walung"
+   ],
+   "node_names": [
+    "ARCH_Roof_Walung"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Roof_Walung",
+     "depth": 0,
+     "mesh": true,
+     "tris": 392,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 60538
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 23583
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 12103
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 96224,
+   "geometry_bytes": 19476,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Stair_Wood.glb",
+   "bytes": 213024,
+   "bin_bytes": 208964,
+   "tris": 208,
+   "verts": 384,
+   "bbox": {
+    "min": [
+     -0.605,
+     -0.064,
+     -0.688
+    ],
+    "max": [
+     0.605,
+     1.064,
+     0.698
+    ]
+   },
+   "dims": [
+    1.21,
+    1.128,
+    1.386
+   ],
+   "root_nodes": [
+    "ARCH_Stair_Wood"
+   ],
+   "node_names": [
+    "ARCH_Stair_Wood"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Stair_Wood",
+     "depth": 0,
+     "mesh": true,
+     "tris": 208,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 30719
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 70719
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 195424,
+   "geometry_bytes": 13540,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Steps_Stone.glb",
+   "bytes": 267456,
+   "bin_bytes": 265840,
+   "tris": 176,
+   "verts": 316,
+   "bbox": {
+    "min": [
+     -1.65,
+     -0.069,
+     -0.867
+    ],
+    "max": [
+     1.65,
+     1.139,
+     0.887
+    ]
+   },
+   "dims": [
+    3.3,
+    1.208,
+    1.753
+   ],
+   "root_nodes": [
+    "ARCH_Steps_Stone"
+   ],
+   "node_names": [
+    "ARCH_Steps_Stone"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Steps_Stone",
+     "depth": 0,
+     "mesh": true,
+     "tris": 176,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Stone"
+   ],
+   "material_count": 1,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 254667,
+   "geometry_bytes": 11173,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_StoneDrum.glb",
+   "bytes": 299452,
+   "bin_bytes": 296976,
+   "tris": 1136,
+   "verts": 1109,
+   "bbox": {
+    "min": [
+     -0.413,
+     0.0,
+     -0.32
+    ],
+    "max": [
+     0.413,
+     0.825,
+     0.32
+    ]
+   },
+   "dims": [
+    0.827,
+    0.825,
+    0.64
+   ],
+   "root_nodes": [
+    "ARCH_StoneDrum"
+   ],
+   "node_names": [
+    "ARCH_StoneDrum"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_StoneDrum",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1136,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Stone",
+    "M_StoneSculpt"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 254667,
+   "geometry_bytes": 42309,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_StoneLion.glb",
+   "bytes": 385864,
+   "bin_bytes": 381468,
+   "tris": 4050,
+   "verts": 3203,
+   "bbox": {
+    "min": [
+     -0.425,
+     0.0,
+     -0.48
+    ],
+    "max": [
+     0.425,
+     1.365,
+     0.491
+    ]
+   },
+   "dims": [
+    0.85,
+    1.365,
+    0.971
+   ],
+   "root_nodes": [
+    "ARCH_StoneLion"
+   ],
+   "node_names": [
+    "ARCH_StoneLion"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_StoneLion",
+     "depth": 0,
+     "mesh": true,
+     "tris": 4050,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_RoofDark",
+    "M_Stone",
+    "M_StoneSculpt"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 144705
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 109962
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 254667,
+   "geometry_bytes": 126801,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Wall_Dado_Wood.glb",
+   "bytes": 219708,
+   "bin_bytes": 214744,
+   "tris": 398,
+   "verts": 529,
+   "bbox": {
+    "min": [
+     -1.4,
+     0.0,
+     0.0
+    ],
+    "max": [
+     1.4,
+     1.1,
+     0.12
+    ]
+   },
+   "dims": [
+    2.8,
+    1.1,
+    0.12
+   ],
+   "root_nodes": [
+    "ARCH_Wall_Dado_Wood"
+   ],
+   "node_names": [
+    "ARCH_Wall_Dado_Wood"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Wall_Dado_Wood",
+     "depth": 0,
+     "mesh": true,
+     "tris": 398,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 30719
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 70719
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 195424,
+   "geometry_bytes": 19320,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Wall_Plaster_Narrow.glb",
+   "bytes": 106128,
+   "bin_bytes": 104552,
+   "tris": 64,
+   "verts": 112,
+   "bbox": {
+    "min": [
+     -1.1,
+     0.0,
+     0.0
+    ],
+    "max": [
+     1.1,
+     3.0,
+     0.175
+    ]
+   },
+   "dims": [
+    2.2,
+    3.0,
+    0.175
+   ],
+   "root_nodes": [
+    "ARCH_Wall_Plaster_Narrow"
+   ],
+   "node_names": [
+    "ARCH_Wall_Plaster_Narrow"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Wall_Plaster_Narrow",
+     "depth": 0,
+     "mesh": true,
+     "tris": 64,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Plaster"
+   ],
+   "material_count": 1,
+   "images": [
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 37529
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 63052
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 100581,
+   "geometry_bytes": 3971,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Wall_Plaster_Tall.glb",
+   "bytes": 106140,
+   "bin_bytes": 104552,
+   "tris": 64,
+   "verts": 112,
+   "bbox": {
+    "min": [
+     -1.3,
+     0.0,
+     0.0
+    ],
+    "max": [
+     1.3,
+     4.2,
+     0.175
+    ]
+   },
+   "dims": [
+    2.6,
+    4.2,
+    0.175
+   ],
+   "root_nodes": [
+    "ARCH_Wall_Plaster_Tall"
+   ],
+   "node_names": [
+    "ARCH_Wall_Plaster_Tall"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Wall_Plaster_Tall",
+     "depth": 0,
+     "mesh": true,
+     "tris": 64,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Plaster"
+   ],
+   "material_count": 1,
+   "images": [
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 37529
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 63052
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 100581,
+   "geometry_bytes": 3971,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Wall_Plaster_Wide.glb",
+   "bytes": 106140,
+   "bin_bytes": 104552,
+   "tris": 64,
+   "verts": 112,
+   "bbox": {
+    "min": [
+     -1.8,
+     0.0,
+     0.0
+    ],
+    "max": [
+     1.8,
+     3.2,
+     0.175
+    ]
+   },
+   "dims": [
+    3.6,
+    3.2,
+    0.175
+   ],
+   "root_nodes": [
+    "ARCH_Wall_Plaster_Wide"
+   ],
+   "node_names": [
+    "ARCH_Wall_Plaster_Wide"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Wall_Plaster_Wide",
+     "depth": 0,
+     "mesh": true,
+     "tris": 64,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Plaster"
+   ],
+   "material_count": 1,
+   "images": [
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 37529
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 63052
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 100581,
+   "geometry_bytes": 3971,
+   "extensions_used": [],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_WaterVat.glb",
+   "bytes": 24820,
+   "bin_bytes": 20612,
+   "tris": 726,
+   "verts": 508,
+   "bbox": {
+    "min": [
+     -0.368,
+     0.0,
+     -0.364
+    ],
+    "max": [
+     0.368,
+     1.02,
+     0.364
+    ]
+   },
+   "dims": [
+    0.736,
+    1.02,
+    0.729
+   ],
+   "root_nodes": [
+    "ARCH_WaterVat"
+   ],
+   "node_names": [
+    "ARCH_WaterVat"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_WaterVat",
+     "depth": 0,
+     "mesh": true,
+     "tris": 726,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Leaf",
+    "M_Lotus",
+    "M_Vat",
+    "M_Water"
+   ],
+   "material_count": 4,
+   "images": [],
+   "image_count": 0,
+   "image_bytes": 0,
+   "geometry_bytes": 20612,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Window_Frame.glb",
+   "bytes": 108680,
+   "bin_bytes": 104908,
+   "tris": 236,
+   "verts": 297,
+   "bbox": {
+    "min": [
+     -0.84,
+     0.0,
+     -0.12
+    ],
+    "max": [
+     0.84,
+     1.64,
+     0.254
+    ]
+   },
+   "dims": [
+    1.68,
+    1.64,
+    0.374
+   ],
+   "root_nodes": [
+    "ARCH_Window_Frame"
+   ],
+   "node_names": [
+    "ARCH_Window_Frame"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Window_Frame",
+     "depth": 0,
+     "mesh": true,
+     "tris": 236,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 3,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 2,
+   "image_bytes": 93986,
+   "geometry_bytes": 10922,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Window_Glow.glb",
+   "bytes": 45448,
+   "bin_bytes": 42792,
+   "tris": 50,
+   "verts": 84,
+   "bbox": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.01
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.018
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.028
+   ],
+   "root_nodes": [
+    "ARCH_Window_Glow"
+   ],
+   "node_names": [
+    "ARCH_Window_Glow"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Window_Glow",
+     "depth": 0,
+     "mesh": true,
+     "tris": 50,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_WindowGlow",
+    "M_WoodFlat"
+   ],
+   "material_count": 2,
+   "images": [
+    {
+     "name": "window_glow",
+     "mime": "image/jpeg",
+     "bytes": 39803
+    }
+   ],
+   "image_count": 1,
+   "image_bytes": 39803,
+   "geometry_bytes": 2989,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Window_Lattice_Haitang.glb",
+   "bytes": 235436,
+   "bin_bytes": 230604,
+   "tris": 1682,
+   "verts": 3104,
+   "bbox": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.086
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.098
+   ],
+   "root_nodes": [
+    "ARCH_Window_Lattice_Haitang"
+   ],
+   "node_names": [
+    "ARCH_Window_Lattice_Haitang"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Window_Lattice_Haitang",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1682,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 27193
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 121179,
+   "geometry_bytes": 109425,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Window_Lattice_Hui.glb",
+   "bytes": 235428,
+   "bin_bytes": 230604,
+   "tris": 1682,
+   "verts": 3104,
+   "bbox": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.086
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.098
+   ],
+   "root_nodes": [
+    "ARCH_Window_Lattice_Hui"
+   ],
+   "node_names": [
+    "ARCH_Window_Lattice_Hui"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Window_Lattice_Hui",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1682,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 27193
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 121179,
+   "geometry_bytes": 109425,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Window_Lattice_Ice.glb",
+   "bytes": 176244,
+   "bin_bytes": 171420,
+   "tris": 842,
+   "verts": 1412,
+   "bbox": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.086
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.098
+   ],
+   "root_nodes": [
+    "ARCH_Window_Lattice_Ice"
+   ],
+   "node_names": [
+    "ARCH_Window_Lattice_Ice"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Window_Lattice_Ice",
+     "depth": 0,
+     "mesh": true,
+     "tris": 842,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 27193
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 121179,
+   "geometry_bytes": 50241,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Window_Lattice_Wan.glb",
+   "bytes": 220308,
+   "bin_bytes": 215484,
+   "tris": 1466,
+   "verts": 2672,
+   "bbox": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.086
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.098
+   ],
+   "root_nodes": [
+    "ARCH_Window_Lattice_Wan"
+   ],
+   "node_names": [
+    "ARCH_Window_Lattice_Wan"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Window_Lattice_Wan",
+     "depth": 0,
+     "mesh": true,
+     "tris": 1466,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 27193
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    }
+   ],
+   "image_count": 3,
+   "image_bytes": 121179,
+   "geometry_bytes": 94305,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_Window_Shutter.glb",
+   "bytes": 231516,
+   "bin_bytes": 226500,
+   "tris": 624,
+   "verts": 854,
+   "bbox": {
+    "min": [
+     -0.655,
+     0.0,
+     -0.03
+    ],
+    "max": [
+     0.655,
+     1.26,
+     0.082
+    ]
+   },
+   "dims": [
+    1.31,
+    1.26,
+    0.112
+   ],
+   "root_nodes": [
+    "ARCH_Window_Shutter"
+   ],
+   "node_names": [
+    "ARCH_Window_Shutter"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_Window_Shutter",
+     "depth": 0,
+     "mesh": true,
+     "tris": 624,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 4,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 30719
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 70719
+    }
+   ],
+   "image_count": 4,
+   "image_bytes": 195424,
+   "geometry_bytes": 31076,
+   "extensions_used": [
+    "KHR_materials_clearcoat"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  },
+  {
+   "file": "ARCH_WupengBoat.glb",
+   "bytes": 528836,
+   "bin_bytes": 519644,
+   "tris": 2174,
+   "verts": 2966,
+   "bbox": {
+    "min": [
+     -2.888,
+     -0.325,
+     -0.582
+    ],
+    "max": [
+     2.089,
+     0.98,
+     0.818
+    ]
+   },
+   "dims": [
+    4.977,
+    1.305,
+    1.401
+   ],
+   "root_nodes": [
+    "ARCH_WupengBoat"
+   ],
+   "node_names": [
+    "ARCH_WupengBoat"
+   ],
+   "tree": [
+    {
+     "name": "ARCH_WupengBoat",
+     "depth": 0,
+     "mesh": true,
+     "tris": 2174,
+     "children": []
+    }
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_BlackCanopy",
+    "M_Brass",
+    "M_Iron",
+    "M_Lantern",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 8,
+   "images": [
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 38166
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 55820
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 30719
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 70719
+    },
+    {
+     "name": "bamboo_base",
+     "mime": "image/jpeg",
+     "bytes": 117859
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 98398
+    }
+   ],
+   "image_count": 6,
+   "image_bytes": 411681,
+   "geometry_bytes": 107963,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 1,
+   "node_count": 1
+  }
+ ],
+ "examples": [
+  {
+   "file": "DockGate.glb",
+   "bytes": 3630748,
+   "bin_bytes": 3609636,
+   "tris": 52675,
+   "verts": 65310,
+   "bbox": {
+    "min": [
+     -5.85,
+     -0.062,
+     -1.991
+    ],
+    "max": [
+     5.85,
+     7.173,
+     4.18
+    ]
+   },
+   "dims": [
+    11.7,
+    7.235,
+    6.171
+   ],
+   "root_nodes": [
+    "DockGate"
+   ],
+   "node_names": [
+    "DockGate",
+    "Joinery",
+    "Masonry",
+    "Props",
+    "Roof",
+    "Timber"
+   ],
+   "tree": [
+    {
+     "name": "DockGate",
+     "depth": 0,
+     "mesh": false,
+     "tris": 0,
+     "children": [
+      {
+       "name": "Joinery",
+       "depth": 1,
+       "mesh": true,
+       "tris": 13076,
+       "children": []
+      },
+      {
+       "name": "Masonry",
+       "depth": 1,
+       "mesh": true,
+       "tris": 1572,
+       "children": []
+      },
+      {
+       "name": "Props",
+       "depth": 1,
+       "mesh": true,
+       "tris": 10176,
+       "children": []
+      },
+      {
+       "name": "Roof",
+       "depth": 1,
+       "mesh": true,
+       "tris": 20411,
+       "children": []
+      },
+      {
+       "name": "Timber",
+       "depth": 1,
+       "mesh": true,
+       "tris": 7440,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plaque_Dock",
+    "M_Plaque_Tongji",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Rope",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 19,
+   "images": [
+    {
+     "name": "plaque_dock",
+     "mime": "image/jpeg",
+     "bytes": 43527
+    },
+    {
+     "name": "plaque_tongji",
+     "mime": "image/jpeg",
+     "bytes": 24049
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 88116
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 126983
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 406382
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 77049
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 51034
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 110946
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 11056
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 32993
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 231523
+    }
+   ],
+   "image_count": 11,
+   "image_bytes": 1203658,
+   "geometry_bytes": 2405978,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 5,
+   "node_count": 6
+  },
+  {
+   "file": "House_A.glb",
+   "bytes": 4299192,
+   "bin_bytes": 4273400,
+   "tris": 49637,
+   "verts": 69881,
+   "bbox": {
+    "min": [
+     -5.47,
+     -0.059,
+     -4.538
+    ],
+    "max": [
+     5.47,
+     7.318,
+     6.421
+    ]
+   },
+   "dims": [
+    10.94,
+    7.377,
+    10.96
+   ],
+   "root_nodes": [
+    "House_A"
+   ],
+   "node_names": [
+    "House_A",
+    "Joinery",
+    "Masonry",
+    "Props",
+    "Roof",
+    "Timber"
+   ],
+   "tree": [
+    {
+     "name": "House_A",
+     "depth": 0,
+     "mesh": false,
+     "tris": 0,
+     "children": [
+      {
+       "name": "Joinery",
+       "depth": 1,
+       "mesh": true,
+       "tris": 9344,
+       "children": []
+      },
+      {
+       "name": "Masonry",
+       "depth": 1,
+       "mesh": true,
+       "tris": 1232,
+       "children": []
+      },
+      {
+       "name": "Props",
+       "depth": 1,
+       "mesh": true,
+       "tris": 3092,
+       "children": []
+      },
+      {
+       "name": "Roof",
+       "depth": 1,
+       "mesh": true,
+       "tris": 20453,
+       "children": []
+      },
+      {
+       "name": "Timber",
+       "depth": 1,
+       "mesh": true,
+       "tris": 15516,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Zhenhe",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 23,
+   "images": [
+    {
+     "name": "window_glow",
+     "mime": "image/jpeg",
+     "bytes": 35910
+    },
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 24704
+    },
+    {
+     "name": "plaque_zhenhe",
+     "mime": "image/jpeg",
+     "bytes": 39618
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 88116
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 126983
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 406382
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 77049
+    },
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 26359
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 273716
+    },
+    {
+     "name": "bamboo_base",
+     "mime": "image/jpeg",
+     "bytes": 112058
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 51034
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 110946
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 11056
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 32993
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 231523
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 27106
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 63806
+    }
+   ],
+   "image_count": 17,
+   "image_bytes": 1739359,
+   "geometry_bytes": 2534041,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 5,
+   "node_count": 6
+  },
+  {
+   "file": "House_B.glb",
+   "bytes": 5324196,
+   "bin_bytes": 5298388,
+   "tris": 68698,
+   "verts": 98338,
+   "bbox": {
+    "min": [
+     -6.07,
+     -0.062,
+     -4.878
+    ],
+    "max": [
+     6.07,
+     10.236,
+     4.878
+    ]
+   },
+   "dims": [
+    12.14,
+    10.298,
+    9.757
+   ],
+   "root_nodes": [
+    "House_B"
+   ],
+   "node_names": [
+    "House_B",
+    "Joinery",
+    "Masonry",
+    "Props",
+    "Roof",
+    "Timber"
+   ],
+   "tree": [
+    {
+     "name": "House_B",
+     "depth": 0,
+     "mesh": false,
+     "tris": 0,
+     "children": [
+      {
+       "name": "Joinery",
+       "depth": 1,
+       "mesh": true,
+       "tris": 15936,
+       "children": []
+      },
+      {
+       "name": "Masonry",
+       "depth": 1,
+       "mesh": true,
+       "tris": 1692,
+       "children": []
+      },
+      {
+       "name": "Props",
+       "depth": 1,
+       "mesh": true,
+       "tris": 3092,
+       "children": []
+      },
+      {
+       "name": "Roof",
+       "depth": 1,
+       "mesh": true,
+       "tris": 21790,
+       "children": []
+      },
+      {
+       "name": "Timber",
+       "depth": 1,
+       "mesh": true,
+       "tris": 26188,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Zhenhe",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 23,
+   "images": [
+    {
+     "name": "window_glow",
+     "mime": "image/jpeg",
+     "bytes": 35910
+    },
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 24704
+    },
+    {
+     "name": "plaque_zhenhe",
+     "mime": "image/jpeg",
+     "bytes": 39618
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 88116
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 126983
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 406382
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 77049
+    },
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 26359
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 273716
+    },
+    {
+     "name": "bamboo_base",
+     "mime": "image/jpeg",
+     "bytes": 112058
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 51034
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 110946
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 11056
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 32993
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 231523
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 27106
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 63806
+    }
+   ],
+   "image_count": 17,
+   "image_bytes": 1739359,
+   "geometry_bytes": 3559029,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 5,
+   "node_count": 6
+  },
+  {
+   "file": "House_C.glb",
+   "bytes": 5807660,
+   "bin_bytes": 5780840,
+   "tris": 76134,
+   "verts": 110975,
+   "bbox": {
+    "min": [
+     -6.453,
+     -0.059,
+     -4.822
+    ],
+    "max": [
+     6.453,
+     10.074,
+     6.791
+    ]
+   },
+   "dims": [
+    12.906,
+    10.133,
+    11.613
+   ],
+   "root_nodes": [
+    "House_C"
+   ],
+   "node_names": [
+    "House_C",
+    "Joinery",
+    "Masonry",
+    "Props",
+    "Roof",
+    "Timber"
+   ],
+   "tree": [
+    {
+     "name": "House_C",
+     "depth": 0,
+     "mesh": false,
+     "tris": 0,
+     "children": [
+      {
+       "name": "Joinery",
+       "depth": 1,
+       "mesh": true,
+       "tris": 19556,
+       "children": []
+      },
+      {
+       "name": "Masonry",
+       "depth": 1,
+       "mesh": true,
+       "tris": 2396,
+       "children": []
+      },
+      {
+       "name": "Props",
+       "depth": 1,
+       "mesh": true,
+       "tris": 3092,
+       "children": []
+      },
+      {
+       "name": "Roof",
+       "depth": 1,
+       "mesh": true,
+       "tris": 27406,
+       "children": []
+      },
+      {
+       "name": "Timber",
+       "depth": 1,
+       "mesh": true,
+       "tris": 23684,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Flag_Wine",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Wine",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 24,
+   "images": [
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 24704
+    },
+    {
+     "name": "window_glow",
+     "mime": "image/jpeg",
+     "bytes": 35910
+    },
+    {
+     "name": "plaque_wine",
+     "mime": "image/jpeg",
+     "bytes": 44802
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 88116
+    },
+    {
+     "name": "flag_wine",
+     "mime": "image/jpeg",
+     "bytes": 28266
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 126983
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 406382
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 77049
+    },
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 26359
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 273716
+    },
+    {
+     "name": "bamboo_base",
+     "mime": "image/jpeg",
+     "bytes": 112058
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 51034
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 110946
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 11056
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 32993
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 231523
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 27106
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 63806
+    }
+   ],
+   "image_count": 18,
+   "image_bytes": 1772809,
+   "geometry_bytes": 4008031,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 5,
+   "node_count": 6
+  },
+  {
+   "file": "House_D.glb",
+   "bytes": 5611512,
+   "bin_bytes": 5584772,
+   "tris": 79058,
+   "verts": 105345,
+   "bbox": {
+    "min": [
+     -5.777,
+     0.0,
+     -7.943
+    ],
+    "max": [
+     5.777,
+     9.767,
+     5.911
+    ]
+   },
+   "dims": [
+    11.554,
+    9.767,
+    13.854
+   ],
+   "root_nodes": [
+    "House_D"
+   ],
+   "node_names": [
+    "House_D",
+    "Joinery",
+    "Masonry",
+    "Props",
+    "Roof",
+    "Timber"
+   ],
+   "tree": [
+    {
+     "name": "House_D",
+     "depth": 0,
+     "mesh": false,
+     "tris": 0,
+     "children": [
+      {
+       "name": "Joinery",
+       "depth": 1,
+       "mesh": true,
+       "tris": 15610,
+       "children": []
+      },
+      {
+       "name": "Masonry",
+       "depth": 1,
+       "mesh": true,
+       "tris": 1708,
+       "children": []
+      },
+      {
+       "name": "Props",
+       "depth": 1,
+       "mesh": true,
+       "tris": 9914,
+       "children": []
+      },
+      {
+       "name": "Roof",
+       "depth": 1,
+       "mesh": true,
+       "tris": 33976,
+       "children": []
+      },
+      {
+       "name": "Timber",
+       "depth": 1,
+       "mesh": true,
+       "tris": 17850,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Zhenhe",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 24,
+   "images": [
+    {
+     "name": "window_glow",
+     "mime": "image/jpeg",
+     "bytes": 35910
+    },
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 24704
+    },
+    {
+     "name": "plaque_zhenhe",
+     "mime": "image/jpeg",
+     "bytes": 39618
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 88116
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 126983
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 406382
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 77049
+    },
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 26359
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 273716
+    },
+    {
+     "name": "bamboo_base",
+     "mime": "image/jpeg",
+     "bytes": 112058
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 51034
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 110946
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 11056
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 32993
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 231523
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 27106
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 63806
+    }
+   ],
+   "image_count": 17,
+   "image_bytes": 1739359,
+   "geometry_bytes": 3845413,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 5,
+   "node_count": 6
+  },
+  {
+   "file": "Pagoda.glb",
+   "bytes": 7339556,
+   "bin_bytes": 7321676,
+   "tris": 107443,
+   "verts": 159041,
+   "bbox": {
+    "min": [
+     -4.752,
+     -0.062,
+     -4.752
+    ],
+    "max": [
+     4.752,
+     22.789,
+     6.657
+    ]
+   },
+   "dims": [
+    9.504,
+    22.851,
+    11.408
+   ],
+   "root_nodes": [
+    "Pagoda"
+   ],
+   "node_names": [
+    "Pagoda",
+    "Joinery",
+    "Masonry",
+    "Props",
+    "Roof",
+    "Timber"
+   ],
+   "tree": [
+    {
+     "name": "Pagoda",
+     "depth": 0,
+     "mesh": false,
+     "tris": 0,
+     "children": [
+      {
+       "name": "Joinery",
+       "depth": 1,
+       "mesh": true,
+       "tris": 20661,
+       "children": []
+      },
+      {
+       "name": "Masonry",
+       "depth": 1,
+       "mesh": true,
+       "tris": 7012,
+       "children": []
+      },
+      {
+       "name": "Props",
+       "depth": 1,
+       "mesh": true,
+       "tris": 7644,
+       "children": []
+      },
+      {
+       "name": "Roof",
+       "depth": 1,
+       "mesh": true,
+       "tris": 43174,
+       "children": []
+      },
+      {
+       "name": "Timber",
+       "depth": 1,
+       "mesh": true,
+       "tris": 28952,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Lantern",
+    "M_Plank",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 15,
+   "images": [
+    {
+     "name": "window_glow",
+     "mime": "image/jpeg",
+     "bytes": 35910
+    },
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 24704
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 88116
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 126983
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 406382
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 77049
+    },
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 26359
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 273716
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 11056
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 51034
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 110946
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 32993
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 231523
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 27106
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 63806
+    }
+   ],
+   "image_count": 15,
+   "image_bytes": 1587683,
+   "geometry_bytes": 5733993,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 5,
+   "node_count": 6
+  },
+  {
+   "file": "TeaHouse.glb",
+   "bytes": 5716784,
+   "bin_bytes": 5690088,
+   "tris": 74476,
+   "verts": 108443,
+   "bbox": {
+    "min": [
+     -6.37,
+     -0.059,
+     -4.978
+    ],
+    "max": [
+     6.37,
+     10.179,
+     6.931
+    ]
+   },
+   "dims": [
+    12.74,
+    10.238,
+    11.91
+   ],
+   "root_nodes": [
+    "TeaHouse"
+   ],
+   "node_names": [
+    "TeaHouse",
+    "Joinery",
+    "Masonry",
+    "Props",
+    "Roof",
+    "Timber"
+   ],
+   "tree": [
+    {
+     "name": "TeaHouse",
+     "depth": 0,
+     "mesh": false,
+     "tris": 0,
+     "children": [
+      {
+       "name": "Joinery",
+       "depth": 1,
+       "mesh": true,
+       "tris": 18406,
+       "children": []
+      },
+      {
+       "name": "Masonry",
+       "depth": 1,
+       "mesh": true,
+       "tris": 2072,
+       "children": []
+      },
+      {
+       "name": "Props",
+       "depth": 1,
+       "mesh": true,
+       "tris": 3092,
+       "children": []
+      },
+      {
+       "name": "Roof",
+       "depth": 1,
+       "mesh": true,
+       "tris": 25750,
+       "children": []
+      },
+      {
+       "name": "Timber",
+       "depth": 1,
+       "mesh": true,
+       "tris": 25156,
+       "children": []
+      }
+     ]
+    }
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Flag_Tea",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Tea",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "material_count": 24,
+   "images": [
+    {
+     "name": "window_paper",
+     "mime": "image/jpeg",
+     "bytes": 24704
+    },
+    {
+     "name": "window_glow",
+     "mime": "image/jpeg",
+     "bytes": 35910
+    },
+    {
+     "name": "plaque_tea",
+     "mime": "image/jpeg",
+     "bytes": 46368
+    },
+    {
+     "name": "flag_tea",
+     "mime": "image/jpeg",
+     "bytes": 27020
+    },
+    {
+     "name": "lantern_base",
+     "mime": "image/jpeg",
+     "bytes": 88116
+    },
+    {
+     "name": "stone_normal",
+     "mime": "image/jpeg",
+     "bytes": 126983
+    },
+    {
+     "name": "stone_base",
+     "mime": "image/jpeg",
+     "bytes": 406382
+    },
+    {
+     "name": "stone_wet_base",
+     "mime": "image/jpeg",
+     "bytes": 77049
+    },
+    {
+     "name": "plaster_normal",
+     "mime": "image/jpeg",
+     "bytes": 26359
+    },
+    {
+     "name": "plaster_base",
+     "mime": "image/jpeg",
+     "bytes": 273716
+    },
+    {
+     "name": "bamboo_base",
+     "mime": "image/jpeg",
+     "bytes": 112058
+    },
+    {
+     "name": "roof_normal",
+     "mime": "image/jpeg",
+     "bytes": 51034
+    },
+    {
+     "name": "roof_base",
+     "mime": "image/jpeg",
+     "bytes": 110946
+    },
+    {
+     "name": "wadang_base",
+     "mime": "image/jpeg",
+     "bytes": 11056
+    },
+    {
+     "name": "wood_normal",
+     "mime": "image/jpeg",
+     "bytes": 32993
+    },
+    {
+     "name": "wood_base",
+     "mime": "image/jpeg",
+     "bytes": 231523
+    },
+    {
+     "name": "plank_normal",
+     "mime": "image/jpeg",
+     "bytes": 27106
+    },
+    {
+     "name": "plank_base",
+     "mime": "image/jpeg",
+     "bytes": 63806
+    }
+   ],
+   "image_count": 18,
+   "image_bytes": 1773129,
+   "geometry_bytes": 3916959,
+   "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+   ],
+   "mesh_count": 5,
+   "node_count": 6
+  }
+ ],
+ "checks": {
+  "kit_count_is_60": [
+   true,
+   "60"
+  ],
+  "kit_names_ARCH_prefixed": [
+   true,
+   ""
+  ],
+  "kit_root_matches_filename": [
+   true,
+   ""
+  ],
+  "kit_total_tris_le_150k": [
+   true,
+   49648
+  ],
+  "kit_total_bytes_le_20MB": [
+   true,
+   12011356
+  ],
+  "examples_names_ok": [
+   true,
+   [
+    "DockGate.glb",
+    "House_A.glb",
+    "House_B.glb",
+    "House_C.glb",
+    "House_D.glb",
+    "Pagoda.glb",
+    "TeaHouse.glb"
+   ]
+  ],
+  "examples_root_matches_filename": [
+   true,
+   ""
+  ],
+  "single_file_lt_25MB": [
+   true,
+   7339556
+  ],
+  "total_bytes": [
+   true,
+   49741004
+  ],
+  "budget_DockGate": [
+   true,
+   "52675 tris (target 20000–90000)"
+  ],
+  "budget_House_A": [
+   true,
+   "49637 tris (target 25000–80000)"
+  ],
+  "budget_House_B": [
+   true,
+   "68698 tris (target 25000–80000)"
+  ],
+  "budget_House_C": [
+   true,
+   "76134 tris (target 25000–80000)"
+  ],
+  "budget_House_D": [
+   true,
+   "79058 tris (target 25000–80000)"
+  ],
+  "budget_Pagoda": [
+   true,
+   "107443 tris (target 20000–120000)"
+  ],
+  "budget_TeaHouse": [
+   true,
+   "74476 tris (target 25000–80000)"
+  ],
+  "house_A_4_horns_note": [
+   true,
+   "see MANIFEST; horns counted in build meta"
+  ]
+ },
+ "generated_by": "tools/blender/architecture/verify_glb.py",
+ "totals": {
+  "kit_tris": 49648,
+  "kit_bytes": 12011356,
+  "examples_tris": 508121,
+  "examples_bytes": 37729648,
+  "kit_count": 60,
+  "examples_count": 7,
+  "all_bytes": 49741004
+ }
+}

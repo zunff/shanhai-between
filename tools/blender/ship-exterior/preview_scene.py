@@ -337,12 +337,12 @@ def _tree(mb, M, x, z, h=5.5, r=2.4, kind="round", seed=0, y0=0.7):
     pts = [(x + 0.25 * math.sin(i * 0.6 + seed), y0 + h * i / 5.0, z + 0.15 * math.cos(i * 0.5 + seed)) for i in range(6)]
     tube(mb, pts, [0.30 - 0.035 * i for i in range(6)], M["trunk"], seg=7, caps=True, up_hint=(0, 1, 0))
     if kind == "round":
-    for k in range(7):
-        a = rnd.uniform(0, TAU)
-        rr = rnd.uniform(0.0, r * 0.72)
-        cx, cz = x + rr * math.cos(a), z + rr * math.sin(a)
-        cy = y0 + h * rnd.uniform(0.58, 1.0)
-        rad = r * rnd.uniform(0.55, 0.9)
+        for k in range(7):
+            a = rnd.uniform(0, TAU)
+            rr = rnd.uniform(0.0, r * 0.72)
+            cx, cz = x + rr * math.cos(a), z + rr * math.sin(a)
+            cy = y0 + h * rnd.uniform(0.58, 1.0)
+            rad = r * rnd.uniform(0.55, 0.9)
             mat = M[rnd.choice(["leaf_a", "leaf_a", "leaf_b", "leaf_b", "leaf_c"])]
             prof = [(0.0, -rad * 0.7), (rad * 0.55, -rad * 0.55), (rad * 0.9, -rad * 0.1), (rad * 0.85, rad * 0.35), (rad * 0.5, rad * 0.62), (0.0, rad * 0.72)]
             lathe(mb, prof, origin=(cx, cy, cz), axis=(0, 1, 0), seg=10, mat=mat, smooth=True, cap_top=False, cap_bottom=False)
@@ -530,9 +530,9 @@ def build_backdrop(coll):
 
 # ---------------------------------------------------------------------------- views
 VIEWS = {
-    "rear": dict(file="boat_rear_34.png", cam=(8.5, 7.8, -21.0), target=(0.15, 2.2, -0.8), lens=38.5, fstop=3.8, soft=(-1.0, 1.0, 0.9)),
-    "side": dict(file="boat_side.png", cam=(19.3, 5.6, 16.2), target=(-0.1, 2.1, 0.55), lens=41.0, fstop=3.6, soft=(-0.6, 1.0, 0.7)),
-    "top_rear": dict(file="boat_top_rear.png", cam=(5.6, 21.8, -27.6), target=(0.0, 1.0, 1.8), lens=34.5, fstop=8.0, soft=(-0.8, 1.0, 0.8)),
+    "rear": dict(file="boat_rear_34.png", cam=(8.6, 7.9, -21.4), target=(0.15, 2.02, -0.8), lens=38.0, fstop=3.8, soft=(-1.0, 1.0, 0.9)),
+    "side": dict(file="boat_side.png", cam=(19.8, 5.7, 17.2), target=(-0.1, 2.0, 1.0), lens=41.0, fstop=3.6, soft=(-0.6, 1.0, 0.7)),
+    "top_rear": dict(file="boat_top_rear.png", cam=(5.8, 22.4, -27.8), target=(0.0, 0.85, 0.75), lens=35.0, fstop=8.0, soft=(-0.8, 1.0, 0.8)),
     "front": dict(file="boat_front.png", cam=(-12.9, 4.6, 16.0), target=(0.1, 2.35, 1.2), lens=43.0, fstop=4.0, soft=(-0.5, 1.0, 0.8)),
     "detail": dict(file="boat_detail_rear.png", cam=(6.0, 5.7, -14.8), target=(0.15, 2.55, -6.5), lens=52.0, fstop=4.0, soft=(-0.8, 1.0, 0.8)),
 }
@@ -681,4 +681,5 @@ def run_preview(col_boat, root, mats, out_dir, views, samples=96, res="1440x900"
                 print("[preview] CPU retry failed:", exc2)
         dt = time.time() - t_r
         stats[vname] = {"file": out_path, "seconds": round(dt, 1), "bytes": os.path.getsize(out_path) if os.path.exists(out_path) else 0, "resolution": [rx, ry], "samples": samples}
-        print("[preview]
+        print("[preview] %-9s done in %.1fs (%s)" % (vname, dt, "ok" if os.path.exists(out_path) else "MISSING"))
+    return stats

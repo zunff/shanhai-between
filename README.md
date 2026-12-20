@@ -1,134 +1,217 @@
-# 山海之间 · 公路与运河模拟
+# 山海之间 · 公路与运河模拟（Unreal Engine 5.9 原生 PC 版）
 
 > 不赶时间的两种远方。没有倒计时，只有风景、引擎声和一段刚刚好的路。
-
-一个用 Three.js + TypeScript + Vite 制作的双模式 3D 驾驶/航行小品。主菜单的同一幅 3D 场景可在「卡车模拟器」和「运河船舶模拟器」之间切换；两套世界互相独立，共用外壳、HUD、音频、存档与输入。
-
-> **公开仓库**：[github.com/zunff/shanhai-between](https://github.com/zunff/shanhai-between)
 >
-> **当前主线：迁移到 Unreal Engine 5.9 原生 PC 版。** 下方 Web/Three.js 内容冻结为参考原型（可玩、但不再加新功能）；Blender 资产、玩法规则与视觉方向将迁入 `unreal/` 工程。资产来源、开源复用与 PCG 套件化建模原则见下一节，必须遵守。
->
-> **进度看板**：Epic Games Launcher 已安装并登录，UE 5.9 正在下载安装 → 随后建立 C++ 工程、导入 Blender/CC0 资产、实现双模式竖切片与实机截图验收。Web 原型仍可用 `pnpm dev` 查看（仅作对照，船尾靠泊处有已知穿模，不再修复）。
+> 公开仓库：**[github.com/zunff/shanhai-between](https://github.com/zunff/shanhai-between)**
 
-## 资产来源与建模原则（先搜再建 · PCG 套件化）
+本仓库当前主线是 **Unreal Engine 5.9 原生 PC 版**（C++ + Slate UI + Blender/CC0 资产，DX12）。早先的 Web / Three.js 原型（`src/`、`index.html`、`package.json` 等）保留为参考与设计存档，**不再继续开发**：Web 版第一人称驾驶室是黑块、重卡与场景建模粗糙、船尾穿模，因此按用户决定整体迁到 UE 原生版重做。资产来源、开源复用与 PCG/套件化建模原则见下文。
 
-1. **先搜后建。** 任何新模型、贴图、HDRI、音效之前，先去下列来源检索可复用的开源/免费资产；确认没有合适的（或授权/风格/面数不匹配），才允许自己建模。
-   - **模型**：[Fab](https://www.fab.com/)（Epic 官方市场，免费区与 Quixel Megascans 等）、Poly Haven Models、ambientCG 3D Models、Sketchfab（CC0 / CC-BY）、Quaternius、Kenney 等。
-   - **贴图 / HDRI / 材质**：[Poly Haven](https://polyhaven.com/)（CC0）、[ambientCG](https://ambientcg.com/)（CC0）为主，辅以 Fab 免费材质包。
-   - **许可顺序**：CC0 → CC-BY（必须署名）→ 免费但仅限非商用；**禁止**抓取付费/无授权资产，禁止把来源不明的模型/贴图入库。
-   - **每个外部资产都要登记**到 [`docs/ASSET_SOURCES.md`](docs/ASSET_SOURCES.md)：名称、来源 URL、作者、许可证、用途、本地路径、原始分辨率/处理方式。最终交付的致谢区同步列出。
-2. **自建模型一律按 PCG / 套件化（Kitbash）思路**，不直接做一个“完整成品单体”。
-   - 例：江南民居不是建一栋完整房子，而是先拆成语义套件——柱、梁、枋、檩条、木板条、粉墙板、门框、门扇、窗框、窗棂/花格、窗板、瓦垄、板瓦、筒瓦、正脊、垂脊、檐口瓦当/滴水、**八个翘角**、台阶、柱础、栏杆、灯笼挂钩等；逐件建模，统一轴心、尺度与材质槽，各自独立成 GLB/FBX。
-   - 建模前可先用生图模型/参考图把每个套件单独出成一张“部件图/三视图”，再按图逐件建模；**不要**先生成整栋建筑再硬拆，也**不要**让模型直接“建一栋完整的房子”。
-   - 运行时用程序化规则（UE 的 PCG Framework、HISM/InstancedStaticMesh、或代码拼装器）把套件按规则组合成建筑、街巷、桥、林带、码头；同一套件全场景复用，改一处全局生效。
-   - 载具、船与内饰同样拆成可替换模块：车轮/车桥/格栅/灯组/后视镜、船壳分段/甲板条/栏杆段/瓦顶/花窗、仪表台总成/方向盘总成/座椅/门板/舵轮总成等；保留标准节点名与轴心（`WHEEL_*`、`STEER_WHEEL`、`HELM`、`RADAR`、`FLAG` 等）供动画与复用。
-3. **贴图不重复造轮子。** 车漆、金属、轮胎、木纹、瓦面、石墙、灰泥、皮革、织物、草地、树皮等，优先从 Poly Haven / ambientCG 取 CC0 PBR 贴图（albedo / normal / roughness / AO），再用图像脚本做品牌贴花、做旧与色调统一；只有中文招牌、车贴/livery、特定 UI 图标等找不到现成素材时才自绘。
-4. **先小后大、可组装。** 单个套件尽量控制在数千面以内；外部高模入库前减面/做 LOD；统一米制与命名（`M_PaintBlue`、`M_WoodDeck`、`M_TileRoof` 之类材质槽名固定）。
-5. **记录与验收。** 每批外部资产在 `assets/external/` 附 `SOURCES.md`；每次验收看实机截图，并把“穿模/悬空/贴地/接缝/光照”列入检查项，不只测功能。
+![主菜单](docs/screenshots/01-menu.png)
+![公路篇 · 追尾视角](docs/screenshots/03-truck-chase.png)
+![运河篇 · 追尾视角](docs/screenshots/10-canal-chase.png)
+![运河篇 · 桥下](docs/screenshots/14-canal-hongqiao.png)
 
-![主菜单 · 卡车篇](artifacts/final-hub-truck.png)
+---
 
-## 立即游玩
+## 立即游玩（Windows）
+
+1. 需要 **Unreal Engine 5.9**（Epic Games Launcher 安装；本次会话已代用户接受 EULA 并安装 UE 5.9.0 到 `C:\Users\zunff\Epic Games\UE_5.9`）、支持 DX12 / SM6 的显卡（验证机：RTX 3050 Laptop 6GB + 4 核 i3）。
+2. 在仓库根目录运行：
 
 ```powershell
-pnpm install
-pnpm dev        # http://127.0.0.1:5173
-pnpm build      # 生产构建，产物在 dist/
-pnpm preview    # http://127.0.0.1:4173
+.\run-ue.ps1                  # 默认 1440x900 窗口启动
+.\run-ue.ps1 -ResX 1920 -ResY 1080
+.\run-ue.ps1 -Shots           # 自动演示两章并截图（输出 artifacts\ue\ue-*.png）
 ```
 
-Node 版本已通过 `.node-version` 固定为 26.15.1（fnm 会自动切换），包管理器为 pnpm 11.28.5。游戏是纯前端静态站点，构建后的 `dist/` 可直接部署到任意静态服务器；玩家不需要安装 Node。
+脚本会自动：查找 UE 5.9（或读取环境变量 `UE_ROOT`）→ 从本机 `Windows\Fonts` 复制界面所需中文字体（字体不随仓库分发）→ 首次运行时编译 C++ 模块 → 启动游戏。也可手动运行：
 
-## 两种体验
+```powershell
+& "$ue\Engine\Binaries\Win64\UnrealEditor.exe" "C:\code\driver\unreal\Shanhai.uproject" -game -windowed -ResX=1440 -ResY=900 -nosplash -log
+```
 
-### 01 · 公路篇 — 冷链专线 SH-0427（卡车模拟器）
+> **首次运行会自动准备资产**：仓库不提交 682 MB 的 UE 导入产物（`unreal/Content/Shanhai/`），`run-ue.ps1` 检测到缺失时会自动依次运行 `fix_interchange_materials.py → make_materials.py → import_assets.py → fix_imports.py`（4 核机约 5–8 分钟，只需一次；需要本机引擎目录可写以应用 Interchange 基础材质修正，见「已知问题」）。之后每次启动只需几十秒。也可以手动执行这 4 个命令（`UnrealEditor-Cmd.exe Shanhai.uproject -run=pythonscript -script=... -unattended -nosplash -nopause`）。
 
-- 驾驶「山海物流」蓝色牵引车 + 13 m 冷藏半挂，从海港冷链仓出发，沿约 1.4 km 的山海干线驶入云岭镇。
-- **操作**：`W` 油门 · `S` 刹车/倒车 · `A / D` 转向 · `Space` 手刹 · `E` 卸货 · `C` 循环第三人称追尾 / 第三人称侧后近景 / 第一人称驾驶室（也可点右上角「第三人称 / 第一人称」按钮）· `H` 鸣笛 · `Esc` 暂停。
-- 特色：随速度收窄的转向、挂车铰接运动学、加减速俯仰与转向侧倾、轻量车流（同向慢车、对向车辆、厢式货车、货车、大巴）、碰撞剐蹭、燃油、车况、挡位与转速、追尾/近景镜头。
-- 目的地是云岭配送中心右侧车道的金色光圈，停稳后按 `E` 靠台卸货。
+### 操作
 
-### 02 · 运河篇 — 枫桥号午后航班（运河船舶模拟器）
-
-- 登上「枫桥号」内河货船，从柳浪渡口出发，穿过**通济桥**（石拱桥）、**烟雨廊桥**（廊桥）和**虹桥**（红色钢拱人行桥），在枫桥码头靠泊。
-- **操作**：`W` 进车 · `S` 倒车/减速 · `A / D` 转舵 · `F` 定速巡航开关（按 `W/S` 取消）· `E` 系缆靠泊 · `C` 循环第三人称追尾 / 第三人称高位全景 / 第一人称驾驶舱（也可点右上角视角按钮）· `H` 鸣笛 · `Esc` 暂停。
-- 特色：有惯性/侧滑/舵效的船体操纵、船体浮沉横摇、真实平面反射水面（`Reflector` + 自定义波纹/菲涅尔/日光高光着色器）、尾流与船艏浪花、三座带碰撞桥洞的桥、灯笼灯影与河埠、可碰撞河岸与桥墩、软性损伤（不会沉船或强制失败）、靠泊金色光圈。
-- 三座桥的桥洞净宽各不相同，靠舵与油门控制过桥。
-
-### 设计原则：解压，而非竞速
-
-- 没有倒计时与超时惩罚；时间只在结算中作为记录。
-- 不会因碰撞/车损/船损强制失败；剐蹭会减速、掉一点车况并给出温和提示。
-- 结算评级看**平稳/零剐蹭**而不是快：S 级 = 全程零碰撞的「丝滑抵达 / 丝滑靠泊」，A/B/C 也都会把货/船平安送到。
-- 节奏轻快跟手：重卡加速到 80 km/h 约十秒，巡航 60–80 km/h；货船巡航 18–24 km/h，全程约 2–2.5 分钟。
-- 定速巡航（船 `F`）、舒缓的相机阻尼、低音量实时合成环境声、进度自动保存到 `localStorage`。
-
-## 技术栈
-
-| 层 | 选型 | 说明 |
+| 按键 | 公路篇（重卡） | 运河篇（货船） |
 |---|---|---|
-| 渲染 | **Three.js r187** (WebGL2) | 纯代码场景；ACES 色调映射、PCF 阴影、PMREM 环境反射、`Reflector` 平面反射 |
-| 语言/构建 | **TypeScript 7.1 + Vite 8.4** | `tsc --noEmit` 严格检查后构建 |
-| 运行环境 | **Node 26.15.1 LTS via fnm + pnpm 11.28.5** | `.node-version` 锁定项目版本；fnm 管多版本 |
-| 物理 | 自研固定步长运动学 | 卡车：自行车模型 + 单挂车铰接；船：推力/阻力/侧滑/舵效积分 + 船体离散采样碰撞 |
-| 资产 | 程序化几何 + Canvas 贴图 + **Blender GLB** | 场景/主角/建筑全部代码生成；乌篷船由 Blender 4.5 Python 无头脚本建模导出 |
-| 音频 | **Web Audio 实时合成**（`src/core/audio.ts`） | 无任何音频文件：柴油引擎、船用柴油机、水声、胎噪/风噪、喇叭、提示音 |
-| 界面 | 原生 DOM + CSS + Canvas 仪表/小地图 | 无 React 等运行时依赖 |
-| 存档 | `localStorage` (`shanhai-driver-save-v1`) | 营运资金、两种模式的趟数/最佳用时、静音状态 |
+| `W` / `↑` | 油门 | 进车（前进） |
+| `S` / `↓` | 刹车 / 倒车 | 倒车 / 减速 |
+| `A D` / `← →` | 转向 | 转舵 |
+| `Space` | 手刹 | — |
+| `F` | 定速巡航（油门/刹车取消） | 定速巡航 |
+| `C` 或点右上角「视角」 | 追尾 → 侧后近景 → 第一人称驾驶室 | 追尾 → 高位全景（左后上方）→ 第一人称驾驶舱 |
+| `E` | 在金色泊位圈内停稳后靠台卸货、结算 | 在枫桥码头停稳后系缆靠泊、结算 |
+| `R` / `Enter` / `Esc` | 结算页再来一趟 / 回主菜单；游戏中暂停 | 同左 |
+| `1` / `2` / `M` | 菜单切换公路/运河 / 音量（UI 提示键位） | |
+| 鼠标 | 菜单点击卡片、按钮、HUD 按钮 | |
 
-## 目录
+- 两章各约 **0.6–1.5 km**、单程 1–3 分钟；无倒计时、无超时惩罚。擦碰护栏/石驳岸只扣车况/船体并减速提示，不会强制失败。
+- 结算评级：`S` = 全程零剐蹭/零磕碰，`A` ≤2 次，`B` 其他；奖励 = 基础运费 + 零/少剐蹭加成。累计营运资金、完成趟数、最佳用时写入 `unreal/Saved/shanhai_save.txt`（下次启动保留）。
+- 自动演示：`-ShanhaiScript=shots`（即 `run-ue.ps1 -Shots`）会驱动真实输入跑完：菜单 → 卡车起步/追尾/近景/驾驶室/靠台/结算 → 回菜单 → 运河起步/追尾/通济桥/烟雨廊桥（高位+第一人称）/虹桥/靠泊/结算，并逐张保存 1440×900 截图，最后自动退出。
+
+---
+
+## 现在能玩到什么
+
+### 01 公路篇 · 冷链专线 SH-0427
+- 驾驶「山海物流」深海蓝重卡 + 13 m 冷藏半挂，从 **海港冷链仓** 出发，沿 1.53 km 山海干线驶向 **云岭配送中心**，在金色泊位圈停稳后按 `E` 靠台卸货结算。
+- 车辆为 Blender 原生建模：牵引车 47 件套件、挂车 46 件套件、驾驶室内舱 36 个模块（仪表台、双联屏、中控、手机支架、后视镜、卧铺/座椅、脚垫…）；含 `WHEEL_*`、`STEER_WHEEL` 标准节点，运行时驱动车轮滚动、前轮转向、方向盘、挂车铰接跟随、车身俯仰侧倾与相机震动。
+- 公路为程序化生成：地形高度函数 + Catmull-Rom 路线 → 柏油带、路肩、标线、护栏、路缘立柱；两侧用 HISM 散布松/杉/香樟/枫/银杏/灌木/花/草/石。起终点是真实物流建筑 GLB：`ColdChainWarehouse` 与 `YunlingDepot`（月台、雨棚、卷帘门、招牌、灯杆、前场标线等）。
+- 三个视角：追尾（越过车头看路）、侧后近景（欣赏车头/挂车涂装）、第一人称驾驶室（完整内饰，带座舱暖光补光）。
+- 实机截图：
+
+| 起步（海港冷链仓） | 侧后近景 | 第一人称驾驶室 |
+|---|---|---|
+| ![起步](docs/screenshots/02-truck-start.png) | ![近景](docs/screenshots/04-truck-close.png) | ![驾驶室](docs/screenshots/05-truck-cab.png) |
+
+| 云岭配送中心靠台 | 结算 |
+|---|---|
+| ![靠台](docs/screenshots/06-truck-bay.png) | ![结算](docs/screenshots/07-truck-result.png) |
+
+### 02 运河篇 · 枫桥号 · 午后航班
+- 登上「枫桥号」内河货船（船体 + 内舱共 154 个模块），从柳浪渡口出发，沿 0.64 km 江南运河穿过三座古桥，靠泊 **枫桥码头**：
+  - **通济桥**：单孔椭圆石拱桥（石板桥面、石狮、石灯、匾额）。
+  - **烟雨廊桥**：廊屋式木构廊桥，石墩立于两岸水中，中间通航大跨；白墙黛瓦、灯笼、美人靠。
+  - **虹桥**：红色钢系杆拱桥，桥面以上拱肋与吊杆，桥下净空约 9 m。
+- 两岸为江南水乡古镇：民居（`House_A`–`House_D` 临水/二层/廊棚/马头墙大宅）、枕河茶肆、六层八角宝塔、枫桥码头门楼与石阶石狮；垂柳、香樟、枫、银杏、竹丛、芦苇、花、石等 HISM 植被；水面为动画法线 + 低粗糙度反射的运河水体，配有石驳岸、石板步道、栏杆、灯笼柱等程序化岸线。
+- 三个视角：追尾、左后上方高位全景、第一人称驾驶舱（黄铜舵轮、罗盘、车钟、灯笼、窗棂，能看到前方船头、运河与桥）。
+- 航行手感：油门/倒车/转舵/定速巡航，船体随速度与转向轻微起伏侧倾；越出航道会擦到石驳岸并扣船体；过桥自动打点，结算显示「三桥通过 3/3」。
+
+| 起步（柳浪渡口，通济桥在前） | 穿过通济桥 | 烟雨廊桥前（高位全景） |
+|---|---|---|
+| ![运河起步](docs/screenshots/09-canal-start.png) | ![通济桥](docs/screenshots/11-canal-tongji.png) | ![烟雨廊桥](docs/screenshots/12-canal-yanyu.png) |
+
+| 第一人称 · 烟雨廊桥下 | 穿过虹桥 | 枫桥码头靠泊 |
+|---|---|---|
+| ![驾驶舱](docs/screenshots/13-canal-fp-yanyu.png) | ![虹桥](docs/screenshots/14-canal-hongqiao.png) | ![靠泊](docs/screenshots/15-canal-dock.png) |
+
+![运河结算](docs/screenshots/16-canal-result.png)
+
+---
+
+## 工程结构
 
 ```
-index.html                 页面骨架 + 主菜单/徽标/卡片 SVG 插画
-src/main.ts                应用状态机、输入绑定、HUD/仪表/小地图绘制、结算与存档
-src/style.css              主菜单、HUD、暂停/结算弹窗全套样式
-src/core/
-  audio.ts                 Web Audio 合成音效引擎（独立子智能体实现并测试）
-  input.ts                 键盘状态
-  sky.ts                   天空着色器 + 太阳/半球光 + PMREM 环境反射
-  textures.ts              Canvas 程序化贴图（沥青、石板、木纹、招牌、车贴等）
-  utils.ts                 Polyline 路线工具、插值、随机数、屋顶几何等
-  types.ts                 GameWorld / HUD / 结算契约
-src/truck/
-  TruckWorld.ts            公路世界、物理、车流、任务、镜头与 HUD 数据
-  model.ts                 牵引车 + 冷藏半挂程序化模型（约 80 个部件 / 12 个车轮）
-  scenery.ts               海港物流园、云岭配送中心与民居、招牌、约 470 棵实例化树木
-src/ship/
-  CanalWorld.ts            运河世界、船体物理、碰撞、尾流、水面着色器、镜头与 HUD
-  model.ts                 枫桥号程序化船体（放样船壳、舱室、飞檐、旗、雷达、灯笼）
-  bridges.ts               通济桥 / 烟雨廊桥 / 虹桥三座可碰撞桥 + 码头光圈
-  town.ts                  两岸江南民居（实例化花窗/灯笼）、垂柳、河埠、宝塔、停泊乌篷船
-public/models/sampan.glb   Blender 4.5 无头脚本生成的乌篷船
-tools/blender/             build_sampan.py、最终预览与建模报告
-artifacts/                无头 Edge 实际运行截图
-scripts/final-verify.mjs  无头 Edge 端到端验证脚本
+unreal/
+  Shanhai.uproject
+  Config/DefaultEngine.ini      DX12 SM6；关闭 Lumen/VSM/Nanite/距离场；保留自动曝光、Bloom、TSR
+  Config/DefaultGame.ini        项目名、打包设置（AlwaysCook /Game/Shanhai、字体 NonUFS 暂存）
+  Source/Shanhai/
+    ShanhaiGameMode.h/.cpp      状态机（Menu/Playing/Paused/Result）、环境（Sun/SkyAtmosphere/SkyLight/Fog/PP）、
+                                舞台组件管理、输入、鼠标点击 UI、存档、结算评级、菜单英雄机位
+    ShanhaiTruck.cpp            公路篇：地形高度/程序化公路/护栏/标线、重卡+挂车+内舱装配、车轮/方向盘动画、
+                                车辆物理（转向/拖挂/护栏剐蹭/靠台判定）、3 个相机、物流建筑落位、植被 HISM
+    ShanhaiCanal.cpp            运河篇：运河中心线/水面/驳岸/步道/石栏、枫桥号外舱+内舱、屋檐/舵轮/雷达/旗动画、
+                                水岸古镇与三桥落位、植被、船只物理（擦岸/过桥打点/靠泊判定）、3 个相机
+    ShanhaiUI.cpp               纯 Slate 自绘：品牌/菜单双模式卡/HUD/航程表/弧形速度表/按键卡/暂停/结算/Toast
+    ShanhaiRoute.h/.cpp         一维路线：Catmull-Rom → 等弧长采样；FrameAt(S) 切线/右向/航向；Nearest 投影
+    ShanhaiMesh.h/.cpp          程序网格工具：AddQuad/AddStrip/AddVerticalWall/AddBox/Build（地形/路/水面/岸）
+    ShanhaiAssets.h/.cpp        读取生成的 inl，按组键加载 StaticMesh / 材质 / 贴图
+    ShanhaiAuto.cpp             自动演示/截图脚本（-ShanhaiScript=shots），带循线驾驶辅助
+    ShanhaiAssets.generated.inl 导入清单（由 import_assets.py 生成，152 组 / 1255 静态网格）
+  scripts/
+    import_assets.py            GLB → /Game/Shanhai（Interchange 导入；自动发现 architecture/bridges/logistics）
+    reimport_arch_ex.py         仅重导 7 个建筑示例（瓦面修复版）
+    make_materials.py           创建 22 个项目材质（PBR 贴图材质、水面、招牌、金色泊位等）
+    gen_art_assets.py           生成招牌 PNG 与水面法线 PNG（外部 Python + Pillow/numpy）
+    fix_imports.py              关闭导入网格的 Nanite、修植被材质 HISM usage flag
+    fix_interchange_materials.py 新机器一次性修正（Interchange 基础材质 usage flag）
+  Content/Shanhai/...           导入生成的 uasset（truck/ship/veg/arch_kit/arch_ex/bridge_kit/bridge/log_kit/logi + Materials/Textures）；
+                                不提交，由 run-ue.ps1 / scripts 重新生成（约 682 MB / 2928 资产）
+  Content/Fonts/                从本机 Windows 复制的界面字体（未提交，见「字体」）
+assets/cc0_used/                实际用于项目材质的 9 套 CC0 贴图（18 张 JPG，约 60 MB，CC0 可再分发），供 make_materials.py 离线重建材质
+docs/screenshots/               最终实机截图 16 张（1440×900；artifacts/ue 为运行时输出，不进 git）
+  art_src/                      生成的招牌/水面法线与签名源文件
+run-ue.ps1                      一键运行脚本
+public/models/                  Blender 产出的 GLB 与预览（truck / ship / vegetation / architecture / bridges / logistics / sampan）
+tools/blender/                  各资产的 Blender 生成脚本、校验脚本、REPORT 与来源记录（可复现）
+tools/asset-scout/              外部 CC0 资产检索/下载工具与清单
+assets/external/                外部 CC0 原始下载（不进 git，见 SOURCES.md / manifest.json 可复现）
+docs/                           资产来源表、侦察目录、实机截图；各子目录另有 MANIFEST / REPORT
+src/、index.html 等            旧 Web 原型（冻结参考）
 ```
 
-## 验证
+### 渲染与性能取舍
 
-- `pnpm exec tsc --noEmit`：通过。
-- `pnpm build`：通过，产物约 0.85 MB（gzip 后 JS 226 KB）+ 乌篷船 GLB 约 0.85 MB。
-- 先启动 `pnpm preview`，再执行 `node scripts/final-verify.mjs`（可用环境变量 `SHANHAI_URL` 指定其他地址）：用 Playwright 驱动无头 Edge 做 **25 项检查**——两个模式启动、加速/车道保持、第三人称到第一人称再切回、HUD 视角按钮切换、暂停/继续、护栏擦碰软损伤、靠台卸货、结算与存档、定速巡航及取消、转舵方向、桥墩碰撞软损伤、三桥通过、靠泊结算、返回菜单切换、刷新后存档恢复。全部通过，控制台零报错。
-- 成品截图见 `artifacts/final-*.png`：`final-hub-truck.png`（主菜单·公路）、`final-hub-ship.png`（主菜单·运河）、`final-truck-chase.png` / `final-truck-close.png` / `final-truck-firstperson.png`、`final-ship-bridge-tongji.png` / `final-ship-bridge-gallery.png` / `final-ship-bridge-hong.png` / `final-ship-firstperson.png`、`final-*-result.png` 等。
+验证机是 **RTX 3050 Laptop 6GB + 4 核 i3** 的入门游戏本。为保证原生 PC 版可稳定运行与快速迭代：
+- `r.DynamicGlobalIlluminationMethod=0`、`r.ReflectionMethod=0`、`r.Shadow.Virtual.Enable=0`、`r.GenerateMeshDistanceFields=False`，导入的静态网格全部关闭 Nanite；关闭 Lumen/VSM/Nanite 后首轮着色器编译从约 8 分钟降到可接受，帧时间也大幅下降。
+- 光照由 `SkyAtmosphere + DirectionalLight + SkyLight(实时天光) + ExponentialHeightFog + PostProcess` 组成：
+  - 公路篇「黄昏」：低角度暖橙太阳（-9.5°/96°）、暖雾与橙色方向散射、偏暖高光，金色草坡与深绿松林。
+  - 运河篇「午后」：高位偏冷太阳（-38°/-122°）、蓝白天空、轻雾与青绿水面。
+- 抗锯齿保留 TSR（`r.AntiAliasingMethod=2`）；自动曝光按场景 EV 范围约束；Bloom/Vignette/轻微胶片颗粒。
+- 水面没有平面反射/屏幕空间反射，用双层动画法线 + 低粗糙度（0.055）+ 高光 + 天空高光呈现青绿色反光。
 
-## 已知边界（诚实说明）
+---
 
-- 这是**风格化写实的可玩垂直切片**，不是 ETS2 体量的商业作品：每个模式 1 条路线、1 台主角载具、1 个任务循环；没有自由大地图、联机、模组、昼夜循环、手动挡/离合与方向盘力反馈。
-- 卡车默认第三人称追尾视角聚焦路面与车顶，完整车侧与车贴请按 `C` 切到「侧后近景」；第一人称是简化的驾驶室（方向盘/仪表台/立柱由几何体程序化搭建，不是全内饰建模）；主菜单则是完整英雄镜头。
-- 车辆/船没有通用刚体求解器（如逐轮载荷转移、船体水动力矩阵），是调校到手感自然的游戏化模型。
-- 依赖 WebGL2 与较新的 Chromium 内核浏览器（开发/验证使用 Edge）；不面向低端移动设备。
+## 资产来源与建模原则（先搜再建 · PCG/套件化）
 
-## 后续路线
+> 完整逐项清单见 [`docs/ASSET_SOURCES.md`](docs/ASSET_SOURCES.md)、[`assets/external/SOURCES.md`](assets/external/SOURCES.md)、[`docs/asset_catalog_scout.md`](docs/asset_catalog_scout.md)，以及每个资产目录的 `MANIFEST.md` / `tools/blender/*/REPORT.md` / `texture_sources.json`。
 
-1. **Blender 英雄资产线**继续替换：重卡牵引车、挂车、货船与更多桥型，保留当前程序化版本作 fallback。
-2. 多做几条可选短路线（山路、海滨、雨夜水巷）组成「章节」，仍保持解压节奏。
-3. 场景细节与画质档位（高配可加 Bloom/SSAO；低配可关闭倒影或降低阴影分辨率）。
-4. 手柄/方向盘映射、拍照模式（隐藏 HUD）、更丰富的环境音景。
-5. 用 Tauri 封装成 Windows 桌面程序，离线可玩。
+### 1) 先搜开源，再自建
+- **模型候选**：Fab（Epic 官方商店，免费区；本机需要登录才能取，本会话只侦察未下载）、Poly Haven Models、ambientCG、Quaternius、Kenney 等；优先 CC0，其次 CC-BY（须署名），**禁用付费/无授权/来源不明素材**。`asset-scout` 已下载 **52 项 CC0 资产（242 文件 / 约 409 MB）** 到 `assets/external/`（不进 git）：Poly Haven 28 套 2K PBR 贴图、ambientCG 3 套、3 张 4K Pure Sky HDR、18 个 CC0 模型（码头、木箱、岩石苔藓、灯笼、灌木/蕨、盆栽、木桶、路灯等）。
+- **UE 版实际使用的外部 CC0 贴图**：
+  - `leafy_grass`（草地）、`asphalt_02`（柏油路）、`gravel_floor_02`（碎石/混凝土）、`corrugated_iron_02`（波纹铁皮）、`brown_planks_03`（木板）、`castle_wall_slates`（石驳岸）、`cobblestone_pavement`（石板路）、`grey_roof_tiles`（瓦）、`worn_mossy_plasterwall`（粉墙）——均来自 **Poly Haven（CC0 1.0）**。
+  - ambientCG 的 `RoofingTiles015A / Metal048A / Metal050A` 等已下载登记；建筑/桥梁/物流 GLB 内还烘焙/复用了 Poly Haven 的 `mossy_stone_wall、dark_planks、concrete_wall_007` 等 CC0 贴图（含在各自 `texture_sources.json`）。
+  - 3 张 Pure Sky HDRI 仅用于 Blender 预览，不随游戏加载。
+- **所有外部资产均在 `assets/external/SOURCES.md` 登记**：名称、来源 URL、作者、许可（全部 CC0）、本地路径、处理方式。下载的原始文件被 `.gitignore` 排除，但清单/来源与 `tools/asset-scout` 可复现。
+- **自建贴图/招牌**：中文招牌、车身与船身涂装、集装箱涂装、旗帜、匾额、UI 图标、水面法线等为脚本/Blender 原创生成（`unreal/art_src/`、`tools/blender/*/make_textures.py`），文字用系统字体栅格化进贴图，不携带字体文件。
+- **字体**：界面使用 Windows 自带中文字体（微软雅黑 `msyh.ttc/msyhbd.ttc`、楷体 `simkai.ttf`、黑体 `simhei.ttf`）。因版权原因**不提交字体文件**；`run-ue.ps1` 首次运行时从本机 `C:\Windows\Fonts` 复制到 `unreal/Content/Fonts/`。
 
-## 素材与致谢
+### 2) 自建也按 PCG / 套件化（Kitbash）思路，不直接产“完整单体”
+- 所有自建资产先拆成**可复用部件**建模，再由脚本/运行时规则拼装，保留标准节点名：
+  - **重卡外观**：`tractor.glb`（47 件：驾驶室分段、车门、后视镜、进气格栅、侧裙、挡泥板、鞍座、车灯、轮毂/轮胎、`WHEEL_steer_L/R`、`WHEEL_drive_L1/L2/R1/R2` 等）；`trailer.glb`（46 件：冷机、厢体分段、侧板、尾门、涂装、防护栏、支腿、`WHEEL_trailer_*`）。`cab_interior.glb`：36 个 `MOD_*` + `STEER_WHEEL`。
+  - **枫桥号**：`boat.glb`（71 件：船壳分段、甲板、舱楼、瓦顶、灯笼、栏杆、货包、`RADAR`、`FLAG`、`HELM`）；`wheelhouse.glb`（83 个 `WH_*`/`BOW_*` 模块 + `HELM`）。
+  - **江南建筑**（`tools/blender/architecture/`）：60 件 `ARCH_*` 套件（粉墙板×3、马头墙、台基/驳岸、柱/柱础/梁/枋/檩/椽/斗拱、地板/楼梯/石阶、木栏杆/美人靠、门框/板门/格子门、窗框+冰裂/回纹/海棠/万字花格+百叶+暖光纸、挂落、瓦垄/瓦段/瓦当滴水、翘角、正脊/垂脊/吻兽/塔刹、廊棚架、红灯笼、匾额/酒旗茶旗、石狮/石鼓/系缆桩、水缸/竹匾/花盆、晾衣杆、乌篷船）。7 个示例（`House_A–D`、`TeaHouse`、`Pagoda`、`DockGate`）全部由 `assemble_house.py` 按开间/层高/坡面/翘角/马头墙规则拼装，不是整块盒子。
+  - **三桥**（`tools/blender/bridges/`）：`BR_*` 30 件套件（拱券石、栏板、望柱、石狮、石灯、廊屋木排架、屋面瓦跨、红钢拱肋、吊杆、桥面段、灯笼）→ 拼成 `TongjiBridge / YanyuBridge / Hongqiao`。
+  - **物流园**（`tools/blender/logistics/`）：`LOG_*` 30 件套件（冷库板、月台、雨棚、卷帘门、门封、冷机、灯带、招牌、箱体、龙门吊构件）→ 拼成 `ColdChainWarehouse / YunlingDepot / GantryCrane / Containers`。
+  - **植被**：12 个品种 + 21 个 `kit/` 部件，运行时用 HISM 批量实例化散布。
+- **运行时拼装/程序化**：地形、公路/标线/护栏、运河水面/驳岸/步道/石栏、建筑与船/车落位、HISM 植被、动画枢轴、镜头、灯光、UI 全部在 C++（`ShanhaiTruck.cpp` / `ShanhaiCanal.cpp` / `ShanhaiUI.cpp` / `ShanhaiMesh.cpp`）里按数据与规则生成，GLB 只提供几何与贴图套件。
+- **Blender → UE 管线**：`tools/blender/*`（Blender 4.5 Python 程序化建模 + 校验）→ `public/models/**/*.glb` → `unreal/scripts/import_assets.py`（Interchange，米→厘米，glTF Y-up→UE Z-up）→ `/Game/Shanhai/<cat>/<name>`。`ShanhaiAssets.generated.inl` 自动生成组键映射；`make_materials.py` 建项目程序材质；`fix_imports.py` 统一关闭 Nanite / 设置材质 usage。
 
-- Three.js（MIT）、Vite、TypeScript、pnpm、fnm、Playwright-core。
-- 乌篷船模型：Blender 4.5.10 LTS + `bpy` 无头脚本生成（`tools/blender/build_sampan.py`），未使用外部模型/贴图。
-- 音效：Web Audio 纯合成，无外部采样。
-- 项目内所有名称与视觉（山海物流、云岭镇、枫桥号、通济桥、烟雨廊桥、枫桥码头等）均为原创/虚构，仅作演示。
+---
+
+## 实机验收记录
+
+- **完整自动流程**（`.\run-ue.ps1 -Shots`，2026-12-20 最终版）：`ue-01`…`ue-16` 共 16 张 1440×900 实机截图（保存在 `artifacts/ue/`，并精选复制到 `docs/screenshots/`），两章均跑通菜单 → 驾驶 → 视角切换 → 靠台/靠泊 → 结算 → 返回菜单 → 另一章 → 退出。
+- 第二次运行在 DDC 已缓存后从启动到完成全部 16 张截图约 **85 秒**（4 核 i3 / RTX 3050 Laptop；不含首次着色器编译）。首次加载新材质时会显示引擎 “Preparing Shaders”，需数分钟编译并缓存到 `unreal/DerivedDataCache`（已在 `.gitignore` 中；不随仓库分发）。
+- 自动演示中卡车用简单循线控制器（`ShanhaiAuto.cpp`，`UnwindRadians` 处理 ±π 航向翻转）真实驾驶约 10 秒后瞬移到靠台位拍摄靠台/结算镜头；运河段为拍摄三桥分别瞬移到各桥前再行驶过桥（过桥打点、靠泊判定由真实物理条件触发），因此截图中的里程/用时是镜头脚本时间，不是“全程连续驾驶 1.5 km”。
+
+### 迭代中修掉的主要问题（留档）
+1. **Slate 圆角面板全白**：`FSlateRoundedBoxBrush` 的填充色在 UE 5.9 的 ElementBatcher 中取的是 `MakeBox` 的 `InTint`，不是 brush 自身 Tint；改为把设计色作为 `MakeBox` 的 tint 后，菜单/卡片/结算恢复深色磨砂质感。
+2. **卡车循线在 S≈104 m 处冲护栏**：路线 `FrameAt` 的 `atan2(-Tx,Ty)` 在航向经过 ±π 时跳变，`desired - Truck.Yaw` 变成 ±2π 导致满舵右打；改用 `FMath::UnwindRadians` 后 0 剐蹭、横向误差 <0.1 m。
+3. **菜单没车**：`EnterMenu` 重建后只设了模拟坐标，未调用 `UpdateTruckVisuals(0)`，网格留在世界原点；补调用后英雄机位生效。
+4. **导入材质回退灰格/植被变灰**：glTF 导入的静态网格默认带 Nanite 而材质缺 Nanite usage flag；植被 HISM 材质缺 `InstancedStaticMeshes` flag（父级在引擎 `/InterchangeAssets/gltf/M_Default`、`M_ClearCoat`）。处理：`fix_imports.py` 关闭全部导入网格 Nanite + `fix_interchange_materials.py` 给两个基础材质加 HISM flag。
+5. **画面惨白/过曝**：雾密度 0.02 过大 + 自动曝光上限过低；调为 0.0036 / 合适 EV 范围、增加暖光与天空光后恢复层次。
+6. **建筑示例缺瓦面**：`architecture-kit` 终检发现 `roof_patch` 漏乘基准矩阵，修复后重导 7 个示例；UE 侧用 `reimport_arch_ex.py` 重导 + `fix_imports.py` 关闭 Nanite。
+7. **运河“高位全景”相机穿进烟雨廊桥石墩**：原机位在船右前方 9.5 m，恰好落进桥墩；改为左后上方（9.8 m 后 / 8.8 m 左 / 6 m 高）回看船尾舱楼与前方桥梁，并顺延首次运河截图等待，避开引擎 “Preparing Mesh Cards” 调试叠字。
+
+---
+
+## 已知问题与如实说明
+
+- **没有音效/音乐**：Web 原型有 WebAudio 合成引擎/水声/鸣笛；UE 版当前完全无声（`H` 鸣笛键位与 HUD 提示保留，未接声音）。这是与“引擎声和一段刚刚好的路”文案之间最大的缺口。
+- **帧率未做正式基准**：自动演示能流畅跑完 16 个镜头（约 85 秒），但运河镇区资产较重：约 20 个建筑 GLB（≈1.28 M tris）+ 枫桥号（≈0.56 M）+ 三桥（≈0.18 M，但拆成约 700 个静态组件/绘制调用）+ 植被（≈0.84 M，HISM）+ 程序化地形/水面，合计约 2.9 M 三角面、约 1000 个静态组件。若在 3050/i3 上觉得卡，可删减 `ShanhaiCanal.cpp` 顶部 `GCanalBuildings[]` 的几栋建筑，或把三桥合并为少数组件（后续优化方向）。公路篇明显更轻。
+- **建筑/桥/植被细节**：三桥按独立子节点组装（未合并、无 LOD），廊桥/虹桥桥面以下无碰撞；树木按最小离路距离随机散布，未逐棵避让建筑/石阶。
+- **没有交通车流/其它动态船**：只有主角重卡与主角货船；运河里点缀的是静态乌篷船 GLB。公路没有同向/对向 AI 车辆。
+- **碰撞是简化 2D 判定**：车辆/船沿路线投影，横向超出走廊（公路约 ±5.45 m、航道 ±2.7 m）即视为剐蹭/擦岸；建筑、桥、护栏、码头均无物理碰撞体，靠台/靠泊是「区域 + 低速」触发后按 `E` 结算（没有倒车对位物理）。
+- **桥梁净空按数据验算**：通济桥拱顶内弧 7.9 m、烟雨廊桥跨中底 ≈7.9 m（墩在 x=±6.6 m）、虹桥桥面底 ≈8.96 m；船水线以上约 6.5 m，自动行走路线保持在航道中间（|Lat|≤2.7 m 时船宽边缘约 5.7 m < 通航净宽），未给桥/船加碰撞体；玩家大幅偏航时仅受航道限制，不保证不与桥墩/桥身视觉相交。
+- **画面规格**：关闭 Lumen/VSM/Nanite（见「渲染与性能取舍」），反射只有天空高光+低粗糙度水材质；无平面反射/SSR；远山与部分远景是低细节地形/贴图；植被无风动；桥/建筑/车辆 GLB 未生成 LOD，单栋建筑 43k–107k 三角面，远景与密集镇区在低端硬件上可能偏重。地形与建筑接缝靠平均地面高度摆放，部分台基/前场边缘可能略埋或略悬；树木只有“离路最小距离”和无规则避让，偶有靠建筑过近。
+- **字体**：依赖本机 Windows 中文字体，未改为开源字体；不随仓库分发。若在无这些字体的系统（如精简版 Windows）运行，界面文字可能缺失。
+- **新机器依赖一次引擎内容修正**：`/InterchangeAssets/gltf/M_Default` 与 `M_ClearCoat` 的 HISM usage flag 被本机修改过（`fix_interchange_materials.py`）。换机/重装引擎后需重新运行该脚本，否则 HISM 植被（树/草/花）会回退成灰色默认材质（不影响建筑/桥/车/船）。该修改只写在本机引擎安装目录，不在仓库中；打包产物则会带上已修正的烘焙结果。
+- **打包**：见下节（如实记录本次是否产出独立可执行包）。
+- **UE 安装与许可**：本会话中已按用户要求安装 UE 5.9.0（Epic Games Launcher 已登录）并代用户接受 EULA；UE 引擎本体和 DDC、编译中间产物均不在仓库内。
+- **Web 原型**：`src/` 等仍可 `pnpm dev` 运行，但不再修复其已知问题（第一人称黑块、建模粗糙、船尾穿模），仅作设计参考与对照。
+- **资金/存档**：存档在 `unreal/Saved/shanhai_save.txt`，不在仓库；首次运行从默认资金开始；自动演示会累计资金与趟数（本次截图中的金额来自多轮自动演示累积，不是初始值）。
+
+---
+
+## 许可与来源
+
+- 项目代码（`unreal/Source`、`tools/` 脚本等）为项目原创；仓库为公开可见，未附开源许可证文件（默认保留所有权利）。
+- 外部贴图/模型：全部 CC0 1.0（Poly Haven / ambientCG），逐项登记在 `assets/external/SOURCES.md`、`docs/ASSET_SOURCES.md` 与各 `MANIFEST.md` / `texture_sources.json`。
+- 自建模型/贴图/招牌/UI：项目原创（Blender 脚本与 Pillow 生成）。
+- 系统字体（微软雅黑、楷体、黑体）版权归 Microsoft/中易等原权利人，仅在本机从 Windows 复制使用，不随仓库分发。
+- Unreal Engine 5.9 © Epic Games，按 Epic Games EULA 使用。
+- 旧 Web 原型保留在仓库中作为参考；其中 Three.js 等依赖遵循各自许可证。

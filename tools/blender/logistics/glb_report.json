@@ -1,0 +1,6143 @@
+{
+  "summary": {
+    "generated": "2026-12-20 20:56:55",
+    "model_dir": "C:\\code\\driver\\public\\models\\logistics",
+    "files": 34,
+    "assembly_files": 4,
+    "kit_files": 30,
+    "total_bytes": 10477328,
+    "assembly_bytes": 8890332,
+    "kit_bytes": 1586996,
+    "total_tris": 51932,
+    "assembly_tris": 46590,
+    "kit_tris": 5342,
+    "total_images": 104,
+    "images_embedded": true,
+    "files_with_cameras": [],
+    "files_with_lights": [],
+    "files_with_animations": [],
+    "issues": {}
+  },
+  "files": [
+    {
+      "file": "ColdChainWarehouse.glb",
+      "bytes": 3693372,
+      "root": "ColdChainWarehouse",
+      "roots": [
+        "ColdChainWarehouse"
+      ],
+      "nodes": 80,
+      "mesh_nodes": 79,
+      "meshes": 25,
+      "tris": 20268,
+      "verts": 38518,
+      "bounds_gltf_yup_min": [
+        -30.19,
+        -0.3,
+        -13.745
+      ],
+      "bounds_gltf_yup_max": [
+        30.19,
+        14.307,
+        28.19
+      ],
+      "dims_gltf_xyz": [
+        60.38,
+        14.607,
+        41.935
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_Concrete",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_LightWarm",
+          "baseColorFactor": [
+            1,
+            0.86,
+            0.64,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.7599999904632568,
+            0.47999998927116394
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 14,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_YellowPaint",
+          "baseColorFactor": [
+            0.82,
+            0.5,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_Rubber",
+          "baseColorFactor": [
+            0.01,
+            0.011,
+            0.013,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_WhitePaint",
+          "baseColorFactor": [
+            0.74,
+            0.76,
+            0.77,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_ColdPanelGrey",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 8,
+          "name": "M_GlassBlue",
+          "baseColorFactor": [
+            0.018,
+            0.048,
+            0.085,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 9,
+          "name": "M_Hazard",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 6,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 10,
+          "name": "M_Asphalt",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 9,
+          "metalRoughTex": 8,
+          "normalTex": 7,
+          "occlusionTex": 8,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 11,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 12,
+          "name": "M_SteelBlue",
+          "baseColorFactor": [
+            0.055,
+            0.105,
+            0.185,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 13,
+          "name": "M_GlassWarm2",
+          "baseColorFactor": [
+            0.8,
+            0.58,
+            0.36,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.6800000071525574,
+            0.4000000059604645
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 2.0999999046325684,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 14,
+          "name": "M_LightRed",
+          "baseColorFactor": [
+            0.85,
+            0.05,
+            0.03,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.07000000029802322,
+            0.029999999329447746
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 9,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 15,
+          "name": "M_ColdPanel",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 12,
+          "metalRoughTex": 11,
+          "normalTex": 10,
+          "occlusionTex": 11,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 16,
+          "name": "M_RoofMetal",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 15,
+          "metalRoughTex": 14,
+          "normalTex": 13,
+          "occlusionTex": 14,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 17,
+          "name": "M_OrangePaint",
+          "baseColorFactor": [
+            0.82,
+            0.21,
+            0.028,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 18,
+          "name": "M_RollerLight",
+          "baseColorFactor": [
+            0.55,
+            0.61,
+            0.66,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 19,
+          "name": "M_WoodPallet",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 18,
+          "metalRoughTex": 17,
+          "normalTex": 16,
+          "occlusionTex": 17,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 20,
+          "name": "M_Cardboard",
+          "baseColorFactor": [
+            0.5,
+            0.355,
+            0.21,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 21,
+          "name": "M_Tape",
+          "baseColorFactor": [
+            0.62,
+            0.48,
+            0.28,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 22,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 23,
+          "name": "M_DockNumbers",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 19,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 24,
+          "name": "M_LogoShanhai",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 20,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 25,
+          "name": "M_SignColdMain",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 21,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 26,
+          "name": "M_SignColdSide",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 22,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 27,
+      "texture_count": 23,
+      "images": [
+        {
+          "index": 0,
+          "name": "concrete_normal",
+          "mime": "image/jpeg",
+          "bytes": 74361,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "concrete_orm",
+          "mime": "image/jpeg",
+          "bytes": 20877,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "concrete_base",
+          "mime": "image/jpeg",
+          "bytes": 165328,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "cold_panel_grey_normal",
+          "mime": "image/jpeg",
+          "bytes": 108763,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "cold_panel_grey_orm",
+          "mime": "image/jpeg",
+          "bytes": 20154,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "cold_panel_grey_base",
+          "mime": "image/jpeg",
+          "bytes": 247295,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 6,
+          "name": "hazard",
+          "mime": "image/jpeg",
+          "bytes": 71980,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 7,
+          "name": "asphalt_normal",
+          "mime": "image/jpeg",
+          "bytes": 190307,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 8,
+          "name": "asphalt_orm",
+          "mime": "image/jpeg",
+          "bytes": 7850,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 9,
+          "name": "asphalt_base",
+          "mime": "image/jpeg",
+          "bytes": 290503,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 10,
+          "name": "cold_panel_normal",
+          "mime": "image/jpeg",
+          "bytes": 108763,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 11,
+          "name": "cold_panel_orm",
+          "mime": "image/jpeg",
+          "bytes": 18727,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 12,
+          "name": "cold_panel_base",
+          "mime": "image/jpeg",
+          "bytes": 330522,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 13,
+          "name": "roof_metal_normal",
+          "mime": "image/jpeg",
+          "bytes": 108763,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 14,
+          "name": "roof_metal_orm",
+          "mime": "image/jpeg",
+          "bytes": 18599,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 15,
+          "name": "roof_metal_base",
+          "mime": "image/jpeg",
+          "bytes": 275093,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 16,
+          "name": "wood_pallet_normal",
+          "mime": "image/jpeg",
+          "bytes": 122499,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 17,
+          "name": "wood_pallet_orm",
+          "mime": "image/jpeg",
+          "bytes": 23013,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 18,
+          "name": "wood_pallet_base",
+          "mime": "image/jpeg",
+          "bytes": 334929,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 19,
+          "name": "dock_numbers",
+          "mime": "image/jpeg",
+          "bytes": 38777,
+          "dims": [
+            768,
+            128
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 20,
+          "name": "logo_shanhai",
+          "mime": "image/jpeg",
+          "bytes": 71041,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 21,
+          "name": "sign_cold_main",
+          "mime": "image/jpeg",
+          "bytes": 274858,
+          "dims": [
+            3072,
+            384
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 22,
+          "name": "sign_cold_side",
+          "mime": "image/jpeg",
+          "bytes": 191479,
+          "dims": [
+            1536,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 3114481,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "Containers.glb",
+      "bytes": 805120,
+      "root": "Containers",
+      "roots": [
+        "Containers"
+      ],
+      "nodes": 15,
+      "mesh_nodes": 14,
+      "meshes": 4,
+      "tris": 8400,
+      "verts": 15904,
+      "bounds_gltf_yup_min": [
+        -19.035,
+        0.02,
+        -4.352
+      ],
+      "bounds_gltf_yup_max": [
+        19.335,
+        5.22,
+        4.414
+      ],
+      "dims_gltf_xyz": [
+        38.37,
+        5.2,
+        8.767
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_ContNavy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_OrangePaint",
+          "baseColorFactor": [
+            0.82,
+            0.21,
+            0.028,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_ContOrange",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 1,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_TealSolid",
+          "baseColorFactor": [
+            0.016,
+            0.105,
+            0.12,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_ContTeal",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_SteelBlue",
+          "baseColorFactor": [
+            0.055,
+            0.105,
+            0.185,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 8,
+          "name": "M_ContWhite",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 3,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 9,
+      "texture_count": 4,
+      "images": [
+        {
+          "index": 0,
+          "name": "container_navy",
+          "mime": "image/jpeg",
+          "bytes": 134471,
+          "dims": [
+            1024,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "container_orange",
+          "mime": "image/jpeg",
+          "bytes": 187477,
+          "dims": [
+            1024,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "container_teal",
+          "mime": "image/jpeg",
+          "bytes": 143253,
+          "dims": [
+            1024,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "container_white",
+          "mime": "image/jpeg",
+          "bytes": 177875,
+          "dims": [
+            1024,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 643076,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "GantryCrane.glb",
+      "bytes": 1040708,
+      "root": "GantryCrane",
+      "roots": [
+        "GantryCrane"
+      ],
+      "nodes": 4,
+      "mesh_nodes": 3,
+      "meshes": 2,
+      "tris": 3304,
+      "verts": 6232,
+      "bounds_gltf_yup_min": [
+        -15.0,
+        -0.0,
+        -5.0
+      ],
+      "bounds_gltf_yup_max": [
+        15.0,
+        25.625,
+        5.025
+      ],
+      "dims_gltf_xyz": [
+        30.0,
+        25.625,
+        10.025
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_Concrete",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_OrangePaint",
+          "baseColorFactor": [
+            0.82,
+            0.21,
+            0.028,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_ColdPanelGrey",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_LightRed",
+          "baseColorFactor": [
+            0.85,
+            0.05,
+            0.03,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.07000000029802322,
+            0.029999999329447746
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 9,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_ContNavy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 6,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 8,
+          "name": "M_GlassBlue",
+          "baseColorFactor": [
+            0.018,
+            0.048,
+            0.085,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 9,
+          "name": "M_LightWarm",
+          "baseColorFactor": [
+            1,
+            0.86,
+            0.64,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.7599999904632568,
+            0.47999998927116394
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 14,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 10,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 11,
+          "name": "M_SignGantry",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 7,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 12,
+      "texture_count": 8,
+      "images": [
+        {
+          "index": 0,
+          "name": "concrete_normal",
+          "mime": "image/jpeg",
+          "bytes": 74361,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "concrete_orm",
+          "mime": "image/jpeg",
+          "bytes": 20877,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "concrete_base",
+          "mime": "image/jpeg",
+          "bytes": 165328,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "cold_panel_grey_normal",
+          "mime": "image/jpeg",
+          "bytes": 108763,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "cold_panel_grey_orm",
+          "mime": "image/jpeg",
+          "bytes": 20154,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "cold_panel_grey_base",
+          "mime": "image/jpeg",
+          "bytes": 247295,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 6,
+          "name": "container_navy",
+          "mime": "image/jpeg",
+          "bytes": 134471,
+          "dims": [
+            1024,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 7,
+          "name": "sign_gantry",
+          "mime": "image/jpeg",
+          "bytes": 40090,
+          "dims": [
+            1024,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 811339,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "YunlingDepot.glb",
+      "bytes": 3351132,
+      "root": "YunlingDepot",
+      "roots": [
+        "YunlingDepot"
+      ],
+      "nodes": 48,
+      "mesh_nodes": 47,
+      "meshes": 24,
+      "tris": 14618,
+      "verts": 28232,
+      "bounds_gltf_yup_min": [
+        -26.21,
+        -0.3,
+        -11.975
+      ],
+      "bounds_gltf_yup_max": [
+        24.21,
+        12.04,
+        26.22
+      ],
+      "dims_gltf_xyz": [
+        50.42,
+        12.34,
+        38.195
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_Concrete",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_LightWarm",
+          "baseColorFactor": [
+            1,
+            0.86,
+            0.64,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.7599999904632568,
+            0.47999998927116394
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 14,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_YellowPaint",
+          "baseColorFactor": [
+            0.82,
+            0.5,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_Rubber",
+          "baseColorFactor": [
+            0.01,
+            0.011,
+            0.013,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_DockNumbers",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 3,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 8,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 9,
+          "name": "M_LogoShanhai",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 4,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 10,
+          "name": "M_OrangePaint",
+          "baseColorFactor": [
+            0.82,
+            0.21,
+            0.028,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 11,
+          "name": "M_SignYunlingTotem",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 12,
+          "name": "M_SignYunlingCanopy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 6,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 13,
+          "name": "M_SignYunlingMain",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 7,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 14,
+          "name": "M_ColdPanelGrey",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 10,
+          "metalRoughTex": 9,
+          "normalTex": 8,
+          "occlusionTex": 9,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 15,
+          "name": "M_WoodPallet",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 13,
+          "metalRoughTex": 12,
+          "normalTex": 11,
+          "occlusionTex": 12,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 16,
+          "name": "M_Cardboard",
+          "baseColorFactor": [
+            0.5,
+            0.355,
+            0.21,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 17,
+          "name": "M_Tape",
+          "baseColorFactor": [
+            0.62,
+            0.48,
+            0.28,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 18,
+          "name": "M_SteelBlue",
+          "baseColorFactor": [
+            0.055,
+            0.105,
+            0.185,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 19,
+          "name": "M_RollerBlue",
+          "baseColorFactor": [
+            0.035,
+            0.09,
+            0.19,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 20,
+          "name": "M_WhitePaint",
+          "baseColorFactor": [
+            0.74,
+            0.76,
+            0.77,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 21,
+          "name": "M_RoofMetal",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 16,
+          "metalRoughTex": 15,
+          "normalTex": 14,
+          "occlusionTex": 15,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 22,
+          "name": "M_Hazard",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 17,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 23,
+          "name": "M_Asphalt",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 20,
+          "metalRoughTex": 19,
+          "normalTex": 18,
+          "occlusionTex": 19,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 24,
+          "name": "M_Hedge",
+          "baseColorFactor": [
+            0.032,
+            0.075,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 25,
+          "name": "M_GlassWarm",
+          "baseColorFactor": [
+            0.72,
+            0.48,
+            0.26,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.5600000023841858,
+            0.25999999046325684
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 3.4000000953674316,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 26,
+          "name": "M_GlassWarm2",
+          "baseColorFactor": [
+            0.8,
+            0.58,
+            0.36,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.6800000071525574,
+            0.4000000059604645
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 2.0999999046325684,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 27,
+          "name": "M_GlassBlue",
+          "baseColorFactor": [
+            0.018,
+            0.048,
+            0.085,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 28,
+          "name": "M_Solar",
+          "baseColorFactor": [
+            0.012,
+            0.025,
+            0.06,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 29,
+          "name": "M_LightRed",
+          "baseColorFactor": [
+            0.85,
+            0.05,
+            0.03,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.07000000029802322,
+            0.029999999329447746
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 9,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 30,
+          "name": "M_WhitePanel",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 23,
+          "metalRoughTex": 22,
+          "normalTex": 21,
+          "occlusionTex": 22,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 31,
+      "texture_count": 24,
+      "images": [
+        {
+          "index": 0,
+          "name": "concrete_normal",
+          "mime": "image/jpeg",
+          "bytes": 74361,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "concrete_orm",
+          "mime": "image/jpeg",
+          "bytes": 20877,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "concrete_base",
+          "mime": "image/jpeg",
+          "bytes": 165328,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "dock_numbers",
+          "mime": "image/jpeg",
+          "bytes": 38777,
+          "dims": [
+            768,
+            128
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "logo_shanhai",
+          "mime": "image/jpeg",
+          "bytes": 71041,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "sign_yunling_totem",
+          "mime": "image/jpeg",
+          "bytes": 136911,
+          "dims": [
+            512,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 6,
+          "name": "sign_yunling_canopy",
+          "mime": "image/jpeg",
+          "bytes": 45662,
+          "dims": [
+            1536,
+            128
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 7,
+          "name": "sign_yunling_main",
+          "mime": "image/jpeg",
+          "bytes": 217860,
+          "dims": [
+            2048,
+            448
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 8,
+          "name": "cold_panel_grey_normal",
+          "mime": "image/jpeg",
+          "bytes": 108763,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 9,
+          "name": "cold_panel_grey_orm",
+          "mime": "image/jpeg",
+          "bytes": 20154,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 10,
+          "name": "cold_panel_grey_base",
+          "mime": "image/jpeg",
+          "bytes": 247295,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 11,
+          "name": "wood_pallet_normal",
+          "mime": "image/jpeg",
+          "bytes": 122499,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 12,
+          "name": "wood_pallet_orm",
+          "mime": "image/jpeg",
+          "bytes": 23013,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 13,
+          "name": "wood_pallet_base",
+          "mime": "image/jpeg",
+          "bytes": 334929,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 14,
+          "name": "roof_metal_normal",
+          "mime": "image/jpeg",
+          "bytes": 108763,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 15,
+          "name": "roof_metal_orm",
+          "mime": "image/jpeg",
+          "bytes": 18599,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 16,
+          "name": "roof_metal_base",
+          "mime": "image/jpeg",
+          "bytes": 275093,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 17,
+          "name": "hazard",
+          "mime": "image/jpeg",
+          "bytes": 71980,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 18,
+          "name": "asphalt_normal",
+          "mime": "image/jpeg",
+          "bytes": 190307,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 19,
+          "name": "asphalt_orm",
+          "mime": "image/jpeg",
+          "bytes": 7850,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 20,
+          "name": "asphalt_base",
+          "mime": "image/jpeg",
+          "bytes": 290503,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 21,
+          "name": "white_panel_normal",
+          "mime": "image/jpeg",
+          "bytes": 30500,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 22,
+          "name": "white_panel_orm",
+          "mime": "image/jpeg",
+          "bytes": 34582,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 23,
+          "name": "white_panel_base",
+          "mime": "image/jpeg",
+          "bytes": 32934,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 2688581,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_BlueBand.glb",
+      "bytes": 3964,
+      "root": "LOG_BlueBand",
+      "roots": [
+        "LOG_BlueBand"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 36,
+      "verts": 72,
+      "bounds_gltf_yup_min": [
+        -1.5,
+        -0.31,
+        -0.08
+      ],
+      "bounds_gltf_yup_max": [
+        1.5,
+        0.31,
+        0.112
+      ],
+      "dims_gltf_xyz": [
+        3.0,
+        0.62,
+        0.192
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 1,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Bollard.glb",
+      "bytes": 25180,
+      "root": "LOG_Bollard",
+      "roots": [
+        "LOG_Bollard"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 340,
+      "verts": 624,
+      "bounds_gltf_yup_min": [
+        -0.2,
+        0.0,
+        -0.2
+      ],
+      "bounds_gltf_yup_max": [
+        0.2,
+        1.141,
+        0.2
+      ],
+      "dims_gltf_xyz": [
+        0.4,
+        1.141,
+        0.4
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_YellowPaint",
+          "baseColorFactor": [
+            0.82,
+            0.5,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_Rubber",
+          "baseColorFactor": [
+            0.01,
+            0.011,
+            0.013,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_BoxGirder.glb",
+      "bytes": 11668,
+      "root": "LOG_BoxGirder",
+      "roots": [
+        "LOG_BoxGirder"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 140,
+      "verts": 264,
+      "bounds_gltf_yup_min": [
+        -3.0,
+        -0.265,
+        -0.165
+      ],
+      "bounds_gltf_yup_max": [
+        3.0,
+        0.265,
+        0.165
+      ],
+      "dims_gltf_xyz": [
+        6.0,
+        0.53,
+        0.33
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelBlue",
+          "baseColorFactor": [
+            0.055,
+            0.105,
+            0.185,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_ColdRoomDoor.glb",
+      "bytes": 108060,
+      "root": "LOG_ColdRoomDoor",
+      "roots": [
+        "LOG_ColdRoomDoor"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 296,
+      "verts": 516,
+      "bounds_gltf_yup_min": [
+        -0.85,
+        -0.0,
+        -0.1
+      ],
+      "bounds_gltf_yup_max": [
+        0.85,
+        2.6,
+        0.25
+      ],
+      "dims_gltf_xyz": [
+        1.7,
+        2.6,
+        0.35
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_WhitePaint",
+          "baseColorFactor": [
+            0.74,
+            0.76,
+            0.77,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_ColdPanelGrey",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_GlassBlue",
+          "baseColorFactor": [
+            0.018,
+            0.048,
+            0.085,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_YellowPaint",
+          "baseColorFactor": [
+            0.82,
+            0.5,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 6,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "cold_panel_grey_normal",
+          "mime": "image/jpeg",
+          "bytes": 37040,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "cold_panel_grey_orm",
+          "mime": "image/jpeg",
+          "bytes": 2361,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "cold_panel_grey_base",
+          "mime": "image/jpeg",
+          "bytes": 44099,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 83500,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Condenser.glb",
+      "bytes": 148632,
+      "root": "LOG_Condenser",
+      "roots": [
+        "LOG_Condenser"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 940,
+      "verts": 1680,
+      "bounds_gltf_yup_min": [
+        -1.64,
+        -0.0,
+        -0.93
+      ],
+      "bounds_gltf_yup_max": [
+        1.832,
+        2.13,
+        0.94
+      ],
+      "dims_gltf_xyz": [
+        3.472,
+        2.13,
+        1.87
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_WhitePaint",
+          "baseColorFactor": [
+            0.74,
+            0.76,
+            0.77,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_ColdPanelGrey",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 5,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "cold_panel_grey_normal",
+          "mime": "image/jpeg",
+          "bytes": 37040,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "cold_panel_grey_orm",
+          "mime": "image/jpeg",
+          "bytes": 2361,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "cold_panel_grey_base",
+          "mime": "image/jpeg",
+          "bytes": 44099,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 83500,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Container.glb",
+      "bytes": 69296,
+      "root": "LOG_Container",
+      "roots": [
+        "LOG_Container"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 600,
+      "verts": 1136,
+      "bounds_gltf_yup_min": [
+        -6.235,
+        0.0,
+        -1.228
+      ],
+      "bounds_gltf_yup_max": [
+        6.235,
+        2.59,
+        1.228
+      ],
+      "dims_gltf_xyz": [
+        12.47,
+        2.59,
+        2.456
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_ContNavy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 1,
+      "images": [
+        {
+          "index": 0,
+          "name": "container_navy",
+          "mime": "image/jpeg",
+          "bytes": 25704,
+          "dims": [
+            512,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 25704,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_CorrugatedPanel.glb",
+      "bytes": 106644,
+      "root": "LOG_CorrugatedPanel",
+      "roots": [
+        "LOG_CorrugatedPanel"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 60,
+      "verts": 120,
+      "bounds_gltf_yup_min": [
+        -1.505,
+        -0.0,
+        -0.055
+      ],
+      "bounds_gltf_yup_max": [
+        1.505,
+        3.0,
+        0.115
+      ],
+      "dims_gltf_xyz": [
+        3.01,
+        3.0,
+        0.17
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_ColdPanel",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "cold_panel_normal",
+          "mime": "image/jpeg",
+          "bytes": 37040,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "cold_panel_orm",
+          "mime": "image/jpeg",
+          "bytes": 2307,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "cold_panel_base",
+          "mime": "image/jpeg",
+          "bytes": 60418,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 99765,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_DockBumper.glb",
+      "bytes": 8768,
+      "root": "LOG_DockBumper",
+      "roots": [
+        "LOG_DockBumper"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 76,
+      "verts": 144,
+      "bounds_gltf_yup_min": [
+        -0.49,
+        -0.25,
+        -0.025
+      ],
+      "bounds_gltf_yup_max": [
+        0.49,
+        0.25,
+        0.298
+      ],
+      "dims_gltf_xyz": [
+        0.98,
+        0.5,
+        0.323
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Rubber",
+          "baseColorFactor": [
+            0.01,
+            0.011,
+            0.013,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_YellowPaint",
+          "baseColorFactor": [
+            0.82,
+            0.5,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_DockCanopy.glb",
+      "bytes": 200320,
+      "root": "LOG_DockCanopy",
+      "roots": [
+        "LOG_DockCanopy"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 280,
+      "verts": 552,
+      "bounds_gltf_yup_min": [
+        -3.61,
+        -0.0,
+        -0.13
+      ],
+      "bounds_gltf_yup_max": [
+        3.61,
+        5.91,
+        4.73
+      ],
+      "dims_gltf_xyz": [
+        7.22,
+        5.91,
+        4.86
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_ColdPanelGrey",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_RoofMetal",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_OrangePaint",
+          "baseColorFactor": [
+            0.82,
+            0.21,
+            0.028,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_LightWarm",
+          "baseColorFactor": [
+            1,
+            0.86,
+            0.64,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.7599999904632568,
+            0.47999998927116394
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 14,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_SteelBlue",
+          "baseColorFactor": [
+            0.055,
+            0.105,
+            0.185,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 8,
+      "texture_count": 6,
+      "images": [
+        {
+          "index": 0,
+          "name": "cold_panel_grey_normal",
+          "mime": "image/jpeg",
+          "bytes": 37040,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "cold_panel_grey_orm",
+          "mime": "image/jpeg",
+          "bytes": 2361,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "cold_panel_grey_base",
+          "mime": "image/jpeg",
+          "bytes": 44099,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "roof_metal_normal",
+          "mime": "image/jpeg",
+          "bytes": 37040,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "roof_metal_orm",
+          "mime": "image/jpeg",
+          "bytes": 2358,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "roof_metal_base",
+          "mime": "image/jpeg",
+          "bytes": 49704,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 172602,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_DockLight.glb",
+      "bytes": 5440,
+      "root": "LOG_DockLight",
+      "roots": [
+        "LOG_DockLight"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 36,
+      "verts": 72,
+      "bounds_gltf_yup_min": [
+        -0.87,
+        -0.045,
+        -0.16
+      ],
+      "bounds_gltf_yup_max": [
+        0.87,
+        0.115,
+        0.1
+      ],
+      "dims_gltf_xyz": [
+        1.74,
+        0.16,
+        0.26
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_LightWarm",
+          "baseColorFactor": [
+            1,
+            0.86,
+            0.64,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.7599999904632568,
+            0.47999998927116394
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 14,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_DockPlatform.glb",
+      "bytes": 92232,
+      "root": "LOG_DockPlatform",
+      "roots": [
+        "LOG_DockPlatform"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 160,
+      "verts": 288,
+      "bounds_gltf_yup_min": [
+        -3.0,
+        -0.0,
+        -1.62
+      ],
+      "bounds_gltf_yup_max": [
+        3.0,
+        1.227,
+        1.97
+      ],
+      "dims_gltf_xyz": [
+        6.0,
+        1.227,
+        3.59
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_Concrete",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Hazard",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 3,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_Rubber",
+          "baseColorFactor": [
+            0.01,
+            0.011,
+            0.013,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 4,
+      "images": [
+        {
+          "index": 0,
+          "name": "concrete_normal",
+          "mime": "image/jpeg",
+          "bytes": 13416,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "concrete_orm",
+          "mime": "image/jpeg",
+          "bytes": 4997,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "concrete_base",
+          "mime": "image/jpeg",
+          "bytes": 30654,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "hazard",
+          "mime": "image/jpeg",
+          "bytes": 28912,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 77979,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_DockSeal.glb",
+      "bytes": 12152,
+      "root": "LOG_DockSeal",
+      "roots": [
+        "LOG_DockSeal"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 132,
+      "verts": 264,
+      "bounds_gltf_yup_min": [
+        -2.235,
+        -0.05,
+        0.02
+      ],
+      "bounds_gltf_yup_max": [
+        2.235,
+        4.62,
+        0.645
+      ],
+      "dims_gltf_xyz": [
+        4.47,
+        4.67,
+        0.625
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_Rubber",
+          "baseColorFactor": [
+            0.01,
+            0.011,
+            0.013,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_YellowPaint",
+          "baseColorFactor": [
+            0.82,
+            0.5,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_GlassCurtain.glb",
+      "bytes": 7436,
+      "root": "LOG_GlassCurtain",
+      "roots": [
+        "LOG_GlassCurtain"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 72,
+      "verts": 144,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        -0.0,
+        -0.065
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        4.0,
+        0.105
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        4.0,
+        0.17
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_GlassBlue",
+          "baseColorFactor": [
+            0.018,
+            0.048,
+            0.085,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_GuardRail.glb",
+      "bytes": 10580,
+      "root": "LOG_GuardRail",
+      "roots": [
+        "LOG_GuardRail"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 140,
+      "verts": 264,
+      "bounds_gltf_yup_min": [
+        -1.5,
+        0.0,
+        -0.13
+      ],
+      "bounds_gltf_yup_max": [
+        1.5,
+        0.84,
+        0.13
+      ],
+      "dims_gltf_xyz": [
+        3.0,
+        0.84,
+        0.26
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 1,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_LightPole.glb",
+      "bytes": 75428,
+      "root": "LOG_LightPole",
+      "roots": [
+        "LOG_LightPole"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 320,
+      "verts": 628,
+      "bounds_gltf_yup_min": [
+        -1.5,
+        -0.0,
+        -0.31
+      ],
+      "bounds_gltf_yup_max": [
+        1.5,
+        9.15,
+        0.31
+      ],
+      "dims_gltf_xyz": [
+        3.0,
+        9.15,
+        0.62
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_Concrete",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_LightWarm",
+          "baseColorFactor": [
+            1,
+            0.86,
+            0.64,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.7599999904632568,
+            0.47999998927116394
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 14,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "concrete_normal",
+          "mime": "image/jpeg",
+          "bytes": 13416,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "concrete_orm",
+          "mime": "image/jpeg",
+          "bytes": 4997,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "concrete_base",
+          "mime": "image/jpeg",
+          "bytes": 30654,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 49067,
+      "extensionsUsed": [
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Logo.glb",
+      "bytes": 35552,
+      "root": "LOG_Logo",
+      "roots": [
+        "LOG_Logo"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 38,
+      "verts": 76,
+      "bounds_gltf_yup_min": [
+        -0.83,
+        -0.815,
+        -0.1
+      ],
+      "bounds_gltf_yup_max": [
+        0.83,
+        0.815,
+        0.06
+      ],
+      "dims_gltf_xyz": [
+        1.66,
+        1.63,
+        0.16
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_LogoShanhai",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 1,
+      "images": [
+        {
+          "index": 0,
+          "name": "logo_shanhai",
+          "mime": "image/jpeg",
+          "bytes": 29431,
+          "dims": [
+            384,
+            384
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 29431,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Louver.glb",
+      "bytes": 99904,
+      "root": "LOG_Louver",
+      "roots": [
+        "LOG_Louver"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 180,
+      "verts": 360,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        -0.6,
+        -0.06
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        0.6,
+        0.102
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        1.2,
+        0.162
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_ColdPanelGrey",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "cold_panel_grey_normal",
+          "mime": "image/jpeg",
+          "bytes": 37040,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "cold_panel_grey_orm",
+          "mime": "image/jpeg",
+          "bytes": 2361,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "cold_panel_grey_base",
+          "mime": "image/jpeg",
+          "bytes": 44099,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 83500,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_OrangeBand.glb",
+      "bytes": 3988,
+      "root": "LOG_OrangeBand",
+      "roots": [
+        "LOG_OrangeBand"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 36,
+      "verts": 72,
+      "bounds_gltf_yup_min": [
+        -1.5,
+        -0.08,
+        -0.08
+      ],
+      "bounds_gltf_yup_max": [
+        1.5,
+        0.08,
+        0.112
+      ],
+      "dims_gltf_xyz": [
+        3.0,
+        0.16,
+        0.192
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_OrangePaint",
+          "baseColorFactor": [
+            0.82,
+            0.21,
+            0.028,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 1,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_PalletStack.glb",
+      "bytes": 131088,
+      "root": "LOG_PalletStack",
+      "roots": [
+        "LOG_PalletStack"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 432,
+      "verts": 864,
+      "bounds_gltf_yup_min": [
+        -0.59,
+        0.0,
+        -0.5
+      ],
+      "bounds_gltf_yup_max": [
+        0.59,
+        1.195,
+        0.5
+      ],
+      "dims_gltf_xyz": [
+        1.18,
+        1.195,
+        1.0
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WoodPallet",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Cardboard",
+          "baseColorFactor": [
+            0.5,
+            0.355,
+            0.21,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_Tape",
+          "baseColorFactor": [
+            0.62,
+            0.48,
+            0.28,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelBlue",
+          "baseColorFactor": [
+            0.055,
+            0.105,
+            0.185,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 5,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_pallet_normal",
+          "mime": "image/jpeg",
+          "bytes": 22352,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_pallet_orm",
+          "mime": "image/jpeg",
+          "bytes": 6623,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_pallet_base",
+          "mime": "image/jpeg",
+          "bytes": 67405,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 96380,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_RollerDoor.glb",
+      "bytes": 29656,
+      "root": "LOG_RollerDoor",
+      "roots": [
+        "LOG_RollerDoor"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 348,
+      "verts": 696,
+      "bounds_gltf_yup_min": [
+        -1.83,
+        0.0,
+        -0.07
+      ],
+      "bounds_gltf_yup_max": [
+        1.83,
+        4.25,
+        0.245
+      ],
+      "dims_gltf_xyz": [
+        3.66,
+        4.25,
+        0.315
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RollerLight",
+          "baseColorFactor": [
+            0.55,
+            0.61,
+            0.66,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_Rubber",
+          "baseColorFactor": [
+            0.01,
+            0.011,
+            0.013,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_OrangePaint",
+          "baseColorFactor": [
+            0.82,
+            0.21,
+            0.028,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 5,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_RoofPanel.glb",
+      "bytes": 94256,
+      "root": "LOG_RoofPanel",
+      "roots": [
+        "LOG_RoofPanel"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 36,
+      "verts": 72,
+      "bounds_gltf_yup_min": [
+        -2.0,
+        -0.038,
+        -0.5
+      ],
+      "bounds_gltf_yup_max": [
+        2.0,
+        0.083,
+        0.5
+      ],
+      "dims_gltf_xyz": [
+        4.0,
+        0.12,
+        1.0
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RoofMetal",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "roof_metal_normal",
+          "mime": "image/jpeg",
+          "bytes": 37040,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "roof_metal_orm",
+          "mime": "image/jpeg",
+          "bytes": 2358,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "roof_metal_base",
+          "mime": "image/jpeg",
+          "bytes": 49704,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 89102,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_RoofPurlin.glb",
+      "bytes": 3808,
+      "root": "LOG_RoofPurlin",
+      "roots": [
+        "LOG_RoofPurlin"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 36,
+      "verts": 72,
+      "bounds_gltf_yup_min": [
+        -1.5,
+        -0.078,
+        -0.05
+      ],
+      "bounds_gltf_yup_max": [
+        1.5,
+        0.078,
+        0.053
+      ],
+      "dims_gltf_xyz": [
+        3.0,
+        0.156,
+        0.103
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 1,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Sign_ColdMain.glb",
+      "bytes": 39520,
+      "root": "LOG_Sign_ColdMain",
+      "roots": [
+        "LOG_Sign_ColdMain"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 62,
+      "verts": 124,
+      "bounds_gltf_yup_min": [
+        -10.92,
+        -1.46,
+        -0.21
+      ],
+      "bounds_gltf_yup_max": [
+        10.92,
+        1.46,
+        0.035
+      ],
+      "dims_gltf_xyz": [
+        21.84,
+        2.92,
+        0.245
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SignColdMain",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 1,
+      "images": [
+        {
+          "index": 0,
+          "name": "sign_cold_main",
+          "mime": "image/jpeg",
+          "bytes": 30952,
+          "dims": [
+            1024,
+            128
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 30952,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Sign_ColdSide.glb",
+      "bytes": 49472,
+      "root": "LOG_Sign_ColdSide",
+      "roots": [
+        "LOG_Sign_ColdSide"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 62,
+      "verts": 124,
+      "bounds_gltf_yup_min": [
+        -7.32,
+        -2.51,
+        -0.21
+      ],
+      "bounds_gltf_yup_max": [
+        7.32,
+        2.51,
+        0.035
+      ],
+      "dims_gltf_xyz": [
+        14.64,
+        5.02,
+        0.245
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SignColdSide",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 1,
+      "images": [
+        {
+          "index": 0,
+          "name": "sign_cold_side",
+          "mime": "image/jpeg",
+          "bytes": 40905,
+          "dims": [
+            768,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 40905,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Sign_Gantry.glb",
+      "bytes": 21696,
+      "root": "LOG_Sign_Gantry",
+      "roots": [
+        "LOG_Sign_Gantry"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 62,
+      "verts": 124,
+      "bounds_gltf_yup_min": [
+        -3.59,
+        -0.955,
+        -0.17
+      ],
+      "bounds_gltf_yup_max": [
+        3.59,
+        0.955,
+        0.035
+      ],
+      "dims_gltf_xyz": [
+        7.18,
+        1.91,
+        0.205
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SignGantry",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 1,
+      "images": [
+        {
+          "index": 0,
+          "name": "sign_gantry",
+          "mime": "image/jpeg",
+          "bytes": 13187,
+          "dims": [
+            512,
+            128
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 13187,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Sign_Totem.glb",
+      "bytes": 89860,
+      "root": "LOG_Sign_Totem",
+      "roots": [
+        "LOG_Sign_Totem"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 74,
+      "verts": 148,
+      "bounds_gltf_yup_min": [
+        -1.275,
+        -0.0,
+        -0.43
+      ],
+      "bounds_gltf_yup_max": [
+        1.275,
+        5.01,
+        0.43
+      ],
+      "dims_gltf_xyz": [
+        2.55,
+        5.01,
+        0.86
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_Concrete",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_NavyPaint",
+          "baseColorFactor": [
+            0.022,
+            0.058,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_OrangePaint",
+          "baseColorFactor": [
+            0.82,
+            0.21,
+            0.028,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_SignYunlingTotem",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 3,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 6,
+      "texture_count": 4,
+      "images": [
+        {
+          "index": 0,
+          "name": "concrete_normal",
+          "mime": "image/jpeg",
+          "bytes": 13416,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "concrete_orm",
+          "mime": "image/jpeg",
+          "bytes": 4997,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "concrete_base",
+          "mime": "image/jpeg",
+          "bytes": 30654,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "sign_yunling_totem",
+          "mime": "image/jpeg",
+          "bytes": 29181,
+          "dims": [
+            256,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 78248,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Sign_YunlingCanopy.glb",
+      "bytes": 17632,
+      "root": "LOG_Sign_YunlingCanopy",
+      "roots": [
+        "LOG_Sign_YunlingCanopy"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 62,
+      "verts": 124,
+      "bounds_gltf_yup_min": [
+        -5.66,
+        -0.515,
+        -0.15
+      ],
+      "bounds_gltf_yup_max": [
+        5.66,
+        0.515,
+        0.035
+      ],
+      "dims_gltf_xyz": [
+        11.32,
+        1.03,
+        0.185
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SignYunlingCanopy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 1,
+      "images": [
+        {
+          "index": 0,
+          "name": "sign_yunling_canopy",
+          "mime": "image/jpeg",
+          "bytes": 9034,
+          "dims": [
+            768,
+            64
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 9034,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_Sign_YunlingMain.glb",
+      "bytes": 38008,
+      "root": "LOG_Sign_YunlingMain",
+      "roots": [
+        "LOG_Sign_YunlingMain"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 62,
+      "verts": 124,
+      "bounds_gltf_yup_min": [
+        -7.92,
+        -1.81,
+        -0.21
+      ],
+      "bounds_gltf_yup_max": [
+        7.92,
+        1.81,
+        0.035
+      ],
+      "dims_gltf_xyz": [
+        15.84,
+        3.62,
+        0.245
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_NavyDark",
+          "baseColorFactor": [
+            0.011,
+            0.026,
+            0.058,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SignYunlingMain",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 1,
+      "images": [
+        {
+          "index": 0,
+          "name": "sign_yunling_main",
+          "mime": "image/jpeg",
+          "bytes": 29430,
+          "dims": [
+            768,
+            168
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 29430,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_SteelColumn.glb",
+      "bytes": 13392,
+      "root": "LOG_SteelColumn",
+      "roots": [
+        "LOG_SteelColumn"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 164,
+      "verts": 312,
+      "bounds_gltf_yup_min": [
+        -0.29,
+        -0.0,
+        -0.29
+      ],
+      "bounds_gltf_yup_max": [
+        0.29,
+        4.2,
+        0.29
+      ],
+      "dims_gltf_xyz": [
+        0.58,
+        4.2,
+        0.58
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_SteelBlue",
+          "baseColorFactor": [
+            0.055,
+            0.105,
+            0.185,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.52,
+            0.55,
+            0.58,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/LOG_WhitePanel.glb",
+      "bytes": 33364,
+      "root": "LOG_WhitePanel",
+      "roots": [
+        "LOG_WhitePanel"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 60,
+      "verts": 120,
+      "bounds_gltf_yup_min": [
+        -1.5,
+        -0.0,
+        -0.04
+      ],
+      "bounds_gltf_yup_max": [
+        1.5,
+        3.0,
+        0.08
+      ],
+      "dims_gltf_xyz": [
+        3.0,
+        3.0,
+        0.12
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WhitePanel",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.036,
+            0.042,
+            0.05,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "white_panel_normal",
+          "mime": "image/jpeg",
+          "bytes": 9677,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "white_panel_orm",
+          "mime": "image/jpeg",
+          "bytes": 5897,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "white_panel_base",
+          "mime": "image/jpeg",
+          "bytes": 10922,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 26496,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    }
+  ]
+}

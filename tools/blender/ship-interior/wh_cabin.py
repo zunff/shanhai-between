@@ -178,8 +178,8 @@ def wainscot(B, p0, u, w_out, length, z_top=3.645, seed=1, n_panels=None, mat="W
     Box local axes for the rotated frame: x = along wall, y = up, z = out into room."""
     p0 = Vector(p0); u = Vector(u).normalized(); w = Vector(w_out).normalized()
     M = _frame_matrix(u, Vector((0, 0, 1)), w)   # local x = u, y = up, z = w
-    def P(s, t, d):   # s along wall, t absolute height, d out into room
-        return p0 + u * s + w * d + Vector((0, 0, t - Z_FLOOR))
+    def P(s, t, d):   # s along wall, t absolute Z height, d out into room
+        return Vector((p0.x, p0.y, 0.0)) + u * s + w * d + Vector((0, 0, t))
     # baseboard (踢脚) and cap rail (chair rail)
     B.box(P(length * 0.5, Z_FLOOR + 0.045, 0.024), (length, 0.090, 0.040), rail_mat, bevel=0.009, rot=M, grain="x")
     B.box(P(length * 0.5, Z_FLOOR + 0.104, 0.030), (length, 0.028, 0.050), rail_mat, bevel=0.008, rot=M, grain="x")

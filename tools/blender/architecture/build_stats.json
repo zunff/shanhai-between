@@ -1,0 +1,3268 @@
+{
+ "blender": "4.5.10 LTS",
+ "kit": [
+  {
+   "key": "Wall_Plaster_Wide",
+   "name": "ARCH_Wall_Plaster_Wide",
+   "file": "kit/ARCH_Wall_Plaster_Wide.glb",
+   "bytes": 106140,
+   "tris": 64,
+   "verts": 128,
+   "nodes": [
+    "ARCH_Wall_Plaster_Wide"
+   ],
+   "bounds": {
+    "min": [
+     -1.8,
+     0.0,
+     0.0
+    ],
+    "max": [
+     1.8,
+     3.2,
+     0.175
+    ]
+   },
+   "dims": [
+    3.6,
+    3.2,
+    0.175
+   ],
+   "materials": [
+    "M_Plaster"
+   ],
+   "category": "墙体",
+   "zh": "粉墙板·宽",
+   "desc": "粉墙板 3.6×3.2 m，带雨痕/水渍/苔斑/剥落，四周起线脚",
+   "pivot": "底面中心（板背 z=0，正面 +Z）",
+   "note": "厚 0.175 m；UV 全幅贴图，v=1 为墙顶；左右翻转可换纹理变体；拼墙时板间留 2–4 cm 暗缝"
+  },
+  {
+   "key": "Wall_Plaster_Narrow",
+   "name": "ARCH_Wall_Plaster_Narrow",
+   "file": "kit/ARCH_Wall_Plaster_Narrow.glb",
+   "bytes": 106128,
+   "tris": 64,
+   "verts": 128,
+   "nodes": [
+    "ARCH_Wall_Plaster_Narrow"
+   ],
+   "bounds": {
+    "min": [
+     -1.1,
+     0.0,
+     0.0
+    ],
+    "max": [
+     1.1,
+     3.0,
+     0.175
+    ]
+   },
+   "dims": [
+    2.2,
+    3.0,
+    0.175
+   ],
+   "materials": [
+    "M_Plaster"
+   ],
+   "category": "墙体",
+   "zh": "粉墙板·窄",
+   "desc": "粉墙板 2.2×3.0 m，雨痕+墙脚青苔剥落",
+   "pivot": "底面中心（板背 z=0，正面 +Z）",
+   "note": "用于山墙次间、廊下短墙；镜像 UV 变体"
+  },
+  {
+   "key": "Wall_Plaster_Tall",
+   "name": "ARCH_Wall_Plaster_Tall",
+   "file": "kit/ARCH_Wall_Plaster_Tall.glb",
+   "bytes": 106140,
+   "tris": 64,
+   "verts": 128,
+   "nodes": [
+    "ARCH_Wall_Plaster_Tall"
+   ],
+   "bounds": {
+    "min": [
+     -1.3,
+     0.0,
+     0.0
+    ],
+    "max": [
+     1.3,
+     4.2,
+     0.175
+    ]
+   },
+   "dims": [
+    2.6,
+    4.2,
+    0.175
+   ],
+   "materials": [
+    "M_Plaster"
+   ],
+   "category": "墙体",
+   "zh": "粉墙板·高",
+   "desc": "粉墙板 2.6×4.2 m，二层/楼阁上层用高板",
+   "pivot": "底面中心（板背 z=0，正面 +Z）",
+   "note": "二层墙身：下沿与楼层枋对齐，上沿接檐枋"
+  },
+  {
+   "key": "Wall_Dado_Wood",
+   "name": "ARCH_Wall_Dado_Wood",
+   "file": "kit/ARCH_Wall_Dado_Wood.glb",
+   "bytes": 219708,
+   "tris": 398,
+   "verts": 838,
+   "nodes": [
+    "ARCH_Wall_Dado_Wood"
+   ],
+   "bounds": {
+    "min": [
+     -1.4,
+     0.0,
+     0.0
+    ],
+    "max": [
+     1.4,
+     1.1,
+     0.12
+    ]
+   },
+   "dims": [
+    2.8,
+    1.1,
+    0.12
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "墙体",
+   "zh": "木护板·墙裙",
+   "desc": "木护板/墙裙 2.8×1.10 m，三开间镶板+铜钉",
+   "pivot": "底面中心（板背 z=0，正面 +Z）",
+   "note": "置于粉墙板前，替代墙脚；上沿可压坐槛/窗台"
+  },
+  {
+   "key": "MaTouQiang",
+   "name": "ARCH_MaTouQiang",
+   "file": "kit/ARCH_MaTouQiang.glb",
+   "bytes": 617084,
+   "tris": 3396,
+   "verts": 7686,
+   "nodes": [
+    "ARCH_MaTouQiang"
+   ],
+   "bounds": {
+    "min": [
+     -2.1272,
+     0.0,
+     -0.3438
+    ],
+    "max": [
+     2.1272,
+     4.943,
+     0.3438
+    ]
+   },
+   "dims": [
+    4.2544,
+    4.943,
+    0.6876
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Stone",
+    "M_TileEnd"
+   ],
+   "category": "墙体",
+   "zh": "马头墙",
+   "desc": "三级叠落马头墙 3.2×4.55 m，瓦顶压檐、脊端起翘、石线脚",
+   "pivot": "底面中心，板厚居中，低端 −X / 高端 +X",
+   "note": "半幅墙：一栋房山墙用两片镜像对拼（低—中—高 | 高—中—低）；置于 x=±W/2 外皮，盖住屋面山面"
+  },
+  {
+   "key": "Plinth_Stone",
+   "name": "ARCH_Plinth_Stone",
+   "file": "kit/ARCH_Plinth_Stone.glb",
+   "bytes": 349532,
+   "tris": 108,
+   "verts": 216,
+   "nodes": [
+    "ARCH_Plinth_Stone"
+   ],
+   "bounds": {
+    "min": [
+     -1.55,
+     0.0,
+     -0.28
+    ],
+    "max": [
+     1.55,
+     0.72,
+     0.28
+    ]
+   },
+   "dims": [
+    3.1,
+    0.72,
+    0.56
+   ],
+   "materials": [
+    "M_Stone",
+    "M_StoneWet"
+   ],
+   "category": "墙体",
+   "zh": "石基座",
+   "desc": "条石台基段 3.0×0.72 m，压顶石+湿脚+镶板凹槽",
+   "pivot": "底面中心，长沿 X，正面 +Z，厚居中",
+   "note": "沿房基四面围合；转角处两根段交叠 0.08 m 即可"
+  },
+  {
+   "key": "QuayWall",
+   "name": "ARCH_QuayWall",
+   "file": "kit/ARCH_QuayWall.glb",
+   "bytes": 356456,
+   "tris": 300,
+   "verts": 600,
+   "nodes": [
+    "ARCH_QuayWall"
+   ],
+   "bounds": {
+    "min": [
+     -2.0,
+     0.0,
+     -0.41
+    ],
+    "max": [
+     2.0,
+     2.3,
+     0.425
+    ]
+   },
+   "dims": [
+    4.0,
+    2.3,
+    0.835
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Stone",
+    "M_StoneWet"
+   ],
+   "category": "墙体",
+   "zh": "石驳岸段",
+   "desc": "石驳岸 4.0×2.3 m：条石墙身、湿苔水位线、压顶石板、系船铁环",
+   "pivot": "底面中心，长沿 X，正面 +Z = 临水面",
+   "note": "岸顶 y=2.30 与街道地面齐；临水面向 +Z 摆放；常水位约 y=0.55–0.75"
+  },
+  {
+   "key": "Column_Round",
+   "name": "ARCH_Column_Round",
+   "file": "kit/ARCH_Column_Round.glb",
+   "bytes": 106016,
+   "tris": 336,
+   "verts": 700,
+   "nodes": [
+    "ARCH_Column_Round"
+   ],
+   "bounds": {
+    "min": [
+     -0.175,
+     0.0,
+     -0.1706
+    ],
+    "max": [
+     0.175,
+     3.0,
+     0.1706
+    ]
+   },
+   "dims": [
+    0.35,
+    3.0,
+    0.3412
+   ],
+   "materials": [
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "木构",
+   "zh": "圆柱",
+   "desc": "圆柱带收分与微鼓（entasis），高 3.0 m，直径 0.35→0.25 m",
+   "pivot": "柱脚底面中心；+Y 向上",
+   "note": "立面上柱距 2.6–3.4 m；柱脚坐柱础顶面 y=0.26；柱顶接檐枋/梁底"
+  },
+  {
+   "key": "Column_Base",
+   "name": "ARCH_Column_Base",
+   "file": "kit/ARCH_Column_Base.glb",
+   "bytes": 276180,
+   "tris": 630,
+   "verts": 1374,
+   "nodes": [
+    "ARCH_Column_Base"
+   ],
+   "bounds": {
+    "min": [
+     -0.2592,
+     0.0,
+     -0.2542
+    ],
+    "max": [
+     0.2592,
+     0.255,
+     0.2542
+    ]
+   },
+   "dims": [
+    0.5184,
+    0.255,
+    0.5085
+   ],
+   "materials": [
+    "M_Stone"
+   ],
+   "category": "木构",
+   "zh": "柱础",
+   "desc": "石柱础：方墩+鼓形莲瓣，0.46×0.46×0.26 m",
+   "pivot": "底面中心",
+   "note": "柱础顶 y=0.26 = 圆柱原点；可沉入台基面 2 cm"
+  },
+  {
+   "key": "Beam_Main",
+   "name": "ARCH_Beam_Main",
+   "file": "kit/ARCH_Beam_Main.glb",
+   "bytes": 109184,
+   "tris": 268,
+   "verts": 576,
+   "nodes": [
+    "ARCH_Beam_Main"
+   ],
+   "bounds": {
+    "min": [
+     -1.5,
+     0.0,
+     -0.152
+    ],
+    "max": [
+     1.5,
+     0.34,
+     0.152
+    ]
+   },
+   "dims": [
+    3.0,
+    0.34,
+    0.304
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "木构",
+   "zh": "主梁",
+   "desc": "胡桃木主梁 3.0 m，倒角、中央雕花匾心+铜钉",
+   "pivot": "底面中心，长沿 X，截面 0.24×0.34",
+   "note": "梁底 y 对齐柱顶；梁端各搭 0.15 m 进墙/柱"
+  },
+  {
+   "key": "Fang_Lintel",
+   "name": "ARCH_Fang_Lintel",
+   "file": "kit/ARCH_Fang_Lintel.glb",
+   "bytes": 114916,
+   "tris": 468,
+   "verts": 1032,
+   "nodes": [
+    "ARCH_Fang_Lintel"
+   ],
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.1097
+    ],
+    "max": [
+     1.2,
+     0.2,
+     0.1097
+    ]
+   },
+   "dims": [
+    2.4,
+    0.2,
+    0.2195
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "木构",
+   "zh": "额枋",
+   "desc": "额枋/穿枋 2.4 m，卷云端头+铜钉",
+   "pivot": "底面中心，长沿 X，截面 0.15×0.20",
+   "note": "檐下横枋，压在柱头之上；可叠两层"
+  },
+  {
+   "key": "Purlin",
+   "name": "ARCH_Purlin",
+   "file": "kit/ARCH_Purlin.glb",
+   "bytes": 106928,
+   "tris": 144,
+   "verts": 360,
+   "nodes": [
+    "ARCH_Purlin"
+   ],
+   "bounds": {
+    "min": [
+     -1.5,
+     -0.0086,
+     -0.1036
+    ],
+    "max": [
+     1.5,
+     0.1986,
+     0.1036
+    ]
+   },
+   "dims": [
+    3.0,
+    0.2071,
+    0.2071
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood"
+   ],
+   "category": "木构",
+   "zh": "檩条",
+   "desc": "圆檩 3.0 m，直径 0.19 m，带铜箍",
+   "pivot": "轴线底面中心（y=0 为檩底），长沿 X",
+   "note": "沿屋脊/金步横贯，置于梁头之上；默认直径 0.19 m"
+  },
+  {
+   "key": "Rafter",
+   "name": "ARCH_Rafter",
+   "file": "kit/ARCH_Rafter.glb",
+   "bytes": 97424,
+   "tris": 28,
+   "verts": 48,
+   "nodes": [
+    "ARCH_Rafter"
+   ],
+   "bounds": {
+    "min": [
+     -0.0375,
+     -0.045,
+     0.0
+    ],
+    "max": [
+     0.0375,
+     0.045,
+     1.5
+    ]
+   },
+   "dims": [
+    0.075,
+    0.09,
+    1.5
+   ],
+   "materials": [
+    "M_Wood"
+   ],
+   "category": "木构",
+   "zh": "椽条",
+   "desc": "椽条 1.5 m，方截面 0.075×0.09 收分；+Z 为下坡方向",
+   "pivot": "粗端（上端）中心，沿 +Z 伸出 1.5 m",
+   "note": "屋面下密排，间距 0.30–0.34 m；绕 X 轴俯仰匹配屋面坡度"
+  },
+  {
+   "key": "Eave_Rafter_Set",
+   "name": "ARCH_Eave_Rafter_Set",
+   "file": "kit/ARCH_Eave_Rafter_Set.glb",
+   "bytes": 121712,
+   "tris": 368,
+   "verts": 720,
+   "nodes": [
+    "ARCH_Eave_Rafter_Set"
+   ],
+   "bounds": {
+    "min": [
+     -0.92,
+     -0.2375,
+     -0.2281
+    ],
+    "max": [
+     0.92,
+     -0.04,
+     0.6605
+    ]
+   },
+   "dims": [
+    1.84,
+    0.1975,
+    0.8886
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "木构",
+   "zh": "檐下椽木段",
+   "desc": "檐下木构 1.84 m 段：6 根椽尾+封檐板+铜椽头",
+   "pivot": "檐口线中心（y=0 为瓦底），木构向下悬于 y<0",
+   "note": "挂在瓦面段檐口下；x 对齐瓦垄，z 向上坡延伸 0.66 m"
+  },
+  {
+   "key": "FloorPlank",
+   "name": "ARCH_FloorPlank",
+   "file": "kit/ARCH_FloorPlank.glb",
+   "bytes": 101588,
+   "tris": 124,
+   "verts": 264,
+   "nodes": [
+    "ARCH_FloorPlank"
+   ],
+   "bounds": {
+    "min": [
+     -1.2,
+     0.0,
+     -0.09
+    ],
+    "max": [
+     1.2,
+     0.058,
+     0.09
+    ]
+   },
+   "dims": [
+    2.4,
+    0.058,
+    0.18
+   ],
+   "materials": [
+    "M_Iron",
+    "M_Wood"
+   ],
+   "category": "木构",
+   "zh": "木地板条",
+   "desc": "木地板条 2.4×0.18×0.05 m，倒角+铁钉",
+   "pivot": "底面中心，长沿 X",
+   "note": "并排铺板，板缝 8–12 mm；或直接改用整片 M_Plank 面"
+  },
+  {
+   "key": "Stair_Wood",
+   "name": "ARCH_Stair_Wood",
+   "file": "kit/ARCH_Stair_Wood.glb",
+   "bytes": 213024,
+   "tris": 208,
+   "verts": 384,
+   "nodes": [
+    "ARCH_Stair_Wood"
+   ],
+   "bounds": {
+    "min": [
+     -0.605,
+     -0.0641,
+     -0.6879
+    ],
+    "max": [
+     0.605,
+     1.0641,
+     0.6979
+    ]
+   },
+   "dims": [
+    1.21,
+    1.1282,
+    1.3857
+   ],
+   "materials": [
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "木构",
+   "zh": "木楼梯",
+   "desc": "木楼梯 1.2 m 宽，4 级踏面+斜梁，净升高 0.82 m",
+   "pivot": "地面中心，低端 +Z，向 −Z 上行",
+   "note": "楼梯栏杆可另配 Railing_Wood；楼板开洞宽 1.3 m"
+  },
+  {
+   "key": "Steps_Stone",
+   "name": "ARCH_Steps_Stone",
+   "file": "kit/ARCH_Steps_Stone.glb",
+   "bytes": 267456,
+   "tris": 176,
+   "verts": 336,
+   "nodes": [
+    "ARCH_Steps_Stone"
+   ],
+   "bounds": {
+    "min": [
+     -1.65,
+     -0.069,
+     -0.8666
+    ],
+    "max": [
+     1.65,
+     1.139,
+     0.8866
+    ]
+   },
+   "dims": [
+    3.3,
+    1.208,
+    1.7532
+   ],
+   "materials": [
+    "M_Stone"
+   ],
+   "category": "木构",
+   "zh": "石台阶",
+   "desc": "石台阶 3.0 m 宽，5 级，升高 0.95 m，垂带石+踏步鼻",
+   "pivot": "地面中心，低端 +Z，向 −Z 上行",
+   "note": "正面接台基/门槛；顶部 y=0.95 与室内地坪齐"
+  },
+  {
+   "key": "Railing_Wood",
+   "name": "ARCH_Railing_Wood",
+   "file": "kit/ARCH_Railing_Wood.glb",
+   "bytes": 131432,
+   "tris": 600,
+   "verts": 1218,
+   "nodes": [
+    "ARCH_Railing_Wood"
+   ],
+   "bounds": {
+    "min": [
+     -1.22,
+     0.0,
+     -0.065
+    ],
+    "max": [
+     1.22,
+     0.997,
+     0.065
+    ]
+   },
+   "dims": [
+    2.44,
+    0.997,
+    0.13
+   ],
+   "materials": [
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "木构",
+   "zh": "木栏杆",
+   "desc": "木栏杆 2.4 m 长×0.98 m 高：三道望柱、扶手、裙板竖棂、回纹托角",
+   "pivot": "地面中心，长沿 X，正面 +Z",
+   "note": "临水挑台/露台边；望柱中心距 1.2 m 可无缝续接"
+  },
+  {
+   "key": "Railing_Meirenkao",
+   "name": "ARCH_Railing_Meirenkao",
+   "file": "kit/ARCH_Railing_Meirenkao.glb",
+   "bytes": 286248,
+   "tris": 1564,
+   "verts": 3368,
+   "nodes": [
+    "ARCH_Railing_Meirenkao"
+   ],
+   "bounds": {
+    "min": [
+     -1.0724,
+     0.0,
+     -0.3801
+    ],
+    "max": [
+     1.0724,
+     1.16,
+     0.4745
+    ]
+   },
+   "dims": [
+    2.1449,
+    1.16,
+    0.8546
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "木构",
+   "zh": "美人靠",
+   "desc": "美人靠/鹅颈椅 2.2 m：外翻天鹅颈靠背、11 根曲线靠棂、扶手、座板",
+   "pivot": "地面中心，长沿 X，靠背在 +Z 临水侧，座面向 −Z 退 0.3 m",
+   "note": "阳台/廊棚外缘；靠背顶 y≈1.11；从水面看形成标志性外翻剪影"
+  },
+  {
+   "key": "Bracket_Dougong",
+   "name": "ARCH_Bracket_Dougong",
+   "file": "kit/ARCH_Bracket_Dougong.glb",
+   "bytes": 367904,
+   "tris": 232,
+   "verts": 432,
+   "nodes": [
+    "ARCH_Bracket_Dougong"
+   ],
+   "bounds": {
+    "min": [
+     -0.49,
+     0.0,
+     -0.46
+    ],
+    "max": [
+     0.49,
+     0.56,
+     0.46
+    ]
+   },
+   "dims": [
+    0.98,
+    0.56,
+    0.92
+   ],
+   "materials": [
+    "M_Stone",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "木构",
+   "zh": "斗拱",
+   "desc": "简化三层斗拱 0.92×0.92×0.56 m，承檐/挑檐用",
+   "pivot": "底面中心",
+   "note": "柱头/檐下转角；置于檐枋下，上承挑檐檩"
+  },
+  {
+   "key": "Door_Frame",
+   "name": "ARCH_Door_Frame",
+   "file": "kit/ARCH_Door_Frame.glb",
+   "bytes": 366080,
+   "tris": 228,
+   "verts": 480,
+   "nodes": [
+    "ARCH_Door_Frame"
+   ],
+   "bounds": {
+    "min": [
+     -0.92,
+     0.0,
+     -0.14
+    ],
+    "max": [
+     0.92,
+     2.74,
+     0.2
+    ]
+   },
+   "dims": [
+    1.84,
+    2.74,
+    0.34
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Stone",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "门框",
+   "desc": "门框 1.72×2.74 m：门柱、门楣雕花、门罩、石门槛",
+   "pivot": "底面中心，墙面 z=0，+Z 朝外；洞口 1.46×2.26 m",
+   "note": "门扇/格子门原点放在 (0, 0.12, +0.02)，与其洞口对齐"
+  },
+  {
+   "key": "Door_Board",
+   "name": "ARCH_Door_Board",
+   "file": "kit/ARCH_Door_Board.glb",
+   "bytes": 267000,
+   "tris": 1924,
+   "verts": 4192,
+   "nodes": [
+    "ARCH_Door_Board"
+   ],
+   "bounds": {
+    "min": [
+     -0.72,
+     0.0,
+     -0.035
+    ],
+    "max": [
+     0.72,
+     2.26,
+     0.1093
+    ]
+   },
+   "dims": [
+    1.44,
+    2.26,
+    0.1443
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Iron",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "板门",
+   "desc": "对开板门 1.46×2.26 m：竖板、抹头、铁门钉、黄铜门环",
+   "pivot": "底面中心，z=0 为门扇平面，+Z 朝外",
+   "note": "嵌入 Door_Frame；可作为侧门/后门关闭状态"
+  },
+  {
+   "key": "Door_Lattice",
+   "name": "ARCH_Door_Lattice",
+   "file": "kit/ARCH_Door_Lattice.glb",
+   "bytes": 304536,
+   "tris": 1524,
+   "verts": 3104,
+   "nodes": [
+    "ARCH_Door_Lattice"
+   ],
+   "bounds": {
+    "min": [
+     -0.73,
+     0.0,
+     -0.045
+    ],
+    "max": [
+     0.73,
+     2.26,
+     0.1054
+    ]
+   },
+   "dims": [
+    1.46,
+    2.26,
+    0.1504
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plank",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "格子门",
+   "desc": "对开格子门 1.46×2.26 m：上部 4×6 格棂+窗纸、腰板、铜环；可选发光窗纸",
+   "pivot": "底面中心，z=0 为门扇平面，+Z 朝外",
+   "note": "商家门面；assemble_house 可传 glow=True 替换为暖光窗纸"
+  },
+  {
+   "key": "Window_Frame",
+   "name": "ARCH_Window_Frame",
+   "file": "kit/ARCH_Window_Frame.glb",
+   "bytes": 108680,
+   "tris": 236,
+   "verts": 510,
+   "nodes": [
+    "ARCH_Window_Frame"
+   ],
+   "bounds": {
+    "min": [
+     -0.84,
+     0.0,
+     -0.12
+    ],
+    "max": [
+     0.84,
+     1.64,
+     0.2538
+    ]
+   },
+   "dims": [
+    1.68,
+    1.64,
+    0.3738
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "窗框",
+   "desc": "木窗框 1.62×1.64 m：抱框、窗楣、窗台、雕花裙板；洞口 1.30×1.26 m",
+   "pivot": "底面中心，墙面 z=0，+Z 朝外；洞底 y=0.16",
+   "note": "花格窗/百叶/发光窗纸原点放在 (0, 0.16, +0.01)"
+  },
+  {
+   "key": "Window_Lattice_Ice",
+   "name": "ARCH_Window_Lattice_Ice",
+   "file": "kit/ARCH_Window_Lattice_Ice.glb",
+   "bytes": 176244,
+   "tris": 842,
+   "verts": 1732,
+   "nodes": [
+    "ARCH_Window_Lattice_Ice"
+   ],
+   "bounds": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.086
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.098
+   ],
+   "materials": [
+    "M_Brass",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "花格窗棂·冰裂纹",
+   "desc": "冰裂纹花格窗棂 1.30×1.26 m（Voronoi 几何木条）+窗纸",
+   "pivot": "底面中心，z=0 为窗纸，+Z 朝外",
+   "note": "嵌入 Window_Frame 洞口；每扇随机种子不同"
+  },
+  {
+   "key": "Window_Lattice_Hui",
+   "name": "ARCH_Window_Lattice_Hui",
+   "file": "kit/ARCH_Window_Lattice_Hui.glb",
+   "bytes": 235428,
+   "tris": 1682,
+   "verts": 3412,
+   "nodes": [
+    "ARCH_Window_Lattice_Hui"
+   ],
+   "bounds": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.086
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.098
+   ],
+   "materials": [
+    "M_Brass",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "花格窗棂·回纹",
+   "desc": "回纹花格窗棂 1.30×1.26 m（3×3 回字套方）+窗纸",
+   "pivot": "底面中心，z=0 为窗纸，+Z 朝外",
+   "note": "堂屋/正立面主窗"
+  },
+  {
+   "key": "Window_Lattice_Haitang",
+   "name": "ARCH_Window_Lattice_Haitang",
+   "file": "kit/ARCH_Window_Lattice_Haitang.glb",
+   "bytes": 235436,
+   "tris": 1682,
+   "verts": 3412,
+   "nodes": [
+    "ARCH_Window_Lattice_Haitang"
+   ],
+   "bounds": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.086
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.098
+   ],
+   "materials": [
+    "M_Brass",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "花格窗棂·海棠",
+   "desc": "海棠纹花格窗棂 1.30×1.26 m（3×3 海棠圆环+菱形节点）+窗纸",
+   "pivot": "底面中心，z=0 为窗纸，+Z 朝外",
+   "note": "茶肆/闺阁窗"
+  },
+  {
+   "key": "Window_Lattice_Wan",
+   "name": "ARCH_Window_Lattice_Wan",
+   "file": "kit/ARCH_Window_Lattice_Wan.glb",
+   "bytes": 220308,
+   "tris": 1466,
+   "verts": 2980,
+   "nodes": [
+    "ARCH_Window_Lattice_Wan"
+   ],
+   "bounds": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.086
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.098
+   ],
+   "materials": [
+    "M_Brass",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "花格窗棂·万字",
+   "desc": "万字纹花格窗棂 1.30×1.26 m（3×3 卍字+步步锦角花）+窗纸",
+   "pivot": "底面中心，z=0 为窗纸，+Z 朝外",
+   "note": "二层窗/廊窗"
+  },
+  {
+   "key": "Window_Shutter",
+   "name": "ARCH_Window_Shutter",
+   "file": "kit/ARCH_Window_Shutter.glb",
+   "bytes": 231516,
+   "tris": 624,
+   "verts": 1248,
+   "nodes": [
+    "ARCH_Window_Shutter"
+   ],
+   "bounds": {
+    "min": [
+     -0.655,
+     0.0,
+     -0.03
+    ],
+    "max": [
+     0.655,
+     1.26,
+     0.0815
+    ]
+   },
+   "dims": [
+    1.31,
+    1.26,
+    0.1115
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "窗板·百叶",
+   "desc": "对开百叶窗板 1.30×1.26 m，斜面木百叶、铜铰链、拉环",
+   "pivot": "底面中心，z=0 为窗扇平面，+Z 朝外",
+   "note": "嵌入 Window_Frame；关闭状态；可临水立面下层使用"
+  },
+  {
+   "key": "Window_Glow",
+   "name": "ARCH_Window_Glow",
+   "file": "kit/ARCH_Window_Glow.glb",
+   "bytes": 45448,
+   "tris": 50,
+   "verts": 100,
+   "nodes": [
+    "ARCH_Window_Glow"
+   ],
+   "bounds": {
+    "min": [
+     -0.65,
+     0.0,
+     -0.01
+    ],
+    "max": [
+     0.65,
+     1.26,
+     0.018
+    ]
+   },
+   "dims": [
+    1.3,
+    1.26,
+    0.028
+   ],
+   "materials": [
+    "M_WindowGlow",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "暖光窗纸片",
+   "desc": "暖光窗纸插片 1.30×1.26 m（自发光），叠在花格窗纸前 8 mm",
+   "pivot": "底面中心，+Z 朝外",
+   "note": "放在花格窗原点 z+0.008；用于少量亮暖窗（最终场景里约占 1/4）"
+  },
+  {
+   "key": "Gualuo",
+   "name": "ARCH_Gualuo",
+   "file": "kit/ARCH_Gualuo.glb",
+   "bytes": 149036,
+   "tris": 928,
+   "verts": 1890,
+   "nodes": [
+    "ARCH_Gualuo"
+   ],
+   "bounds": {
+    "min": [
+     -1.2,
+     -0.69,
+     -0.045
+    ],
+    "max": [
+     1.2,
+     -0.0025,
+     0.045
+    ]
+   },
+   "dims": [
+    2.4,
+    0.6875,
+    0.09
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "门窗",
+   "zh": "挂落",
+   "desc": "挂落 2.4×0.54 m：回纹镂空木花格、垂珠、铜圆饰",
+   "pivot": "顶面中心（y=0），向下悬垂",
+   "note": "挂于檐枋/廊梁下；底 y≈−0.54"
+  },
+  {
+   "key": "Roof_Walung",
+   "name": "ARCH_Roof_Walung",
+   "file": "kit/ARCH_Roof_Walung.glb",
+   "bytes": 119560,
+   "tris": 392,
+   "verts": 844,
+   "nodes": [
+    "ARCH_Roof_Walung"
+   ],
+   "bounds": {
+    "min": [
+     -0.5755,
+     -0.1505,
+     -0.0993
+    ],
+    "max": [
+     0.5755,
+     0.2505,
+     1.2
+    ]
+   },
+   "dims": [
+    1.151,
+    0.401,
+    1.2993
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "category": "屋顶",
+   "zh": "瓦垄单元",
+   "desc": "瓦垄 0.92 m 宽×1.2 m 坡长：2 板瓦槽+3 筒瓦垄+檐口瓦当/滴水",
+   "pivot": "檐口中心（z=0 檐口，+Z 上坡，+Y 法向）",
+   "note": "沿坡向 z、面宽 x 平铺；每 0.92 m 一节；装配器直接用 roof_patch 生成整坡"
+  },
+  {
+   "key": "Roof_TileBed",
+   "name": "ARCH_Roof_TileBed",
+   "file": "kit/ARCH_Roof_TileBed.glb",
+   "bytes": 102476,
+   "tris": 290,
+   "verts": 628,
+   "nodes": [
+    "ARCH_Roof_TileBed"
+   ],
+   "bounds": {
+    "min": [
+     -0.92,
+     -0.1505,
+     -0.0993
+    ],
+    "max": [
+     0.92,
+     0.042,
+     1.2
+    ]
+   },
+   "dims": [
+    1.84,
+    0.1925,
+    1.2993
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile"
+   ],
+   "category": "屋顶",
+   "zh": "板瓦瓦面段",
+   "desc": "板瓦瓦面段 1.84×1.2 m：4 道板瓦槽+叠瓦阶差+檐口滴水",
+   "pivot": "檐口中心（z=0 檐口，+Z 上坡，+Y 法向）",
+   "note": "筒瓦垄另配；用于低等级屋面/雨棚"
+  },
+  {
+   "key": "Roof_EaveEnd",
+   "name": "ARCH_Roof_EaveEnd",
+   "file": "kit/ARCH_Roof_EaveEnd.glb",
+   "bytes": 115140,
+   "tris": 296,
+   "verts": 652,
+   "nodes": [
+    "ARCH_Roof_EaveEnd"
+   ],
+   "bounds": {
+    "min": [
+     -0.5755,
+     -0.1505,
+     -0.0993
+    ],
+    "max": [
+     0.5755,
+     0.2505,
+     0.24
+    ]
+   },
+   "dims": [
+    1.151,
+    0.401,
+    0.3393
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "category": "屋顶",
+   "zh": "檐口瓦当滴水段",
+   "desc": "檐口段 0.92 m：3 个浮雕瓦当+2 个垂尖滴水+筒瓦头",
+   "pivot": "檐口中心（z=0 檐口，+Z 上坡，+Y 法向）",
+   "note": "可独立做檐口修补件；装配器已内置同款 eave_detail"
+  },
+  {
+   "key": "Eave_Corner_Up",
+   "name": "ARCH_Eave_Corner_Up",
+   "file": "kit/ARCH_Eave_Corner_Up.glb",
+   "bytes": 136800,
+   "tris": 942,
+   "verts": 2018,
+   "nodes": [
+    "ARCH_Eave_Corner_Up"
+   ],
+   "bounds": {
+    "min": [
+     -0.272,
+     -0.0849,
+     -0.272
+    ],
+    "max": [
+     0.837,
+     1.2107,
+     0.8354
+    ]
+   },
+   "dims": [
+    1.109,
+    1.2956,
+    1.1075
+   ],
+   "materials": [
+    "M_Brass",
+    "M_RoofDark",
+    "M_RoofTile"
+   ],
+   "category": "屋顶",
+   "zh": "翘角·飞檐角",
+   "desc": "翘角 1.0×1.1×1.0 m：5 片卷曲瓦翎+天鹅颈脊角+铜珠+卷须；镜像出四角",
+   "pivot": "屋面檐角交点（瓦底），向 +X/+Z 象限外展",
+   "note": "四角各一（前右原样；前左镜像 X；后右镜像 Z；后左镜像 XZ）；每栋 4–8 个；宝塔每层 8 个"
+  },
+  {
+   "key": "Ridge_Main",
+   "name": "ARCH_Ridge_Main",
+   "file": "kit/ARCH_Ridge_Main.glb",
+   "bytes": 131408,
+   "tris": 653,
+   "verts": 1449,
+   "nodes": [
+    "ARCH_Ridge_Main"
+   ],
+   "bounds": {
+    "min": [
+     -1.22,
+     0.0,
+     -0.14
+    ],
+    "max": [
+     1.22,
+     0.3115,
+     0.14
+    ]
+   },
+   "dims": [
+    2.44,
+    0.3115,
+    0.28
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "category": "屋顶",
+   "zh": "正脊段",
+   "desc": "正脊 2.4 m 段：叠瓦基座+束腰+铜钉+搭接筒脊，可续接",
+   "pivot": "底面中心，长沿 X，y=0 落在屋脊瓦面顶",
+   "note": "放在两坡交汇脊线，每段 2.4 m；两端配 Ridge_End 或 Ridge_Wenshou"
+  },
+  {
+   "key": "Ridge_Hip",
+   "name": "ARCH_Ridge_Hip",
+   "file": "kit/ARCH_Ridge_Hip.glb",
+   "bytes": 125488,
+   "tris": 551,
+   "verts": 1227,
+   "nodes": [
+    "ARCH_Ridge_Hip"
+   ],
+   "bounds": {
+    "min": [
+     -0.105,
+     0.0,
+     -0.012
+    ],
+    "max": [
+     0.105,
+     0.2517,
+     1.612
+    ]
+   },
+   "dims": [
+    0.21,
+    0.2517,
+    1.624
+   ],
+   "materials": [
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "category": "屋顶",
+   "zh": "垂脊段",
+   "desc": "垂脊 1.6 m 段：叠瓦+筒脊+瓦当端头",
+   "pivot": "上端底面中心，沿 +Z 下坡 1.6 m",
+   "note": "硬山山面压边 / 歇山、塔檐戗脊；沿坡线俯仰摆放"
+  },
+  {
+   "key": "Ridge_End",
+   "name": "ARCH_Ridge_End",
+   "file": "kit/ARCH_Ridge_End.glb",
+   "bytes": 19800,
+   "tris": 338,
+   "verts": 742,
+   "nodes": [
+    "ARCH_Ridge_End"
+   ],
+   "bounds": {
+    "min": [
+     -0.08,
+     -0.01,
+     -0.12
+    ],
+    "max": [
+     0.98,
+     1.405,
+     0.12
+    ]
+   },
+   "dims": [
+    1.06,
+    1.415,
+    0.24
+   ],
+   "materials": [
+    "M_Brass",
+    "M_RoofDark"
+   ],
+   "category": "屋顶",
+   "zh": "脊端起翘",
+   "desc": "脊端起翘 0.95 m：卷尾、三片翼翎、铜珠、小卷须",
+   "pivot": "内端底面中心，+X 为向外挑出方向",
+   "note": "正脊两端各一（右端原样、左端镜像 X）；廊棚/小屋顶可用 scale 0.7"
+  },
+  {
+   "key": "Ridge_Wenshou",
+   "name": "ARCH_Ridge_Wenshou",
+   "file": "kit/ARCH_Ridge_Wenshou.glb",
+   "bytes": 172788,
+   "tris": 1636,
+   "verts": 3654,
+   "nodes": [
+    "ARCH_Ridge_Wenshou"
+   ],
+   "bounds": {
+    "min": [
+     -0.671,
+     0.0,
+     -0.225
+    ],
+    "max": [
+     0.605,
+     1.3248,
+     0.225
+    ]
+   },
+   "dims": [
+    1.276,
+    1.3248,
+    0.4501
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Iron",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_TileEnd"
+   ],
+   "category": "屋顶",
+   "zh": "吻兽·鸱吻",
+   "desc": "吻兽 0.62×0.34×1.36 m：鱼龙身、龙首、铜眼金角、背鳍、卷尾衔珠",
+   "pivot": "底面中心，+X 朝屋脊外端，龙首朝 −X（脊心）",
+   "note": "大宅/茶肆/门楼正脊两端，压在 Ridge_Main 上；可缩放 0.75–1.0"
+  },
+  {
+   "key": "Pagoda_Finial",
+   "name": "ARCH_Pagoda_Finial",
+   "file": "kit/ARCH_Pagoda_Finial.glb",
+   "bytes": 160028,
+   "tris": 2522,
+   "verts": 5244,
+   "nodes": [
+    "ARCH_Pagoda_Finial"
+   ],
+   "bounds": {
+    "min": [
+     -0.4303,
+     -0.005,
+     -0.4
+    ],
+    "max": [
+     0.4303,
+     2.52,
+     0.4
+    ]
+   },
+   "dims": [
+    0.8607,
+    2.525,
+    0.8
+   ],
+   "materials": [
+    "M_Brass",
+    "M_RoofDark",
+    "M_RoofTile"
+   ],
+   "category": "屋顶",
+   "zh": "宝顶·塔刹",
+   "desc": "塔刹 2.5 m：莲座、6 重相轮、宝珠、火焰尖；铜+青瓦",
+   "pivot": "底面中心",
+   "note": "宝塔顶层屋面中心；Pagoda.glb 已内置"
+  },
+  {
+   "key": "Awning_Frame",
+   "name": "ARCH_Awning_Frame",
+   "file": "kit/ARCH_Awning_Frame.glb",
+   "bytes": 416764,
+   "tris": 1152,
+   "verts": 2372,
+   "nodes": [
+    "ARCH_Awning_Frame"
+   ],
+   "bounds": {
+    "min": [
+     -1.55,
+     0.0,
+     -0.03
+    ],
+    "max": [
+     1.55,
+     3.07,
+     2.3465
+    ]
+   },
+   "dims": [
+    3.1,
+    3.07,
+    2.3765
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Stone",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "屋顶",
+   "zh": "廊棚架",
+   "desc": "廊棚架 3.0 m 开间：2 圆柱石础、主梁、檩、斜撑、8 椽、封檐板；上覆瓦坡",
+   "pivot": "底面中心（墙线 z=0），外挑至 z=2.15；y=0 为街面",
+   "note": "临水廊棚/茶肆外摆；每 3.0 m 一开间；瓦坡：檐口 (0, 2.52, 2.15) 向 −Z 上坡 2.2 m、坡度 12.8°"
+  },
+  {
+   "key": "RainBoard",
+   "name": "ARCH_RainBoard",
+   "file": "kit/ARCH_RainBoard.glb",
+   "bytes": 216652,
+   "tris": 308,
+   "verts": 600,
+   "nodes": [
+    "ARCH_RainBoard"
+   ],
+   "bounds": {
+    "min": [
+     -0.92,
+     -0.3,
+     -0.0007
+    ],
+    "max": [
+     0.92,
+     0.0534,
+     0.708
+    ]
+   },
+   "dims": [
+    1.84,
+    0.3534,
+    0.7087
+   ],
+   "materials": [
+    "M_Plank",
+    "M_Wood"
+   ],
+   "category": "屋顶",
+   "zh": "挡雨板",
+   "desc": "挡雨板/雨搭 1.8 m 宽：木板坡面、木压条、卷云托、滴水边",
+   "pivot": "墙顶中心（y=0, z=0），向 +Z 下斜 0.24 m",
+   "note": "门窗上方挡雨；挂在墙面 z 前 0.05–0.1 m"
+  },
+  {
+   "key": "Lantern_Red",
+   "name": "ARCH_Lantern_Red",
+   "file": "kit/ARCH_Lantern_Red.glb",
+   "bytes": 168216,
+   "tris": 1746,
+   "verts": 3694,
+   "nodes": [
+    "ARCH_Lantern_Red"
+   ],
+   "bounds": {
+    "min": [
+     -0.24,
+     -1.1947,
+     -0.24
+    ],
+    "max": [
+     0.24,
+     0.016,
+     0.24
+    ]
+   },
+   "dims": [
+    0.48,
+    1.2107,
+    0.48
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Lantern"
+   ],
+   "category": "灯笼",
+   "zh": "红灯笼",
+   "desc": "红灯笼：灯笼绢花纹+发光、8 根铜肋、鎏金上下盖、红穗，Φ0.48×1.2 m",
+   "pivot": "顶部挂环（y=0），向下悬挂至 y≈−1.19",
+   "note": "檐下/廊棚梁下；自发光强度 2.6；桥头/码头成串挂"
+  },
+  {
+   "key": "LanternPost",
+   "name": "ARCH_LanternPost",
+   "file": "kit/ARCH_LanternPost.glb",
+   "bytes": 537212,
+   "tris": 2014,
+   "verts": 4278,
+   "nodes": [
+    "ARCH_LanternPost"
+   ],
+   "bounds": {
+    "min": [
+     -0.3,
+     0.0,
+     -0.3
+    ],
+    "max": [
+     0.3,
+     3.23,
+     0.94
+    ]
+   },
+   "dims": [
+    0.6,
+    3.23,
+    1.24
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Lantern",
+    "M_RoofDark",
+    "M_Stone",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "灯笼",
+   "zh": "灯笼柱",
+   "desc": "灯笼柱 3.2 m：石础方柱、小瓦顶、卷云挑臂、挂一盏红灯笼",
+   "pivot": "底面中心，挑臂与灯笼朝 +Z",
+   "note": "码头/桥头/店前；沿河每 6–8 m 一根"
+  },
+  {
+   "key": "Plaque_Tea",
+   "name": "ARCH_Plaque_Tea",
+   "file": "kit/ARCH_Plaque_Tea.glb",
+   "bytes": 142196,
+   "tris": 622,
+   "verts": 1300,
+   "nodes": [
+    "ARCH_Plaque_Tea"
+   ],
+   "bounds": {
+    "min": [
+     -1.045,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     1.0479,
+     0.701,
+     0.1607
+    ]
+   },
+   "dims": [
+    2.0929,
+    0.766,
+    0.1787
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Tea",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "招牌",
+   "zh": "匾额·枫桥茶肆",
+   "desc": "匾额 2.08×0.70 m：黑漆描金楷书「枫桥茶肆」、朱印、木框铜钉",
+   "pivot": "底面中心、板背 z=0，+Z 朝外",
+   "note": "挂于门楣上方，略前倾 6–10°；两端铜环可加挂链"
+  },
+  {
+   "key": "Plaque_Wine",
+   "name": "ARCH_Plaque_Wine",
+   "file": "kit/ARCH_Plaque_Wine.glb",
+   "bytes": 141772,
+   "tris": 622,
+   "verts": 1300,
+   "nodes": [
+    "ARCH_Plaque_Wine"
+   ],
+   "bounds": {
+    "min": [
+     -1.045,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     1.0479,
+     0.701,
+     0.1607
+    ]
+   },
+   "dims": [
+    2.0929,
+    0.766,
+    0.1787
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Wine",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "招牌",
+   "zh": "匾额·柳浪酒家",
+   "desc": "匾额 2.08×0.70 m：黑漆描金楷书「柳浪酒家」、朱印",
+   "pivot": "底面中心、板背 z=0，+Z 朝外",
+   "note": "商住楼一层门楣"
+  },
+  {
+   "key": "Plaque_Zhenhe",
+   "name": "ARCH_Plaque_Zhenhe",
+   "file": "kit/ARCH_Plaque_Zhenhe.glb",
+   "bytes": 139528,
+   "tris": 622,
+   "verts": 1300,
+   "nodes": [
+    "ARCH_Plaque_Zhenhe"
+   ],
+   "bounds": {
+    "min": [
+     -1.045,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     1.0479,
+     0.701,
+     0.1607
+    ]
+   },
+   "dims": [
+    2.0929,
+    0.766,
+    0.1787
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Zhenhe",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "招牌",
+   "zh": "匾额·枕河人家",
+   "desc": "匾额 2.08×0.70 m：黑漆描金楷书「枕河人家」、朱印",
+   "pivot": "底面中心、板背 z=0，+Z 朝外",
+   "note": "临水民居/大宅门楼"
+  },
+  {
+   "key": "Plaque_Dock",
+   "name": "ARCH_Plaque_Dock",
+   "file": "kit/ARCH_Plaque_Dock.glb",
+   "bytes": 140876,
+   "tris": 622,
+   "verts": 1300,
+   "nodes": [
+    "ARCH_Plaque_Dock"
+   ],
+   "bounds": {
+    "min": [
+     -1.085,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     1.0879,
+     0.721,
+     0.1607
+    ]
+   },
+   "dims": [
+    2.1729,
+    0.786,
+    0.1787
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Dock",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "招牌",
+   "zh": "匾额·枫桥码头",
+   "desc": "匾额 2.16×0.72 m：黑漆描金楷书「枫桥码头」、朱印",
+   "pivot": "底面中心、板背 z=0，+Z 朝外",
+   "note": "码头门楼明间檐下"
+  },
+  {
+   "key": "Plaque_Tongji",
+   "name": "ARCH_Plaque_Tongji",
+   "file": "kit/ARCH_Plaque_Tongji.glb",
+   "bytes": 145040,
+   "tris": 622,
+   "verts": 1300,
+   "nodes": [
+    "ARCH_Plaque_Tongji"
+   ],
+   "bounds": {
+    "min": [
+     -0.685,
+     -0.065,
+     -0.018
+    ],
+    "max": [
+     0.6879,
+     0.761,
+     0.1607
+    ]
+   },
+   "dims": [
+    1.3729,
+    0.826,
+    0.1787
+   ],
+   "materials": [
+    "M_Brass",
+    "M_Plaque_Tongji",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "招牌",
+   "zh": "匾额·通济",
+   "desc": "匾额 1.38×0.74 m：黑漆描金楷书「通济」、朱印",
+   "pivot": "底面中心、板背 z=0，+Z 朝外",
+   "note": "码头门楼次间/桥亭匾"
+  },
+  {
+   "key": "Flag_Wine",
+   "name": "ARCH_Flag_Wine",
+   "file": "kit/ARCH_Flag_Wine.glb",
+   "bytes": 153872,
+   "tris": 472,
+   "verts": 1016,
+   "nodes": [
+    "ARCH_Flag_Wine"
+   ],
+   "bounds": {
+    "min": [
+     -0.5059,
+     -1.275,
+     -0.0389
+    ],
+    "max": [
+     0.5099,
+     0.045,
+     0.0389
+    ]
+   },
+   "dims": [
+    1.0158,
+    1.32,
+    0.0778
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Flag_Wine",
+    "M_Wood"
+   ],
+   "category": "招牌",
+   "zh": "酒旗·柳浪",
+   "desc": "酒旗 0.62×1.24 m：赭红布招、燕尾裁边、大字「酒」+「柳浪」、木挑杆铜头红穗",
+   "pivot": "挂杆中心（y=0），旗面垂至 y≈−1.30；杆沿 X 展 0.88 m",
+   "note": "自檐下/廊棚梁外挑挂杆处垂下，略向街心；可在旗杆下系一根斜拉绳"
+  },
+  {
+   "key": "Flag_Tea",
+   "name": "ARCH_Flag_Tea",
+   "file": "kit/ARCH_Flag_Tea.glb",
+   "bytes": 151868,
+   "tris": 472,
+   "verts": 1016,
+   "nodes": [
+    "ARCH_Flag_Tea"
+   ],
+   "bounds": {
+    "min": [
+     -0.5059,
+     -1.275,
+     -0.0389
+    ],
+    "max": [
+     0.5099,
+     0.045,
+     0.0389
+    ]
+   },
+   "dims": [
+    1.0158,
+    1.32,
+    0.0778
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Flag_Tea",
+    "M_Wood"
+   ],
+   "category": "招牌",
+   "zh": "布招·枫桥",
+   "desc": "茶旗 0.62×1.24 m：黛绿布招、燕尾裁边、大字「茶」+「枫桥」、木挑杆铜头红穗",
+   "pivot": "挂杆中心（y=0），旗面垂至 y≈−1.30",
+   "note": "茶肆侧招；与灯笼错位悬挂"
+  },
+  {
+   "key": "StoneLion",
+   "name": "ARCH_StoneLion",
+   "file": "kit/ARCH_StoneLion.glb",
+   "bytes": 385864,
+   "tris": 4050,
+   "verts": 8758,
+   "nodes": [
+    "ARCH_StoneLion"
+   ],
+   "bounds": {
+    "min": [
+     -0.425,
+     0.0,
+     -0.48
+    ],
+    "max": [
+     0.425,
+     1.365,
+     0.4913
+    ]
+   },
+   "dims": [
+    0.85,
+    1.365,
+    0.9713
+   ],
+   "materials": [
+    "M_Brass",
+    "M_RoofDark",
+    "M_Stone",
+    "M_StoneSculpt"
+   ],
+   "category": "石作",
+   "zh": "石狮",
+   "desc": "石狮 0.82×1.00×1.36 m：蹲坐守门狮、卷鬃、铜铃、须弥座",
+   "pivot": "底面中心，面向 +Z",
+   "note": "码头门楼/大宅门前成对，左右镜像 X；放在门柱前 0.6 m"
+  },
+  {
+   "key": "StoneDrum",
+   "name": "ARCH_StoneDrum",
+   "file": "kit/ARCH_StoneDrum.glb",
+   "bytes": 299452,
+   "tris": 1136,
+   "verts": 2432,
+   "nodes": [
+    "ARCH_StoneDrum"
+   ],
+   "bounds": {
+    "min": [
+     -0.4133,
+     0.0,
+     -0.32
+    ],
+    "max": [
+     0.4133,
+     0.825,
+     0.32
+    ]
+   },
+   "dims": [
+    0.8265,
+    0.825,
+    0.64
+   ],
+   "materials": [
+    "M_Stone",
+    "M_StoneSculpt"
+   ],
+   "category": "石作",
+   "zh": "抱鼓石",
+   "desc": "抱鼓石 0.60×0.64×0.92 m：鼓面同心环+卷云座",
+   "pivot": "底面中心，鼓面朝 +Z",
+   "note": "门框两侧（或门枕石位置）；可镜像"
+  },
+  {
+   "key": "Bollard",
+   "name": "ARCH_Bollard",
+   "file": "kit/ARCH_Bollard.glb",
+   "bytes": 37712,
+   "tris": 1272,
+   "verts": 2594,
+   "nodes": [
+    "ARCH_Bollard"
+   ],
+   "bounds": {
+    "min": [
+     -0.243,
+     -0.0038,
+     -0.2393
+    ],
+    "max": [
+     0.643,
+     0.855,
+     0.3577
+    ]
+   },
+   "dims": [
+    0.886,
+    0.8588,
+    0.597
+   ],
+   "materials": [
+    "M_Rope",
+    "M_StoneSculpt"
+   ],
+   "category": "码头",
+   "zh": "系缆桩",
+   "desc": "系缆桩 0.46×0.44×0.86 m：石桩+3 圈麻绳+垂地绳尾",
+   "pivot": "底面中心",
+   "note": "码头/驳岸压顶石上，每 3–4 m 一根；绳尾可朝岸内侧"
+  },
+  {
+   "key": "DockSteps",
+   "name": "ARCH_DockSteps",
+   "file": "kit/ARCH_DockSteps.glb",
+   "bytes": 361416,
+   "tris": 296,
+   "verts": 576,
+   "nodes": [
+    "ARCH_DockSteps"
+   ],
+   "bounds": {
+    "min": [
+     -1.39,
+     -0.0623,
+     -1.1344
+    ],
+    "max": [
+     1.39,
+     1.4523,
+     1.22
+    ]
+   },
+   "dims": [
+    2.78,
+    1.5146,
+    2.3544
+   ],
+   "materials": [
+    "M_Stone",
+    "M_StoneWet"
+   ],
+   "category": "码头",
+   "zh": "码头踏步",
+   "desc": "码头踏步 2.56×2.3×1.1 m：6 级宽石阶、垂带石、湿苔踢面",
+   "pivot": "地面中心，低端 +Z，向 −Z 上行",
+   "note": "低端伸入水中（水线以下可再降 0.3 m）；顶部接驳岸/平台"
+  },
+  {
+   "key": "WaterVat",
+   "name": "ARCH_WaterVat",
+   "file": "kit/ARCH_WaterVat.glb",
+   "bytes": 24820,
+   "tris": 726,
+   "verts": 1564,
+   "nodes": [
+    "ARCH_WaterVat"
+   ],
+   "bounds": {
+    "min": [
+     -0.368,
+     0.0,
+     -0.3643
+    ],
+    "max": [
+     0.368,
+     1.02,
+     0.3643
+    ]
+   },
+   "dims": [
+    0.736,
+    1.02,
+    0.7285
+   ],
+   "materials": [
+    "M_Leaf",
+    "M_Lotus",
+    "M_Vat",
+    "M_Water"
+   ],
+   "category": "点缀",
+   "zh": "水缸·睡莲",
+   "desc": "水缸 0.74×0.80 m：酱釉陶缸、水面、3 片荷叶+花苞",
+   "pivot": "底面中心",
+   "note": "墙角/廊下/码头平台；可作门前消防缸"
+  },
+  {
+   "key": "BambooTray",
+   "name": "ARCH_BambooTray",
+   "file": "kit/ARCH_BambooTray.glb",
+   "bytes": 146764,
+   "tris": 822,
+   "verts": 1708,
+   "nodes": [
+    "ARCH_BambooTray"
+   ],
+   "bounds": {
+    "min": [
+     -0.3945,
+     -0.0009,
+     -0.0232
+    ],
+    "max": [
+     0.4,
+     0.8724,
+     0.3658
+    ]
+   },
+   "dims": [
+    0.7945,
+    0.8733,
+    0.3891
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_WoodFlat"
+   ],
+   "category": "点缀",
+   "zh": "竹匾",
+   "desc": "竹匾 Φ0.78 m，斜倚墙面：编织竹面+竹圈+竹篾筋",
+   "pivot": "底面中心，匾面斜朝 +Z",
+   "note": "靠墙斜放（需背靠墙面/台基）；晒茶/晒鱼干用"
+  },
+  {
+   "key": "FlowerPot",
+   "name": "ARCH_FlowerPot",
+   "file": "kit/ARCH_FlowerPot.glb",
+   "bytes": 122636,
+   "tris": 836,
+   "verts": 1770,
+   "nodes": [
+    "ARCH_FlowerPot"
+   ],
+   "bounds": {
+    "min": [
+     -0.313,
+     0.0,
+     -0.3082
+    ],
+    "max": [
+     0.313,
+     0.9588,
+     0.3082
+    ]
+   },
+   "dims": [
+    0.626,
+    0.9588,
+    0.6165
+   ],
+   "materials": [
+    "M_Clay",
+    "M_Leaf",
+    "M_Soil",
+    "M_Wood"
+   ],
+   "category": "点缀",
+   "zh": "花盆·黄杨球",
+   "desc": "陶花盆+修剪黄杨球 0.60×0.60×0.98 m",
+   "pivot": "底面中心",
+   "note": "门旁/窗下对称摆放；可随机缩放到 0.8–1.1"
+  },
+  {
+   "key": "LaundryRack",
+   "name": "ARCH_LaundryRack",
+   "file": "kit/ARCH_LaundryRack.glb",
+   "bytes": 165460,
+   "tris": 744,
+   "verts": 1620,
+   "nodes": [
+    "ARCH_LaundryRack"
+   ],
+   "bounds": {
+    "min": [
+     -1.16,
+     -0.0074,
+     -0.4283
+    ],
+    "max": [
+     1.16,
+     1.7659,
+     0.4283
+    ]
+   },
+   "dims": [
+    2.32,
+    1.7733,
+    0.8566
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_FabricBlue",
+    "M_FabricCream",
+    "M_FabricRed",
+    "M_Rope"
+   ],
+   "category": "点缀",
+   "zh": "晾衣杆",
+   "desc": "晾衣杆 2.3×0.9×1.8 m：竹 A 字架、竹竿、三幅垂布",
+   "pivot": "底面中心，竿沿 X",
+   "note": "后院/廊棚尽头/二楼窗外；不挡主立面"
+  },
+  {
+   "key": "WupengBoat",
+   "name": "ARCH_WupengBoat",
+   "file": "kit/ARCH_WupengBoat.glb",
+   "bytes": 528836,
+   "tris": 2174,
+   "verts": 4352,
+   "nodes": [
+    "ARCH_WupengBoat"
+   ],
+   "bounds": {
+    "min": [
+     -2.8877,
+     -0.325,
+     -0.5825
+    ],
+    "max": [
+     2.089,
+     0.98,
+     0.8185
+    ]
+   },
+   "dims": [
+    4.9767,
+    1.305,
+    1.401
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_BlackCanopy",
+    "M_Brass",
+    "M_Iron",
+    "M_Lantern",
+    "M_Plank",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "category": "点缀",
+   "zh": "乌篷小船",
+   "desc": "乌篷船 4.2×1.2×0.8 m：放样船壳、黑篷+竹肋、艄橹、船头小灯",
+   "pivot": "水线中心（y=0 为水面），船长沿 X，船头 +X",
+   "note": "停靠驳岸/码头；水线 y=0 与场景水面齐；也可镜像"
+  }
+ ],
+ "kit_tex_res": "glb",
+ "kit_totals": {
+  "count": 60,
+  "tris": 49676,
+  "bytes": 12011356
+ },
+ "generated_at_epoch": 1797773388,
+ "examples": [
+  {
+   "key": "House_A",
+   "name": "House_A",
+   "file": "examples/House_A.glb",
+   "bytes": 4299192,
+   "tris": 49797,
+   "verts": 104477,
+   "nodes": [
+    "Masonry",
+    "Roof",
+    "Timber",
+    "Joinery",
+    "Props"
+   ],
+   "node_info": [
+    {
+     "name": "Masonry",
+     "tris": 1280,
+     "verts": 2604,
+     "materials": [
+      "M_Plaster",
+      "M_Stone",
+      "M_StoneWet"
+     ]
+    },
+    {
+     "name": "Roof",
+     "tris": 20453,
+     "verts": 43737,
+     "materials": [
+      "M_RoofDark",
+      "M_RoofTile",
+      "M_TileEnd"
+     ]
+    },
+    {
+     "name": "Timber",
+     "tris": 15600,
+     "verts": 31088,
+     "materials": [
+      "M_Plank",
+      "M_Wood",
+      "M_WoodFlat"
+     ]
+    },
+    {
+     "name": "Joinery",
+     "tris": 9344,
+     "verts": 20472,
+     "materials": [
+      "M_Brass",
+      "M_FabricRed",
+      "M_Iron",
+      "M_Lantern",
+      "M_Plaque_Zhenhe",
+      "M_WindowGlow",
+      "M_WindowPaper"
+     ]
+    },
+    {
+     "name": "Props",
+     "tris": 3120,
+     "verts": 6576,
+     "materials": [
+      "M_Bamboo",
+      "M_Clay",
+      "M_Leaf",
+      "M_Lotus",
+      "M_Soil",
+      "M_Vat",
+      "M_Water"
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -5.4698,
+     -0.0591,
+     -4.5385
+    ],
+    "max": [
+     5.4698,
+     7.3178,
+     6.4212
+    ]
+   },
+   "dims": [
+    10.9396,
+    7.3768,
+    10.9597
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Zhenhe",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "pivot": "ground centre (x=0, y=0, z=0); front +Z",
+   "zh": "单层临水民居",
+   "style": "single-storey waterside house",
+   "storeys": 1,
+   "horns": 4,
+   "body": {
+    "W": 8.4,
+    "D": 6.2,
+    "Hp": 0.72,
+    "Hs": 3.0
+   },
+   "ridge_y": 6.09,
+   "total_h": 6.64,
+   "deck_depth": 2.35,
+   "signs": [
+    "枕河人家"
+   ],
+   "desc": "粉墙黛瓦单层临水民居：三开间门面、格子门、木挑台+美人靠、四角起翘+吻兽、临水踏步。",
+   "note": "临水挑台自 z=+D/2 外挑 2.35 m，台面 y=0.72；正面朝 +Z；总宽 9.5 m（含屋面出檐），主体 8.4×6.2 m。"
+  },
+  {
+   "key": "House_B",
+   "name": "House_B",
+   "file": "examples/House_B.glb",
+   "bytes": 5324196,
+   "tris": 68830,
+   "verts": 144144,
+   "nodes": [
+    "Masonry",
+    "Roof",
+    "Timber",
+    "Joinery",
+    "Props"
+   ],
+   "node_info": [
+    {
+     "name": "Masonry",
+     "tris": 1796,
+     "verts": 3576,
+     "materials": [
+      "M_Plaster",
+      "M_Stone",
+      "M_StoneWet"
+     ]
+    },
+    {
+     "name": "Roof",
+     "tris": 21790,
+     "verts": 46582,
+     "materials": [
+      "M_RoofDark",
+      "M_RoofTile",
+      "M_TileEnd"
+     ]
+    },
+    {
+     "name": "Timber",
+     "tris": 26188,
+     "verts": 52776,
+     "materials": [
+      "M_Plank",
+      "M_Wood",
+      "M_WoodFlat"
+     ]
+    },
+    {
+     "name": "Joinery",
+     "tris": 15936,
+     "verts": 34634,
+     "materials": [
+      "M_Brass",
+      "M_FabricRed",
+      "M_Iron",
+      "M_Lantern",
+      "M_Plaque_Zhenhe",
+      "M_WindowGlow",
+      "M_WindowPaper"
+     ]
+    },
+    {
+     "name": "Props",
+     "tris": 3120,
+     "verts": 6576,
+     "materials": [
+      "M_Bamboo",
+      "M_Clay",
+      "M_Leaf",
+      "M_Lotus",
+      "M_Soil",
+      "M_Vat",
+      "M_Water"
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.0698,
+     -0.0617,
+     -4.8785
+    ],
+    "max": [
+     6.0698,
+     10.2363,
+     4.8785
+    ]
+   },
+   "dims": [
+    12.1396,
+    10.298,
+    9.757
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Zhenhe",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "pivot": "ground centre (x=0, y=0, z=0); front +Z",
+   "zh": "二层临水民居",
+   "style": "two-storey waterside house with overhanging balcony",
+   "storeys": 2,
+   "horns": 4,
+   "body": {
+    "W": 9.6,
+    "D": 6.6,
+    "Hp": 0.72,
+    "Hs1": 2.95,
+    "Hs2": 2.62
+   },
+   "ridge_y": 9.01,
+   "total_h": 9.91,
+   "balcony_depth": 0.66,
+   "signs": [
+    "枕河人家"
+   ],
+   "desc": "二层临水民居：底层退廊+圆柱、二层挑台悬挑、美人靠沿河布置、四角飞檐与吻兽。",
+   "note": "底层前墙退进 0.90 m 形成檐廊；二层挑台外挑 0.66 m；上层墙在 z=+D/2；正面朝 +Z。"
+  },
+  {
+   "key": "House_C",
+   "name": "House_C",
+   "file": "examples/House_C.glb",
+   "bytes": 5807660,
+   "tris": 76274,
+   "verts": 159718,
+   "nodes": [
+    "Masonry",
+    "Roof",
+    "Timber",
+    "Joinery",
+    "Props"
+   ],
+   "node_info": [
+    {
+     "name": "Masonry",
+     "tris": 2508,
+     "verts": 5028,
+     "materials": [
+      "M_Plaster",
+      "M_Stone",
+      "M_StoneWet"
+     ]
+    },
+    {
+     "name": "Roof",
+     "tris": 27406,
+     "verts": 58884,
+     "materials": [
+      "M_RoofDark",
+      "M_RoofTile",
+      "M_TileEnd"
+     ]
+    },
+    {
+     "name": "Timber",
+     "tris": 23684,
+     "verts": 46692,
+     "materials": [
+      "M_Plank",
+      "M_Wood",
+      "M_WoodFlat"
+     ]
+    },
+    {
+     "name": "Joinery",
+     "tris": 19556,
+     "verts": 42538,
+     "materials": [
+      "M_Brass",
+      "M_FabricRed",
+      "M_Flag_Wine",
+      "M_Iron",
+      "M_Lantern",
+      "M_Plaque_Wine",
+      "M_WindowGlow",
+      "M_WindowPaper"
+     ]
+    },
+    {
+     "name": "Props",
+     "tris": 3120,
+     "verts": 6576,
+     "materials": [
+      "M_Bamboo",
+      "M_Clay",
+      "M_Leaf",
+      "M_Lotus",
+      "M_Soil",
+      "M_Vat",
+      "M_Water"
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.4531,
+     -0.0591,
+     -4.8218
+    ],
+    "max": [
+     6.4531,
+     10.0743,
+     6.7912
+    ]
+   },
+   "dims": [
+    12.9062,
+    10.1334,
+    11.613
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Flag_Wine",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Wine",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "pivot": "ground centre (x=0, y=0, z=0); front +Z",
+   "zh": "商住两用带廊棚",
+   "style": "shop-house with full-width covered arcade (廊棚)",
+   "storeys": 2,
+   "horns": 8,
+   "body": {
+    "W": 10.4,
+    "D": 6.8,
+    "Hp": 0.72,
+    "Hs1": 2.95,
+    "Hs2": 2.55
+   },
+   "ridge_y": 8.87,
+   "total_h": 9.77,
+   "veranda_depth": 2.42,
+   "signs": [
+    "柳浪酒家",
+    "酒旗"
+   ],
+   "desc": "商住两用楼：一层三开格子门面、抬高石廊台+三开间瓦顶廊棚（4 翘角）、二层花格窗、主屋顶 4 翘角+吻兽、酒旗灯笼。",
+   "note": "廊棚台面 y=0.72，外挑至 z=D/2+2.42；廊棚瓦顶檐口 y=3.22；正面 +Z；全宽 11.5 m（含出檐）。"
+  },
+  {
+   "key": "House_D",
+   "name": "House_D",
+   "file": "examples/House_D.glb",
+   "bytes": 5611512,
+   "tris": 79170,
+   "verts": 169956,
+   "nodes": [
+    "Masonry",
+    "Roof",
+    "Timber",
+    "Joinery",
+    "Props"
+   ],
+   "node_info": [
+    {
+     "name": "Masonry",
+     "tris": 1792,
+     "verts": 3564,
+     "materials": [
+      "M_Plaster",
+      "M_Stone",
+      "M_StoneWet"
+     ]
+    },
+    {
+     "name": "Roof",
+     "tris": 33976,
+     "verts": 75168,
+     "materials": [
+      "M_RoofDark",
+      "M_RoofTile",
+      "M_TileEnd"
+     ]
+    },
+    {
+     "name": "Timber",
+     "tris": 17850,
+     "verts": 35692,
+     "materials": [
+      "M_Plank",
+      "M_Wood",
+      "M_WoodFlat"
+     ]
+    },
+    {
+     "name": "Joinery",
+     "tris": 15610,
+     "verts": 34178,
+     "materials": [
+      "M_Brass",
+      "M_FabricRed",
+      "M_Iron",
+      "M_Lantern",
+      "M_Plaque_Zhenhe",
+      "M_WindowGlow",
+      "M_WindowPaper"
+     ]
+    },
+    {
+     "name": "Props",
+     "tris": 9942,
+     "verts": 21354,
+     "materials": [
+      "M_Bamboo",
+      "M_Clay",
+      "M_Leaf",
+      "M_Lotus",
+      "M_Soil",
+      "M_StoneSculpt",
+      "M_Vat",
+      "M_Water"
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -5.7772,
+     0.0,
+     -7.9425
+    ],
+    "max": [
+     5.7772,
+     9.7669,
+     5.9113
+    ]
+   },
+   "dims": [
+    11.5544,
+    9.7669,
+    13.8538
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Zhenhe",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "pivot": "ground centre (x=0, y=0, z=0); front +Z",
+   "zh": "白墙黛瓦·马头墙大宅",
+   "style": "walled courtyard mansion with stepped 马头墙 and gatehouse",
+   "storeys": 2,
+   "horns": 4,
+   "body": {
+    "W": 10.6,
+    "D": 8.1,
+    "hall_D": 5.4,
+    "Hp": 0.72,
+    "Hs1": 2.85,
+    "Hs2": 2.45
+   },
+   "ridge_y": 8.41,
+   "total_h": 9.0,
+   "signs": [
+    "枕河人家"
+   ],
+   "desc": "白墙黛瓦马头墙大宅：前院粉墙+门楼（4 翘角/2 吻兽）+石狮，二层正厅两山六级马头墙、走马楼+美人靠、出檐椽与瓦当。",
+   "note": "正厅 W=10.6×D=5.4 m，位于 z=−4.05..+1.35；前院进深约 2.7 m，院墙/门楼在 z=+4.05；总进深 8.3 m。马头墙最高约 9.0 m。上层中央海棠大窗通走马楼；下层 2 窗（回纹/冰裂）+格子门。"
+  },
+  {
+   "key": "TeaHouse",
+   "name": "TeaHouse",
+   "file": "examples/TeaHouse.glb",
+   "bytes": 5716784,
+   "tris": 74616,
+   "verts": 156840,
+   "nodes": [
+    "Masonry",
+    "Roof",
+    "Timber",
+    "Joinery",
+    "Props"
+   ],
+   "node_info": [
+    {
+     "name": "Masonry",
+     "tris": 2184,
+     "verts": 4332,
+     "materials": [
+      "M_Plaster",
+      "M_Stone",
+      "M_StoneWet"
+     ]
+    },
+    {
+     "name": "Roof",
+     "tris": 25750,
+     "verts": 55476,
+     "materials": [
+      "M_RoofDark",
+      "M_RoofTile",
+      "M_TileEnd"
+     ]
+    },
+    {
+     "name": "Timber",
+     "tris": 25156,
+     "verts": 50424,
+     "materials": [
+      "M_Plank",
+      "M_Wood",
+      "M_WoodFlat"
+     ]
+    },
+    {
+     "name": "Joinery",
+     "tris": 18406,
+     "verts": 40032,
+     "materials": [
+      "M_Brass",
+      "M_FabricRed",
+      "M_Flag_Tea",
+      "M_Iron",
+      "M_Lantern",
+      "M_Plaque_Tea",
+      "M_WindowGlow",
+      "M_WindowPaper"
+     ]
+    },
+    {
+     "name": "Props",
+     "tris": 3120,
+     "verts": 6576,
+     "materials": [
+      "M_Bamboo",
+      "M_Clay",
+      "M_Leaf",
+      "M_Lotus",
+      "M_Soil",
+      "M_Vat",
+      "M_Water"
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -6.3698,
+     -0.0591,
+     -4.9785
+    ],
+    "max": [
+     6.3698,
+     10.1791,
+     6.9312
+    ]
+   },
+   "dims": [
+    12.7396,
+    10.2381,
+    11.9097
+   ],
+   "materials": [
+    "M_Bamboo",
+    "M_Brass",
+    "M_Clay",
+    "M_FabricRed",
+    "M_Flag_Tea",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plank",
+    "M_Plaque_Tea",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Soil",
+    "M_Stone",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "pivot": "ground centre (x=0, y=0, z=0); front +Z",
+   "zh": "枕河茶肆",
+   "style": "two-storey canal-front tea house with arcade + cantilevered terrace",
+   "storeys": 2,
+   "horns": 8,
+   "body": {
+    "W": 10.2,
+    "D": 7.0,
+    "Hp": 0.72,
+    "Hs1": 2.85,
+    "Hs2": 2.85
+   },
+   "ridge_y": 9.03,
+   "total_h": 9.93,
+   "veranda_depth": 2.46,
+   "terrace_depth": 2.42,
+   "signs": [
+    "枫桥茶肆",
+    "茶旗"
+   ],
+   "desc": "枕河茶肆：三开间底层格子门+瓦顶廊棚，二层悬挑露台与美人靠，茶旗灯笼，四角飞檐+吻兽；4+4 翘角。",
+   "note": "廊棚台面 y=0.72，外挑 2.46 m；二层露台 y=3.83，外挑 2.42 m；主屋顶 4 翘角 + 廊棚 4 翘角 = 8 翘角。"
+  },
+  {
+   "key": "Pagoda",
+   "name": "Pagoda",
+   "file": "examples/Pagoda.glb",
+   "bytes": 7339556,
+   "tris": 108464,
+   "verts": 230246,
+   "nodes": [
+    "Masonry",
+    "Roof",
+    "Timber",
+    "Joinery",
+    "Props"
+   ],
+   "node_info": [
+    {
+     "name": "Masonry",
+     "tris": 7020,
+     "verts": 14024,
+     "materials": [
+      "M_Plaster",
+      "M_Stone",
+      "M_StoneWet"
+     ]
+    },
+    {
+     "name": "Roof",
+     "tris": 43174,
+     "verts": 94066,
+     "materials": [
+      "M_RoofDark",
+      "M_RoofTile",
+      "M_TileEnd"
+     ]
+    },
+    {
+     "name": "Timber",
+     "tris": 28952,
+     "verts": 57740,
+     "materials": [
+      "M_Plank",
+      "M_Wood",
+      "M_WoodFlat"
+     ]
+    },
+    {
+     "name": "Joinery",
+     "tris": 21674,
+     "verts": 47896,
+     "materials": [
+      "M_Brass",
+      "M_FabricRed",
+      "M_Lantern",
+      "M_WindowGlow",
+      "M_WindowPaper"
+     ]
+    },
+    {
+     "name": "Props",
+     "tris": 7644,
+     "verts": 16520,
+     "materials": [
+      "M_StoneSculpt"
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -4.7518,
+     -0.0623,
+     -4.7518
+    ],
+    "max": [
+     4.7518,
+     22.7887,
+     6.6566
+    ]
+   },
+   "dims": [
+    9.5035,
+    22.851,
+    11.4084
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Lantern",
+    "M_Plank",
+    "M_Plaster",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_WindowGlow",
+    "M_WindowPaper",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "pivot": "ground centre (x=0, y=0, z=0); front +Z",
+   "zh": "六层八角砖木宝塔",
+   "style": "six-storey octagonal brick-and-timber pagoda",
+   "storeys": 6,
+   "horns": 48,
+   "body": {
+    "r0": 2.7,
+    "base_h": 0.98,
+    "storey_heights": [
+     3.05,
+     2.65,
+     2.45,
+     2.25,
+     2.1,
+     2.0
+    ]
+   },
+   "ridge_y": 20.69,
+   "total_h": 22.79,
+   "signs": [],
+   "desc": "六层八角砖木宝塔：每层八面粉墙+木柱+花格窗（部分暖光），八面筒瓦披檐、每层 8 个翘角共 48 个，逐层收分，莲座塔刹 2.5 m。",
+   "note": "每层 8 面檐口；塔基八角石台高 0.98 m，正面石阶 4 级；总高约 22.8 m（含塔刹），底层外径约 8.3 m（含出檐）。"
+  },
+  {
+   "key": "DockGate",
+   "name": "DockGate",
+   "file": "examples/DockGate.glb",
+   "bytes": 3630748,
+   "tris": 52675,
+   "verts": 111841,
+   "nodes": [
+    "Masonry",
+    "Roof",
+    "Timber",
+    "Joinery",
+    "Props"
+   ],
+   "node_info": [
+    {
+     "name": "Masonry",
+     "tris": 1572,
+     "verts": 3160,
+     "materials": [
+      "M_Stone",
+      "M_StoneWet"
+     ]
+    },
+    {
+     "name": "Roof",
+     "tris": 20411,
+     "verts": 44419,
+     "materials": [
+      "M_RoofDark",
+      "M_RoofTile",
+      "M_TileEnd"
+     ]
+    },
+    {
+     "name": "Timber",
+     "tris": 7440,
+     "verts": 14328,
+     "materials": [
+      "M_Wood",
+      "M_WoodFlat"
+     ]
+    },
+    {
+     "name": "Joinery",
+     "tris": 13076,
+     "verts": 28054,
+     "materials": [
+      "M_Brass",
+      "M_FabricRed",
+      "M_Iron",
+      "M_Lantern",
+      "M_Plaque_Dock",
+      "M_Plaque_Tongji",
+      "M_Rope"
+     ]
+    },
+    {
+     "name": "Props",
+     "tris": 10176,
+     "verts": 21880,
+     "materials": [
+      "M_Leaf",
+      "M_Lotus",
+      "M_StoneSculpt",
+      "M_Vat",
+      "M_Water"
+     ]
+    }
+   ],
+   "bounds": {
+    "min": [
+     -5.85,
+     -0.0623,
+     -1.9914
+    ],
+    "max": [
+     5.85,
+     7.1725,
+     4.18
+    ]
+   },
+   "dims": [
+    11.7,
+    7.2348,
+    6.1714
+   ],
+   "materials": [
+    "M_Brass",
+    "M_FabricRed",
+    "M_Iron",
+    "M_Lantern",
+    "M_Leaf",
+    "M_Lotus",
+    "M_Plaque_Dock",
+    "M_Plaque_Tongji",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Rope",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_StoneWet",
+    "M_TileEnd",
+    "M_Vat",
+    "M_Water",
+    "M_Wood",
+    "M_WoodFlat"
+   ],
+   "pivot": "ground centre (x=0, y=0, z=0); front +Z",
+   "zh": "枫桥码头门楼组合",
+   "style": "three-bay waterside 牌楼式 gatehouse on a stone quay platform",
+   "storeys": 1,
+   "horns": 12,
+   "body": {
+    "W": 11.6,
+    "D": 3.6,
+    "platform_h": 1.08
+   },
+   "ridge_y": 6.1,
+   "total_h": 7.05,
+   "signs": [
+    "枫桥码头",
+    "通济"
+   ],
+   "desc": "码头门楼组合：抬高石岸平台+六码头石阶，三间四柱牌楼式木构门楼（中高边低、瓦顶 3 座共 12 翘角、吻兽、挂落、匾额），石狮抱鼓、灯笼柱、系缆桩、水缸。",
+   "note": "石岸平台顶面 y=1.08；中央石阶 2.6 m 宽 6 级自 +Z 上至平台；门楼正面朝 +Z；平台后沿 z=−1.6。"
+  }
+ ],
+ "example_totals": {
+  "count": 7,
+  "tris": 509826,
+  "bytes": 37729648
+ },
+ "previews": {
+  "houses_lineup": {
+   "file": "previews/houses_lineup.png",
+   "raw": "C:\\code\\driver\\artifacts\\arch_raw\\houses_lineup.png",
+   "seconds": 66.2,
+   "resolution": [
+    1600,
+    900
+   ],
+   "samples": 56
+  }
+ }
+}

@@ -160,15 +160,15 @@ def add_plane(name, x0, x1, y0, y1, z, tile, mat, res=1):
             x = x0 + (x1 - x0) * i / nx
             y = y0 + (y1 - y0) * j / ny
             verts.append((x, y, z))
+
+    def uvk(ii, jj):
+        return ((x0 + (x1 - x0) * ii / nx) / tile, (y0 + (y1 - y0) * jj / ny) / tile)
+
     for j in range(ny):
         for i in range(nx):
             a = j * (nx + 1) + i
             faces.append((a, a + 1, a + nx + 2, a + nx + 1))
-            for (ii, jj) in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
-                uvs.append([((x0 + (x1 - x0) * ii / nx) / tile, (y0 + (y1 - y0) * jj / ny) / tile),
-                            ((x0 + (x1 - x0) * ii / nx) / tile, (y0 + (y1 - y0) * jj / ny) / tile),
-                            ((x0 + (x1 - x0) * ii / nx) / tile, (y0 + (y1 - y0) * jj / ny) / tile),
-                            ((x0 + (x1 - x0) * ii / nx) / tile, (y0 + (y1 - y0) * jj / ny) / tile)])
+            uvs.append([uvk(i, j), uvk(i + 1, j), uvk(i + 1, j + 1), uvk(i, j + 1)])
     return grid_mesh(name, verts, faces, uvs, mat=mat)
 
 
@@ -450,7 +450,7 @@ def scene_lineup(render=True, out_path=None):
     add_ridge("Hill_Far", y=34.0, base=2.2, amp=5.5, freq=0.055, phase=1.3, color=(0.115, 0.17, 0.16), x0=-70, x1=78)
     add_ridge("Hill_Mid", y=24.0, base=1.0, amp=3.6, freq=0.085, phase=4.1, color=(0.07, 0.115, 0.085), x0=-60, x1=66)
     # ---- species placement: back row (Y=-4.0), front row (Y=+3.6) ----
-    back = [("bamboo", -17.6, -3.2, 0.6, 1.0), ("pine", -13.4, -4.8, 0.35, 1.0), ("fir", -8.6, -5.0, 1.0, 1.0),
+    back = [("bamboo", -18.9, -2.4, 0.6, 1.04), ("pine", -13.4, -4.8, 0.35, 1.0), ("fir", -8.6, -5.0, 1.0, 1.0),
             ("maple", -3.7, -4.3, 2.2, 1.0), ("ginkgo", 1.1, -4.8, 0.4, 1.0), ("camphor", 6.0, -4.3, 3.1, 1.02),
             ("willow", 11.2, -4.2, -0.25, 1.0)]
     front = [("shrub", -14.6, 3.2, 0.3, 1.02), ("reeds", -10.6, 3.6, 0.2, 1.0), ("flowers", -6.9, 3.9, 0.5, 1.05),
@@ -861,6 +861,46 @@ def scene_canal(render=True, out_path=None):
         render_to(out)
 
 
+# ============================================================================
+#  SCENE: KIT OVERVIEW (modular PCG pieces: trunks, branches, culm, leaf-card sets, rocks)
+# ============================================================================
+def scene_kit(render=True, out_path=None):
+    reset()
+    rng = random.Random(5150)
+    lawn = tex_mat("Preview_KitLawn", "../preview/preview_lawn.jpg", tint=(0.97, 0.98, 0.95), rough=0.95, spec=0.10, bump=0.22, bump_scale=38.0)
+    add_plane("KitFloor", -38, 38, -26, 32, 0.0, 7.5, lawn)
+    add_ridge("KitHillFar", y=42.0, base=5.5, amp=6.0, freq=0.05, phase=1.2, color=(0.125, 0.165, 0.175), x0=-70, x1=70, seed=21)
+    add_ridge("KitHillMid", y=30.0, base=2.0, amp=3.4, freq=0.08, phase=3.9, color=(0.07, 0.10, 0.08), x0=-60, x1=60, seed=22)
+    # back row: 6 trunk modules (3.0 m), a 2-module bamboo culm stack (shown at 0.92 -> 5.5 m), 4 branch modules standing upright
+    for i, key in enumerate(["pine", "fir", "maple", "ginkgo", "camphor", "willow"]):
+        place(load_asset("kit/trunk_" + key), (-4.9 + i * 0.74, 0.3, 0.0), rot_z=0.3 + i * 0.5)
+    place(load_asset("kit/bamboo_culm"), (0.15, 0.3, 0.0), rot_z=0.3, scale=0.92)
+    place(load_asset("kit/bamboo_culm"), (0.22, 0.3, 2.76), rot_z=1.7, scale=0.92)
+    for key, x, y, rz in [("pine", 1.45, 0.6, 0.35), ("fir", 2.55, 0.3, 2.6), ("broadleaf", 3.65, 0.6, 0.9), ("willow", 4.75, 0.3, 2.2)]:
+        place(load_asset("kit/branch_" + key), (x, y, 0.08), rot_z=rz, scale=1.05)
+    place(load_asset("kit/rock_moss_medium"), (-5.9, 2.0, 0.0), rot_z=0.7, scale=0.92)
+    place(load_asset("kit/rock_moss_small"), (5.85, 2.1, 0.0), rot_z=2.0, scale=0.95)
+    # leaf-card sets: 2 rows x 4 types at 0.68 scale (1 m cards -> 0.68 m; willow strands 3 m -> 2.04 m hanging)
+    rows = [((-3.35, -1.12, 1.12, 3.35), 2.75, ["pine", "fir", "maple", "ginkgo"]),
+            ((-3.35, -1.12, 1.12, 3.35), 4.45, ["camphor", "willow", "bamboo", "shrub"])]
+    for xs, y, keys in rows:
+        for x, key in zip(xs, keys):
+            if key == "willow":
+                place(load_asset("kit/leafcard_willow"), (x, y, 2.35), rot_z=0.0, scale=0.68)
+            else:
+                place(load_asset("kit/leafcard_" + key), (x, y, 0.22), rot_z=0.0, scale=0.68)
+    for (x, y, s) in [(-5.4, 3.6, 1.1), (-4.6, 5.1, 1.1), (4.6, 5.0, 1.15), (5.5, 3.6, 1.1), (6.2, 0.9, 1.05), (-6.4, 1.0, 1.0)]:
+        place(load_asset("grass"), (x, y, 0.0), rot_z=rng.uniform(0, 6.28), scale=s)
+    sun_dir = (-0.62, 0.55, 0.38)
+    setup_world(sun_dir, sky_strength=0.36, sun_energy=5.8, sun_color=(1.0, 0.77, 0.54), sun_angle=1.5, sky_elev=22.0, sky_rot=220.0, dust=1.4, ozone=1.4)
+    add_fill("Fill", (-5.0, 14.0, 9.0), (0.0, 2.0, 2.0), energy=260.0, color=(0.78, 0.87, 1.0), size=14.0)
+    add_cam((0.15, 11.2, 4.9), (0.15, 1.9, 1.45), lens=20.5)
+    setup_render(SAMPLES, RES_X, RES_Y, exposure=EXPOSURE, look=LOOK)
+    if render:
+        out = out_path or (os.path.join(WIP_DIR, "kit_fast.png") if FAST else os.path.join(PREV_DIR, "kit_overview.png"))
+        render_to(out)
+
+
 def render_to(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     SCENE.render.filepath = path
@@ -878,6 +918,8 @@ def run_scene(name, out_path=None):
         scene_forest(out_path=out_path)
     elif name == "canal":
         scene_canal(out_path=out_path)
+    elif name == "kit":
+        scene_kit(out_path=out_path)
     else:
         raise SystemExit("unknown scene: " + name)
 

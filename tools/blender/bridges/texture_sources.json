@@ -1,0 +1,70 @@
+{
+  "stone_ashlar": {
+    "kind": "CC0 Poly Haven",
+    "set": "castle_wall_slates",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/castle_wall_slates"
+  },
+  "stone_mossy": {
+    "kind": "CC0 Poly Haven",
+    "set": "mossy_stone_wall",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/mossy_stone_wall"
+  },
+  "paving": {
+    "kind": "CC0 Poly Haven",
+    "set": "cobblestone_pavement",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/cobblestone_pavement"
+  },
+  "rooftile": {
+    "kind": "CC0 Poly Haven",
+    "set": "grey_roof_tiles",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/grey_roof_tiles"
+  },
+  "wood_teak": {
+    "kind": "CC0 Poly Haven",
+    "set": "brown_planks_03",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/brown_planks_03"
+  },
+  "wood_dark": {
+    "kind": "CC0 Poly Haven",
+    "set": "dark_planks",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/dark_planks"
+  },
+  "stone_block": {
+    "kind": "procedural (numpy/Pillow)",
+    "seed": 7,
+    "license": "project original"
+  },
+  "stone_block_warm": {
+    "kind": "procedural (numpy/Pillow)",
+    "seed": 13,
+    "license": "project original"
+  },
+  "hazard": {
+    "kind": "procedural (numpy/Pillow)",
+    "license": "project original"
+  },
+  "plaque_tongji.jpg": {
+    "kind": "project original typography (Blender/Pillow)",
+    "fonts": "KaiTi simkai.ttf + Microsoft YaHei Bold",
+    "license": "project original (fonts: Microsoft system fonts, not redistributed)"
+  },
+  "plaque_yanyu.jpg": {
+    "kind": "project original typography (Blender/Pillow)",
+    "fonts": "KaiTi simkai.ttf + Microsoft YaHei Bold",
+    "license": "project original (fonts: Microsoft system fonts, not redistributed)"
+  },
+  "roundel_hongqiao.jpg": {
+    "kind": "project original typography (Pillow)",
+    "license": "project original"
+  },
+  "stele_tongji.jpg": {
+    "kind": "project original typography (Pillow)",
+    "license": "project original"
+  }
+}

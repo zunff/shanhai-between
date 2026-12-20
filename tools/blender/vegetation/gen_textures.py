@@ -1390,10 +1390,8 @@ def gen_preview_grass():
     c = c + (light - c) * (smoothstep(0.62, 1.0, t) * 0.55)[..., None]
     dm = np.clip(smoothstep(0.56, 0.72, n4 + 0.16 * (n2 - 0.5)) * 0.60, 0, 1)
     c = c * (1 - dm[..., None]) + soil * dm[..., None]
-    c *= (0.78 + 0.30 * n3 + 0.18 * (n5 - 0.5))[..., None]
-    TAU = 2.0 * np.pi
-    streak = 0.5 + 0.5 * np.sin(TAU * u * 34.0 + 0.6 * np.sin(TAU * v * 7.0) + 4.0 * n1)
-    c *= (0.90 + 0.18 * streak + 0.10 * np.sin(TAU * v * 31.0 + 3.0 * n2))[..., None]
+    n6 = fbm_uv(u, v, 48, 48, 506, 3, 0.58)
+    c *= (0.82 + 0.28 * n3 + 0.16 * (n5 - 0.5) + 0.20 * (n6 - 0.5))[..., None]
     prev = os.path.join(TEX, "preview")
     os.makedirs(prev, exist_ok=True)
     out = os.path.join(prev, "preview_lawn.jpg")

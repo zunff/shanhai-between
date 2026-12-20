@@ -1,0 +1,5784 @@
+{
+  "summary": {
+    "generated": "2026-12-20 20:56:55",
+    "model_dir": "C:\\code\\driver\\public\\models\\bridges",
+    "files": 33,
+    "assembly_files": 3,
+    "kit_files": 30,
+    "total_bytes": 15898568,
+    "assembly_bytes": 12637648,
+    "kit_bytes": 3260920,
+    "total_tris": 195742,
+    "assembly_tris": 179914,
+    "kit_tris": 15828,
+    "total_images": 143,
+    "images_embedded": true,
+    "files_with_cameras": [],
+    "files_with_lights": [],
+    "files_with_animations": [],
+    "issues": {}
+  },
+  "files": [
+    {
+      "file": "Hongqiao.glb",
+      "bytes": 3788100,
+      "root": "Hongqiao",
+      "roots": [
+        "Hongqiao"
+      ],
+      "nodes": 279,
+      "mesh_nodes": 278,
+      "meshes": 20,
+      "tris": 67016,
+      "verts": 125824,
+      "bounds_gltf_yup_min": [
+        -20.965,
+        -1.2,
+        -3.725
+      ],
+      "bounds_gltf_yup_max": [
+        20.965,
+        16.545,
+        3.725
+      ],
+      "dims_gltf_xyz": [
+        41.93,
+        17.745,
+        7.45
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneAshlar",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_StoneMossy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_Paving",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 8,
+          "metalRoughTex": 7,
+          "normalTex": 6,
+          "occlusionTex": 7,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 11,
+          "metalRoughTex": 10,
+          "normalTex": 9,
+          "occlusionTex": 10,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_RoundelHongqiao",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 12,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 8,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 9,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.045,
+            0.05,
+            0.055,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 10,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.55,
+            0.57,
+            0.59,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 11,
+          "name": "M_RedGloss",
+          "baseColorFactor": [
+            0.5,
+            0.038,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 12,
+          "name": "M_GlowWarm",
+          "baseColorFactor": [
+            1,
+            0.78,
+            0.5,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.6200000047683716,
+            0.3199999928474426
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 9,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 13,
+          "name": "M_WoodTeak",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 15,
+          "metalRoughTex": 14,
+          "normalTex": 13,
+          "occlusionTex": 14,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 14,
+          "name": "M_DarkIron",
+          "baseColorFactor": [
+            0.018,
+            0.02,
+            0.023,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 15,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 16,
+          "name": "M_LanternRed",
+          "baseColorFactor": [
+            0.55,
+            0.04,
+            0.02,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.17000000178813934,
+            0.06499999761581421
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 2.200000047683716,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 17,
+          "name": "M_Tassel",
+          "baseColorFactor": [
+            0.42,
+            0.03,
+            0.02,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 18,
+          "name": "M_GraniteDark",
+          "baseColorFactor": [
+            0.24,
+            0.245,
+            0.25,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 19,
+      "texture_count": 16,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_ashlar_normal",
+          "mime": "image/jpeg",
+          "bytes": 462314,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_ashlar_orm",
+          "mime": "image/jpeg",
+          "bytes": 91011,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_ashlar_base",
+          "mime": "image/jpeg",
+          "bytes": 378672,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "stone_mossy_normal",
+          "mime": "image/jpeg",
+          "bytes": 340761,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "stone_mossy_orm",
+          "mime": "image/jpeg",
+          "bytes": 28719,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "stone_mossy_base",
+          "mime": "image/jpeg",
+          "bytes": 318604,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 6,
+          "name": "paving_normal",
+          "mime": "image/jpeg",
+          "bytes": 102927,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 7,
+          "name": "paving_orm",
+          "mime": "image/jpeg",
+          "bytes": 15125,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 8,
+          "name": "paving_base",
+          "mime": "image/jpeg",
+          "bytes": 247663,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 9,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 64021,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 10,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 44159,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 11,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 113108,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 12,
+          "name": "roundel_hongqiao",
+          "mime": "image/jpeg",
+          "bytes": 367763,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 13,
+          "name": "wood_teak_normal",
+          "mime": "image/jpeg",
+          "bytes": 137960,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 14,
+          "name": "wood_teak_orm",
+          "mime": "image/jpeg",
+          "bytes": 24955,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 15,
+          "name": "wood_teak_base",
+          "mime": "image/jpeg",
+          "bytes": 332133,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 3069895,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "TongjiBridge.glb",
+      "bytes": 3858576,
+      "root": "TongjiBridge",
+      "roots": [
+        "TongjiBridge"
+      ],
+      "nodes": 227,
+      "mesh_nodes": 226,
+      "meshes": 40,
+      "tris": 38790,
+      "verts": 80152,
+      "bounds_gltf_yup_min": [
+        -16.33,
+        -1.2,
+        -4.38
+      ],
+      "bounds_gltf_yup_max": [
+        16.33,
+        11.475,
+        5.802
+      ],
+      "dims_gltf_xyz": [
+        32.66,
+        12.675,
+        10.182
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneBlockWarm",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 8,
+          "metalRoughTex": 7,
+          "normalTex": 6,
+          "occlusionTex": 7,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_PlaqueTongji",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 9,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_SteleTongji",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 10,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_Paving",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 13,
+          "metalRoughTex": 12,
+          "normalTex": 11,
+          "occlusionTex": 12,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 8,
+          "name": "M_StoneAshlar",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 16,
+          "metalRoughTex": 15,
+          "normalTex": 14,
+          "occlusionTex": 15,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 9,
+          "name": "M_StoneMossy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 19,
+          "metalRoughTex": 18,
+          "normalTex": 17,
+          "occlusionTex": 18,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 10,
+          "name": "M_GraniteDark",
+          "baseColorFactor": [
+            0.24,
+            0.245,
+            0.25,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 11,
+          "name": "M_GlowWarm",
+          "baseColorFactor": [
+            1,
+            0.78,
+            0.5,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.6200000047683716,
+            0.3199999928474426
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 9,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 12,
+          "name": "M_BronzePatina",
+          "baseColorFactor": [
+            0.09,
+            0.15,
+            0.11,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 13,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 14,
+      "texture_count": 20,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 64021,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 44159,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 113108,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "stone_block_warm_normal",
+          "mime": "image/jpeg",
+          "bytes": 63389,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "stone_block_warm_orm",
+          "mime": "image/jpeg",
+          "bytes": 45011,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "stone_block_warm_base",
+          "mime": "image/jpeg",
+          "bytes": 115016,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 6,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 110921,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 7,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 17367,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 8,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 154113,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 9,
+          "name": "plaque_tongji",
+          "mime": "image/jpeg",
+          "bytes": 196407,
+          "dims": [
+            1280,
+            400
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 10,
+          "name": "stele_tongji",
+          "mime": "image/jpeg",
+          "bytes": 171047,
+          "dims": [
+            640,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 11,
+          "name": "paving_normal",
+          "mime": "image/jpeg",
+          "bytes": 102927,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 12,
+          "name": "paving_orm",
+          "mime": "image/jpeg",
+          "bytes": 15125,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 13,
+          "name": "paving_base",
+          "mime": "image/jpeg",
+          "bytes": 247663,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 14,
+          "name": "stone_ashlar_normal",
+          "mime": "image/jpeg",
+          "bytes": 462314,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 15,
+          "name": "stone_ashlar_orm",
+          "mime": "image/jpeg",
+          "bytes": 91011,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 16,
+          "name": "stone_ashlar_base",
+          "mime": "image/jpeg",
+          "bytes": 378672,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 17,
+          "name": "stone_mossy_normal",
+          "mime": "image/jpeg",
+          "bytes": 340761,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 18,
+          "name": "stone_mossy_orm",
+          "mime": "image/jpeg",
+          "bytes": 28719,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 19,
+          "name": "stone_mossy_base",
+          "mime": "image/jpeg",
+          "bytes": 318604,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 3080355,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "YanyuBridge.glb",
+      "bytes": 4990972,
+      "root": "YanyuBridge",
+      "roots": [
+        "YanyuBridge"
+      ],
+      "nodes": 199,
+      "mesh_nodes": 198,
+      "meshes": 17,
+      "tris": 74108,
+      "verts": 147492,
+      "bounds_gltf_yup_min": [
+        -19.937,
+        -1.9,
+        -4.84
+      ],
+      "bounds_gltf_yup_max": [
+        20.01,
+        14.522,
+        4.84
+      ],
+      "dims_gltf_xyz": [
+        39.947,
+        16.422,
+        9.681
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_PlaqueYanyu",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 3,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_StoneMossy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 6,
+          "metalRoughTex": 5,
+          "normalTex": 4,
+          "occlusionTex": 5,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 9,
+          "metalRoughTex": 8,
+          "normalTex": 7,
+          "occlusionTex": 8,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_CeramicDark",
+          "baseColorFactor": [
+            0.052,
+            0.062,
+            0.078,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_WoodTeak",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 12,
+          "metalRoughTex": 11,
+          "normalTex": 10,
+          "occlusionTex": 11,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 8,
+          "name": "M_Paving",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 15,
+          "metalRoughTex": 14,
+          "normalTex": 13,
+          "occlusionTex": 14,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 9,
+          "name": "M_StoneAshlar",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 18,
+          "metalRoughTex": 17,
+          "normalTex": 16,
+          "occlusionTex": 17,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 10,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 11,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 12,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 13,
+          "name": "M_DarkIron",
+          "baseColorFactor": [
+            0.018,
+            0.02,
+            0.023,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 14,
+          "name": "M_LanternRed",
+          "baseColorFactor": [
+            0.55,
+            0.04,
+            0.02,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.17000000178813934,
+            0.06499999761581421
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 2.200000047683716,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 15,
+          "name": "M_Tassel",
+          "baseColorFactor": [
+            0.42,
+            0.03,
+            0.02,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 16,
+          "name": "M_StoneBlockWarm",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 21,
+          "metalRoughTex": 20,
+          "normalTex": 19,
+          "occlusionTex": 20,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 17,
+          "name": "M_RoofTile",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 24,
+          "metalRoughTex": 23,
+          "normalTex": 22,
+          "occlusionTex": 23,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 18,
+      "texture_count": 25,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 110921,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 17367,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 154113,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "plaque_yanyu",
+          "mime": "image/jpeg",
+          "bytes": 246153,
+          "dims": [
+            1536,
+            420
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "stone_mossy_normal",
+          "mime": "image/jpeg",
+          "bytes": 340761,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "stone_mossy_orm",
+          "mime": "image/jpeg",
+          "bytes": 28719,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 6,
+          "name": "stone_mossy_base",
+          "mime": "image/jpeg",
+          "bytes": 318604,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 7,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 64021,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 8,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 44159,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 9,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 113108,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 10,
+          "name": "wood_teak_normal",
+          "mime": "image/jpeg",
+          "bytes": 137960,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 11,
+          "name": "wood_teak_orm",
+          "mime": "image/jpeg",
+          "bytes": 24955,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 12,
+          "name": "wood_teak_base",
+          "mime": "image/jpeg",
+          "bytes": 332133,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 13,
+          "name": "paving_normal",
+          "mime": "image/jpeg",
+          "bytes": 102927,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 14,
+          "name": "paving_orm",
+          "mime": "image/jpeg",
+          "bytes": 15125,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 15,
+          "name": "paving_base",
+          "mime": "image/jpeg",
+          "bytes": 247663,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 16,
+          "name": "stone_ashlar_normal",
+          "mime": "image/jpeg",
+          "bytes": 462314,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 17,
+          "name": "stone_ashlar_orm",
+          "mime": "image/jpeg",
+          "bytes": 91011,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 18,
+          "name": "stone_ashlar_base",
+          "mime": "image/jpeg",
+          "bytes": 378672,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 19,
+          "name": "stone_block_warm_normal",
+          "mime": "image/jpeg",
+          "bytes": 63389,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 20,
+          "name": "stone_block_warm_orm",
+          "mime": "image/jpeg",
+          "bytes": 45011,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 21,
+          "name": "stone_block_warm_base",
+          "mime": "image/jpeg",
+          "bytes": 115016,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 22,
+          "name": "rooftile_normal",
+          "mime": "image/jpeg",
+          "bytes": 201716,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 23,
+          "name": "rooftile_orm",
+          "mime": "image/jpeg",
+          "bytes": 36665,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 24,
+          "name": "rooftile_base",
+          "mime": "image/jpeg",
+          "bytes": 296239,
+          "dims": [
+            1024,
+            1024
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 3988722,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_AbutmentBlock.glb",
+      "bytes": 228092,
+      "root": "BR_AbutmentBlock",
+      "roots": [
+        "BR_AbutmentBlock"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 12,
+      "verts": 24,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        0.0,
+        -0.4
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        0.7,
+        0.4
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        0.7,
+        0.8
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneAshlar",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 1,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_ashlar_normal",
+          "mime": "image/jpeg",
+          "bytes": 111141,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_ashlar_orm",
+          "mime": "image/jpeg",
+          "bytes": 25258,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_ashlar_base",
+          "mime": "image/jpeg",
+          "bytes": 89076,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 225475,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_ArchVoussoir.glb",
+      "bytes": 56144,
+      "root": "BR_ArchVoussoir",
+      "roots": [
+        "BR_ArchVoussoir"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 12,
+      "verts": 24,
+      "bounds_gltf_yup_min": [
+        -0.535,
+        0.0,
+        -0.35
+      ],
+      "bounds_gltf_yup_max": [
+        0.535,
+        0.74,
+        0.35
+      ],
+      "dims_gltf_xyz": [
+        1.07,
+        0.74,
+        0.7
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 1,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 53525,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_BalusterPanel.glb",
+      "bytes": 72296,
+      "root": "BR_BalusterPanel",
+      "roots": [
+        "BR_BalusterPanel"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 244,
+      "verts": 456,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        0.0,
+        -0.133
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        0.825,
+        0.133
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        0.825,
+        0.266
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 53525,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_CorridorColumn.glb",
+      "bytes": 72120,
+      "root": "BR_CorridorColumn",
+      "roots": [
+        "BR_CorridorColumn"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 180,
+      "verts": 336,
+      "bounds_gltf_yup_min": [
+        -0.51,
+        -0.0,
+        -0.51
+      ],
+      "bounds_gltf_yup_max": [
+        0.51,
+        2.845,
+        0.51
+      ],
+      "dims_gltf_xyz": [
+        1.02,
+        2.845,
+        1.02
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 19083,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 5829,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 32601,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 57513,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_CrossBrace.glb",
+      "bytes": 50744,
+      "root": "BR_CrossBrace",
+      "roots": [
+        "BR_CrossBrace"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 692,
+      "verts": 1284,
+      "bounds_gltf_yup_min": [
+        -0.13,
+        -0.745,
+        -3.1
+      ],
+      "bounds_gltf_yup_max": [
+        0.13,
+        0.745,
+        3.1
+      ],
+      "dims_gltf_xyz": [
+        0.26,
+        1.49,
+        6.2
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.55,
+            0.57,
+            0.59,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_RedGloss",
+          "baseColorFactor": [
+            0.5,
+            0.038,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 5,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_Cutwater.glb",
+      "bytes": 220260,
+      "root": "BR_Cutwater",
+      "roots": [
+        "BR_Cutwater"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 64,
+      "verts": 128,
+      "bounds_gltf_yup_min": [
+        -0.9,
+        -0.7,
+        -2.2
+      ],
+      "bounds_gltf_yup_max": [
+        0.9,
+        3.1,
+        0.055
+      ],
+      "dims_gltf_xyz": [
+        1.8,
+        3.8,
+        2.255
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneMossy",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 6,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_mossy_normal",
+          "mime": "image/jpeg",
+          "bytes": 86367,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_mossy_orm",
+          "mime": "image/jpeg",
+          "bytes": 7984,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_mossy_base",
+          "mime": "image/jpeg",
+          "bytes": 64034,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 211910,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_DeckSegment_Steel.glb",
+      "bytes": 114680,
+      "root": "BR_DeckSegment_Steel",
+      "roots": [
+        "BR_DeckSegment_Steel"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 192,
+      "verts": 384,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        -0.44,
+        -2.77
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        0.005,
+        2.77
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        0.445,
+        5.54
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WoodTeak",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.045,
+            0.05,
+            0.055,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_teak_normal",
+          "mime": "image/jpeg",
+          "bytes": 22352,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_teak_orm",
+          "mime": "image/jpeg",
+          "bytes": 7183,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_teak_base",
+          "mime": "image/jpeg",
+          "bytes": 67092,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 96627,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_GablePanel.glb",
+      "bytes": 168432,
+      "root": "BR_GablePanel",
+      "roots": [
+        "BR_GablePanel"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 158,
+      "verts": 318,
+      "bounds_gltf_yup_min": [
+        -0.127,
+        -0.02,
+        -3.5
+      ],
+      "bounds_gltf_yup_max": [
+        0.127,
+        1.62,
+        3.5
+      ],
+      "dims_gltf_xyz": [
+        0.255,
+        1.64,
+        7.0
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_WoodTeak",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 6,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 19083,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 5829,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 32601,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "wood_teak_normal",
+          "mime": "image/jpeg",
+          "bytes": 22352,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "wood_teak_orm",
+          "mime": "image/jpeg",
+          "bytes": 7183,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "wood_teak_base",
+          "mime": "image/jpeg",
+          "bytes": 67092,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 154140,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_HangerRod.glb",
+      "bytes": 20968,
+      "root": "BR_HangerRod",
+      "roots": [
+        "BR_HangerRod"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 284,
+      "verts": 480,
+      "bounds_gltf_yup_min": [
+        -0.17,
+        -3.055,
+        -0.13
+      ],
+      "bounds_gltf_yup_max": [
+        0.17,
+        0.1,
+        0.13
+      ],
+      "dims_gltf_xyz": [
+        0.34,
+        3.155,
+        0.26
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.55,
+            0.57,
+            0.59,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.045,
+            0.05,
+            0.055,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_Lantern.glb",
+      "bytes": 55100,
+      "root": "BR_Lantern",
+      "roots": [
+        "BR_Lantern"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 720,
+      "verts": 1452,
+      "bounds_gltf_yup_min": [
+        -0.254,
+        -1.12,
+        -0.245
+      ],
+      "bounds_gltf_yup_max": [
+        0.254,
+        0.0,
+        0.245
+      ],
+      "dims_gltf_xyz": [
+        0.508,
+        1.12,
+        0.49
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_DarkIron",
+          "baseColorFactor": [
+            0.018,
+            0.02,
+            0.023,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_LanternRed",
+          "baseColorFactor": [
+            0.55,
+            0.04,
+            0.02,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.17000000178813934,
+            0.06499999761581421
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 2.200000047683716,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_Tassel",
+          "baseColorFactor": [
+            0.42,
+            0.03,
+            0.02,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_LanternPost.glb",
+      "bytes": 217096,
+      "root": "BR_LanternPost",
+      "roots": [
+        "BR_LanternPost"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 2212,
+      "verts": 4396,
+      "bounds_gltf_yup_min": [
+        -1.054,
+        -0.0,
+        -0.28
+      ],
+      "bounds_gltf_yup_max": [
+        1.054,
+        3.46,
+        0.28
+      ],
+      "dims_gltf_xyz": [
+        2.108,
+        3.46,
+        0.56
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_DarkIron",
+          "baseColorFactor": [
+            0.018,
+            0.02,
+            0.023,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 6,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 7,
+          "name": "M_LanternRed",
+          "baseColorFactor": [
+            0.55,
+            0.04,
+            0.02,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.17000000178813934,
+            0.06499999761581421
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 2.200000047683716,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 8,
+          "name": "M_Tassel",
+          "baseColorFactor": [
+            0.42,
+            0.03,
+            0.02,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 9,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 53525,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_LightTube.glb",
+      "bytes": 5748,
+      "root": "BR_LightTube",
+      "roots": [
+        "BR_LightTube"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 52,
+      "verts": 96,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        -0.05,
+        -0.038
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        0.03,
+        0.038
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        0.08,
+        0.075
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_GlowWarm",
+          "baseColorFactor": [
+            1,
+            0.78,
+            0.5,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.6200000047683716,
+            0.3199999928474426
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 9,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.045,
+            0.05,
+            0.055,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_Meirenkao.glb",
+      "bytes": 187468,
+      "root": "BR_Meirenkao",
+      "roots": [
+        "BR_Meirenkao"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 416,
+      "verts": 864,
+      "bounds_gltf_yup_min": [
+        -0.82,
+        0.0,
+        -0.582
+      ],
+      "bounds_gltf_yup_max": [
+        0.82,
+        1.148,
+        0.347
+      ],
+      "dims_gltf_xyz": [
+        1.64,
+        1.148,
+        0.929
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WoodTeak",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 6,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_teak_normal",
+          "mime": "image/jpeg",
+          "bytes": 22352,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_teak_orm",
+          "mime": "image/jpeg",
+          "bytes": 7183,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_teak_base",
+          "mime": "image/jpeg",
+          "bytes": 67092,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 19083,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 5829,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 32601,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 154140,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_PierBlock.glb",
+      "bytes": 57004,
+      "root": "BR_PierBlock",
+      "roots": [
+        "BR_PierBlock"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 24,
+      "verts": 48,
+      "bounds_gltf_yup_min": [
+        -0.935,
+        -0.0,
+        -1.635
+      ],
+      "bounds_gltf_yup_max": [
+        0.935,
+        0.68,
+        1.635
+      ],
+      "dims_gltf_xyz": [
+        1.87,
+        0.68,
+        3.27
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 1,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 53525,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_Plaque_Hongqiao.glb",
+      "bytes": 132172,
+      "root": "BR_Plaque_Hongqiao",
+      "roots": [
+        "BR_Plaque_Hongqiao"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 1028,
+      "verts": 1896,
+      "bounds_gltf_yup_min": [
+        -1.157,
+        -1.157,
+        -0.2
+      ],
+      "bounds_gltf_yup_max": [
+        1.157,
+        1.34,
+        0.056
+      ],
+      "dims_gltf_xyz": [
+        2.314,
+        2.497,
+        0.256
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_RoundelHongqiao",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 0,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteelDark",
+          "baseColorFactor": [
+            0.045,
+            0.05,
+            0.055,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 1,
+      "images": [
+        {
+          "index": 0,
+          "name": "roundel_hongqiao",
+          "mime": "image/jpeg",
+          "bytes": 60709,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 60709,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_Plaque_Tongji.glb",
+      "bytes": 105636,
+      "root": "BR_Plaque_Tongji",
+      "roots": [
+        "BR_Plaque_Tongji"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 318,
+      "verts": 700,
+      "bounds_gltf_yup_min": [
+        -1.35,
+        -0.5,
+        -0.13
+      ],
+      "bounds_gltf_yup_max": [
+        1.35,
+        0.5,
+        0.056
+      ],
+      "dims_gltf_xyz": [
+        2.7,
+        1.0,
+        0.186
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_PlaqueTongji",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 3,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 4,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 19083,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 5829,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 32601,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "plaque_tongji",
+          "mime": "image/jpeg",
+          "bytes": 19856,
+          "dims": [
+            512,
+            160
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 77369,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_Plaque_Yanyu.glb",
+      "bytes": 103536,
+      "root": "BR_Plaque_Yanyu",
+      "roots": [
+        "BR_Plaque_Yanyu"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 318,
+      "verts": 700,
+      "bounds_gltf_yup_min": [
+        -1.64,
+        -0.52,
+        -0.13
+      ],
+      "bounds_gltf_yup_max": [
+        1.64,
+        0.52,
+        0.056
+      ],
+      "dims_gltf_xyz": [
+        3.28,
+        1.04,
+        0.186
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_PlaqueYanyu",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 3,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 4,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 19083,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 5829,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 32601,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "plaque_yanyu",
+          "mime": "image/jpeg",
+          "bytes": 17730,
+          "dims": [
+            512,
+            140
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 75243,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_Post.glb",
+      "bytes": 77204,
+      "root": "BR_Post",
+      "roots": [
+        "BR_Post"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 292,
+      "verts": 600,
+      "bounds_gltf_yup_min": [
+        -0.19,
+        -0.0,
+        -0.19
+      ],
+      "bounds_gltf_yup_max": [
+        0.19,
+        1.69,
+        0.19
+      ],
+      "dims_gltf_xyz": [
+        0.38,
+        1.69,
+        0.38
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 53525,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_RailBay.glb",
+      "bytes": 16000,
+      "root": "BR_RailBay",
+      "roots": [
+        "BR_RailBay"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 192,
+      "verts": 354,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        0.139,
+        -0.05
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        1.17,
+        0.05
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        1.031,
+        0.1
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RedGloss",
+          "baseColorFactor": [
+            0.5,
+            0.038,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_GlowWarm",
+          "baseColorFactor": [
+            1,
+            0.78,
+            0.5,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.6200000047683716,
+            0.3199999928474426
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 9,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat",
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_RailPost.glb",
+      "bytes": 13480,
+      "root": "BR_RailPost",
+      "roots": [
+        "BR_RailPost"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 136,
+      "verts": 288,
+      "bounds_gltf_yup_min": [
+        -0.11,
+        0.0,
+        -0.11
+      ],
+      "bounds_gltf_yup_max": [
+        0.11,
+        1.4,
+        0.11
+      ],
+      "dims_gltf_xyz": [
+        0.22,
+        1.4,
+        0.22
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_RedGloss",
+          "baseColorFactor": [
+            0.5,
+            0.038,
+            0.022,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_RoofFinial.glb",
+      "bytes": 21676,
+      "root": "BR_RoofFinial",
+      "roots": [
+        "BR_RoofFinial"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 268,
+      "verts": 556,
+      "bounds_gltf_yup_min": [
+        -0.14,
+        -0.14,
+        -0.133
+      ],
+      "bounds_gltf_yup_max": [
+        0.575,
+        1.192,
+        0.133
+      ],
+      "dims_gltf_xyz": [
+        0.715,
+        1.332,
+        0.266
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_CeramicDark",
+          "baseColorFactor": [
+            0.052,
+            0.062,
+            0.078,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_RoofRidge.glb",
+      "bytes": 21032,
+      "root": "BR_RoofRidge",
+      "roots": [
+        "BR_RoofRidge"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 252,
+      "verts": 540,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        -0.068,
+        -0.135
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        0.385,
+        0.135
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        0.453,
+        0.27
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_CeramicDark",
+          "baseColorFactor": [
+            0.052,
+            0.062,
+            0.078,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_Gold",
+          "baseColorFactor": [
+            0.66,
+            0.44,
+            0.13,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_RoofTileBay.glb",
+      "bytes": 287900,
+      "root": "BR_RoofTileBay",
+      "roots": [
+        "BR_RoofTileBay"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 1376,
+      "verts": 2560,
+      "bounds_gltf_yup_min": [
+        -1.0,
+        -0.1,
+        -4.67
+      ],
+      "bounds_gltf_yup_max": [
+        1.0,
+        1.706,
+        4.67
+      ],
+      "dims_gltf_xyz": [
+        2.0,
+        1.806,
+        9.34
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RoofTile",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_CeramicDark",
+          "baseColorFactor": [
+            0.052,
+            0.062,
+            0.078,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 6,
+      "images": [
+        {
+          "index": 0,
+          "name": "rooftile_normal",
+          "mime": "image/jpeg",
+          "bytes": 57258,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "rooftile_orm",
+          "mime": "image/jpeg",
+          "bytes": 11632,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "rooftile_base",
+          "mime": "image/jpeg",
+          "bytes": 67240,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 19083,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 5829,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 32601,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 193643,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_SteelNode.glb",
+      "bytes": 17104,
+      "root": "BR_SteelNode",
+      "roots": [
+        "BR_SteelNode"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 196,
+      "verts": 360,
+      "bounds_gltf_yup_min": [
+        -0.38,
+        -0.34,
+        -0.15
+      ],
+      "bounds_gltf_yup_max": [
+        0.38,
+        0.34,
+        0.15
+      ],
+      "dims_gltf_xyz": [
+        0.76,
+        0.68,
+        0.3
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_SteelGalv",
+          "baseColorFactor": [
+            0.55,
+            0.57,
+            0.59,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_SteelRibSegment.glb",
+      "bytes": 35568,
+      "root": "BR_SteelRibSegment",
+      "roots": [
+        "BR_SteelRibSegment"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 508,
+      "verts": 936,
+      "bounds_gltf_yup_min": [
+        -1.01,
+        -0.46,
+        -0.35
+      ],
+      "bounds_gltf_yup_max": [
+        1.01,
+        0.46,
+        0.35
+      ],
+      "dims_gltf_xyz": [
+        2.02,
+        0.92,
+        0.7
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_RedPaint",
+          "baseColorFactor": [
+            0.56,
+            0.045,
+            0.026,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_RedPaintDark",
+          "baseColorFactor": [
+            0.3,
+            0.023,
+            0.015,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 0,
+      "images": [],
+      "image_bytes": 0,
+      "extensionsUsed": [
+        "KHR_materials_clearcoat"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_Stele_Tongji.glb",
+      "bytes": 222632,
+      "root": "BR_Stele_Tongji",
+      "roots": [
+        "BR_Stele_Tongji"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 1122,
+      "verts": 2416,
+      "bounds_gltf_yup_min": [
+        -0.775,
+        -0.0,
+        -0.59
+      ],
+      "bounds_gltf_yup_max": [
+        0.775,
+        2.86,
+        0.738
+      ],
+      "dims_gltf_xyz": [
+        1.55,
+        2.86,
+        1.328
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneBlockWarm",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_SteleTongji",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 6,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 4,
+      "texture_count": 7,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_warm_normal",
+          "mime": "image/jpeg",
+          "bytes": 18963,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_warm_orm",
+          "mime": "image/jpeg",
+          "bytes": 7252,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_warm_base",
+          "mime": "image/jpeg",
+          "bytes": 27497,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 6,
+          "name": "stele_tongji",
+          "mime": "image/jpeg",
+          "bytes": 26195,
+          "dims": [
+            320,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 133432,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_StoneLantern.glb",
+      "bytes": 79060,
+      "root": "BR_StoneLantern",
+      "roots": [
+        "BR_StoneLantern"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 312,
+      "verts": 620,
+      "bounds_gltf_yup_min": [
+        -0.325,
+        -0.0,
+        -0.325
+      ],
+      "bounds_gltf_yup_max": [
+        0.325,
+        2.22,
+        0.325
+      ],
+      "dims_gltf_xyz": [
+        0.651,
+        2.22,
+        0.651
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_GlowWarm",
+          "baseColorFactor": [
+            1,
+            0.78,
+            0.5,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": [
+            1,
+            0.6200000047683716,
+            0.3199999928474426
+          ],
+          "emissiveTex": null,
+          "emissiveStrength": 9,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 3,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 53525,
+      "extensionsUsed": [
+        "KHR_materials_emissive_strength"
+      ],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_StoneLion.glb",
+      "bytes": 418816,
+      "root": "BR_StoneLion",
+      "roots": [
+        "BR_StoneLion"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 4056,
+      "verts": 8772,
+      "bounds_gltf_yup_min": [
+        -0.52,
+        0.0,
+        -0.65
+      ],
+      "bounds_gltf_yup_max": [
+        0.52,
+        2.396,
+        0.767
+      ],
+      "dims_gltf_xyz": [
+        1.04,
+        2.396,
+        1.417
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneBlockWarm",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 2,
+          "name": "M_StoneTrim",
+          "baseColorFactor": [
+            0.385,
+            0.36,
+            0.315,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 3,
+          "name": "M_BronzePatina",
+          "baseColorFactor": [
+            0.09,
+            0.15,
+            0.11,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 4,
+          "name": "M_GraniteDark",
+          "baseColorFactor": [
+            0.24,
+            0.245,
+            0.25,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 5,
+          "name": "M_Brass",
+          "baseColorFactor": [
+            0.7,
+            0.46,
+            0.14,
+            1
+          ],
+          "baseColorTex": null,
+          "metalRoughTex": null,
+          "normalTex": null,
+          "occlusionTex": null,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 6,
+      "texture_count": 6,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_warm_normal",
+          "mime": "image/jpeg",
+          "bytes": 18963,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_warm_orm",
+          "mime": "image/jpeg",
+          "bytes": 7252,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_warm_base",
+          "mime": "image/jpeg",
+          "bytes": 27497,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 107237,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_StoneStep.glb",
+      "bytes": 111852,
+      "root": "BR_StoneStep",
+      "roots": [
+        "BR_StoneStep"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 24,
+      "verts": 48,
+      "bounds_gltf_yup_min": [
+        -0.535,
+        -0.0,
+        -3.235
+      ],
+      "bounds_gltf_yup_max": [
+        0.535,
+        0.306,
+        3.235
+      ],
+      "dims_gltf_xyz": [
+        1.07,
+        0.306,
+        6.47
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_StoneBlock",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        },
+        {
+          "index": 1,
+          "name": "M_StoneBlockWarm",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 5,
+          "metalRoughTex": 4,
+          "normalTex": 3,
+          "occlusionTex": 4,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 2,
+      "texture_count": 6,
+      "images": [
+        {
+          "index": 0,
+          "name": "stone_block_normal",
+          "mime": "image/jpeg",
+          "bytes": 19641,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "stone_block_orm",
+          "mime": "image/jpeg",
+          "bytes": 7003,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "stone_block_base",
+          "mime": "image/jpeg",
+          "bytes": 26881,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 3,
+          "name": "stone_block_warm_normal",
+          "mime": "image/jpeg",
+          "bytes": 18963,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 4,
+          "name": "stone_block_warm_orm",
+          "mime": "image/jpeg",
+          "bytes": 7252,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 5,
+          "name": "stone_block_warm_base",
+          "mime": "image/jpeg",
+          "bytes": 27497,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 107237,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    },
+    {
+      "file": "kit/BR_TimberFrame.glb",
+      "bytes": 71100,
+      "root": "BR_TimberFrame",
+      "roots": [
+        "BR_TimberFrame"
+      ],
+      "nodes": 2,
+      "mesh_nodes": 1,
+      "meshes": 1,
+      "tris": 168,
+      "verts": 336,
+      "bounds_gltf_yup_min": [
+        -1.08,
+        -0.09,
+        -4.476
+      ],
+      "bounds_gltf_yup_max": [
+        1.08,
+        1.717,
+        4.476
+      ],
+      "dims_gltf_xyz": [
+        2.16,
+        1.807,
+        8.952
+      ],
+      "materials": [
+        {
+          "index": 0,
+          "name": "M_WoodDark",
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "baseColorTex": 2,
+          "metalRoughTex": 1,
+          "normalTex": 0,
+          "occlusionTex": 1,
+          "emissiveFactor": null,
+          "emissiveTex": null,
+          "emissiveStrength": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": true
+        }
+      ],
+      "material_count": 1,
+      "texture_count": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "wood_dark_normal",
+          "mime": "image/jpeg",
+          "bytes": 19083,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 1,
+          "name": "wood_dark_orm",
+          "mime": "image/jpeg",
+          "bytes": 5829,
+          "dims": [
+            256,
+            256
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        },
+        {
+          "index": 2,
+          "name": "wood_dark_base",
+          "mime": "image/jpeg",
+          "bytes": 32601,
+          "dims": [
+            512,
+            512
+          ],
+          "sig": "JPEG",
+          "embedded": true
+        }
+      ],
+      "image_bytes": 57513,
+      "extensionsUsed": [],
+      "has_cameras": false,
+      "has_lights": false,
+      "has_animations": false,
+      "issues": []
+    }
+  ]
+}

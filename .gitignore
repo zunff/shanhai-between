@@ -25,6 +25,15 @@ tools/**/*.zip
 tools/asset-scout/
 tools/blender/*/_*
 
+# Runtime-copied system fonts (proprietary; run-ue.ps1 copies them from Windows\Fonts locally)
+unreal/Content/Fonts/
+unreal/Saved/
+unreal/art_src/_scratch/
+# Generated UE import output (682 MB of uassets; rebuilt by run-ue.ps1 / unreal/scripts/*.py from GLBs + art_src + assets/cc0_used)
+unreal/Content/Shanhai/
+# Local run logs / raw showcase captures (curated final frames live in docs/screenshots/)
+artifacts/
+
 # Unreal Engine generated / cache (sources are committed, binaries & caches are not)
 unreal/Binaries/
 unreal/Build/

@@ -53,8 +53,8 @@ MAT_SPECS = {
     "WH_Glass":        dict(color=(196, 220, 226), rough=0.035, alpha=0.14, spec=0.9, metal=0.0, uv_k=1.0),
     "WH_LanternSilk":  dict(tex="lantern_silk.png", emis_tex="lantern_silk.png", emis_strength=1.30, rough=0.55, uv_k=1.0, unit=True),
     "WH_LanternSilkBow": dict(tex="lantern_silk.png", emis_tex="lantern_silk.png", emis_strength=2.3, rough=0.55, uv_k=1.0, unit=True),
-    "WH_LampGlow":     dict(color=(255, 208, 150), emis=(255, 178, 106), emis_strength=2.5, rough=0.35, uv_k=1.0),
-    "WH_Flame":        dict(color=(255, 180, 96), emis=(255, 132, 50), emis_strength=4.2, rough=0.3, uv_k=1.0),
+    "WH_LampGlow":     dict(color=(255, 204, 144), emis=(255, 176, 102), emis_strength=1.75, rough=0.35, uv_k=1.0),
+    "WH_Flame":        dict(color=(255, 176, 92), emis=(255, 128, 46), emis_strength=2.2, rough=0.3, uv_k=1.0),
     "WH_RedGlow":      dict(color=(255, 110, 60), emis=(255, 74, 26), emis_strength=5.0, rough=0.4, uv_k=1.0),
     # ---- emissive dials / printed things (unit UV) -------------------------------------
     "WH_DialCompass":  dict(tex="compass_face.png", emis_tex="compass_face.png", emis_strength=1.45, rough=0.32, unit=True),

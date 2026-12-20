@@ -534,7 +534,7 @@ def build_hull():
     rows = HULL_DENSE
     # (material, lower Y bound, upper Y bound, theta segments); bounds may be absolute or ('S', offset below sheer)
     bands = [
-        ("M_HullRed", 0.0, 0.075, 4),
+        ("M_HullRed", None, 0.075, 9),      # None = start at the keel centreline (theta=0); covers the underwater body
         ("M_Cream", 0.075, 0.205, 3),
         ("M_BrassTrim", 0.205, 0.245, 1),
         ("M_HullTeal", 0.245, ("S", -0.215), 12),
@@ -544,8 +544,10 @@ def build_hull():
         pts_all, uv_all = [], []
         for (z, w, s, b) in rows:
             at = (w, s, b)
-            ta = theta_for_y(z, y0, at) if not isinstance(y0, tuple) else theta_for_y(z, s + y0[1], at)
+            ta = 0.0 if y0 is None else (theta_for_y(z, y0, at) if not isinstance(y0, tuple) else theta_for_y(z, s + y0[1], at))
             tb = PI / 2 if y1 is None else (theta_for_y(z, y1, at) if not isinstance(y1, tuple) else theta_for_y(z, s + y1[1], at))
+            if tb - ta < 1e-4:
+                continue
             row_pts = []
             row_uv = []
             for k in range(K + 1):
@@ -2151,7 +2153,7 @@ def make_bucket(pivot, rot=(0, 0, 0)):
     lathe(mb, prof, seg=22, mat="M_Teak", smooth=True, cap_top=False, cap_bottom=False)
     for hh, rr in ((0.06, 0.145), (0.215, 0.164)):
         lathe(mb, [(rr, hh), (rr + 0.008, hh + 0.006), (rr + 0.008, hh + 0.040), (rr, hh + 0.046)], seg=22, mat="M_Iron", smooth=True, cap_top=False, cap_bottom=False)
-    disc(mb, (0, 0.255, 0), (1, 0, 0), (0, 0, -1), 0.155, "M_CeramicTeal", seg=22, smooth=False)
+    disc(mb, (0, 0.255, 0), (1, 0, 0), (0, 0, -1), 0.155, "M_Soot", seg=22, smooth=False)
     handle = catmull([(-0.178, 0.295, 0), (-0.16, 0.42, 0.02), (0.0, 0.52, 0.03), (0.16, 0.42, 0.02), (0.178, 0.295, 0)], per=6)
     tube(mb, handle, 0.015, "M_Rope", seg=7, caps=True, up_hint=(0, 0, 1), u_scale=4.0, v_tiles=1.0)
     return mb

@@ -1,7 +1,7 @@
 {
- "total_tris": 48711,
- "total_bytes": 11036912,
- "total_mb": 10.53,
+ "total_tris": 52693,
+ "total_bytes": 11180328,
+ "total_mb": 10.66,
  "glb_count": 12,
  "all_ok": true,
  "species": {
@@ -533,8 +533,8 @@
   "willow": {
    "key": "willow",
    "file": "willow.glb",
-   "bytes": 1770996,
-   "kb": 1729.5,
+   "bytes": 1824256,
+   "kb": 1781.5,
    "root_node": "Willow",
    "node_count": 2,
    "prims": [
@@ -550,8 +550,8 @@
     },
     {
      "material": "Willow_Strands",
-     "tris": 2460,
-     "verts": 2460,
+     "tris": 3848,
+     "verts": 3864,
      "attrs": [
       "NORMAL",
       "POSITION",
@@ -559,22 +559,22 @@
      ]
     }
    ],
-   "tris": 5985,
+   "tris": 7373,
    "bbox_gltf": {
     "min": [
-     -3.415,
+     -3.257,
      -0.066,
-     -5.005
+     -4.728
     ],
     "max": [
-     5.195,
-     8.788,
-     3.974
+     5.131,
+     8.819,
+     4.035
     ]
    },
-   "height": 8.85,
-   "crown_width": 8.61,
-   "depth": 8.98,
+   "height": 8.88,
+   "crown_width": 8.39,
+   "depth": 8.76,
    "min_y": -0.066,
    "materials": [
     {
@@ -638,15 +638,15 @@
   "bamboo": {
    "key": "bamboo",
    "file": "bamboo.glb",
-   "bytes": 618984,
-   "kb": 604.5,
+   "bytes": 709140,
+   "kb": 692.5,
    "root_node": "BambooClump",
    "node_count": 2,
    "prims": [
     {
      "material": "Bamboo_Culm",
-     "tris": 2840,
-     "verts": 1984,
+     "tris": 4554,
+     "verts": 3325,
      "attrs": [
       "NORMAL",
       "POSITION",
@@ -655,8 +655,8 @@
     },
     {
      "material": "Bamboo_Leaves",
-     "tris": 1064,
-     "verts": 1197,
+     "tris": 1944,
+     "verts": 2187,
      "attrs": [
       "NORMAL",
       "POSITION",
@@ -664,23 +664,23 @@
      ]
     }
    ],
-   "tris": 3904,
+   "tris": 6498,
    "bbox_gltf": {
     "min": [
-     -1.323,
-     0.02,
-     -1.351
+     -1.741,
+     0.018,
+     -1.557
     ],
     "max": [
-     1.787,
-     7.909,
-     1.39
+     1.742,
+     7.602,
+     1.833
     ]
    },
-   "height": 7.89,
-   "crown_width": 3.11,
-   "depth": 2.74,
-   "min_y": 0.02,
+   "height": 7.58,
+   "crown_width": 3.48,
+   "depth": 3.39,
+   "min_y": 0.018,
    "materials": [
     {
      "name": "Bamboo_Culm",
@@ -2933,8 +2933,8 @@
  "kit_mb": 2.5,
  "kit_count": 21,
  "kit_ok": true,
- "grand_total_bytes": 13660304,
- "grand_total_tris": 53098,
- "grand_total_mb": 13.03,
+ "grand_total_bytes": 13803720,
+ "grand_total_tris": 57080,
+ "grand_total_mb": 13.16,
  "all_ok_including_kit": true
 }

@@ -234,8 +234,8 @@ def make_cluster():
     # ambient tints
     tint = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     td = ImageDraw.Draw(tint)
-    td.ellipse([-160, 40, 470, 430], fill=(255, 140, 50, 26))
-    td.ellipse([620, -80, 1180, 280], fill=(60, 140, 210, 24))
+    td.ellipse([120, 30, 720, 430], fill=(255, 140, 50, 26))
+    td.ellipse([660, -80, 1200, 290], fill=(60, 140, 210, 24))
     tint = tint.filter(ImageFilter.GaussianBlur(70))
     im = Image.alpha_composite(im, tint)
 
@@ -244,7 +244,6 @@ def make_cluster():
     mini_mountain(d, 26, 16, 30, 26, ORANGE)
     text(d, (66, 15), "SHANHAI", font(F_BOLD, 23), CREAM, spacing=3)
     text(d, (198, 20), "PILOT", font(F_BOLD, 17), AMBER, spacing=3)
-    # lane icon
     d.line([(470, 16), (462, 40)], fill=GREEN, width=3)
     d.line([(494, 16), (502, 40)], fill=GREEN, width=3)
     rr(d, [476, 22, 488, 36], 4, fill=GREEN)
@@ -253,10 +252,9 @@ def make_cluster():
     text(d, (630, 17), "自动大灯", font(F_CN, 19), MUTED)
     text(d, (858, 10), "17:42", font(F_BOLD, 30), CREAM, anchor="ra")
     text(d, (1000, 16), "18°C", font(F_SEMI, 23), MUTED, anchor="ra")
-    # separator
     for x in range(24, 1000):
-        a = int(200 * (1 - abs(x - 512) / 512.0) ** 0.6)
-        d.point((x, 54), fill=(255, 150, 70, a))
+        a_ = int(200 * (1 - abs(x - 512) / 512.0) ** 0.6)
+        d.point((x, 54), fill=(255, 150, 70, a_))
 
     # rpm strip
     rr(d, [356, 62, 998, 70], 4, fill=(24, 38, 54, 255))
@@ -267,53 +265,54 @@ def make_cluster():
     text(d, (356, 82), "0", font(F_REG, 15), MUTED)
     text(d, (998, 82), "×1000 rpm", font(F_REG, 15), MUTED, anchor="ra")
 
-    # ---- speed cluster
-    # glow layer for 33
+    # ---- speed cluster (centred in the steering-wheel opening at the game eye position)
     def gl_speed(dd):
-        dd.text((44, 110), "33", font=font(F_DIGIT, 230, "Bold"), fill=(255, 150, 70, 120))
+        dd.text((206, 96), "33", font=font(F_DIGIT, 202, "Bold"), fill=(255, 150, 70, 120))
     im = glow(im, gl_speed, blur=16, alpha=0.8)
     d = ImageDraw.Draw(im)
-    text(d, (42, 88), "车速", font(F_CN, 22), MUTED)
-    text(d, (42, 108), "33", f=font(F_DIGIT, 228, "Bold"), fill=CREAM)
-    text(d, (276, 246), "km/h", font(F_BOLD, 40), MUTED)
-    rr(d, [42, 338, 290, 348], 5, fill=(28, 42, 58, 255))
-    rr(d, [42, 338, 192, 348], 5, fill=ORANGE)
+    text(d, (210, 80), "车速", font(F_CN, 21), MUTED)
+    text(d, (204, 90), "33", font=font(F_DIGIT, 204, "Bold"), fill=CREAM)
+    text(d, (444, 226), "km/h", font(F_BOLD, 34), MUTED)
+    rr(d, [210, 340, 442, 350], 5, fill=(28, 42, 58, 255))
+    rr(d, [210, 340, 356, 350], 5, fill=ORANGE)
 
-    # divider
-    d.line([(318, 96), (318, 372)], fill=(40, 58, 78), width=2)
-    d.line([(326, 96), (326, 372)], fill=(40, 58, 78), width=2)
+    # dividers
+    d.line([(540, 96), (540, 336)], fill=(40, 58, 78), width=2)
+    d.line([(548, 96), (548, 336)], fill=(40, 58, 78), width=2)
+    d.line([(730, 96), (730, 336)], fill=(40, 58, 78), width=2)
+    d.line([(738, 96), (738, 336)], fill=(40, 58, 78), width=2)
 
     # ---- gear
-    text(d, (352, 88), "挡位", font(F_CN, 22), MUTED)
-    rr(d, [346, 120, 506, 252], 22, fill=(44, 28, 18), outline=(255, 132, 46, 255), width=4)
-    text(d, (426, 128), "D4", f=font(F_DIGIT, 104, "Bold"), fill=ORANGE, anchor="ma")
-    rr(d, [366, 266, 486, 304], 19, fill=(26, 52, 44), outline=(92, 200, 140, 255), width=2)
-    text(d, (426, 273), "经济 ECO", font(F_CN, 21), GREEN, anchor="ma")
-    text(d, (352, 316), "6×4 牵引", font(F_CN_REG, 21), MUTED)
+    text(d, (556, 84), "挡位", font(F_CN, 21), MUTED)
+    rr(d, [552, 108, 720, 246], 22, fill=(44, 28, 18), outline=(255, 132, 46, 255), width=4)
+    text(d, (636, 116), "D4", font=font(F_DIGIT, 102, "Bold"), fill=ORANGE, anchor="ma")
+    rr(d, [566, 258, 706, 296], 19, fill=(26, 52, 44), outline=(92, 200, 140, 255), width=2)
+    text(d, (636, 264), "经济 ECO", font(F_CN, 21), GREEN, anchor="ma")
+    text(d, (556, 308), "6×4 牵引", font(F_CN_REG, 20), MUTED)
 
-    # ---- right side
-    text(d, (560, 96), "续航", font(F_CN, 22), MUTED)
-    text(d, (556, 118), "618", f=font(F_DIGIT, 86, "Bold"), fill=CREAM)
-    text(d, (718, 168), "km", font(F_BOLD, 34), MUTED)
+    # ---- right zone: range, fuel, water, adblue
+    text(d, (756, 86), "续航", font(F_CN, 21), MUTED)
+    text(d, (752, 104), "618", font=font(F_DIGIT, 70, "Bold"), fill=CREAM)
+    text(d, (884, 142), "km", font(F_BOLD, 28), MUTED)
     # fuel gauge
-    text(d, (820, 96), "油量", font(F_CN, 22), MUTED)
-    rr(d, [820, 130, 990, 146], 8, fill=(26, 40, 56, 255))
-    rr(d, [822, 132, 822 + int(166 * 0.72), 144], 6, fill=AMBER)
-    text(d, (990, 152), "72%", font(F_BOLD, 24), CREAM, anchor="ra")
+    text(d, (758, 194), "油量", font(F_CN, 20), MUTED)
+    text(d, (996, 190), "72%", font(F_BOLD, 24), CREAM, anchor="ra")
+    rr(d, [758, 224, 996, 238], 7, fill=(26, 40, 56, 255))
+    rr(d, [760, 226, 760 + int(232 * 0.72), 236], 5, fill=AMBER)
     # water temp
-    text(d, (820, 196), "水温", font(F_CN, 22), MUTED)
-    rr(d, [820, 230, 990, 244], 7, fill=(26, 40, 56, 255))
-    rr(d, [822, 232, 822 + int(166 * 0.58), 242], 5, fill=CYAN)
-    text(d, (990, 250), "82°C", font(F_BOLD, 24), CREAM, anchor="ra")
-    # adblue
-    text(d, (560, 230), "尿素", font(F_CN, 22), MUTED)
-    rr(d, [560, 262, 700, 274], 6, fill=(26, 40, 56, 255))
-    rr(d, [562, 264, 562 + int(136 * 0.86), 272], 4, fill=(120, 186, 236))
-    text(d, (710, 256), "86%", font(F_BOLD, 24), CREAM)
+    text(d, (758, 258), "水温", font(F_CN, 20), MUTED)
+    text(d, (996, 254), "82°C", font(F_BOLD, 24), CREAM, anchor="ra")
+    rr(d, [758, 288, 996, 300], 6, fill=(26, 40, 56, 255))
+    rr(d, [760, 290, 760 + int(232 * 0.58), 298], 4, fill=CYAN)
+    # adblue compact
+    text(d, (758, 316), "尿素 86%", font(F_CN, 18), MUTED)
+    rr(d, [860, 322, 996, 332], 5, fill=(26, 40, 56, 255))
+    rr(d, [862, 323, 862 + int(130 * 0.86), 331], 4, fill=(120, 186, 236))
+
     # bottom line
-    d.line([(346, 356), (990, 356)], fill=(34, 50, 68), width=2)
-    text(d, (348, 364), "ODO  128,436 km", font(F_BOLD, 22), MUTED, spacing=1)
-    text(d, (990, 364), "平均油耗 31.6 L/100km", font(F_CN, 20), MUTED, anchor="ra")
+    d.line([(204, 360), (996, 360)], fill=(34, 50, 68), width=2)
+    text(d, (206, 368), "ODO  128,436 km", font(F_BOLD, 21), MUTED, spacing=1)
+    text(d, (750, 368), "平均油耗 31.6 L/100km", font(F_CN, 19), MUTED, anchor="ra")
 
     im.convert("RGB").save(os.path.join(OUT, "cluster_ui.png"), optimize=True)
 
@@ -502,35 +501,35 @@ def make_climate():
     im = vgrad(W, H, (10, 15, 23), (4, 8, 13)).convert("RGBA")
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 2], fill=(54, 68, 84))
-    # left temp (shifted right so the knob bezel never hides the digits from the driver's eye)
-    text(d, (52, 16), "主驾", font(F_CN, 21), MUTED)
-    text(d, (50, 46), "22.5", f=font(F_DIGIT, 52, "Bold"), fill=CREAM)
-    d.ellipse([186, 56, 198, 68], outline=CREAM, width=3)
-    d.rectangle([86, 96, 204, 100], fill=(38, 52, 68))
-    d.rectangle([86, 96, 152, 100], fill=(96, 168, 222))
+    # left temp group starts at x=108: the first ~100 px are hidden behind the key bezel from the driver's eye
+    text(d, (110, 14), "主驾", font(F_CN, 20), MUTED)
+    text(d, (108, 42), "22.5", font(F_DIGIT, 48, "Bold"), fill=CREAM)
+    d.ellipse([210, 52, 221, 63], outline=CREAM, width=3)
+    d.rectangle([140, 94, 252, 98], fill=(38, 52, 68))
+    d.rectangle([140, 94, 197, 98], fill=(96, 168, 222))
     # divider
-    d.line([(214, 18), (214, 94)], fill=(36, 50, 66), width=2)
+    d.line([(268, 16), (268, 96)], fill=(36, 50, 66), width=2)
     # centre: fan + AUTO + A/C
-    fx, fy = 240, 42
+    fx, fy = 284, 42
     d.ellipse([fx, fy, fx + 44, fy + 44], outline=AMBER, width=4)
     for k in range(3):
-        a = -math.pi / 2 + k * 2 * math.pi / 3
-        d.ellipse([fx + 22 + 11 * math.cos(a) - 8, fy + 22 + 11 * math.sin(a) - 8, fx + 22 + 11 * math.cos(a) + 8, fy + 22 + 11 * math.sin(a) + 8], fill=AMBER)
+        a_ = -math.pi / 2 + k * 2 * math.pi / 3
+        d.ellipse([fx + 22 + 11 * math.cos(a_) - 8, fy + 22 + 11 * math.sin(a_) - 8, fx + 22 + 11 * math.cos(a_) + 8, fy + 22 + 11 * math.sin(a_) + 8], fill=AMBER)
     d.ellipse([fx + 18, fy + 18, fx + 26, fy + 26], fill=(10, 15, 23))
     for k in range(4):
-        d.rounded_rectangle([304 + k * 11, 76 - k * 10, 309 + k * 11, 76], 2, fill=(AMBER if k < 3 else (46, 62, 80)))
-    text(d, (360, 22), "AUTO", f=font(F_BOLD, 36), fill=CREAM, spacing=2)
-    text(d, (362, 68), "A/C  ·  内循环", font(F_CN, 20), MUTED)
-    d.ellipse([534, 30, 548, 44], outline=CYAN, width=3)
-    d.arc([538, 34, 556, 50], 0, 250, fill=CYAN, width=3)
+        d.rounded_rectangle([344 + k * 10, 76 - k * 9, 349 + k * 10, 76], 2, fill=(AMBER if k < 3 else (46, 62, 80)))
+    text(d, (400, 22), "AUTO", f=font(F_BOLD, 34), fill=CREAM, spacing=2)
+    text(d, (402, 68), "A/C  ·  内循环", font(F_CN, 19), MUTED)
+    d.ellipse([560, 30, 574, 44], outline=CYAN, width=3)
+    d.arc([564, 34, 582, 50], 0, 250, fill=CYAN, width=3)
     # divider
-    d.line([(582, 18), (582, 94)], fill=(36, 50, 66), width=2)
+    d.line([(606, 16), (606, 96)], fill=(36, 50, 66), width=2)
     # right temp
-    text(d, (746, 16), "副驾", font(F_CN, 21), MUTED, anchor="ra")
-    text(d, (746, 44), "22.5", f=font(F_DIGIT, 56, "Bold"), fill=CREAM, anchor="ra")
-    d.ellipse([604, 52, 616, 64], outline=CREAM, width=3)
-    d.rectangle([642, 96, 716, 100], fill=(38, 52, 68))
-    d.rectangle([642, 96, 680, 100], fill=(96, 168, 222))
+    text(d, (748, 14), "副驾", font(F_CN, 20), MUTED, anchor="ra")
+    text(d, (748, 42), "22.5", font(F_DIGIT, 48, "Bold"), fill=CREAM, anchor="ra")
+    d.ellipse([624, 52, 635, 63], outline=CREAM, width=3)
+    d.rectangle([650, 94, 740, 98], fill=(38, 52, 68))
+    d.rectangle([650, 94, 698, 98], fill=(96, 168, 222))
     im.convert("RGB").save(os.path.join(OUT, "climate_ui.png"), optimize=True)
 
 
@@ -802,17 +801,10 @@ def main():
     make_mirror()
     make_visor_label()
     make_phone_ui()
-    make_leather_normal()
-    make_brushed_normal()
-    make_fabric_normal()
-    # albedo variation maps (subtle, tileable)
-    tile_albedo("albedo_leather_navy.png", (38, 60, 86), contrast=0.10, kind="leather", seed=3)
-    tile_albedo("albedo_leather_cream.png", (212, 198, 172), contrast=0.065, kind="leather", seed=4)
-    tile_albedo("albedo_charcoal.png", (56, 61, 68), contrast=0.09, kind="leather", seed=5)
-    tile_albedo("albedo_fabric.png", (158, 152, 141), contrast=0.11, kind="fabric", seed=6, size=128)
-    tile_albedo("albedo_carpet.png", (37, 41, 48), contrast=0.20, kind="carpet", seed=7, size=128)
-    tile_albedo("albedo_alu.png", (196, 200, 205), contrast=0.06, kind="brushed", seed=8, size=128)
-    print("textures written to", OUT)
+    # NOTE: the PBR tile maps (leather / coarse / fabric / alu / carpet normal + albedo tiles) are NOT
+    # generated here any more: they come from the ambientCG CC0 scans via prepare_cc0.py. Running this
+    # script therefore never overwrites leather_normal.png / fabric_normal.png used by the GLB.
+    print("UI textures written to", OUT)
     for fn in sorted(os.listdir(OUT)):
         p = os.path.join(OUT, fn)
         print("  %-28s %8.1f KB" % (fn, os.path.getsize(p) / 1024.0))

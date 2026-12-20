@@ -1,0 +1,94 @@
+{
+  "cold_panel": {
+    "kind": "CC0 Poly Haven corrugated_iron_02 (luminance re-tinted)",
+    "set": "corrugated_iron_02",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/corrugated_iron_02"
+  },
+  "cold_panel_grey": {
+    "kind": "CC0 Poly Haven corrugated_iron_02 (luminance re-tinted)",
+    "set": "corrugated_iron_02",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/corrugated_iron_02"
+  },
+  "roof_metal": {
+    "kind": "CC0 Poly Haven corrugated_iron_02 (luminance re-tinted)",
+    "set": "corrugated_iron_02",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/corrugated_iron_02"
+  },
+  "white_panel": {
+    "kind": "procedural (numpy/Pillow): ACM panel with seams, grime",
+    "license": "project original"
+  },
+  "hazard": {
+    "kind": "procedural (numpy/Pillow)",
+    "license": "project original"
+  },
+  "concrete": {
+    "kind": "CC0 Poly Haven",
+    "set": "concrete_wall_007",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/concrete_wall_007"
+  },
+  "asphalt": {
+    "kind": "CC0 Poly Haven",
+    "set": "asphalt_04",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/asphalt_04"
+  },
+  "wood_pallet": {
+    "kind": "CC0 Poly Haven",
+    "set": "brown_planks_03",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/brown_planks_03"
+  },
+  "sign_cold_main": {
+    "kind": "project original typography (Pillow); system fonts KaiTi/YaHei Bold/Impact",
+    "license": "project original"
+  },
+  "sign_cold_side": {
+    "kind": "project original typography (Pillow)",
+    "license": "project original"
+  },
+  "sign_yunling_main": {
+    "kind": "project original typography (Pillow)",
+    "license": "project original"
+  },
+  "sign_yunling_totem": {
+    "kind": "project original typography (Pillow)",
+    "license": "project original"
+  },
+  "sign_yunling_canopy": {
+    "kind": "project original typography (Pillow)",
+    "license": "project original"
+  },
+  "sign_gantry": {
+    "kind": "project original typography (Pillow)",
+    "license": "project original"
+  },
+  "dock_numbers": {
+    "kind": "project original typography (Pillow)",
+    "license": "project original"
+  },
+  "logo_shanhai": {
+    "kind": "project original emblem + typography (Pillow)",
+    "license": "project original"
+  },
+  "container_navy.jpg": {
+    "kind": "project original livery over CC0 corrugated_iron_02 luminance",
+    "license": "CC0 + project original"
+  },
+  "container_orange.jpg": {
+    "kind": "project original livery over CC0 corrugated_iron_02 luminance",
+    "license": "CC0 + project original"
+  },
+  "container_teal.jpg": {
+    "kind": "project original livery over CC0 corrugated_iron_02 luminance",
+    "license": "CC0 + project original"
+  },
+  "container_white.jpg": {
+    "kind": "project original livery over CC0 corrugated_iron_02 luminance",
+    "license": "CC0 + project original"
+  }
+}

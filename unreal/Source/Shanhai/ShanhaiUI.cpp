@@ -1,0 +1,489 @@
+// Copyright (c) 2026 Shanhai Between. All Rights Reserved.
+// Custom painted HUD / menus (Slate) — warm dark glass panels, amber accents, CJK typography.
+
+#include "ShanhaiUI.h"
+#include "ShanhaiGameMode.h"
+
+#include "Brushes/SlateRoundedBoxBrush.h"
+#include "Fonts/FontMeasure.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Misc/Paths.h"
+#include "Rendering/DrawElements.h"
+#include "Rendering/SlateRenderer.h"
+#include "Styling/CoreStyle.h"
+
+namespace
+{
+	FLinearColor SR(int R, int G, int B, float A = 1.f)
+	{
+		FLinearColor C = FLinearColor::FromSRGBColor(FColor((uint8)R, (uint8)G, (uint8)B));
+		C.A = A;
+		return C;
+	}
+	FLinearColor WithA(const FLinearColor& C, float A) { FLinearColor O = C; O.A = A; return O; }
+
+	const FLinearColor Cream = SR(246, 236, 219);
+	const FLinearColor Muted = SR(171, 178, 186);
+	const FLinearColor Amber = SR(255, 158, 78);
+	const FLinearColor Teal = SR(94, 222, 194);
+	const FLinearColor Good = SR(126, 226, 156);
+	const FLinearColor Navy = SR(8, 12, 20);
+	const FLinearColor Ink = SR(20, 12, 7);
+}
+
+namespace ShanhaiUi
+{
+	FLayout::FLayout(float InW, float InH)
+	{
+		W = InW; H = InH;
+		S = FMath::Min(W / 1440.f, H / 900.f);
+		Ox = (W - 1440.f * S) * 0.5f;
+		Oy = (H - 900.f * S) * 0.5f;
+		CardTruck = FBox2D(FVector2D(84, 620), FVector2D(696, 842));
+		CardCanal = FBox2D(FVector2D(716, 620), FVector2D(1356, 842));
+		ViewBtn = FBox2D(FVector2D(1220, 22), FVector2D(1340, 60));
+		PauseBtn = FBox2D(FVector2D(1348, 22), FVector2D(1408, 60));
+		InteractBtn = FBox2D(FVector2D(540, 592), FVector2D(900, 648));
+		PauseResume = FBox2D(FVector2D(478, 546), FVector2D(712, 598));
+		PauseMenu = FBox2D(FVector2D(728, 546), FVector2D(962, 598));
+		ResultRetry = FBox2D(FVector2D(440, 696), FVector2D(702, 748));
+		ResultMenu = FBox2D(FVector2D(720, 696), FVector2D(1000, 748));
+	}
+
+	FVector2D FLayout::ToDesign(float X, float Y) const
+	{
+		return FVector2D((X - Ox) / FMath::Max(0.001f, S), (Y - Oy) / FMath::Max(0.001f, S));
+	}
+}
+
+void SShanhaiOverlay::Construct(const FArguments& InArgs)
+{
+	Owner = InArgs._Owner;
+	const FString Dir = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("Fonts"));
+	auto Make = [&Dir](const TCHAR* File) -> TSharedPtr<FStandaloneCompositeFont>
+	{
+		return MakeShared<FStandaloneCompositeFont>(FName("Regular"), Dir / File, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
+	};
+	FontRegular = Make(TEXT("msyh.ttc"));
+	FontBold = Make(TEXT("msyhbd.ttc"));
+	FontDisplay = Make(TEXT("simkai.ttf"));
+	FontNumeric = Make(TEXT("msyhbd.ttc"));
+	SetCanTick(false);
+}
+
+int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry, const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
+{
+	if (!Owner.IsValid() || !FontRegular.IsValid())
+	{
+		return LayerId;
+	}
+	const FShanhaiUi& U = Owner->GetUi();
+	const FVector2f Size = AllottedGeometry.GetLocalSize();
+	if (Size.X < 8.f || Size.Y < 8.f)
+	{
+		return LayerId;
+	}
+	const ShanhaiUi::FLayout L(Size.X, Size.Y);
+
+	auto PG = [&](float X, float Y, float W, float H)
+	{
+		return AllottedGeometry.ToPaintGeometry(FVector2f(W * L.S, H * L.S), FSlateLayoutTransform(FVector2f(L.Ox + X * L.S, L.Oy + Y * L.S)));
+	};
+	auto Box = [&](int32 Layer, float X, float Y, float W, float H, float Radius, const FLinearColor& Fill, const FLinearColor& Outline = FLinearColor::Transparent, float OutlineW = 0.f)
+	{
+		FSlateRoundedBoxBrush Brush(Fill, Radius);
+		if (OutlineW > 0.f)
+		{
+			Brush.OutlineSettings.Color = FSlateColor(Outline);
+			Brush.OutlineSettings.Width = OutlineW;
+		}
+		FSlateDrawElement::MakeBox(OutDrawElements, Layer, PG(X, Y, W, H), &Brush, ESlateDrawEffect::None, Fill);
+	};
+	// Font name is "Regular" inside every standalone composite font.
+	auto FontOf = [](const TSharedPtr<FStandaloneCompositeFont>& F, float Size)
+	{
+		return FSlateFontInfo(F, Size, FName("Regular"));
+	};
+	auto TextW = [](const FString& Str, const FSlateFontInfo& F)
+	{
+		return FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Str, F).X;
+	};
+	// Align: 0 = left, 0.5 = center, 1 = right.  Returns advance width.
+	auto Text = [&](int32 Layer, const FString& Str, float X, float Y, float Size, const FLinearColor& Color, const TSharedPtr<FStandaloneCompositeFont>& F, float Align = 0.f) -> float
+	{
+		const FSlateFontInfo FI = FontOf(F, Size);
+		const float TW = TextW(Str, FI);
+		const float PX = X - TW * Align;
+		FSlateDrawElement::MakeText(OutDrawElements, Layer, PG(PX, Y, TW + 8.f, Size * 1.9f), Str, FI, ESlateDrawEffect::None, Color);
+		return TW;
+	};
+	auto Key = [&](int32 Layer, const FString& K, float X, float Y, float Size = 11.f) -> float
+	{
+		const FSlateFontInfo FI = FontOf(FontBold, Size);
+		const float W = TextW(K, FI) + 14.f;
+		Box(Layer, X, Y, W, 22.f, 5.f, SR(255, 255, 255, 0.085f), SR(255, 255, 255, 0.20f), 1.f);
+		Text(Layer + 1, K, X + W * 0.5f, Y + 3.f, Size, Cream, FontBold, 0.5f);
+		return W;
+	};
+	auto HairLine = [&](int32 Layer, float X0, float Y0, float X1, float Y1, const FLinearColor& Color, float Thickness = 1.2f)
+	{
+		TArray<FVector2f> Pts;
+		Pts.Add(FVector2f(X0, Y0));
+		Pts.Add(FVector2f(X1, Y1));
+		FSlateDrawElement::MakeLines(OutDrawElements, Layer, PG(0, 0, 1440, 900), Pts, ESlateDrawEffect::None, Color, true, Thickness);
+	};
+
+	const int32 L0 = LayerId + 1;
+	const float T = U.Time;
+
+	// =====================================================================================
+	//  MENU
+	// =====================================================================================
+	if (U.State == EShanhaiState::Menu)
+	{
+		// soft darkening for text legibility
+		Box(L0, 0, 0, 1440, 900, 0.f, SR(4, 6, 10, 0.14f));
+		// soft left-hand gradient so the hero copy stays legible while the truck stays on the right
+		for (int32 Gi = 0; Gi < 12; ++Gi)
+		{
+			const float GA = FMath::Lerp(0.56f, 0.0f, (float)Gi / 11.f);
+			Box(L0, Gi * 88.f, 0, 88.6f, 900, 0.f, SR(4, 6, 10, GA));
+		}
+		Box(L0, 0, 860, 1440, 40, 0.f, SR(4, 6, 10, 0.55f));
+		Box(L0, 0, 0, 1440, 86, 0.f, SR(4, 6, 10, 0.30f));
+
+		// brand
+		Box(L0 + 1, 86, 38, 18, 18, 5.f, Amber);
+		Box(L0 + 2, 92, 44, 6, 6, 2.f, Ink);
+		Text(L0 + 2, TEXT("山海之间"), 120, 34, 21.f, Cream, FontBold);
+		Text(L0 + 2, TEXT("S H A N H A I   B E T W E E N"), 232, 42, 9.5f, WithA(Cream, 0.65f), FontRegular);
+
+		// money pill
+		Box(L0 + 1, 1128, 26, 228, 42, 21.f, SR(8, 12, 18, 0.62f), SR(255, 255, 255, 0.10f), 1.f);
+		Text(L0 + 2, TEXT("营运资金"), 1152, 38, 12.f, Muted, FontRegular);
+		Text(L0 + 2, FString::Printf(TEXT("¥ %s"), *FText::AsNumber(U.Money).ToString()), 1334, 34, 17.f, Amber, FontBold, 1.f);
+
+		// hero copy
+		Text(L0 + 1, TEXT("—   A  S L O W  J O U R N E Y  B E T W E E N  M O U N T A I N S  &  T I D E S"), 86, 118, 10.5f, WithA(Amber, 0.92f), FontBold);
+		Text(L0 + 1, TEXT("山海之间"), 78, 142, 104.f, Cream, FontDisplay);
+		Text(L0 + 1, TEXT("公路与运河模拟  ·  不赶时间的两种远方"), 88, 300, 24.f, Cream, FontBold);
+		Text(L0 + 1, TEXT("把一车冷链鲜货送进暮色里的云岭，或撑着漕船穿过三座古桥。"), 88, 348, 16.5f, WithA(Cream, 0.86f), FontRegular);
+		Text(L0 + 1, TEXT("没有倒计时，只有风景、引擎声和一段刚刚好的路。"), 88, 378, 16.5f, WithA(Cream, 0.86f), FontRegular);
+
+		// feature chips
+		{
+			float CX = 88.f;
+			const TCHAR* Chips[3] = { TEXT("驰骋重卡"), TEXT("执舵行船"), TEXT("随时切换") };
+			const TCHAR* Nums[3] = { TEXT("01"), TEXT("02"), TEXT("03") };
+			for (int32 i = 0; i < 3; ++i)
+			{
+				const FString Label = FString::Printf(TEXT("%s  %s"), Nums[i], Chips[i]);
+				const FSlateFontInfo FI = FontOf(FontRegular, 11.5f);
+				const float W = TextW(Label, FI) + 30.f;
+				Box(L0 + 1, CX, 424, W, 30, 15.f, SR(8, 12, 18, 0.55f), SR(255, 255, 255, 0.10f), 1.f);
+				Text(L0 + 2, Label, CX + 15, 432, 11.5f, WithA(Cream, 0.86f), FontRegular);
+				CX += W + 12.f;
+			}
+		}
+
+		// mode cards
+		const FString CardTitles[2] = { TEXT("卡车模拟器"), TEXT("运河船舶模拟器") };
+		const FString CardEn[2] = { TEXT("H I G H W A Y   H A U L"), TEXT("C A N A L   C R U I S E") };
+		const FString CardTag[2] = { TEXT("01  ·  公路篇"), TEXT("02  ·  运河篇") };
+		const FString CardDesc[2] = {
+			TEXT("驾驶「山海物流」深海蓝重卡，沿山海干线驶入暮色中的云岭。"),
+			TEXT("登上「枫桥号」画舫货船，从柳浪渡口穿过三座古桥，靠泊枫桥码头。")
+		};
+		const FString CardMeta[2] = { TEXT("重卡 + 13 m 冷藏半挂   ·   约 1.4 km   ·   约 2 分钟"), TEXT("内河货船   ·   三座古桥   ·   约 0.65 km   ·   约 2.5 分钟") };
+		const FLinearColor Accent[2] = { Amber, Teal };
+		for (int32 i = 0; i < 2; ++i)
+		{
+			const bool bHover = ((int32)U.MenuHover == i);
+			const float Lift = bHover ? -8.f - 2.f * FMath::Sin(T * 2.2f) : 0.f;
+			const float X = (i == 0) ? 84.f : 716.f;
+			const float W = (i == 0) ? 612.f : 640.f;
+			const float Y = 620.f + Lift;
+			const float H = 222.f;
+			Box(L0 + 2, X, Y, W, H, 20.f, SR(9, 13, 20, bHover ? 0.88f : 0.72f), WithA(Accent[i], bHover ? 0.95f : 0.22f), bHover ? 1.8f : 1.f);
+			// accent corner glow strip
+			Box(L0 + 3, X + 28, Y + 26, 4, 22, 2, Accent[i]);
+			Text(L0 + 3, CardTag[i], X + 42, Y + 26, 12.f, Accent[i], FontBold);
+			Text(L0 + 3, CardTitles[i], X + 28, Y + 54, 31.f, Cream, FontBold);
+			Text(L0 + 3, CardEn[i], X + 30, Y + 102, 10.f, WithA(Cream, 0.55f), FontRegular);
+			Text(L0 + 3, CardDesc[i], X + 30, Y + 124, 13.5f, WithA(Cream, 0.88f), FontRegular);
+			Text(L0 + 3, CardMeta[i], X + 30, Y + 170, 11.5f, Muted, FontRegular);
+			const FString Cta = bHover ? TEXT("启程  →") : TEXT("点击启程  →");
+			Text(L0 + 3, Cta, X + W - 30, Y + 166, 14.f, bHover ? Accent[i] : WithA(Cream, 0.62f), FontBold, 1.f);
+		}
+
+		// footer
+		Text(L0 + 3, TEXT("W A S D  驾驶"), 86, 878, 10.5f, WithA(Cream, 0.62f), FontBold);
+		Text(L0 + 3, TEXT("   ·   E  交互   ·   C  切换视角   ·   H  鸣笛   ·   Esc  暂停"), 196, 878, 10.5f, WithA(Cream, 0.62f), FontRegular);
+		Text(L0 + 3, TEXT("P R O L O G U E   B U I L D   0 . 2 . 0   ·   U N R E A L   E N G I N E   5 . 9"), 1356, 878, 9.f, WithA(Cream, 0.48f), FontRegular, 1.f);
+		return L0 + 4;
+	}
+
+	// =====================================================================================
+	//  IN-GAME HUD
+	// =====================================================================================
+	const bool bCanal = (U.Mode == EShanhaiMode::Canal);
+	const FLinearColor Accent = bCanal ? Teal : Amber;
+
+	if (U.State == EShanhaiState::Playing || U.State == EShanhaiState::Paused || U.State == EShanhaiState::Result)
+	{
+		// ---- route card (top-left)
+		Box(L0, 28, 22, 462, 150, 18.f, SR(8, 11, 17, 0.66f), SR(255, 255, 255, 0.085f), 1.f);
+		{
+			// coloured dot
+			FSlateRoundedBoxBrush Dot(Accent, 4.f);
+			FSlateDrawElement::MakeBox(OutDrawElements, L0 + 1, PG(46, 40, 8, 8), &Dot, ESlateDrawEffect::None, Accent);
+		}
+		Text(L0 + 2, U.ModeTag, 62, 35, 11.5f, Accent, FontBold);
+		{
+			const FString TimeStr = FString::Printf(TEXT("用时  %02d:%02d"), U.Seconds / 60, U.Seconds % 60);
+			Text(L0 + 2, TimeStr, 470, 35, 12.f, Muted, FontRegular, 1.f);
+		}
+		Text(L0 + 2, U.Title, 46, 60, 24.f, Cream, FontBold);
+		// progress track
+		const float PX0 = 48.f, PX1 = 470.f, PY = 110.f;
+		Box(L0 + 2, PX0, PY - 1.5f, PX1 - PX0, 3.f, 1.5f, SR(255, 255, 255, 0.16f));
+		const float PFill = FMath::Clamp(U.Progress, 0.f, 1.f);
+		if (PFill > 0.004f)
+		{
+			Box(L0 + 3, PX0, PY - 1.5f, (PX1 - PX0) * PFill, 3.f, 1.5f, Accent);
+		}
+		{
+			FSlateRoundedBoxBrush DotS(Accent, 4.5f);
+			FSlateDrawElement::MakeBox(OutDrawElements, L0 + 4, PG(PX0 - 4.5f, PY - 4.5f, 9, 9), &DotS, ESlateDrawEffect::None, Accent);
+			FSlateRoundedBoxBrush DotE(SR(255, 255, 255, 0.85f), 4.5f);
+			FSlateDrawElement::MakeBox(OutDrawElements, L0 + 4, PG(PX1 - 4.5f, PY - 4.5f, 9, 9), &DotE, ESlateDrawEffect::None, SR(255, 255, 255, 0.85f));
+		}
+		Text(L0 + 2, U.StartLabel, PX0, PY + 11, 11.5f, Muted, FontRegular);
+		Text(L0 + 2, U.EndLabel, PX1, PY + 11, 11.5f, Muted, FontRegular, 1.f);
+		Text(L0 + 2, U.Hint, 46, 146, 12.f, WithA(Cream, 0.82f), FontRegular);
+		Text(L0 + 2, U.Remaining, 470, 146, 12.f, Accent, FontBold, 1.f);
+
+		// ---- view pill (top centre)
+		{
+			const FSlateFontInfo FI = FontOf(FontBold, 13.f);
+			const float TW = TextW(U.ViewName, FI);
+			const float PW = TW + 58.f;
+			const float PX = 720.f - PW * 0.5f;
+			Box(L0 + 1, PX, 22, PW, 38, 19.f, SR(8, 11, 17, 0.66f), SR(255, 255, 255, 0.10f), 1.f);
+			Box(L0 + 2, PX + 18, 38, 3, 12, 1.5f, Accent);
+			Text(L0 + 2, U.ViewName, PX + 30, 30, 13.f, Cream, FontBold);
+		}
+
+		// ---- top-right small buttons
+		Box(L0 + 1, 1220, 22, 120, 38, 19.f, SR(8, 11, 17, 0.60f), SR(255, 255, 255, 0.10f), 1.f);
+		Text(L0 + 2, TEXT("C · 视角"), 1280, 31, 12.f, WithA(Cream, 0.9f), FontBold, 0.5f);
+		Box(L0 + 1, 1348, 22, 60, 38, 19.f, SR(8, 11, 17, 0.60f), SR(255, 255, 255, 0.10f), 1.f);
+		Text(L0 + 2, TEXT("Ⅱ"), 1378, 29, 14.f, WithA(Cream, 0.9f), FontBold, 0.5f);
+
+		// ---- toast (top centre, under view pill)
+		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())
+		{
+			const float A = FMath::Clamp(U.ToastAlpha, 0.f, 1.f);
+			const float TY = 76.f - (1.f - A) * 8.f;
+			const bool bSub = !U.ToastSub.IsEmpty();
+			const float TH = bSub ? 58.f : 42.f;
+			Box(L0 + 3, 500, TY, 440, TH, 14.f, SR(8, 11, 17, 0.82f * A), WithA(U.ToastAccent, 0.36f * A), 1.f);
+			Box(L0 + 4, 500, TY + 12, 3.5f, TH - 24, 1.5f, WithA(U.ToastAccent, A));
+			if (bSub)
+			{
+				Text(L0 + 4, U.ToastText, 720, TY + 9, 14.5f, WithA(Cream, A), FontBold, 0.5f);
+				Text(L0 + 4, U.ToastSub, 720, TY + 32, 11.5f, WithA(U.ToastAccent, 0.95f * A), FontRegular, 0.5f);
+			}
+			else
+			{
+				Text(L0 + 4, U.ToastText, 720, TY + 11, 14.5f, WithA(Cream, A), FontBold, 0.5f);
+			}
+		}
+
+		// ---- canal stage list
+		if (bCanal && U.Stages.Num() > 0)
+		{
+			const float SY = 184.f;
+			const float SH = 54.f + U.Stages.Num() * 27.f;
+			Box(L0 + 1, 28, SY, 240, SH, 16.f, SR(8, 11, 17, 0.62f), SR(255, 255, 255, 0.08f), 1.f);
+			Text(L0 + 2, TEXT("航 程  ·  三 桥 一 渡"), 46, SY + 15, 10.5f, WithA(Accent, 0.95f), FontBold);
+			for (int32 i = 0; i < U.Stages.Num(); ++i)
+			{
+				const bool bDone = U.StageDone.IsValidIndex(i) && U.StageDone[i];
+				const float RY = SY + 40.f + i * 27.f;
+				FSlateRoundedBoxBrush DotB(bDone ? Accent : SR(255, 255, 255, 0.20f), 5.f);
+				FSlateDrawElement::MakeBox(OutDrawElements, L0 + 2, PG(46, RY + 4, 10, 10), &DotB, ESlateDrawEffect::None, bDone ? Accent : SR(255, 255, 255, 0.20f));
+				Text(L0 + 2, U.Stages[i], 66, RY, 13.f, bDone ? WithA(Cream, 0.96f) : WithA(Cream, 0.66f), bDone ? FontBold : FontRegular);
+				if (bDone)
+				{
+					Text(L0 + 2, TEXT("✓"), 246, RY, 12.f, Accent, FontBold, 1.f);
+				}
+			}
+		}
+
+		// ---- status card (bottom-left)
+		{
+			const float SX = 28.f, SY = 796.f, SW = 300.f, SH = 78.f;
+			Box(L0 + 1, SX, SY, SW, SH, 16.f, SR(8, 11, 17, 0.62f), SR(255, 255, 255, 0.08f), 1.f);
+			auto Meter = [&](int32 Row, const FString& Label, float Value, const FLinearColor& Col, const FString& ValueText)
+			{
+				const float RY = SY + 18.f + Row * 30.f;
+				Text(L0 + 2, Label, SX + 18, RY - 2, 11.5f, Muted, FontRegular);
+				Box(L0 + 2, SX + 62, RY + 4, 158, 5, 2.5f, SR(255, 255, 255, 0.12f));
+				Box(L0 + 3, SX + 62, RY + 4, 158 * FMath::Clamp(Value, 0.f, 1.f), 5, 2.5f, Col);
+				Text(L0 + 2, ValueText, SX + SW - 18, RY - 3, 12.5f, Cream, FontBold, 1.f);
+			};
+			Meter(0, bCanal ? TEXT("船体") : TEXT("燃油"), U.Fuel, bCanal ? Good : Amber, FString::Printf(TEXT("%d%%"), FMath::RoundToInt(U.Fuel * 100.f)));
+			Meter(1, bCanal ? TEXT("航程") : TEXT("车况"), U.Condition, bCanal ? Teal : Good, FString::Printf(TEXT("%d%%"), FMath::RoundToInt(U.Condition * 100.f)));
+		}
+
+		// ---- speed gauge (bottom centre)
+		{
+			const float CX = 720.f, CY = 838.f, R = 64.f;
+			const float A0 = 198.f, A1 = 342.f;
+			auto Arc = [&](float Frac, const FLinearColor& Col, float Thick)
+			{
+				TArray<FVector2f> Pts;
+				const int32 N = 44;
+				const int32 Count = FMath::Max(2, FMath::RoundToInt(N * FMath::Clamp(Frac, 0.001f, 1.f)) + 1);
+				for (int32 i = 0; i < Count; ++i)
+				{
+					const float A = FMath::DegreesToRadians(FMath::Lerp(A0, A1, (float)i / (float)(N)));
+					Pts.Add(FVector2f(CX + R * FMath::Cos(A), CY - R * FMath::Sin(A)));
+				}
+				FSlateDrawElement::MakeLines(OutDrawElements, L0 + 2, PG(0, 0, 1440, 900), Pts, ESlateDrawEffect::None, Col, true, Thick);
+			};
+			Arc(1.f, SR(255, 255, 255, 0.16f), 5.5f);
+			Arc(FMath::Clamp(U.SpeedNorm, 0.f, 1.f), Accent, 5.5f);
+			// ticks
+			for (int32 i = 0; i <= 10; ++i)
+			{
+				const float A = FMath::DegreesToRadians(FMath::Lerp(A0, A1, i / 10.f));
+				const float C = FMath::Cos(A), S = FMath::Sin(A);
+				HairLine(L0 + 2, CX + (R + 7) * C, CY - (R + 7) * S, CX + (R + 11) * C, CY - (R + 11) * S, SR(255, 255, 255, i % 5 == 0 ? 0.55f : 0.22f), 1.4f);
+			}
+			const FString SpeedStr = FString::FromInt(FMath::Max(0, FMath::RoundToInt(U.SpeedKmh)));
+			Text(L0 + 3, SpeedStr, CX, CY - 37, 44.f, Cream, FontNumeric, 0.5f);
+			Text(L0 + 3, bCanal ? TEXT("k n / h") : TEXT("k m / h"), CX, CY - 2, 9.5f, Muted, FontRegular, 0.5f);
+			// gear pill
+			const FString GearStr = U.Gear > 0 ? FString::Printf(TEXT("D%d"), U.Gear) : TEXT("R");
+			Box(L0 + 3, CX + 82, CY - 26, 34, 23, 7.f, SR(8, 11, 17, 0.72f), WithA(Accent, 0.55f), 1.f);
+			Text(L0 + 4, GearStr, CX + 99, CY - 22, 11.5f, Accent, FontBold, 0.5f);
+			// cruise badge
+			if (U.bCruise)
+			{
+				Box(L0 + 3, CX - 46, CY - 108, 92, 25, 12.5f, SR(8, 11, 17, 0.76f), WithA(Accent, 0.75f), 1.f);
+				Text(L0 + 4, bCanal ? TEXT("定速巡航") : TEXT("自动巡航"), CX, CY - 103, 10.5f, Accent, FontBold, 0.5f);
+			}
+			// mode signature under gauge
+			Text(L0 + 2, bCanal ? TEXT("枫 桥 号  ·  内 河 货 船") : TEXT("山 海 重 卡  ·  6 × 4  牵 引 车"), CX, CY + 26, 9.5f, WithA(Cream, 0.55f), FontBold, 0.5f);
+		}
+
+		// ---- hint line above gauge
+		if (!U.Hint.IsEmpty())
+		{
+			Box(L0 + 1, 470, 698, 500, 28, 14.f, SR(8, 11, 17, 0.0f));
+			Text(L0 + 2, U.Hint, 720, 702, 12.5f, WithA(Cream, 0.88f), FontRegular, 0.5f);
+		}
+
+		// ---- controls card (bottom-right)
+		{
+			const float KX = 1108.f, KY = 780.f, KW = 304.f, KH = 94.f;
+			Box(L0 + 1, KX, KY, KW, KH, 16.f, SR(8, 11, 17, 0.62f), SR(255, 255, 255, 0.08f), 1.f);
+			float X = KX + 16.f, Y = KY + 14.f;
+			X += Key(L0 + 2, TEXT("W"), X, Y) + 3.f; X += Key(L0 + 2, TEXT("A"), X, Y) + 3.f; X += Key(L0 + 2, TEXT("S"), X, Y) + 3.f; X += Key(L0 + 2, TEXT("D"), X, Y) + 8.f;
+			Text(L0 + 2, bCanal ? TEXT("进车 · 转舵 · 倒车") : TEXT("油门 · 转向 · 刹车"), X, Y + 3, 11.5f, Muted, FontRegular);
+			X = KX + 16.f; Y += 28.f;
+			X += Key(L0 + 2, bCanal ? TEXT("F") : TEXT("Space"), X, Y) + 6.f;
+			Text(L0 + 2, bCanal ? TEXT("定速巡航") : TEXT("手刹"), X, Y + 3, 11.5f, Muted, FontRegular);
+			X += (bCanal ? 64.f : 46.f) + 8.f;
+			X += Key(L0 + 2, TEXT("E"), X, Y) + 6.f;
+			Text(L0 + 2, bCanal ? TEXT("系缆靠泊") : TEXT("靠台卸货"), X, Y + 3, 11.5f, Muted, FontRegular);
+			X = KX + 16.f; Y += 28.f;
+			X += Key(L0 + 2, TEXT("C"), X, Y) + 6.f; Text(L0 + 2, TEXT("视角"), X, Y + 3, 11.5f, Muted, FontRegular); X += 44.f;
+			X += Key(L0 + 2, TEXT("H"), X, Y) + 6.f; Text(L0 + 2, TEXT("鸣笛"), X, Y + 3, 11.5f, Muted, FontRegular); X += 44.f;
+			X += Key(L0 + 2, TEXT("Esc"), X, Y) + 6.f; Text(L0 + 2, TEXT("暂停"), X, Y + 3, 11.5f, Muted, FontRegular);
+		}
+
+		// ---- interact prompt
+		if (U.bCanInteract && U.State == EShanhaiState::Playing)
+		{
+			const float Pulse = 0.5f + 0.5f * FMath::Sin(T * 4.0f);
+			Box(L0 + 5, 548, 604, 344, 48, 24.f, WithA(Accent, 0.92f + 0.06f * Pulse), WithA(Cream, 0.5f), 1.5f);
+			Text(L0 + 6, U.InteractText, 720, 617, 16.f, Ink, FontBold, 0.5f);
+		}
+	}
+
+	// =====================================================================================
+	//  PAUSE
+	// =====================================================================================
+	if (U.State == EShanhaiState::Paused)
+	{
+		Box(L0 + 10, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.62f));
+		Box(L0 + 11, 436, 230, 568, 402, 22.f, SR(10, 14, 21, 0.94f), SR(255, 255, 255, 0.12f), 1.2f);
+		Text(L0 + 12, TEXT("R E S T   A   W H I L E"), 720, 262, 10.5f, WithA(Accent, 0.9f), FontBold, 0.5f);
+		Text(L0 + 12, TEXT("休息一下"), 720, 284, 46.f, Cream, FontDisplay, 0.5f);
+		Text(L0 + 12, TEXT("路还长，风景不会跑。"), 720, 354, 14.f, WithA(Cream, 0.75f), FontRegular, 0.5f);
+		Box(L0 + 12, 500, 390, 440, 1, 0.f, SR(255, 255, 255, 0.10f));
+		Text(L0 + 12, TEXT("计时已暂停 · 碰撞与车况保持原样"), 720, 408, 12.5f, Muted, FontRegular, 0.5f);
+		// resume button
+		Box(L0 + 12, 478, 546, 234, 52, 26.f, Accent);
+		Text(L0 + 13, TEXT("继续旅程"), 595, 559, 17.f, Ink, FontBold, 0.5f);
+		Text(L0 + 13, TEXT("Esc"), 595, 580, 8.5f, WithA(Ink, 0.62f), FontBold, 0.5f);
+		// menu button
+		Box(L0 + 12, 728, 546, 234, 52, 26.f, SR(255, 255, 255, 0.06f), SR(255, 255, 255, 0.22f), 1.f);
+		Text(L0 + 13, TEXT("回到主菜单"), 845, 559, 17.f, Cream, FontBold, 0.5f);
+		Text(L0 + 13, TEXT("M"), 845, 580, 8.5f, Muted, FontBold, 0.5f);
+		Text(L0 + 12, TEXT("W A S D  驾驶   ·   C  切换视角   ·   H  鸣笛"), 720, 688, 11.f, WithA(Cream, 0.52f), FontRegular, 0.5f);
+		return L0 + 14;
+	}
+
+	// =====================================================================================
+	//  RESULT
+	// =====================================================================================
+	if (U.State == EShanhaiState::Result)
+	{
+		Box(L0 + 10, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.58f));
+		Box(L0 + 11, 380, 104, 680, 692, 24.f, SR(10, 14, 21, 0.95f), SR(255, 255, 255, 0.12f), 1.2f);
+		Text(L0 + 12, TEXT("本 程 结 算   ·   S E T T L E D"), 720, 138, 10.5f, WithA(Accent, 0.92f), FontBold, 0.5f);
+		// grade medallion
+		{
+			const float GX = 478.f, GY = 254.f, GR = 52.f;
+			Box(L0 + 12, GX - GR, GY - GR, GR * 2, GR * 2, GR, WithA(Accent, 0.14f), WithA(Accent, 0.95f), 2.f);
+			Text(L0 + 13, U.ResultGrade, GX, GY - 35, 54.f, Accent, FontBold, 0.5f);
+			Text(L0 + 12, TEXT("评 级"), GX, GY + 60, 9.5f, Muted, FontBold, 0.5f);
+		}
+		Text(L0 + 12, U.ResultTitle, 552, 210, 38.f, Cream, FontDisplay);
+		Text(L0 + 12, U.ResultSub, 554, 276, 13.f, WithA(Cream, 0.72f), FontRegular);
+		Box(L0 + 12, 440, 338, 560, 1, 0.f, SR(255, 255, 255, 0.10f));
+		for (int32 i = 0; i < U.ResultStats.Num(); ++i)
+		{
+			const float RY = 360.f + i * 39.f;
+			FString Label = U.ResultStats[i], Value;
+			U.ResultStats[i].Split(TEXT("|"), &Label, &Value);
+			Text(L0 + 12, Label, 452, RY, 14.5f, Muted, FontRegular);
+			Text(L0 + 12, Value, 996, RY - 1, 15.5f, Cream, FontBold, 1.f);
+			if (i < U.ResultStats.Num() - 1)
+			{
+				Box(L0 + 12, 452, RY + 30, 536, 1, 0.f, SR(255, 255, 255, 0.055f));
+			}
+		}
+		{
+			const float RY = 548.f;
+			Box(L0 + 12, 440, RY - 6, 560, 74, 14.f, WithA(Accent, 0.08f), WithA(Accent, 0.28f), 1.f);
+			Text(L0 + 13, bCanal ? TEXT("本程航次酬劳") : TEXT("本程冷链运费"), 460, RY + 10, 13.5f, WithA(Cream, 0.82f), FontRegular);
+			Text(L0 + 13, TEXT("含零碰撞平稳奖励"), 460, RY + 34, 10.5f, Muted, FontRegular);
+			Text(L0 + 13, FString::Printf(TEXT("¥ %s"), *FText::AsNumber(U.Money > 0 ? U.Money : 0).ToString()), 984, RY + 8, 36.f, Accent, FontNumeric, 1.f);
+		}
+		Text(L0 + 12, U.ResultReward, 720, 640, 12.f, Muted, FontRegular, 0.5f);
+		// buttons
+		Box(L0 + 12, 440, 696, 262, 52, 26.f, Accent);
+		Text(L0 + 13, TEXT("再来一趟  ·  R"), 571, 712, 15.5f, Ink, FontBold, 0.5f);
+		Box(L0 + 12, 720, 696, 280, 52, 26.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
+		Text(L0 + 13, TEXT("回到主菜单  ·  Enter"), 860, 712, 15.5f, Cream, FontBold, 0.5f);
+		Text(L0 + 12, TEXT("按 1 / 2 可直接切换另一种旅程"), 720, 770, 10.5f, WithA(Cream, 0.45f), FontRegular, 0.5f);
+		return L0 + 14;
+	}
+
+	return L0;
+}

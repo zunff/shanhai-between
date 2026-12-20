@@ -1,0 +1,101 @@
+{
+  "generated_by": "tools/blender/architecture/make_textures.py",
+  "cc0_sources": {
+    "worn_mossy_plasterwall": {
+      "title": "Worn Mossy Plasterwall",
+      "author": "Amal Kumar",
+      "source": "Poly Haven",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/worn_mossy_plasterwall"
+    },
+    "white_plaster_02": {
+      "title": "White Plaster 02",
+      "author": "Rob Tuytel",
+      "source": "Poly Haven",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/white_plaster_02"
+    },
+    "grey_roof_tiles": {
+      "title": "Grey Roof Tiles",
+      "author": "Rob Tuytel",
+      "source": "Poly Haven",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/grey_roof_tiles"
+    },
+    "brown_planks_03": {
+      "title": "Brown Planks 03",
+      "author": "Rob Tuytel",
+      "source": "Poly Haven",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/brown_planks_03"
+    },
+    "castle_wall_slates": {
+      "title": "Castle Wall Slates",
+      "author": "Rob Tuytel",
+      "source": "Poly Haven",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/castle_wall_slates"
+    },
+    "quatrefoil_jacquard_fabric": {
+      "title": "Quatrefoil Jacquard Fabric",
+      "author": "colormass, Rico Cilliers",
+      "source": "Poly Haven",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/quatrefoil_jacquard_fabric"
+    },
+    "cotton_jersey": {
+      "title": "Cotton Jersey",
+      "author": "colormass, Rico Cilliers",
+      "source": "Poly Haven",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/cotton_jersey"
+    },
+    "bamboo_wall": {
+      "title": "Bamboo Wall",
+      "author": "Amal Kumar",
+      "source": "Poly Haven",
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/bamboo_wall"
+    }
+  },
+  "fonts": {
+    "simkai.ttf": "Windows KaiTi (system font; used only to rasterise original plaque/flag art, not redistributed as font files)"
+  },
+  "derived_files": {
+    "plaster_base.jpg / plaster_normal.jpg": [
+      "worn_mossy_plasterwall (diff, nor_dx)",
+      "white_plaster_02 (diff)"
+    ],
+    "plank_base.jpg / plank_normal.jpg": [
+      "brown_planks_03 (diff, nor_dx)"
+    ],
+    "wood_base.jpg / wood_normal.jpg": [
+      "brown_planks_03 (diff), procedurally regraded + grain added"
+    ],
+    "stone_base.jpg / stone_normal.jpg / stone_wet_base.jpg": [
+      "castle_wall_slates (diff, nor_dx)"
+    ],
+    "roof_base.jpg / roof_normal.jpg": [
+      "ambientCG RoofingTiles015A palette reference only; procedurally generated tileable noise"
+    ],
+    "wadang_base.jpg": [
+      "procedural emboss motif over roof_base palette"
+    ],
+    "lantern_base.jpg": [
+      "quatrefoil_jacquard_fabric (diff) + procedural glow/ribs"
+    ],
+    "window_glow.jpg / window_paper.jpg": [
+      "procedural paper + fibre noise"
+    ],
+    "bamboo_base.jpg": [
+      "bamboo_wall (diff)"
+    ],
+    "plaque_*.jpg": [
+      "procedural lacquer + simkai.ttf calligraphy; text original"
+    ],
+    "flag_*.jpg": [
+      "cotton_jersey (diff) weave + simkai.ttf calligraphy; original artwork"
+    ]
+  },
+  "normal_convention": "OpenGL +Y (glTF/Blender native). Poly Haven DirectX nor_dx maps have green flipped on load."
+}

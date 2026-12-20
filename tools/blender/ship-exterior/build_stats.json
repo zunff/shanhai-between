@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-20 18:50:51",
+  "generated": "2026-12-20 19:04:02",
   "blender": "4.5.10 LTS",
   "glb": "C:\\code\\driver\\public\\models\\ship\\boat.glb",
-  "glb_bytes": 0,
+  "glb_bytes": 16452028,
   "bounds_gltf": {
     "min": [
       -2.9807,
-      -0.075,
+      -0.5537,
       -11.303
     ],
     "max": [
@@ -17,11 +17,11 @@
   },
   "dims_gltf": [
     5.9734,
-    6.975,
+    7.4537,
     23.1751
   ],
-  "total_verts": 196834,
-  "total_tris": 314031,
+  "total_verts": 197424,
+  "total_tris": 315407,
   "nodes": {
     "KIT_Hull": {
       "role": "hull",
@@ -1021,9 +1021,9 @@
   "parts": [
     {
       "name": "KIT_Hull",
-      "verts": 7945,
-      "faces": 5809,
-      "tris": 11631,
+      "verts": 8535,
+      "faces": 6497,
+      "tris": 13007,
       "pivot": [
         0.0,
         0.0,
@@ -1996,9 +1996,9 @@
         0.0
       ],
       "materials": [
-        "M_CeramicTeal",
         "M_Iron",
         "M_Rope",
+        "M_Soot",
         "M_Teak"
       ],
       "parent": "FengqiaoHao"
@@ -2700,45 +2700,55 @@
   ],
   "renders": {
     "rear": {
-      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_rear_34_v4.png",
-      "seconds": 4.4,
-      "bytes": 918524,
+      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_rear_34.png",
+      "seconds": 31.0,
+      "bytes": 2085090,
       "resolution": [
-        960,
-        600
+        1440,
+        900
       ],
-      "samples": 28
+      "samples": 72
     },
     "side": {
-      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_side_v4.png",
-      "seconds": 4.2,
-      "bytes": 843090,
+      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_side.png",
+      "seconds": 23.6,
+      "bytes": 1907710,
       "resolution": [
-        960,
-        600
+        1440,
+        900
       ],
-      "samples": 28
+      "samples": 72
+    },
+    "top_rear": {
+      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_top_rear.png",
+      "seconds": 11.0,
+      "bytes": 1954611,
+      "resolution": [
+        1440,
+        900
+      ],
+      "samples": 72
     },
     "front": {
-      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_front_v4.png",
-      "seconds": 4.3,
-      "bytes": 855638,
+      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_front.png",
+      "seconds": 12.6,
+      "bytes": 1845601,
       "resolution": [
-        960,
-        600
+        1440,
+        900
       ],
-      "samples": 28
+      "samples": 72
     },
     "detail": {
-      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_detail_rear_v4.png",
-      "seconds": 4.7,
-      "bytes": 1014724,
+      "file": "C:\\code\\driver\\public\\models\\ship\\exterior\\boat_detail_rear.png",
+      "seconds": 24.9,
+      "bytes": 2132671,
       "resolution": [
-        960,
-        600
+        1440,
+        900
       ],
-      "samples": 28
+      "samples": 72
     }
   },
-  "build_seconds": 19.2
+  "build_seconds": 119.9
 }

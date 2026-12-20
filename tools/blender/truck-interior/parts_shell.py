@@ -670,93 +670,94 @@ def build_seat(g, side, cx=0.58, style=0):
         sp = [(cx + sx * 0.235, 1.655 + 0.04 * (0.5 + 0.5 * math.cos((z - 1.08) / 0.66 * 2 * math.pi)), z) for z in linspace(1.12, 1.72, 25)]
         g.tube(sp, 0.0055, "Leather_Cream", seg=6, caps=True)
 
-    # seat backrest: reclined ~13 deg from vertical; loft along y from z=1.14 (bottom) to z=1.01 (top)
+    # seat backrest: reclined; the occupant side is +Z (toward the windscreen), rear shell faces the cab rear
+    def back_cz(t):
+        return 1.170 - 0.115 * t - 0.025 * t * t
+
     rings = []
-    for y in linspace(1.66, 2.55, 20):
+    for y in linspace(1.66, 2.56, 20):
         t = (y - 1.66) / 0.89
-        cz = 1.125 - 0.12 * t - 0.025 * t * t
+        cz = back_cz(t)
         hw = 0.250 + 0.028 * math.sin(math.pi * clamp(t * 1.25)) - 0.020 * t
         depth = 0.105 - 0.02 * t
         prof = superellipse_pts(hw, depth, n=28, e=3.0)
         ring = []
         for (u, v) in prof:
-            # side wings wrap forward around the occupant
-            wrap = 0.055 * smoothstep((abs(u) - 0.12) / 0.13) * (1 if v < 0 else 0.35)
-            x = cx + u
-            z = cz + v + wrap
-            yb = y + 0.020 * (1 - (t - 0.55) ** 2) * 0 - 0.0
-            ring.append((x, yb, z))
+            # side wings wrap forward around the occupant (+Z)
+            wrap = 0.055 * smoothstep((abs(u) - 0.12) / 0.13) * (1 if v > 0 else 0.35)
+            ring.append((cx + u, y, cz + v + wrap))
         rings.append(ring)
     g.loft(rings, "Leather_Navy", closed=True, caps=(True, True), smooth=True)
-    # backrest centre insert with vertical channel quilting (cream leather)
+    # backrest centre insert with vertical channel quilting (cream leather, occupant side)
     grid = []
-    for y in linspace(1.80, 2.42, 14):
+    for y in linspace(1.80, 2.43, 14):
         t = (y - 1.66) / 0.89
-        cz = 1.125 - 0.12 * t - 0.025 * t * t
+        cz = back_cz(t)
         row = []
         for u in linspace(-1, 1, 11):
             x = cx + u * 0.135
-            z = cz - 0.092 - 0.012 * (1 - u * u) + 0.006 * math.sin(u * 3.0)
+            z = cz + 0.094 + 0.012 * (1 - u * u) + 0.005 * math.sin(u * 3.0)
             row.append((x, y, z))
         grid.append(row)
     g.grid(grid, "Leather_Cream", smooth=True)
     for k in range(1, 6):
         u = -1 + 2 * k / 6.0
-        sp = [(cx + u * 0.128, y, 1.125 - 0.12 * ((y - 1.66) / 0.89) - 0.025 * ((y - 1.66) / 0.89) ** 2 - 0.107 - 0.008 * (1 - u * u) + 0.004) for y in linspace(1.83, 2.40, 14)]
+        sp = [(cx + u * 0.128, y, back_cz((y - 1.66) / 0.89) + 0.109 + 0.008 * (1 - u * u) + 0.002) for y in linspace(1.83, 2.41, 14)]
         g.tube(sp, 0.0028, "Thread_Orange", seg=5, caps=True)
-    # side bolster piping
+    # side bolster piping (on the wing shoulders toward the occupant)
     for sx in (-1, 1):
         sp = []
-        for y in linspace(1.70, 2.50, 24):
+        for y in linspace(1.70, 2.51, 24):
             t = (y - 1.66) / 0.89
-            sp.append((cx + sx * (0.262 + 0.02 * math.sin(math.pi * clamp(t * 1.2)) - 0.02 * t), y, 1.125 - 0.12 * t - 0.025 * t * t - 0.06))
+            sp.append((cx + sx * (0.262 + 0.02 * math.sin(math.pi * clamp(t * 1.2)) - 0.02 * t), y, back_cz(t) + 0.060))
         g.tube(sp, 0.0058, "Leather_Cream", seg=6, caps=True)
-    # orange shoulder accent band
+    # orange accent band on the outer side of each wing (visible from front and rear)
     for sx in (-1, 1):
-        g.rbox((cx + sx * 0.232, 2.40, 1.115), (0.036, 0.14, 0.012), "Accent_Orange", rot=((1, 0, 0), (0, 0.985, -0.17), (0, 0.17, 0.985)), bevel=0.008, seg=2)
+        t0 = (2.37 - 1.66) / 0.89
+        g.rbox((cx + sx * 0.262, 2.37, back_cz(t0) + 0.010), (0.016, 0.15, 0.072), "Accent_Orange", rot=((1, 0, 0), (0, 0.985, 0.17), (0, -0.17, 0.985)), bevel=0.008, seg=2)
 
-    # integrated headrest with adjustable side wings
+    # integrated headrest with adjustable side wings (occupant side +Z)
     rings = []
-    for y in linspace(2.47, 2.78, 11):
-        t = (y - 2.47) / 0.31
+    for y in linspace(2.47, 2.79, 11):
+        t = (y - 2.47) / 0.32
         w = 0.150 - 0.030 * max(0.0, t - 0.55) ** 1.4 * 4.0 + 0.018 * math.sin(math.pi * clamp(t * 1.1))
-        cz = 1.005 - 0.035 * t
-        d = 0.085 - 0.015 * t
+        cz = 1.048 - 0.030 * t
+        d = 0.082 - 0.012 * t
         prof = superellipse_pts(max(0.05, w), d, n=24, e=2.9)
-        rings.append([(cx + u, y, cz + v + 0.028 * smoothstep((abs(u) - 0.08) / 0.08) * (1 if v < 0 else 0)) for (u, v) in prof])
+        rings.append([(cx + u, y, cz + v + 0.028 * smoothstep((abs(u) - 0.08) / 0.08) * (1 if v > 0 else 0)) for (u, v) in prof])
     g.loft(rings, "Leather_Navy", closed=True, caps=(True, True), smooth=True)
-    # headrest centre cream pad + orange piping + embroidered wordmark on the rear face
+    # cream headrest insert on the occupant side, hugging the front surface
     hrot = ((1, 0, 0), (0, 0.994, -0.11), (0, 0.11, 0.994))
-    g.rbox((cx, 2.622, 0.930), (0.188, 0.165, 0.056), "Leather_Cream", rot=hrot, bevel=0.032, seg=3)
-    # piping loop around the cream pad
-    loop = [(cx + u, 2.622 + v * 0.80, 0.930 + 0.030 + v * 0.088) for (u, v) in rrect_pts(0.088, 0.073, 0.030, n=5)]
+    hc_z = 1.048 - 0.030 * 0.5 + 0.076 + 0.010
+    g.rbox((cx, 2.622, hc_z), (0.190, 0.170, 0.050), "Leather_Cream", rot=hrot, bevel=0.030, seg=3)
+    loop = [(cx + u, 2.622 + v * 0.985, hc_z + 0.022 - v * 0.17) for (u, v) in rrect_pts(0.090, 0.078, 0.032, n=5)]
     for i in range(len(loop)):
-        a = loop[i]; b = loop[(i + 1) % len(loop)]
-        g.tube([a, b], 0.0030, "Accent_Orange", seg=6, caps=True)
-    g.text("SHANHAI", (cx, 2.636, 0.961), (-1, 0, 0), (0, 0.994, 0.11), "Thread_Orange", size=0.022, font="bold", spacing=1.35, extrude=0.0009, normal=(0, 0.11, -0.994))
-    g.text("山海物流", (cx, 2.592, 0.956), (-1, 0, 0), (0, 0.994, 0.11), "Leather_Navy", size=0.015, font="cn", spacing=1.4, extrude=0.0007, normal=(0, 0.11, -0.994))
-    # headrest adjust buttons on the side
+        g.tube([loop[i], loop[(i + 1) % len(loop)]], 0.0028, "Accent_Orange", seg=6, caps=True)
+    g.text("SHANHAI", (cx, 2.638, hc_z + 0.0285), (-1, 0, 0), (0, 0.985, -0.17), "Thread_Orange", size=0.022, font="bold", spacing=1.35, extrude=0.0009, normal=(0, 0.17, 0.985))
+    g.text("山海物流", (cx, 2.598, hc_z + 0.0215), (-1, 0, 0), (0, 0.985, -0.17), "Leather_Navy", size=0.015, font="cn", spacing=1.4, extrude=0.0007, normal=(0, 0.17, 0.985))
+    # embroidered wordmark on the rear of the headrest (seen in the rear overview)
+    hrear = 1.048 - 0.030 * 0.52 - (0.082 - 0.012 * 0.52) - 0.004
+    g.text("SHANHAI", (cx, 2.635, hrear), (-1, 0, 0), (0, 1, 0), "Alu_Satin", size=0.024, font="bold", spacing=1.38, extrude=0.0010, normal=(0, 0, -1))
+    g.text("山海物流", (cx, 2.600, hrear - 0.003), (-1, 0, 0), (0, 1, 0), "Thread_Orange", size=0.015, font="cn", spacing=1.4, extrude=0.0007, normal=(0, 0, -1))
+    # headrest adjust buttons on the sides
     for sx in (-1, 1):
-        g.rbox((cx + sx * 0.155, 2.52, 1.00), (0.024, 0.055, 0.036), "Piano_Black", bevel=0.008, seg=2)
-        g.rbox((cx + sx * 0.168, 2.52, 1.00), (0.006, 0.030, 0.016), "Chrome", bevel=0.002)
-    # rear hard-shell panel with brushed inlay, wordmark and leather map pocket (seen in the rear overview)
+        g.rbox((cx + sx * 0.155, 2.53, 1.030), (0.024, 0.055, 0.036), "Piano_Black", bevel=0.008, seg=2)
+        g.rbox((cx + sx * 0.168, 2.53, 1.030), (0.006, 0.030, 0.016), "Chrome", bevel=0.002)
+
+    # rear hard-shell panel with brushed inlay, wordmark and leather map pocket (seen from the rear overview)
     srot = ((1, 0, 0), (0, 0.985, 0.17), (0, -0.17, 0.985))
-    g.rbox((cx, 2.095, 1.186), (0.436, 0.70, 0.048), "Leather_Charcoal", rot=srot, bevel=0.036, seg=3)
-    # brushed-aluminium vertical spine
-    g.rbox((cx, 2.16, 1.208), (0.018, 0.44, 0.008), "Alu_Brushed", rot=srot, bevel=0.003, seg=1)
-    # orange piping around the shell
-    sloop = [(cx + u, 2.095 + v * 0.985 - 0.006, 1.186 + 0.026 + v * 0.17) for (u, v) in rrect_pts(0.204, 0.333, 0.030, n=5)]
+    # plane: P(u,v) = (cx+u, 2.095 + 0.985 v, 0.992 - 0.17 v); outward normal = (0, -0.17, -0.985)
+    g.rbox((cx, 2.095, 0.992), (0.436, 0.70, 0.046), "Leather_Charcoal", rot=srot, bevel=0.034, seg=3)
+    g.rbox((cx, 2.095 + 0.985 * 0.11 - 0.005, 0.992 - 0.17 * 0.11 - 0.028), (0.016, 0.42, 0.007), "Alu_Brushed", rot=srot, bevel=0.003, seg=1)
+    sloop = [(cx + u, 2.095 + 0.985 * v - 0.005, 0.992 - 0.17 * v - 0.026) for (u, v) in rrect_pts(0.202, 0.330, 0.030, n=5)]
     for i in range(len(sloop)):
         g.tube([sloop[i], sloop[(i + 1) % len(sloop)]], 0.0028, "Accent_Orange", seg=6, caps=True)
-    # wordmark across the upper shell
-    g.text("SHANHAI", (cx, 2.335, 1.232), (-1, 0, 0), (0, 0.985, 0.17), "Alu_Satin", size=0.030, font="bold", spacing=1.35, extrude=0.0012, normal=(0, -0.17, -0.985))
-    g.text("山海物流", (cx, 2.300, 1.226), (-1, 0, 0), (0, 0.985, 0.17), "Thread_Orange", size=0.019, font="cn", spacing=1.4, extrude=0.0009, normal=(0, -0.17, -0.985))
+    g.text("SHANHAI", (cx, 2.095 + 0.985 * 0.245 - 0.006, 0.992 - 0.17 * 0.245 - 0.028), (-1, 0, 0), (0, 0.985, -0.17), "Alu_Satin", size=0.030, font="bold", spacing=1.35, extrude=0.0012, normal=(0, -0.17, -0.985))
+    g.text("山海物流", (cx, 2.095 + 0.985 * 0.205 - 0.006, 0.992 - 0.17 * 0.205 - 0.028), (-1, 0, 0), (0, 0.985, -0.17), "Thread_Orange", size=0.019, font="cn", spacing=1.4, extrude=0.0009, normal=(0, -0.17, -0.985))
     # leather map pocket lower on the shell
-    g.rbox((cx, 1.905, 1.242), (0.30, 0.17, 0.050), "Leather_Navy", rot=srot, bevel=0.030, seg=3)
-    g.tube([(cx + u, 1.982 + 0.004, 1.270) for u in linspace(-0.125, 0.125, 9)], 0.0042, "Accent_Orange", seg=6, caps=True)
-    for u in linspace(-0.10, 0.10, 24):
-        pass
-    sp_p = [(cx + u, 1.972, 1.2725) for u in linspace(-0.115, 0.115, 30)]
+    g.rbox((cx, 1.930, 0.984), (0.300, 0.170, 0.048), "Leather_Navy", rot=srot, bevel=0.030, seg=3)
+    g.tube([(cx + u, 2.010, 0.960) for u in linspace(-0.125, 0.125, 9)], 0.0042, "Accent_Orange", seg=6, caps=True)
+    sp_p = [(cx + u, 2.000, 0.958) for u in linspace(-0.115, 0.115, 30)]
     stitch_polyline(g, sp_p, "Thread_Cream", radius=0.0016, dash=0.012, gap=0.008)
 
     # inner armrest on the console side (only if requested)

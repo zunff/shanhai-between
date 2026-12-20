@@ -472,6 +472,18 @@ def build_console(g, gphone):
         rings.append(ring)
     g.loft(rings, "Leather_Navy", closed=True, caps=(True, True), smooth=True)
 
+    # ---------------- rear finishing panel (faces the seats; visible in the rear overview)
+    rrot = ((1, 0, 0), (0, 0.99, 0.14), (0, -0.14, 0.99))
+    g.rbox((xc, 2.045, 2.436), (0.46, 0.34, 0.05), "Leather_Charcoal", rot=rrot, bevel=0.036, seg=3)
+    g.rbox((xc, 2.10, 2.466), (0.34, 0.018, 0.010), "Alu_Brushed", rot=rrot, bevel=0.003, seg=1)
+    g.text("SHANHAI", (xc, 2.045, 2.468), (-1, 0, 0), (0, 0.99, 0.14), "Alu_Satin", size=0.030, font="bold", spacing=1.4, extrude=0.0012, normal=(0, 0.14, -0.99))
+    g.text("山海物流 · 智享座舱", (xc, 2.000, 2.462), (-1, 0, 0), (0, 0.99, 0.14), "Thread_Orange", size=0.016, font="cn", spacing=1.25, extrude=0.0008, normal=(0, 0.14, -0.99))
+    # slim rear air vents under the wordmark
+    for sx in (-1, 1):
+        g.rbox((xc + sx * 0.105, 1.935, 2.452), (0.13, 0.046, 0.012), "Piano_Black", rot=rrot, bevel=0.012, seg=2)
+        for kk in range(3):
+            g.rbox((xc + sx * 0.105, 1.935 + (kk - 1) * 0.011, 2.459), (0.11, 0.004, 0.006), "Alu_Satin", rot=rrot, bevel=0.0015, seg=1)
+
     # ---- padded charcoal leather deck on top
     deck = []
     for z in linspace(2.545, 2.765, 9):

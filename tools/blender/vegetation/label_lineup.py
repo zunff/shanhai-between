@@ -43,11 +43,17 @@ def main():
     f_body = find_font(int(25 * s), bold=False)
     x = int(48 * s)
     y0 = H - band_h + int(16 * s)
-    d.text((x, y0), "《山海之间》江南植被资产 · 阵容总览", font=f_title, fill=(246, 240, 222))
-    d.text((x, y0 + int(46 * s)),
-           "后排（左→右）：竹丛 · 马尾松 · 杉木 · 秋枫 · 银杏 · 香樟 · 垂柳     前排：灌木丛 · 芦苇 · 野花 · 草丛 · 苔石", font=f_body, fill=(228, 224, 208))
-    d.text((x, y0 + int(80 * s)),
-           "Blender 4.5 程序化建模 + Cycles 预览（60+ 叶片簇卡片/树，alpha-mask 贴图内嵌 GLB；单位：米，原点位于地面中心）", font=f_body, fill=(186, 190, 176))
+    if "kit" in os.path.basename(dst).lower():
+        title = "《山海之间》江南植被资产 · 可组合套件 Kit 总览"
+        line1 = "后排：树干模块 ×6（3 m 可叠放）· 竹竿模块 ×2 叠放 · 分枝模块 ×4（松/杉/阔叶/柳）· 苔石模块 ×2     前排：叶片簇卡片组 ×8（A–D 变体，1 m 基准，此处 0.68 缩放展示）"
+        line2 = "轴心：树干/竹竿/岩石=底部中心；分枝=着生点，沿 +Y 生长；叶片卡=底边中心（垂柳条=顶部挂点，向下垂 3 m）；统一米制、统一材质槽命名（树皮材质与完整树同名）"
+    else:
+        title = "《山海之间》江南植被资产 · 阵容总览"
+        line1 = "后排（左→右）：垂柳 · 香樟 · 银杏 · 秋枫 · 杉木 · 马尾松 · 竹丛     前排：灌木丛 · 芦苇 · 野花 · 草丛 · 苔石"
+        line2 = "Blender 4.5 程序化建模 + Cycles 预览（每树 130–470 张立体叶片簇卡片，alpha-mask 贴图内嵌 GLB；单位：米，原点位于地面中心）"
+    d.text((x, y0), title, font=f_title, fill=(246, 240, 222))
+    d.text((x, y0 + int(46 * s)), line1, font=f_body, fill=(228, 224, 208))
+    d.text((x, y0 + int(80 * s)), line2, font=f_body, fill=(186, 190, 176))
     im.save(dst, optimize=True)
     print("labeled ->", dst, im.size)
 

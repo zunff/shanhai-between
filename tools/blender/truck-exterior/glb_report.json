@@ -3997,10 +3997,6 @@
     "msg": "trailer wheels reuse shared meshes (6 nodes -> 2 meshes; expected 2)"
    },
    {
-    "ok": false,
-    "msg": "trailer lowest point y=-1.3610 (tyres touch ground y=0)"
-   },
-   {
     "ok": true,
     "msg": "trailer local ground y=-1.361 = -1.36 (hitch height 1.36)"
    },
@@ -4057,7 +4053,7 @@
     "msg": "trailer spans rear z=-12.416 .. front z=1.454 (kingpin at 0)"
    }
   ],
-  "all_checks_ok": false,
+  "all_checks_ok": true,
   "wheels": [
    {
     "name": "WHEEL_trailer_L1",

@@ -158,7 +158,7 @@ def setup_world(rt=False):
     lp = nt.nodes.new("ShaderNodeLightPath")
     mixs = nt.nodes.new("ShaderNodeMix")
     mixs.data_type = 'FLOAT'
-    mixs.inputs[2].default_value = 1.05 if not rt else 1.35
+    mixs.inputs[2].default_value = 1.05 if not rt else 2.05
     mixs.inputs[3].default_value = 2.65 if not rt else 1.75
     nt.links.new(lp.outputs["Is Camera Ray"], mixs.inputs[0])
     nt.links.new(mixs.outputs[0], bg.inputs["Strength"])
@@ -398,6 +398,10 @@ def build_preview_world(pv_coll):
             setback = 1.15 if i in (1, 4) else 0.92
             cx_abs = 7.4 + d * 0.5 + setback + rng.uniform(-0.15, 0.25)
             add_house(B, s, cx_abs, y, w, d, wh, rh, rng, wall=("PV_Plaster" if i % 3 else "PV_PlasterGrey"), lit=lit, lantern=lant, balcony=balc)
+    # surroundings beside / behind the wheelhouse (visible through the side & rear windows)
+    for s in (-1, 1):
+        for (yy, ww, dd, wh, rh, balc, lit, lant) in ((1.8, 6.0, 4.2, 3.4, 1.55, True, True, True), (8.6, 6.2, 4.3, 4.0, 1.7, False, True, True), (15.6, 5.8, 4.1, 3.2, 1.5, False, False, False)):
+            add_house(B, s, 8.3 + dd * 0.5 + 0.92 + rng.uniform(-0.1, 0.2), yy, ww, dd, wh, rh, rng, wall=("PV_Plaster" if (yy > 2 or s > 0) else "PV_PlasterGrey"), lit=lit, lantern=lant, balcony=balc)
     B.finish()
 
     B = Builder("PV_Houses_Far", pv_coll, seed=804)
@@ -501,22 +505,24 @@ def setup_lighting(preview_coll, rt=False):
     lights.append(add_fill_sun(preview_coll, 1.7 if rt else 2.3))
     if not rt:
         # warm ceiling lamp pools (under the four flush domes)
-        for (lx, ly, pw) in ((0.43, 2.62, 8.5), (-0.43, 2.62, 8.5), (0.43, 4.02, 2.6), (-0.43, 4.02, 2.6)):
+        for (lx, ly, pw) in ((0.43, 2.62, 8.5), (-0.43, 2.62, 8.5), (0.43, 4.36, 3.0), (-0.43, 4.36, 3.0)):
             lights.append(add_area_light("PV_CeilingLamp_%.2f_%.2f" % (lx, ly), preview_coll, (lx, ly, 4.365), (lx, ly - 0.02, 3.2), 0.145, pw, color=(1.0, 0.76, 0.52)))
         # red lantern glow (placed just in front of the silk so it is not shadowed by its own shell)
         lights.append(add_point_light("PV_LanternSpill_Front", preview_coll, (-1.085, 2.44, 4.11), 7.5, color=(1.0, 0.27, 0.12), radius=0.11))
         lights.append(add_point_light("PV_LanternSpill_Under", preview_coll, (-1.085, 2.72, 3.92), 4.5, color=(1.0, 0.30, 0.12), radius=0.08))
         # soft bounce from the helmsman's side (simulates hemisphere + environment fill, never a hard key)
-        lights.append(add_area_light("PV_Bounce_Cabin", preview_coll, (0.0, 4.88, 4.26), (0.0, 2.6, 3.78), 2.2, 27.0, color=(1.0, 0.88, 0.76), size_y=1.0))
+        lights.append(add_area_light("PV_Bounce_Cabin", preview_coll, (0.0, 4.88, 4.26), (0.0, 2.6, 3.78), 2.2, 25.0, color=(0.96, 0.93, 0.89), size_y=1.0))
         # gentle lift for the console props from above
         lights.append(add_area_light("PV_DeskFill", preview_coll, (-0.15, 3.45, 4.34), (-0.10, 2.58, 3.78), 0.85, 8.5, color=(1.0, 0.80, 0.62), size_y=0.6))
         # faint warm kicker on the right wall / door for the inside overview
-        lights.append(add_area_light("PV_InteriorRearFill", preview_coll, (0.0, 3.60, 4.40), (0.0, 4.72, 3.95), 1.2, 16.0, color=(1.0, 0.72, 0.50), size_y=0.5))
+        lights.append(add_area_light("PV_InteriorRearFill", preview_coll, (0.0, 3.60, 4.40), (0.0, 4.72, 3.95), 1.2, 22.0, color=(1.0, 0.74, 0.52), size_y=0.5))
     else:
         # "in-engine" approximation: sun + sky + one warm point light at the lantern & two at the lamps
         lights.append(add_point_light("PV_RT_Lantern", preview_coll, (-1.07, 2.46, 4.10), 24.0, color=(1.0, 0.40, 0.18), radius=0.12))
         lights.append(add_point_light("PV_RT_Lamp_L", preview_coll, (0.43, 2.62, 4.36), 14.0, color=(1.0, 0.70, 0.42), radius=0.12))
         lights.append(add_point_light("PV_RT_Lamp_R", preview_coll, (-0.43, 2.62, 4.36), 14.0, color=(1.0, 0.70, 0.42), radius=0.12))
+        # the extra warm cabin fill that the game adds behind the helmsman
+        lights.append(add_point_light("PV_RT_CabinFill", preview_coll, (0.0, 3.55, 4.05), 20.0, color=(1.0, 0.68, 0.44), radius=0.22))
     return lights
 
 

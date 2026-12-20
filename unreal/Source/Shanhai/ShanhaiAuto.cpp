@@ -1,0 +1,252 @@
+// Copyright (c) 2026 Shanhai Between. All Rights Reserved.
+// Scripted autopilot: real in-engine test drive + screenshot session for both chapters.
+
+#include "ShanhaiGameMode.h"
+#include "ShaderCompiler.h"
+#include "HAL/PlatformMisc.h"
+#include "Misc/Paths.h"
+#include "Engine/Engine.h"
+
+void AShanhaiGameMode::UpdateAuto(float Dt)
+{
+	if (AutoScript == EAutoScript::None)
+	{
+		return;
+	}
+	if (!bShadersReady)
+	{
+		if (GShaderCompilingManager && GShaderCompilingManager->IsCompiling())
+		{
+			AutoStableT = 0.f;
+			return;
+		}
+		AutoStableT += Dt;
+		if (AutoStableT < 3.0f)
+		{
+			return;
+		}
+		bShadersReady = true;
+		AutoStep = 0;
+		AutoWait = 4.5f;
+		AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f; bAutoDrive = false;
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Autopilot ready (%s)"), *AutoName);
+		return;
+	}
+
+	const bool bCompiling = GShaderCompilingManager && GShaderCompilingManager->IsCompiling();
+
+	// -------- lane assist while playing (both chapters) --------
+	if (State == EShanhaiState::Playing)
+	{
+		if (Mode == EShanhaiMode::Truck && bAutoDrive)
+		{
+			const FShanhaiRouteFrame F = TruckRoute.FrameAt(FMath::Min(Truck.S + 11.f, TruckRoute.Length - 4.f));
+			const float DesiredYaw = F.Yaw - (Truck.Lateral - 1.85f) * 0.050f;
+			AutoSteer = FMath::Clamp(FMath::UnwindRadians(DesiredYaw - Truck.Yaw) * 3.2f - Truck.Steer * 0.35f, -0.9f, 0.9f);
+			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((12.5f - Truck.Speed) * 0.45f, 0.f, 1.f);
+			AutoBrake = bCompiling ? 0.55f : 0.f;
+		}
+		else if (Mode == EShanhaiMode::Canal && bAutoDrive)
+		{
+			const float Len = CanalRoute.Length;
+			const FShanhaiRouteFrame F = CanalRoute.FrameAt(FMath::Min(Canal.S + 12.f, Len - 6.f));
+			const float DesiredYaw = F.Yaw - Canal.Lateral * 0.055f;
+			AutoSteer = FMath::Clamp(FMath::UnwindRadians(DesiredYaw - Canal.Yaw) * 2.8f - Canal.Steer * 0.3f, -0.75f, 0.75f);
+			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((5.6f - Canal.Speed) * 0.7f, 0.f, 1.f);
+			AutoBrake = bCompiling ? 0.6f : 0.f;
+		}
+		else if (bCompiling)
+		{
+			AutoThrottle = 0.f;
+			if (Mode == EShanhaiMode::Truck) { AutoBrake = 0.45f; AutoSteer = 0.f; }
+			else { AutoBrake = 0.5f; AutoSteer = 0.f; }
+		}
+	}
+
+	if (bCompiling)
+	{
+		AutoWait = FMath::Max(AutoWait, 0.5f);
+		return;
+	}
+	if (AutoWait > 0.f)
+	{
+		AutoWait -= Dt;
+		return;
+	}
+
+	// -------- helpers --------
+	auto TruckToBay = [&]()
+	{
+		Truck.Hits = 0; Truck.Condition = 1.f; Truck.Speed = 0.f; Truck.Steer = 0.f;
+		Truck.WheelSpin = 0.f; Truck.BodyRoll = 0.f; Truck.BodyPitch = 0.f; Truck.Shake = 0.f;
+		Truck.TrailerYaw = TruckRoute.FrameAt(Truck.DropS).Yaw;
+	};
+	auto CanalTo = [&](float S, float Lat, float Speed, const FString& ViewName)
+	{
+		const FShanhaiRouteFrame F = CanalRoute.FrameAt(S);
+		Canal.Pos = F.Pos + F.Right * Lat;
+		Canal.Yaw = F.Yaw;
+		Canal.S = S;
+		Canal.Lateral = Lat;
+		Canal.LateralVel = 0.f;
+		Canal.Speed = Speed;
+		Canal.Steer = 0.f;
+		Canal.Shake = 0.f;
+		Canal.Wake = 0.f;
+		bCamInit = false;
+		AutoSteer = 0.f;
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Canal seeks S=%.1f (%s)"), S, *ViewName);
+	};
+
+	if (AutoScript == EAutoScript::Shots)
+	{
+		switch (AutoStep)
+		{
+		// ============================== MENU ==============================
+		case 0:
+			TakeShot(TEXT("ue-01-menu.png"));
+			AutoWait = 0.9f;
+			break;
+		// ============================== TRUCK ==============================
+		case 1:
+			StartMode(EShanhaiMode::Truck);
+			bAutoDrive = true;
+			AutoWait = 2.0f;
+			break;
+		case 2:
+			TakeShot(TEXT("ue-02-truck-start.png"));
+			AutoWait = 0.9f;
+			break;
+		case 3:
+			AutoWait = 4.4f;
+			break;
+		case 4:
+			TakeShot(TEXT("ue-03-truck-chase.png"));
+			AutoWait = 0.8f;
+			break;
+		case 5:
+			CycleView(); // chase -> close
+			AutoWait = 1.25f;
+			break;
+		case 6:
+			TakeShot(TEXT("ue-04-truck-close.png"));
+			AutoWait = 1.6f;
+			break;
+		case 7:
+			CycleView(); // close -> first person
+			AutoWait = 1.5f;
+			break;
+		case 8:
+			TakeShot(TEXT("ue-05-truck-cab.png"));
+			AutoWait = 1.7f;
+			break;
+		case 9:
+		{
+			CycleView(); // first person -> chase
+			bAutoDrive = false; AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			const FShanhaiRouteFrame F = TruckRoute.FrameAt(Truck.DropS);
+			Truck.Pos = F.Pos + F.Right * 1.88f;
+			Truck.Yaw = F.Yaw; Truck.TrailerYaw = F.Yaw;
+			Truck.S = Truck.DropS; Truck.Lateral = 1.88f;
+			TruckToBay();
+			bCamInit = false;
+			AutoWait = 1.9f;
+			break;
+		}
+		case 10:
+			TakeShot(TEXT("ue-06-truck-bay.png"));
+			AutoWait = 1.0f;
+			break;
+		case 11:
+			FinishRun();
+			AutoWait = 1.25f;
+			break;
+		case 12:
+			TakeShot(TEXT("ue-07-truck-result.png"));
+			AutoWait = 1.0f;
+			break;
+		case 13:
+			ReturnToMenu();
+			AutoWait = 1.8f;
+			break;
+		case 14:
+			TakeShot(TEXT("ue-08-menu-again.png"));
+			AutoWait = 0.9f;
+			break;
+		// ============================== CANAL ==============================
+		case 15:
+			StartMode(EShanhaiMode::Canal);
+			bAutoDrive = true;
+			AutoWait = 13.0f; // let async mesh-card builds settle before the first canal screenshot
+			break;
+		case 16:
+			TakeShot(TEXT("ue-09-canal-start.png"));
+			AutoWait = 0.9f;
+			break;
+		case 17:
+			AutoWait = 2.8f;
+			break;
+		case 18:
+			TakeShot(TEXT("ue-10-canal-chase.png"));
+			AutoWait = 0.9f;
+			break;
+		case 19:
+			CanalTo(Canal.StageS[0] - 13.f, 0.f, 5.4f, TEXT("tongji"));
+			AutoWait = 2.8f;
+			break;
+		case 20:
+			TakeShot(TEXT("ue-11-canal-tongji.png"));
+			AutoWait = 0.9f;
+			break;
+		case 21:
+			CycleView(); // chase -> close
+			CanalTo(Canal.StageS[1] - 26.f, 0.f, 5.4f, TEXT("yanyu-close"));
+			AutoWait = 2.6f;
+			break;
+		case 22:
+			TakeShot(TEXT("ue-12-canal-yanyu.png"));
+			AutoWait = 0.9f;
+			break;
+		case 23:
+			CycleView(); // close -> first person
+			CanalTo(Canal.StageS[1] - 8.f, 0.f, 5.2f, TEXT("yanyu-fp"));
+			AutoWait = 2.6f;
+			break;
+		case 24:
+			TakeShot(TEXT("ue-13-canal-fp-yanyu.png"));
+			AutoWait = 0.9f;
+			break;
+		case 25:
+			CycleView(); // first person -> chase
+			CanalTo(Canal.StageS[2] - 13.f, 0.f, 5.4f, TEXT("hongqiao"));
+			AutoWait = 2.8f;
+			break;
+		case 26:
+			TakeShot(TEXT("ue-14-canal-hongqiao.png"));
+			AutoWait = 0.9f;
+			break;
+		case 27:
+			bAutoDrive = false; AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			CanalTo(Canal.DockS, 0.f, 0.f, TEXT("dock"));
+			AutoWait = 1.8f;
+			break;
+		case 28:
+			TakeShot(TEXT("ue-15-canal-dock.png"));
+			AutoWait = 0.9f;
+			break;
+		case 29:
+			FinishRun();
+			AutoWait = 1.25f;
+			break;
+		case 30:
+			TakeShot(TEXT("ue-16-canal-result.png"));
+			AutoWait = 0.7f;
+			break;
+		default:
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] Autopilot finished, exiting."));
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+}

@@ -1,0 +1,785 @@
+{
+  "count": 30,
+  "total_bytes": 3260920,
+  "components": [
+    {
+      "name": "BR_StoneStep",
+      "file": "kit/BR_StoneStep.glb",
+      "glb_bytes": 111852,
+      "tris": 24,
+      "verts": 48,
+      "bounds_blender_min": [
+        -0.535,
+        -3.235,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        0.535,
+        3.235,
+        0.306
+      ],
+      "pivot": "bottom centre of tread",
+      "usage": "1.0 x 6.4 x 0.30 m tread, nosing lip; scale X/Y per stair run",
+      "materials": [
+        "M_StoneBlock",
+        "M_StoneBlockWarm"
+      ],
+      "material_note": "stone_block / stone_block_warm",
+      "root_node": "BR_StoneStep"
+    },
+    {
+      "name": "BR_ArchVoussoir",
+      "file": "kit/BR_ArchVoussoir.glb",
+      "glb_bytes": 56144,
+      "tris": 12,
+      "verts": 24,
+      "bounds_blender_min": [
+        -0.535,
+        -0.35,
+        0.0
+      ],
+      "bounds_blender_max": [
+        0.535,
+        0.35,
+        0.74
+      ],
+      "pivot": "centre of intrados face",
+      "usage": "chord 1.0, radial 0.74, ring depth 0.70; +X tangent, +Z radial",
+      "materials": [
+        "M_StoneBlock"
+      ],
+      "material_note": "stone_block",
+      "root_node": "BR_ArchVoussoir"
+    },
+    {
+      "name": "BR_PierBlock",
+      "file": "kit/BR_PierBlock.glb",
+      "glb_bytes": 57004,
+      "tris": 24,
+      "verts": 48,
+      "bounds_blender_min": [
+        -0.935,
+        -1.635,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        0.935,
+        1.635,
+        0.68
+      ],
+      "pivot": "bottom centre",
+      "usage": "1.8 x 3.2 x 0.68 m ashlar course",
+      "materials": [
+        "M_StoneBlock"
+      ],
+      "material_note": "stone_block",
+      "root_node": "BR_PierBlock"
+    },
+    {
+      "name": "BR_AbutmentBlock",
+      "file": "kit/BR_AbutmentBlock.glb",
+      "glb_bytes": 228092,
+      "tris": 12,
+      "verts": 24,
+      "bounds_blender_min": [
+        -1.0,
+        -0.4,
+        0.0
+      ],
+      "bounds_blender_max": [
+        1.0,
+        0.4,
+        0.7
+      ],
+      "pivot": "bottom centre",
+      "usage": "2.0 x 0.8 x 0.70 m abutment/quay block",
+      "materials": [
+        "M_StoneAshlar"
+      ],
+      "material_note": "stone_ashlar",
+      "root_node": "BR_AbutmentBlock"
+    },
+    {
+      "name": "BR_Cutwater",
+      "file": "kit/BR_Cutwater.glb",
+      "glb_bytes": 220260,
+      "tris": 64,
+      "verts": 128,
+      "bounds_blender_min": [
+        -0.9,
+        -0.055,
+        -0.7
+      ],
+      "bounds_blender_max": [
+        0.9,
+        2.2,
+        3.1
+      ],
+      "pivot": "bottom centre of back face; nose +Y",
+      "usage": "L 2.2, W 1.8, H 2.9, tip H 1.1",
+      "materials": [
+        "M_StoneMossy",
+        "M_StoneBlock",
+        "M_StoneTrim"
+      ],
+      "material_note": "stone_mossy + stone_block cap",
+      "root_node": "BR_Cutwater"
+    },
+    {
+      "name": "BR_BalusterPanel",
+      "file": "kit/BR_BalusterPanel.glb",
+      "glb_bytes": 72296,
+      "tris": 244,
+      "verts": 456,
+      "bounds_blender_min": [
+        -1.0,
+        -0.133,
+        0.0
+      ],
+      "bounds_blender_max": [
+        1.0,
+        0.133,
+        0.825
+      ],
+      "pivot": "bottom centre",
+      "usage": "2.0 x 0.82 m panel between posts, diamond boss both faces",
+      "materials": [
+        "M_StoneTrim",
+        "M_StoneBlock"
+      ],
+      "material_note": "stone_block + stone_trim",
+      "root_node": "BR_BalusterPanel"
+    },
+    {
+      "name": "BR_Post",
+      "file": "kit/BR_Post.glb",
+      "glb_bytes": 77204,
+      "tris": 292,
+      "verts": 600,
+      "bounds_blender_min": [
+        -0.19,
+        -0.19,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        0.19,
+        0.19,
+        1.69
+      ],
+      "pivot": "bottom centre",
+      "usage": "0.38 sq x 1.46 m, lotus-bud finial",
+      "materials": [
+        "M_StoneTrim",
+        "M_StoneBlock"
+      ],
+      "material_note": "stone_block + stone_trim",
+      "root_node": "BR_Post"
+    },
+    {
+      "name": "BR_StoneLion",
+      "file": "kit/BR_StoneLion.glb",
+      "glb_bytes": 418816,
+      "tris": 4056,
+      "verts": 8772,
+      "bounds_blender_min": [
+        -0.52,
+        -0.767,
+        0.0
+      ],
+      "bounds_blender_max": [
+        0.52,
+        0.65,
+        2.396
+      ],
+      "pivot": "bottom centre; faces -Y",
+      "usage": "1.04 x 1.30 x ~2.45 m guardian lion on pedestal (1.04 wide)",
+      "materials": [
+        "M_StoneBlockWarm",
+        "M_StoneBlock",
+        "M_StoneTrim",
+        "M_BronzePatina",
+        "M_GraniteDark",
+        "M_Brass"
+      ],
+      "material_note": "stone_block + stone_trim + bronze",
+      "root_node": "BR_StoneLion"
+    },
+    {
+      "name": "BR_StoneLantern",
+      "file": "kit/BR_StoneLantern.glb",
+      "glb_bytes": 79060,
+      "tris": 312,
+      "verts": 620,
+      "bounds_blender_min": [
+        -0.325,
+        -0.325,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        0.325,
+        0.325,
+        2.22
+      ],
+      "pivot": "bottom centre",
+      "usage": "0.62 sq x 2.22 m, four warm emissive windows",
+      "materials": [
+        "M_StoneBlock",
+        "M_StoneTrim",
+        "M_GlowWarm"
+      ],
+      "material_note": "stone + glow_warm",
+      "root_node": "BR_StoneLantern"
+    },
+    {
+      "name": "BR_CorridorColumn",
+      "file": "kit/BR_CorridorColumn.glb",
+      "glb_bytes": 72120,
+      "tris": 180,
+      "verts": 336,
+      "bounds_blender_min": [
+        -0.51,
+        -0.51,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        0.51,
+        0.51,
+        2.845
+      ],
+      "pivot": "bottom centre of plinth",
+      "usage": "2.9 m timber post on stone drum plinth, 雀替 brackets",
+      "materials": [
+        "M_StoneTrim",
+        "M_WoodDark"
+      ],
+      "material_note": "wood_dark + stone_trim",
+      "root_node": "BR_CorridorColumn"
+    },
+    {
+      "name": "BR_TimberFrame",
+      "file": "kit/BR_TimberFrame.glb",
+      "glb_bytes": 71100,
+      "tris": 168,
+      "verts": 336,
+      "bounds_blender_min": [
+        -1.08,
+        -4.476,
+        -0.09
+      ],
+      "bounds_blender_max": [
+        1.08,
+        4.476,
+        1.717
+      ],
+      "pivot": "column-top line centre (z=0)",
+      "usage": "2.0 m bay bent, 7.36 m wide, rafters + king post + purlins; ridge +1.62",
+      "materials": [
+        "M_WoodDark"
+      ],
+      "material_note": "wood_dark",
+      "root_node": "BR_TimberFrame"
+    },
+    {
+      "name": "BR_RoofTileBay",
+      "file": "kit/BR_RoofTileBay.glb",
+      "glb_bytes": 287900,
+      "tris": 1376,
+      "verts": 2560,
+      "bounds_blender_min": [
+        -1.0,
+        -4.67,
+        -0.1
+      ],
+      "bounds_blender_max": [
+        1.0,
+        4.67,
+        1.706
+      ],
+      "pivot": "z=0 at top-plate; x centred",
+      "usage": "2.0 m wide bay, 9.1 m across eaves, concave grey-tile slope, 筒瓦 rows, 瓦当 ends",
+      "materials": [
+        "M_RoofTile",
+        "M_WoodDark",
+        "M_CeramicDark"
+      ],
+      "material_note": "roof tile + ceramic + wood_dark",
+      "root_node": "BR_RoofTileBay"
+    },
+    {
+      "name": "BR_RoofRidge",
+      "file": "kit/BR_RoofRidge.glb",
+      "glb_bytes": 21032,
+      "tris": 252,
+      "verts": 540,
+      "bounds_blender_min": [
+        -1.0,
+        -0.135,
+        -0.068
+      ],
+      "bounds_blender_max": [
+        1.0,
+        0.135,
+        0.385
+      ],
+      "pivot": "centre line, z=0 at roof apex",
+      "usage": "2.0 m ridge roll with crest and gold studs",
+      "materials": [
+        "M_CeramicDark",
+        "M_Gold"
+      ],
+      "material_note": "ceramic_dark + gold",
+      "root_node": "BR_RoofRidge"
+    },
+    {
+      "name": "BR_RoofFinial",
+      "file": "kit/BR_RoofFinial.glb",
+      "glb_bytes": 21676,
+      "tris": 268,
+      "verts": 556,
+      "bounds_blender_min": [
+        -0.14,
+        -0.133,
+        -0.14
+      ],
+      "bounds_blender_max": [
+        0.575,
+        0.133,
+        1.192
+      ],
+      "pivot": "base centre, curls +X",
+      "usage": "~1.1 m upturned horn (翘角)",
+      "materials": [
+        "M_CeramicDark",
+        "M_Gold"
+      ],
+      "material_note": "ceramic_dark + gold",
+      "root_node": "BR_RoofFinial"
+    },
+    {
+      "name": "BR_GablePanel",
+      "file": "kit/BR_GablePanel.glb",
+      "glb_bytes": 168432,
+      "tris": 158,
+      "verts": 318,
+      "bounds_blender_min": [
+        -0.127,
+        -3.5,
+        -0.02
+      ],
+      "bounds_blender_max": [
+        0.127,
+        3.5,
+        1.62
+      ],
+      "pivot": "bottom centre; faces +/-X",
+      "usage": "6.6 m x 1.62 m timber gable infill",
+      "materials": [
+        "M_WoodDark",
+        "M_WoodTeak"
+      ],
+      "material_note": "wood_dark + wood_teak",
+      "root_node": "BR_GablePanel"
+    },
+    {
+      "name": "BR_Meirenkao",
+      "file": "kit/BR_Meirenkao.glb",
+      "glb_bytes": 187468,
+      "tris": 416,
+      "verts": 864,
+      "bounds_blender_min": [
+        -0.82,
+        -0.347,
+        0.0
+      ],
+      "bounds_blender_max": [
+        0.82,
+        0.582,
+        1.148
+      ],
+      "pivot": "bottom centre; seat faces -Y",
+      "usage": "1.64 m bench, leaning spindle backrest",
+      "materials": [
+        "M_WoodTeak",
+        "M_WoodDark"
+      ],
+      "material_note": "wood_teak + wood_dark",
+      "root_node": "BR_Meirenkao"
+    },
+    {
+      "name": "BR_Lantern",
+      "file": "kit/BR_Lantern.glb",
+      "glb_bytes": 55100,
+      "tris": 720,
+      "verts": 1452,
+      "bounds_blender_min": [
+        -0.254,
+        -0.245,
+        -1.12
+      ],
+      "bounds_blender_max": [
+        0.254,
+        0.245,
+        0.0
+      ],
+      "pivot": "hanging point at top (z=0)",
+      "usage": "0.49 m dia x 1.12 m drop red silk lantern",
+      "materials": [
+        "M_DarkIron",
+        "M_Gold",
+        "M_LanternRed",
+        "M_Tassel"
+      ],
+      "material_note": "lantern_red + gold + tassel",
+      "root_node": "BR_Lantern"
+    },
+    {
+      "name": "BR_LanternPost",
+      "file": "kit/BR_LanternPost.glb",
+      "glb_bytes": 217096,
+      "tris": 2212,
+      "verts": 4396,
+      "bounds_blender_min": [
+        -1.054,
+        -0.28,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        1.054,
+        0.28,
+        3.46
+      ],
+      "pivot": "bottom centre",
+      "usage": "0.56 sq x 3.46 m red steel post with two lanterns",
+      "materials": [
+        "M_StoneBlock",
+        "M_StoneTrim",
+        "M_RedPaintDark",
+        "M_RedPaint",
+        "M_Brass",
+        "M_DarkIron",
+        "M_Gold",
+        "M_LanternRed",
+        "M_Tassel"
+      ],
+      "material_note": "red paint + stone + brass",
+      "root_node": "BR_LanternPost"
+    },
+    {
+      "name": "BR_SteelRibSegment",
+      "file": "kit/BR_SteelRibSegment.glb",
+      "glb_bytes": 35568,
+      "tris": 508,
+      "verts": 936,
+      "bounds_blender_min": [
+        -1.01,
+        -0.35,
+        -0.46
+      ],
+      "bounds_blender_max": [
+        1.01,
+        0.35,
+        0.46
+      ],
+      "pivot": "segment centre (x tangent, z depth)",
+      "usage": "2.0 x 0.58 x 0.80 m box rib, flanges, splice plates, riveted",
+      "materials": [
+        "M_RedPaint",
+        "M_RedPaintDark"
+      ],
+      "material_note": "red paint + dark red",
+      "root_node": "BR_SteelRibSegment"
+    },
+    {
+      "name": "BR_HangerRod",
+      "file": "kit/BR_HangerRod.glb",
+      "glb_bytes": 20968,
+      "tris": 284,
+      "verts": 480,
+      "bounds_blender_min": [
+        -0.17,
+        -0.13,
+        -3.055
+      ],
+      "bounds_blender_max": [
+        0.17,
+        0.13,
+        0.1
+      ],
+      "pivot": "top pin centre (z=0); hangs -Z",
+      "usage": "3.0 m hanger, clevises, turnbuckle, pins; scale Z for chord",
+      "materials": [
+        "M_RedPaintDark",
+        "M_SteelGalv",
+        "M_RedPaint",
+        "M_SteelDark"
+      ],
+      "material_note": "red paint + steel galv",
+      "root_node": "BR_HangerRod"
+    },
+    {
+      "name": "BR_SteelNode",
+      "file": "kit/BR_SteelNode.glb",
+      "glb_bytes": 17104,
+      "tris": 196,
+      "verts": 360,
+      "bounds_blender_min": [
+        -0.38,
+        -0.15,
+        -0.34
+      ],
+      "bounds_blender_max": [
+        0.38,
+        0.15,
+        0.34
+      ],
+      "pivot": "centre; plates face +/-Y",
+      "usage": "0.76 x 0.68 m bolted gusset with 6 bolts + knuckle pin",
+      "materials": [
+        "M_RedPaintDark",
+        "M_RedPaint",
+        "M_SteelGalv",
+        "M_Brass"
+      ],
+      "material_note": "red paint + steel galv + brass",
+      "root_node": "BR_SteelNode"
+    },
+    {
+      "name": "BR_CrossBrace",
+      "file": "kit/BR_CrossBrace.glb",
+      "glb_bytes": 50744,
+      "tris": 692,
+      "verts": 1284,
+      "bounds_blender_min": [
+        -0.13,
+        -3.1,
+        -0.745
+      ],
+      "bounds_blender_max": [
+        0.13,
+        3.1,
+        0.745
+      ],
+      "pivot": "midpoint between ribs at rib centreline",
+      "usage": "6.0 m wide X-brace with brass ring; spans Y",
+      "materials": [
+        "M_RedPaint",
+        "M_RedPaintDark",
+        "M_SteelGalv",
+        "M_Brass",
+        "M_RedGloss"
+      ],
+      "material_note": "red paint + brass",
+      "root_node": "BR_CrossBrace"
+    },
+    {
+      "name": "BR_RailBay",
+      "file": "kit/BR_RailBay.glb",
+      "glb_bytes": 16000,
+      "tris": 192,
+      "verts": 354,
+      "bounds_blender_min": [
+        -1.0,
+        -0.05,
+        0.139
+      ],
+      "bounds_blender_max": [
+        1.0,
+        0.05,
+        1.17
+      ],
+      "pivot": "bottom centre; spans X",
+      "usage": "2.0 m bay: handrail, 2 rails, 7 balusters, warm LED strip",
+      "materials": [
+        "M_RedGloss",
+        "M_RedPaint",
+        "M_GlowWarm"
+      ],
+      "material_note": "red gloss + glow_warm",
+      "root_node": "BR_RailBay"
+    },
+    {
+      "name": "BR_RailPost",
+      "file": "kit/BR_RailPost.glb",
+      "glb_bytes": 13480,
+      "tris": 136,
+      "verts": 288,
+      "bounds_blender_min": [
+        -0.11,
+        -0.11,
+        0.0
+      ],
+      "bounds_blender_max": [
+        0.11,
+        0.11,
+        1.4
+      ],
+      "pivot": "bottom centre",
+      "usage": "0.22 sq x 1.40 m newel with brass ball",
+      "materials": [
+        "M_RedPaintDark",
+        "M_RedGloss",
+        "M_Brass"
+      ],
+      "material_note": "red gloss + brass",
+      "root_node": "BR_RailPost"
+    },
+    {
+      "name": "BR_DeckSegment_Steel",
+      "file": "kit/BR_DeckSegment_Steel.glb",
+      "glb_bytes": 114680,
+      "tris": 192,
+      "verts": 384,
+      "bounds_blender_min": [
+        -1.0,
+        -2.77,
+        -0.44
+      ],
+      "bounds_blender_max": [
+        1.0,
+        2.77,
+        0.005
+      ],
+      "pivot": "deck TOP centre; structure below",
+      "usage": "2.0 x 5.2 m teak plank deck on red steel stringers",
+      "materials": [
+        "M_WoodTeak",
+        "M_RedPaint",
+        "M_RedPaintDark",
+        "M_SteelDark"
+      ],
+      "material_note": "wood_teak + red paint + steel",
+      "root_node": "BR_DeckSegment_Steel"
+    },
+    {
+      "name": "BR_LightTube",
+      "file": "kit/BR_LightTube.glb",
+      "glb_bytes": 5748,
+      "tris": 52,
+      "verts": 96,
+      "bounds_blender_min": [
+        -1.0,
+        -0.038,
+        -0.05
+      ],
+      "bounds_blender_max": [
+        1.0,
+        0.038,
+        0.03
+      ],
+      "pivot": "centre; runs X",
+      "usage": "2.0 m linear warm LED tube with clips",
+      "materials": [
+        "M_GlowWarm",
+        "M_SteelDark"
+      ],
+      "material_note": "glow_warm + steel_dark",
+      "root_node": "BR_LightTube"
+    },
+    {
+      "name": "BR_Plaque_Tongji",
+      "file": "kit/BR_Plaque_Tongji.glb",
+      "glb_bytes": 105636,
+      "tris": 318,
+      "verts": 700,
+      "bounds_blender_min": [
+        -1.35,
+        -0.056,
+        -0.5
+      ],
+      "bounds_blender_max": [
+        1.35,
+        0.13,
+        0.5
+      ],
+      "pivot": "centre; face -Y",
+      "usage": "2.52 x 0.82 m plaque 「通济桥」",
+      "materials": [
+        "M_WoodDark",
+        "M_Gold",
+        "M_PlaqueTongji"
+      ],
+      "material_note": "plaque_tongji + wood_dark + gold",
+      "root_node": "BR_Plaque_Tongji"
+    },
+    {
+      "name": "BR_Plaque_Yanyu",
+      "file": "kit/BR_Plaque_Yanyu.glb",
+      "glb_bytes": 103536,
+      "tris": 318,
+      "verts": 700,
+      "bounds_blender_min": [
+        -1.64,
+        -0.056,
+        -0.52
+      ],
+      "bounds_blender_max": [
+        1.64,
+        0.13,
+        0.52
+      ],
+      "pivot": "centre; face -Y",
+      "usage": "3.10 x 0.86 m plaque 「烟雨廊桥」",
+      "materials": [
+        "M_WoodDark",
+        "M_Gold",
+        "M_PlaqueYanyu"
+      ],
+      "material_note": "plaque_yanyu + wood_dark + gold",
+      "root_node": "BR_Plaque_Yanyu"
+    },
+    {
+      "name": "BR_Plaque_Hongqiao",
+      "file": "kit/BR_Plaque_Hongqiao.glb",
+      "glb_bytes": 132172,
+      "tris": 1028,
+      "verts": 1896,
+      "bounds_blender_min": [
+        -1.157,
+        -0.056,
+        -1.157
+      ],
+      "bounds_blender_max": [
+        1.157,
+        0.2,
+        1.34
+      ],
+      "pivot": "centre; double sided",
+      "usage": "2.1 m dia roundel 「虹桥」",
+      "materials": [
+        "M_RedPaintDark",
+        "M_RoundelHongqiao",
+        "M_Brass",
+        "M_SteelDark"
+      ],
+      "material_note": "roundel_hongqiao + red paint + brass",
+      "root_node": "BR_Plaque_Hongqiao"
+    },
+    {
+      "name": "BR_Stele_Tongji",
+      "file": "kit/BR_Stele_Tongji.glb",
+      "glb_bytes": 222632,
+      "tris": 1122,
+      "verts": 2416,
+      "bounds_blender_min": [
+        -0.775,
+        -0.738,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        0.775,
+        0.59,
+        2.86
+      ],
+      "pivot": "bottom centre; face -Y",
+      "usage": "1.55 x 1.18 x 2.86 m inscribed stele on bixi plinth",
+      "materials": [
+        "M_StoneBlockWarm",
+        "M_StoneBlock",
+        "M_StoneTrim",
+        "M_SteleTongji"
+      ],
+      "material_note": "stone_block + stele_tongji",
+      "root_node": "BR_Stele_Tongji"
+    }
+  ]
+}

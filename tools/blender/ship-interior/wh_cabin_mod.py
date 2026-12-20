@@ -56,12 +56,12 @@ def build_bench(B, s):
         xx = xc - 0.37 + k * 0.0925
         B.lathe([(0, 0.0), (0, 0.009), (0.004, 0.009), (0.007, 0.005), (0.008, 0.0)], (xx, y0 + 0.005, 3.675), (0, -1, 0), "WH_Brass", seg=10, caps=False)
     if s > 0:
-        B.box((xc - 0.10, 4.82, 3.80), (0.36, 0.24, 0.105), "WH_LeatherBrown", bevel=0.042, rot=(18, 0, -10), grain="x", uv_k=1.8)
-        B.box((xc + 0.25, 4.80, 3.795), (0.25, 0.22, 0.10), "WH_Brocade", bevel=0.040, rot=(24, 8, 14), grain="x", uv_k=1.4)
+        B.box((xc - 0.30, 4.82, 3.80), (0.34, 0.24, 0.105), "WH_LeatherBrown", bevel=0.042, rot=(18, 0, -10), grain="x", uv_k=1.8)
+        B.box((xc + 0.31, 4.80, 3.795), (0.23, 0.22, 0.10), "WH_Brocade", bevel=0.040, rot=(24, 8, 14), grain="x", uv_k=1.4)
     else:
-        B.box((xc + 0.12, 4.82, 3.80), (0.34, 0.24, 0.105), "WH_LeatherBrown", bevel=0.042, rot=(20, 0, 8), grain="x", uv_k=1.8)
+        B.box((xc + 0.30, 4.82, 3.80), (0.32, 0.24, 0.105), "WH_LeatherBrown", bevel=0.042, rot=(20, 0, 8), grain="x", uv_k=1.8)
         for k, (m, zz) in enumerate((("WH_Mustard", 3.765), ("WH_Teak", 3.797), ("WH_Mustard", 3.827))):
-            B.box((xc - 0.24, 4.74, zz), (0.29 - k * 0.012, 0.30 - k * 0.02, 0.036), m, bevel=0.012, rot=(0, 0, 5), grain="x", uv_k=0.9)
+            B.box((xc - 0.30, 4.76, zz), (0.26 - k * 0.012, 0.28 - k * 0.02, 0.036), m, bevel=0.012, rot=(0, 0, 5), grain="x", uv_k=0.9)
 
 
 def build_cabin(coll, root):
@@ -212,11 +212,11 @@ def build_cabin(coll, root):
         segs = 5
         for k in range(segs):
             ya = cy0 + ch * k / segs; yb2 = ya + ch / segs
-            B.panel((-cw * 0.5 + 0.012, ya, Z_FLOOR + 0.0248), (1, 0, 0), (0, 1, 0), "WH_Carpet", w=cw - 0.024, h=yb2 - ya, uv_rect=(0.01, k / segs, 0.99, (k + 1) / segs))
+            B.panel((-cw * 0.5 + 0.010, ya, Z_FLOOR + 0.0308), (1, 0, 0), (0, 1, 0), "WH_Carpet", w=cw - 0.020, h=yb2 - ya + 0.002, uv_rect=(0.01, k / segs, 0.99, (k + 1) / segs))
         for ye in (cy0 - 0.004, cy1 + 0.004):
             for k in range(40):
                 xx = -cw * 0.5 + 0.02 + k * ((cw - 0.04) / 39)
-                B.box((xx, ye + (0.012 if ye < 4 else -0.012), Z_FLOOR + 0.024), (0.010, 0.030, 0.006), "WH_GoldThread", bevel=0.002)
+                B.box((xx, ye + (0.012 if ye < 4 else -0.012), Z_FLOOR + 0.025), (0.010, 0.030, 0.006), "WH_GoldThread", bevel=0.002)
 
     # =============================================================== ceiling ====
     with module(coll, root, "WH_Ceiling_Beams", 100, (0, 3.65, 4.54), objs) as B:
@@ -226,6 +226,8 @@ def build_cabin(coll, root):
                 B.box((x + sx * (BEAM_XW * 0.5 + 0.006), (Y_F + Y_B) * 0.5, BEAM_Z0 + 0.014), (0.016, Y_B - Y_F, 0.024), "WH_Walnut", bevel=0.005, grain="y")
             for i in range(9):
                 yy = 2.50 + i * 0.30
+                if abs(x) < 1e-6 and abs(yy - 3.70) < 1e-6:
+                    continue   # omit the stud that sits exactly on the top frame edge of the first-person view
                 B.lathe([(0, 0.0), (0, 0.016), (0.006, 0.016), (0.010, 0.011), (0.011, 0.004), (0.012, 0.0)], (x, yy, BEAM_Z0), (0, 0, -1), "WH_Brass", seg=14, caps=False)
         for y in BEAM_Y:
             B.box((0, y, (BEAM_Z0 + 4.61) * 0.5), (2.88, BEAM_YW, 4.61 - BEAM_Z0), "WH_Teak", bevel=0.010, grain="x")
@@ -256,7 +258,7 @@ def build_cabin(coll, root):
                 for k in range(8):
                     a = k * pi / 4
                     B.sphere((mx + cos(a) * 0.034, my + sin(a) * 0.034, 4.531), (0.010, 0.010, 0.006), "WH_Brass", seg_u=10, seg_v=6)
-    for (lx, ly, nm) in ((0.43, 2.62, "FL"), (-0.43, 2.62, "FR"), (0.43, 4.02, "RL"), (-0.43, 4.02, "RR")):
+    for (lx, ly, nm) in ((0.43, 2.62, "FL"), (-0.43, 2.62, "FR"), (0.43, 4.36, "RL"), (-0.43, 4.36, "RR")):
         with module(coll, root, "WH_Lamp_Ceiling_" + nm, 102, (lx, ly, 4.560), objs) as B:
             ceiling_lamp(B, lx, ly, 4.560)
     with module(coll, root, "WH_Ceiling_LanternHook", 103, (-1.085, 2.72, 4.560), objs) as B:
@@ -350,18 +352,27 @@ def build_door_leaf(B):
 
 
 def build_door_plaque(B):
-    pw, ph = 0.64, 0.205
-    pc = Vector((0, Y_B - 0.038, 4.392))
-    fr = frame_facing(pc - Vector((0, 0, 0.012)), (0, -1.0, 0.14))
+    """Carved '枫桥号' name plaque hung above the rear door, tucked under the rear tie beam."""
+    pw, ph = 0.600, 0.182
+    center = Vector((0.0, Y_B - 0.090, 4.360))
+    fr = frame_facing(center, (0, -1.0, 0.12))
     o, u, v, w = fr
     Mb = _frame_matrix(u, v, w)
-    B.box(o - w * 0.004 + v * (ph * 0.5), (pw + 0.030, ph + 0.026, 0.034), "WH_Mahogany", bevel=0.010, rot=Mb, grain="x")
-    B.box(o + w * 0.014 + v * (ph * 0.5), (pw - 0.008, ph - 0.008, 0.010), "WH_BrassAged", bevel=0.003, rot=Mb, grain="x")
-    B.panel(o + w * 0.020 + u * (pw * 0.5), u, v, "WH_PlaqueFengqiao", w=pw, h=ph)
+    # mahogany board with moulded edge
+    B.box(o - w * 0.022, (pw + 0.036, ph + 0.030, 0.036), "WH_Mahogany", bevel=0.011, rot=Mb, grain="x")
+    # brass inlay frame
+    B.box(o - w * 0.006, (pw + 0.004, ph - 0.006, 0.012), "WH_BrassAged", bevel=0.004, rot=Mb, grain="x")
+    # printed / gilded face
+    B.panel(o + w * 0.002 - u * (pw * 0.5) - v * (ph * 0.5), u, v, "WH_PlaqueFengqiao", w=pw, h=ph)
+    # little brass rosettes at the board corners
     for sx in (-1, 1):
         for sy in (-1, 1):
-            p = o + w * 0.020 + u * (pw * 0.5 + sx * (pw * 0.5 + 0.006)) + v * (ph * 0.5 + sy * (ph * 0.5 + 0.004))
+            p = o + w * 0.002 + u * (pw * 0.5 + 0.011) + v * (ph * 0.5 + 0.008)
             B.lathe([(0, 0.0), (0, 0.010), (0.005, 0.010), (0.008, 0.005), (0.010, 0.0)], p, w, "WH_Brass", seg=12, caps=False)
+    # two small brass hanging loops on top
+    for sx in (-1, 1):
+        p = o + w * 0.002 + u * (sx * 0.20) + v * (ph * 0.5 + 0.014)
+        B.torus(p, w, 0.013, 0.004, "WH_Brass", major=16, minor=6)
 
 
 def build_lifebuoy(B):

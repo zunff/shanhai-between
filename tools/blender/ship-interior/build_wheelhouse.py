@@ -196,7 +196,7 @@ def main():
         render_view("up", os.path.join(HERE, "_wip_up.png"), 800, 500, 16, exposure=0.12)
         return
     if RT:
-        render_view("main", RT_OUT, 1440, 900, 56, exposure=0.22)
+        render_view("main", RT_OUT, 1440, 900, 36, exposure=0.30)
     elif FAST:
         render_view("main", MAIN_OUT, 720, 450, SAMPLES, exposure=0.12)
         if VIEW in ("inside", "both", "all"):
@@ -206,8 +206,8 @@ def main():
         if VIEW in ("main", "all"):
             render_view("main", MAIN_OUT, 1440, 900, SAMPLES, exposure=0.12)
         if VIEW in ("inside", "all"):
-            render_view("inside", INSIDE_OUT, 1200, 800, 72, exposure=0.20)
-            render_view("rear", REAR_OUT, 1000, 660, 56, exposure=0.20)
+            render_view("inside", INSIDE_OUT, 1200, 800, 48, exposure=0.20)
+            render_view("rear", REAR_OUT, 1000, 660, 40, exposure=0.20)
     print("[build] all done in %.1fs" % (time.time() - t0))
 
 

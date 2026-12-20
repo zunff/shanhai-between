@@ -1,0 +1,797 @@
+{
+  "count": 30,
+  "total_bytes": 1586996,
+  "components": [
+    {
+      "name": "LOG_SteelColumn",
+      "file": "kit/LOG_SteelColumn.glb",
+      "glb_bytes": 13392,
+      "tris": 164,
+      "verts": 312,
+      "bounds_blender_min": [
+        -0.29,
+        -0.29,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        0.29,
+        0.29,
+        4.2
+      ],
+      "pivot": "bottom centre",
+      "usage": "H-section 0.30 x 0.30 x 4.2 m column, base plate + 4 anchor bolts",
+      "materials": [
+        "M_SteelBlue",
+        "M_SteelGalv"
+      ],
+      "material_note": "steel_blue + galv",
+      "root_node": "LOG_SteelColumn"
+    },
+    {
+      "name": "LOG_BoxGirder",
+      "file": "kit/LOG_BoxGirder.glb",
+      "glb_bytes": 11668,
+      "tris": 140,
+      "verts": 264,
+      "bounds_blender_min": [
+        -3.0,
+        -0.165,
+        -0.265
+      ],
+      "bounds_blender_max": [
+        3.0,
+        0.165,
+        0.265
+      ],
+      "pivot": "centre; along X",
+      "usage": "6.0 m I-beam, depth 0.46 m, end plates + bolts (scale X for other spans)",
+      "materials": [
+        "M_SteelBlue",
+        "M_SteelGalv"
+      ],
+      "material_note": "steel_blue",
+      "root_node": "LOG_BoxGirder"
+    },
+    {
+      "name": "LOG_CorrugatedPanel",
+      "file": "kit/LOG_CorrugatedPanel.glb",
+      "glb_bytes": 106644,
+      "tris": 60,
+      "verts": 120,
+      "bounds_blender_min": [
+        -1.505,
+        -0.115,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        1.505,
+        0.055,
+        3.0
+      ],
+      "pivot": "bottom centre; faces -Y",
+      "usage": "3.0 x 3.0 m insulated cold-white corrugated wall cassette",
+      "materials": [
+        "M_ColdPanel",
+        "M_SteelGalv"
+      ],
+      "material_note": "cold_panel + galv",
+      "root_node": "LOG_CorrugatedPanel"
+    },
+    {
+      "name": "LOG_RoofPanel",
+      "file": "kit/LOG_RoofPanel.glb",
+      "glb_bytes": 94256,
+      "tris": 36,
+      "verts": 72,
+      "bounds_blender_min": [
+        -2.0,
+        -0.5,
+        -0.038
+      ],
+      "bounds_blender_max": [
+        2.0,
+        0.5,
+        0.083
+      ],
+      "pivot": "centre",
+      "usage": "4.0 x 1.0 m standing-seam roof sheet",
+      "materials": [
+        "M_RoofMetal",
+        "M_SteelGalv"
+      ],
+      "material_note": "roof_metal + galv",
+      "root_node": "LOG_RoofPanel"
+    },
+    {
+      "name": "LOG_RoofPurlin",
+      "file": "kit/LOG_RoofPurlin.glb",
+      "glb_bytes": 3808,
+      "tris": 36,
+      "verts": 72,
+      "bounds_blender_min": [
+        -1.5,
+        -0.053,
+        -0.078
+      ],
+      "bounds_blender_max": [
+        1.5,
+        0.05,
+        0.078
+      ],
+      "pivot": "centre; along X",
+      "usage": "3.0 m Z-purlin 0.13 m",
+      "materials": [
+        "M_SteelGalv"
+      ],
+      "material_note": "galv",
+      "root_node": "LOG_RoofPurlin"
+    },
+    {
+      "name": "LOG_DockPlatform",
+      "file": "kit/LOG_DockPlatform.glb",
+      "glb_bytes": 92232,
+      "tris": 160,
+      "verts": 288,
+      "bounds_blender_min": [
+        -3.0,
+        -1.97,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        3.0,
+        1.62,
+        1.227
+      ],
+      "pivot": "bottom centre",
+      "usage": "6.0 x 3.2 x 1.2 m concrete platform module, hazard nosing, 2 bumpers",
+      "materials": [
+        "M_Concrete",
+        "M_Hazard",
+        "M_Rubber",
+        "M_SteelDark"
+      ],
+      "material_note": "concrete + hazard + rubber",
+      "root_node": "LOG_DockPlatform"
+    },
+    {
+      "name": "LOG_DockCanopy",
+      "file": "kit/LOG_DockCanopy.glb",
+      "glb_bytes": 200320,
+      "tris": 280,
+      "verts": 552,
+      "bounds_blender_min": [
+        -3.61,
+        -4.73,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        3.61,
+        0.13,
+        5.91
+      ],
+      "pivot": "wall-line ground centre; projects -Y",
+      "usage": "7.2 x 4.6 m canopy bay, underside 5.50 m, navy fascia, orange stripe, LED bars, 1 left post",
+      "materials": [
+        "M_ColdPanelGrey",
+        "M_RoofMetal",
+        "M_SteelGalv",
+        "M_NavyPaint",
+        "M_OrangePaint",
+        "M_SteelDark",
+        "M_LightWarm",
+        "M_SteelBlue"
+      ],
+      "material_note": "cold_panel_grey + navy + orange + steel",
+      "root_node": "LOG_DockCanopy"
+    },
+    {
+      "name": "LOG_RollerDoor",
+      "file": "kit/LOG_RollerDoor.glb",
+      "glb_bytes": 29656,
+      "tris": 348,
+      "verts": 696,
+      "bounds_blender_min": [
+        -1.83,
+        -0.245,
+        0.0
+      ],
+      "bounds_blender_max": [
+        1.83,
+        0.07,
+        4.25
+      ],
+      "pivot": "opening bottom centre; faces -Y",
+      "usage": "3.2 x 3.9 m insulated roll-up door, 12 slats, guide rails, header, seal",
+      "materials": [
+        "M_RollerLight",
+        "M_SteelDark",
+        "M_Rubber",
+        "M_NavyPaint",
+        "M_OrangePaint"
+      ],
+      "material_note": "roller_light + navy + rubber",
+      "root_node": "LOG_RollerDoor"
+    },
+    {
+      "name": "LOG_DockSeal",
+      "file": "kit/LOG_DockSeal.glb",
+      "glb_bytes": 12152,
+      "tris": 132,
+      "verts": 264,
+      "bounds_blender_min": [
+        -2.235,
+        -0.645,
+        -0.05
+      ],
+      "bounds_blender_max": [
+        2.235,
+        -0.02,
+        4.62
+      ],
+      "pivot": "opening bottom centre; faces -Y",
+      "usage": "3.45 x 4.1 m foam dock shelter with hi-vis strips",
+      "materials": [
+        "M_Rubber",
+        "M_NavyPaint",
+        "M_YellowPaint"
+      ],
+      "material_note": "rubber + navy + yellow",
+      "root_node": "LOG_DockSeal"
+    },
+    {
+      "name": "LOG_DockLight",
+      "file": "kit/LOG_DockLight.glb",
+      "glb_bytes": 5440,
+      "tris": 36,
+      "verts": 72,
+      "bounds_blender_min": [
+        -0.87,
+        -0.1,
+        -0.045
+      ],
+      "bounds_blender_max": [
+        0.87,
+        0.16,
+        0.115
+      ],
+      "pivot": "centre; faces -Y",
+      "usage": "1.6 m LED dock light bar, warm emissive strip",
+      "materials": [
+        "M_SteelDark",
+        "M_LightWarm",
+        "M_SteelGalv"
+      ],
+      "material_note": "steel_dark + light_warm",
+      "root_node": "LOG_DockLight"
+    },
+    {
+      "name": "LOG_Bollard",
+      "file": "kit/LOG_Bollard.glb",
+      "glb_bytes": 25180,
+      "tris": 340,
+      "verts": 624,
+      "bounds_blender_min": [
+        -0.2,
+        -0.2,
+        0.0
+      ],
+      "bounds_blender_max": [
+        0.2,
+        0.2,
+        1.141
+      ],
+      "pivot": "bottom centre",
+      "usage": "1.1 m yellow steel bollard with black bands",
+      "materials": [
+        "M_SteelGalv",
+        "M_YellowPaint",
+        "M_Rubber"
+      ],
+      "material_note": "yellow + rubber + galv",
+      "root_node": "LOG_Bollard"
+    },
+    {
+      "name": "LOG_DockBumper",
+      "file": "kit/LOG_DockBumper.glb",
+      "glb_bytes": 8768,
+      "tris": 76,
+      "verts": 144,
+      "bounds_blender_min": [
+        -0.49,
+        -0.298,
+        -0.25
+      ],
+      "bounds_blender_max": [
+        0.49,
+        0.025,
+        0.25
+      ],
+      "pivot": "mounting face centre",
+      "usage": "0.86 x 0.26 x 0.40 m rubber bumper on steel plate",
+      "materials": [
+        "M_SteelDark",
+        "M_Rubber",
+        "M_YellowPaint",
+        "M_SteelGalv"
+      ],
+      "material_note": "rubber + yellow",
+      "root_node": "LOG_DockBumper"
+    },
+    {
+      "name": "LOG_GlassCurtain",
+      "file": "kit/LOG_GlassCurtain.glb",
+      "glb_bytes": 7436,
+      "tris": 72,
+      "verts": 144,
+      "bounds_blender_min": [
+        -1.0,
+        -0.105,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        1.0,
+        0.065,
+        4.0
+      ],
+      "pivot": "bottom centre; faces -Y",
+      "usage": "2.0 x 4.0 m alu curtain-wall module, reflective blue glass",
+      "materials": [
+        "M_GlassBlue",
+        "M_SteelDark"
+      ],
+      "material_note": "glass_blue + steel_dark",
+      "root_node": "LOG_GlassCurtain"
+    },
+    {
+      "name": "LOG_WhitePanel",
+      "file": "kit/LOG_WhitePanel.glb",
+      "glb_bytes": 33364,
+      "tris": 60,
+      "verts": 120,
+      "bounds_blender_min": [
+        -1.5,
+        -0.08,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        1.5,
+        0.04,
+        3.0
+      ],
+      "pivot": "bottom centre; faces -Y",
+      "usage": "3.0 x 3.0 m white ACM cassette with edge trim",
+      "materials": [
+        "M_WhitePanel",
+        "M_SteelDark"
+      ],
+      "material_note": "white_panel + steel_dark",
+      "root_node": "LOG_WhitePanel"
+    },
+    {
+      "name": "LOG_BlueBand",
+      "file": "kit/LOG_BlueBand.glb",
+      "glb_bytes": 3964,
+      "tris": 36,
+      "verts": 72,
+      "bounds_blender_min": [
+        -1.5,
+        -0.112,
+        -0.31
+      ],
+      "bounds_blender_max": [
+        1.5,
+        0.08,
+        0.31
+      ],
+      "pivot": "centre; along X",
+      "usage": "3.0 x 0.62 m projecting navy fascia band module",
+      "materials": [
+        "M_NavyPaint"
+      ],
+      "material_note": "navy_paint",
+      "root_node": "LOG_BlueBand"
+    },
+    {
+      "name": "LOG_OrangeBand",
+      "file": "kit/LOG_OrangeBand.glb",
+      "glb_bytes": 3988,
+      "tris": 36,
+      "verts": 72,
+      "bounds_blender_min": [
+        -1.5,
+        -0.112,
+        -0.08
+      ],
+      "bounds_blender_max": [
+        1.5,
+        0.08,
+        0.08
+      ],
+      "pivot": "centre; along X",
+      "usage": "3.0 x 0.16 m projecting orange accent band module",
+      "materials": [
+        "M_OrangePaint"
+      ],
+      "material_note": "orange_paint",
+      "root_node": "LOG_OrangeBand"
+    },
+    {
+      "name": "LOG_ColdRoomDoor",
+      "file": "kit/LOG_ColdRoomDoor.glb",
+      "glb_bytes": 108060,
+      "tris": 296,
+      "verts": 516,
+      "bounds_blender_min": [
+        -0.85,
+        -0.25,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        0.85,
+        0.1,
+        2.6
+      ],
+      "pivot": "bottom centre; faces -Y",
+      "usage": "1.7 x 2.5 m insulated cold-store door, porthole, handle, hinges",
+      "materials": [
+        "M_SteelGalv",
+        "M_WhitePaint",
+        "M_ColdPanelGrey",
+        "M_GlassBlue",
+        "M_YellowPaint",
+        "M_SteelDark"
+      ],
+      "material_note": "white + galv + glass",
+      "root_node": "LOG_ColdRoomDoor"
+    },
+    {
+      "name": "LOG_Logo",
+      "file": "kit/LOG_Logo.glb",
+      "glb_bytes": 35552,
+      "tris": 38,
+      "verts": 76,
+      "bounds_blender_min": [
+        -0.83,
+        -0.06,
+        -0.815
+      ],
+      "bounds_blender_max": [
+        0.83,
+        0.1,
+        0.815
+      ],
+      "pivot": "centre; faces -Y",
+      "usage": "1.5 m Shanhai 'mountain-sun-wave' emblem panel",
+      "materials": [
+        "M_NavyDark",
+        "M_LogoShanhai",
+        "M_SteelGalv"
+      ],
+      "material_note": "logo_shanhai + navy",
+      "root_node": "LOG_Logo"
+    },
+    {
+      "name": "LOG_PalletStack",
+      "file": "kit/LOG_PalletStack.glb",
+      "glb_bytes": 131088,
+      "tris": 432,
+      "verts": 864,
+      "bounds_blender_min": [
+        -0.59,
+        -0.5,
+        0.0
+      ],
+      "bounds_blender_max": [
+        0.59,
+        0.5,
+        1.195
+      ],
+      "pivot": "bottom centre",
+      "usage": "1.2 x 1.0 x 1.23 m pallet with cartons + blue totes",
+      "materials": [
+        "M_WoodPallet",
+        "M_Cardboard",
+        "M_Tape",
+        "M_SteelBlue",
+        "M_NavyDark"
+      ],
+      "material_note": "wood + cardboard + steel_blue",
+      "root_node": "LOG_PalletStack"
+    },
+    {
+      "name": "LOG_Condenser",
+      "file": "kit/LOG_Condenser.glb",
+      "glb_bytes": 148632,
+      "tris": 940,
+      "verts": 1680,
+      "bounds_blender_min": [
+        -1.64,
+        -0.94,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        1.832,
+        0.93,
+        2.13
+      ],
+      "pivot": "bottom centre",
+      "usage": "3.2 x 1.8 x 2.0 m rooftop refrigeration condenser, twin fans, coils, pipes",
+      "materials": [
+        "M_SteelGalv",
+        "M_WhitePaint",
+        "M_ColdPanelGrey",
+        "M_SteelDark",
+        "M_NavyPaint"
+      ],
+      "material_note": "white + cold_panel_grey + steel",
+      "root_node": "LOG_Condenser"
+    },
+    {
+      "name": "LOG_LightPole",
+      "file": "kit/LOG_LightPole.glb",
+      "glb_bytes": 75428,
+      "tris": 320,
+      "verts": 628,
+      "bounds_blender_min": [
+        -1.5,
+        -0.31,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        1.5,
+        0.31,
+        9.15
+      ],
+      "pivot": "bottom centre",
+      "usage": "9.0 m high-mast pole, crossarm with 4 warm LED heads",
+      "materials": [
+        "M_Concrete",
+        "M_SteelGalv",
+        "M_SteelDark",
+        "M_LightWarm"
+      ],
+      "material_note": "galv + concrete + light_warm",
+      "root_node": "LOG_LightPole"
+    },
+    {
+      "name": "LOG_Louver",
+      "file": "kit/LOG_Louver.glb",
+      "glb_bytes": 99904,
+      "tris": 180,
+      "verts": 360,
+      "bounds_blender_min": [
+        -1.0,
+        -0.102,
+        -0.6
+      ],
+      "bounds_blender_max": [
+        1.0,
+        0.06,
+        0.6
+      ],
+      "pivot": "centre; faces -Y",
+      "usage": "2.0 x 1.2 m intake louver with 10 angled slats",
+      "materials": [
+        "M_ColdPanelGrey",
+        "M_NavyPaint",
+        "M_SteelDark"
+      ],
+      "material_note": "cold_panel_grey + navy",
+      "root_node": "LOG_Louver"
+    },
+    {
+      "name": "LOG_GuardRail",
+      "file": "kit/LOG_GuardRail.glb",
+      "glb_bytes": 10580,
+      "tris": 140,
+      "verts": 264,
+      "bounds_blender_min": [
+        -1.5,
+        -0.13,
+        0.0
+      ],
+      "bounds_blender_max": [
+        1.5,
+        0.13,
+        0.84
+      ],
+      "pivot": "bottom centre; along X",
+      "usage": "3.0 m W-beam guardrail with 2 posts",
+      "materials": [
+        "M_SteelGalv"
+      ],
+      "material_note": "galv",
+      "root_node": "LOG_GuardRail"
+    },
+    {
+      "name": "LOG_Container",
+      "file": "kit/LOG_Container.glb",
+      "glb_bytes": 69296,
+      "tris": 600,
+      "verts": 1136,
+      "bounds_blender_min": [
+        -6.235,
+        -1.228,
+        0.0
+      ],
+      "bounds_blender_max": [
+        6.235,
+        1.228,
+        2.59
+      ],
+      "pivot": "bottom centre; long axis X",
+      "usage": "12.19 x 2.44 x 2.59 m 40 ft HC container, navy SHANHAI livery, lock rods",
+      "materials": [
+        "M_NavyPaint",
+        "M_ContNavy",
+        "M_SteelGalv"
+      ],
+      "material_note": "container_navy + navy + galv",
+      "root_node": "LOG_Container"
+    },
+    {
+      "name": "LOG_Sign_ColdMain",
+      "file": "kit/LOG_Sign_ColdMain.glb",
+      "glb_bytes": 39520,
+      "tris": 62,
+      "verts": 124,
+      "bounds_blender_min": [
+        -10.92,
+        -0.035,
+        -1.46
+      ],
+      "bounds_blender_max": [
+        10.92,
+        0.21,
+        1.46
+      ],
+      "pivot": "centre; faces -Y",
+      "usage": "21.6 x 2.7 m main sign 「山海物流 SHANHAI LOGISTICS · 海港冷链仓」",
+      "materials": [
+        "M_NavyDark",
+        "M_SteelGalv",
+        "M_SignColdMain",
+        "M_SteelDark"
+      ],
+      "material_note": "sign_cold_main",
+      "root_node": "LOG_Sign_ColdMain"
+    },
+    {
+      "name": "LOG_Sign_ColdSide",
+      "file": "kit/LOG_Sign_ColdSide.glb",
+      "glb_bytes": 49472,
+      "tris": 62,
+      "verts": 124,
+      "bounds_blender_min": [
+        -7.32,
+        -0.035,
+        -2.51
+      ],
+      "bounds_blender_max": [
+        7.32,
+        0.21,
+        2.51
+      ],
+      "pivot": "centre; faces -Y",
+      "usage": "14.4 x 4.8 m gable sign 「山海物流 · 海港冷链仓」",
+      "materials": [
+        "M_NavyDark",
+        "M_SteelGalv",
+        "M_SignColdSide",
+        "M_SteelDark"
+      ],
+      "material_note": "sign_cold_side",
+      "root_node": "LOG_Sign_ColdSide"
+    },
+    {
+      "name": "LOG_Sign_YunlingMain",
+      "file": "kit/LOG_Sign_YunlingMain.glb",
+      "glb_bytes": 38008,
+      "tris": 62,
+      "verts": 124,
+      "bounds_blender_min": [
+        -7.92,
+        -0.035,
+        -1.81
+      ],
+      "bounds_blender_max": [
+        7.92,
+        0.21,
+        1.81
+      ],
+      "pivot": "centre; faces -Y",
+      "usage": "15.6 x 3.4 m main sign 「云岭配送中心 YUNLING DISTRIBUTION」",
+      "materials": [
+        "M_NavyDark",
+        "M_SteelGalv",
+        "M_SignYunlingMain",
+        "M_SteelDark"
+      ],
+      "material_note": "sign_yunling_main",
+      "root_node": "LOG_Sign_YunlingMain"
+    },
+    {
+      "name": "LOG_Sign_YunlingCanopy",
+      "file": "kit/LOG_Sign_YunlingCanopy.glb",
+      "glb_bytes": 17632,
+      "tris": 62,
+      "verts": 124,
+      "bounds_blender_min": [
+        -5.66,
+        -0.035,
+        -0.515
+      ],
+      "bounds_blender_max": [
+        5.66,
+        0.15,
+        0.515
+      ],
+      "pivot": "centre; faces -Y",
+      "usage": "11.2 x 0.93 m canopy fascia sign 「卸货区 DOCK 01–03」",
+      "materials": [
+        "M_NavyDark",
+        "M_SteelGalv",
+        "M_SignYunlingCanopy",
+        "M_SteelDark"
+      ],
+      "material_note": "sign_yunling_canopy",
+      "root_node": "LOG_Sign_YunlingCanopy"
+    },
+    {
+      "name": "LOG_Sign_Totem",
+      "file": "kit/LOG_Sign_Totem.glb",
+      "glb_bytes": 89860,
+      "tris": 74,
+      "verts": 148,
+      "bounds_blender_min": [
+        -1.275,
+        -0.43,
+        -0.0
+      ],
+      "bounds_blender_max": [
+        1.275,
+        0.43,
+        5.01
+      ],
+      "pivot": "bottom centre; faces -Y",
+      "usage": "2.0 x 5.0 m pylon/totem sign 「云岭配送中心」",
+      "materials": [
+        "M_Concrete",
+        "M_NavyDark",
+        "M_NavyPaint",
+        "M_OrangePaint",
+        "M_SignYunlingTotem",
+        "M_SteelGalv"
+      ],
+      "material_note": "sign_yunling_totem + navy + concrete",
+      "root_node": "LOG_Sign_Totem"
+    },
+    {
+      "name": "LOG_Sign_Gantry",
+      "file": "kit/LOG_Sign_Gantry.glb",
+      "glb_bytes": 21696,
+      "tris": 62,
+      "verts": 124,
+      "bounds_blender_min": [
+        -3.59,
+        -0.035,
+        -0.955
+      ],
+      "bounds_blender_max": [
+        3.59,
+        0.17,
+        0.955
+      ],
+      "pivot": "centre; faces -Y",
+      "usage": "7.0 x 1.75 m gantry sign 「SHANHAI 山海物流」",
+      "materials": [
+        "M_NavyDark",
+        "M_SteelGalv",
+        "M_SignGantry",
+        "M_SteelDark"
+      ],
+      "material_note": "sign_gantry",
+      "root_node": "LOG_Sign_Gantry"
+    }
+  ]
+}
