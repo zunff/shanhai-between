@@ -15,7 +15,7 @@ namespace ShanhaiUi
 	{
 		float W = 1440.f, H = 900.f, S = 1.f, Ox = 0.f, Oy = 0.f;
 		FBox2D CardTruck, CardCanal, CardHighway, PauseResume, PauseMenu, ResultRetry, ResultMenu, ViewBtn, PauseBtn, InteractBtn;
-		FBox2D MenuGarage, GarageGo, GarageBack, ContractRow[4], GarageBuy[5], GarageAch, LedgerBack, GarageWeather;
+		FBox2D MenuGarage, GarageGo, GarageBack, ContractRow[5], GarageBuy[5], GarageAch, LedgerBack, GarageWeather;
 		FLayout(float InW, float InH);
 		FVector2D ToDesign(float X, float Y) const;
 	};

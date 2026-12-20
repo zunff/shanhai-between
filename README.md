@@ -47,7 +47,7 @@
 | `3`（主菜单/结算页）或点卡车卡片「3 · 山海高速 →」 | 进入「山海高速」场景 | — |
 | `E` | 在金色泊位圈内停稳后靠台卸货、结算 | 在枫桥码头停稳后系缆靠泊、结算 |
 | `G`（主菜单）或点右上「G · 进入联运车库 →」 | 进入**联运车库 / 合同市场**（公司资金、等级、车队、成就进度 + 4 份合同） | — |
-| 车库内：`W`/`S` 或 `1–4` 选合同 · `Enter`/点「接单出发」启程 · `Esc` 返回 | 从合同板接单开局（`hw_night` 需 Lv.2）；锁定合同显示「未解锁」 | — |
+| 车库内：`W`/`S` 或 `1–5` 选合同 · `Enter`/点「接单出发」启程 · `Esc` 返回 | 从合同板接单开局（`hw_night` 需 Lv.2）；锁定合同显示「未解锁」 | — |
 | 车库按 `A` / `Tab` 或点「成就」卡片 | 打开**成就与经营**（公司名片/统计/8 个成就进度/司机名册）；`A` / `Esc` 返回车库；`N` 更换公司品牌色（山海橙/雾青/松绿，自动保存） | — |
 | 车库按 `T` 或点「时段 · … T」胶囊 | 循环切换天气/时段：黄昏（默认）→ 正午 → 阴雨 → 夜晚；立即改变车库与后续场景的光照，并存档 | — |
 | 车库投资：`Z` 动力 · `X` 油箱 · `C` 座舱舒适 · `V` 第二车库 · `B` 雇司机（或点对应卡片） | 用营运资金升级：动力 +8%/级（极速/加速）、油箱油耗 -10%/级、舒适洁净奖励 +8%/级、第二车库运费 +8%、司机每趟 +¥260 | — |
@@ -93,6 +93,19 @@
 | 投资卡与购买 Toast（动力/油箱/舒适/第二车库/司机） | 投资后：车库 2 座、司机 3 名、成就 7/8 |
 |---|---|
 | ![投资](docs/screenshots/26-garage-investments.png) | ![投资后](docs/screenshots/27-garage-invested.png) |
+
+### 海岸公路 · 山海海岸 SH-C1（M2.2）
+- 第 5 份合同 **「海岸专线 · 海风鲜运」**（冰鲜海货 8.6 t，约 0.95 km，基础 ¥1900 + 洁净奖励 ¥400）：沿既有地形东侧海崖而行，海侧护栏外 16 m 即落崖入海，金色黄昏下整片 `M_Water` 海面波光紧贴公路；海侧 130 m 内清林，追尾/侧后/第一人称都能看到海。
+- 车库合同板扩为 **5 行**（山路冷链 / 高速急件 / 水乡茶货 / 夜路建材 / 海岸专线）；海岸线复用同一对场站（海港冷链仓 → 云岭配送中心）/靠台泊位/实时后视镜/F4/车流/结算与投资加成。HUD 专属「海岸篇 · 山海海岸 SH-C1」。自动演示：`-ShanhaiScript=coast`（`ue-co-00…05`）。
+- 尚未做海岸专属地标（跨海大桥/灯塔/渔港小镇）与海鸥浪声，后续 M2 迭代补齐。
+
+| 5 行合同板 · 海岸专线 ¥2300 | 海岸公路 · 追尾（右侧波光海面） | 海岸公路 · 侧后近景 |
+|---|---|---|
+| ![合同板](docs/screenshots/37-coast-board.png) | ![海岸追尾](docs/screenshots/38-coast-chase.png) | ![海岸近景](docs/screenshots/39-coast-close.png) |
+
+| 海岸公路 · 第一人称（海景 + 后视镜） | 云岭靠台 | 结算 |
+|---|---|---|
+| ![海岸驾驶室](docs/screenshots/40-coast-cockpit.png) | ![海岸靠台](docs/screenshots/41-coast-bay.png) | ![海岸结算](docs/screenshots/42-coast-result.png) |
 
 ### 天气与时段（M2.1）
 - 车库左上「时段 · 黄昏 T」胶囊（或按 `T`）：在 **黄昏（默认：卡车金色黄昏 / 运河午后）→ 正午 → 阴雨 → 夜晚** 之间循环，Toast 显示时段名与一句描述，立即改变车库英雄背景并写入 `shanhai_career.json`（`weather`），之后进入山路/高速/运河都沿用。
@@ -263,7 +276,7 @@ RunUAT.bat BuildCookRun -project="<repo>\unreal\Shanhai.uproject" -noP4 -platfor
 ```
 
 - 本机实测：**首次完整打包 13 分 13 秒**（Build + Cook 3471 个包 + Stage 44.5 s + Archive；4 核 i3，含 SM5+SM6 两套着色器格式）；改代码后**增量打包约 3–6 分钟**（2026-12-20 改运河时 2 分 59 秒；2026-12-21 重链约 350 MB 的 `Shanhai.exe` + 增量 Cook + Stage/Archive 共 5 分 43 秒；加入音效/车流/高速后 01:03 增量打包 2 分 57 秒；加入生涯层/车库/合同/投资后 01:35 重打包 2 分 36 秒）。
-- 打包版验证：`artifacts\package\Windows\Shanhai.exe -windowed -ResX=1440 -ResY=900 -ShanhaiScript=shots` 正常启动并跑完菜单/公路/运河全部 16 张 1440×900 截图（约 64 秒，输出到 `artifacts\package\Windows\artifacts\ue\`）；界面中文字体（`Content/Fonts` 经 NonUFS 暂存进包）、HISM 植被材质（`fix_imports` / `fix_interchange_materials` 的结果已烘焙进 cooked 内容）、20 栋建筑/三桥/重卡/货船均正常显示。2026-12-21 00:01 重打包后又实跑了一遍全部 16 张（约 77 秒含启动）。2026-12-21 01:03 再次打包（驾驶室实时后视镜/F4/环视 + 音效 + 车流 + 山海高速，增量 2 分 57 秒），并用打包 exe 实跑 `-ShanhaiScript=highway` 6 张通过（`ue-hw-01…06`）。2026-12-21 01:24 起开发版新增生涯层 + 车库/合同板 + 投资消费：`-ShanhaiScript=garage`（10 张 `ue-gr-01…10`：车库 → 合同 → 结算 → 购买动力/第二车库/司机 → 再跑一单验证 +8% 车库分成与司机被动收入）；`-ShanhaiScript=shots` 重拍 16 张。**01:35 重打包版（2 分 36 秒）实跑 `-ShanhaiScript=garage` 通过**：打包 exe 从新档（迁移 `money=26736/runs=5`）开始，完成购买与高速结算 `reward=2786 (base 2100 + clean 480 + garage 206) + drivers 260`，10 张截图产出、无资源缺失/崩溃。 2026-12-21 01:45 开发版新增 **成就与经营 Ledger（M1.5/M1.6）**：`-ShanhaiScript=garage` 扩为 13 张（`ue-gr-01…10` + `ue-lg-01…03`），验证 7/8 成就进度、司机 3 名 +¥780/趟、品牌切换 `Company brand -> 雾青 (1)` 并持久化；打包版待 M2.1 后重打。 2026-12-21 01:55 重打包（158 秒）后实跑 `-ShanhaiScript=weather` 6 张通过（打包版现已含 **M1.1–M1.6 + M2.1 天气时段**）：正午/阴雨/蓝调月夜/黄昏与车库正午胶囊，日志 `Weather -> 1`、音频 7/7、无缺失资源/崩溃。
+- 打包版验证：`artifacts\package\Windows\Shanhai.exe -windowed -ResX=1440 -ResY=900 -ShanhaiScript=shots` 正常启动并跑完菜单/公路/运河全部 16 张 1440×900 截图（约 64 秒，输出到 `artifacts\package\Windows\artifacts\ue\`）；界面中文字体（`Content/Fonts` 经 NonUFS 暂存进包）、HISM 植被材质（`fix_imports` / `fix_interchange_materials` 的结果已烘焙进 cooked 内容）、20 栋建筑/三桥/重卡/货船均正常显示。2026-12-21 00:01 重打包后又实跑了一遍全部 16 张（约 77 秒含启动）。2026-12-21 01:03 再次打包（驾驶室实时后视镜/F4/环视 + 音效 + 车流 + 山海高速，增量 2 分 57 秒），并用打包 exe 实跑 `-ShanhaiScript=highway` 6 张通过（`ue-hw-01…06`）。2026-12-21 01:24 起开发版新增生涯层 + 车库/合同板 + 投资消费：`-ShanhaiScript=garage`（10 张 `ue-gr-01…10`：车库 → 合同 → 结算 → 购买动力/第二车库/司机 → 再跑一单验证 +8% 车库分成与司机被动收入）；`-ShanhaiScript=shots` 重拍 16 张。**01:35 重打包版（2 分 36 秒）实跑 `-ShanhaiScript=garage` 通过**：打包 exe 从新档（迁移 `money=26736/runs=5`）开始，完成购买与高速结算 `reward=2786 (base 2100 + clean 480 + garage 206) + drivers 260`，10 张截图产出、无资源缺失/崩溃。 2026-12-21 01:45 开发版新增 **成就与经营 Ledger（M1.5/M1.6）**：`-ShanhaiScript=garage` 扩为 13 张（`ue-gr-01…10` + `ue-lg-01…03`），验证 7/8 成就进度、司机 3 名 +¥780/趟、品牌切换 `Company brand -> 雾青 (1)` 并持久化；打包版待 M2.1 后重打。 2026-12-21 01:55 重打包（158 秒）后实跑 `-ShanhaiScript=weather` 6 张通过（打包版现已含 **M1.1–M1.6 + M2.1 天气时段**）：正午/阴雨/蓝调月夜/黄昏与车库正午胶囊，日志 `Weather -> 1`、音频 7/7、无缺失资源/崩溃。 2026-12-21 02:14 开发版新增 **M2.2 海岸公路「山海海岸 SH-C1」+ 5 行合同板**：`-ShanhaiScript=coast` 6 张通过（`ue-co-00…05`，结算 `reward=2484 base=1900 clean=400 garage=184 drivers=780`），`garage` 13 张回归通过；重打包后实跑 `-ShanhaiScript=coast` 6 张通过。
 - 体积偏大原因：Development 配置 + 同时保留 SM5/SM6 着色器格式；若要分发可改 `-clientconfig=Shipping` 并收紧 `DefaultEngine.ini` 的 `-D3D12TargetedShaderFormats`，本次未做进一步瘦身。
 
 ---

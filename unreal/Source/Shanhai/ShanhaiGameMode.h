@@ -240,6 +240,8 @@ private:
 
 	// ---------------------------------------------------------------- truck world
 	void StartHighway();
+	void StartCoast();
+	void BuildCoastalSea();
 	void BuildTraffic();
 	void UpdateTraffic(float Dt);
 	void BuildTruckWorld();
@@ -300,6 +302,7 @@ private:
 	float RadarYaw = 0.f;
 	float ShipTime = 0.f;
 	bool bHighwayScene = false;
+	bool bCoastalScene = false; // M2.2 coastal road
 	USceneComponent* TrafficRoot = nullptr;
 	TArray<FTrafficCar> TrafficCars;
 	TArray<UProceduralMeshComponent*> TrafficComps;
@@ -383,7 +386,7 @@ private:
 	bool bInThrottle = false, bInBrake = false, bInLeft = false, bInRight = false;
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
-	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevT = false, bPrevGarageUp = false, bPrevGarageDown = false;
+	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevT = false, bPrevFive = false, bPrevGarageUp = false, bPrevGarageDown = false;
 	int32 GarageSel = 0;
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;

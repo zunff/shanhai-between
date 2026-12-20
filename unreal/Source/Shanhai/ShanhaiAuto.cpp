@@ -451,6 +451,79 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		}
 		++AutoStep;
 	}
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("coast"))
+	{
+		// M2.2 showcase: 5-contract board -> coastal contract -> chase/cockpit/close -> bay -> settle
+		switch (AutoStep)
+		{
+		case 0:
+			EnterGarage();
+			GarageSel = 4;
+			AutoWait = 1.8f;
+			break;
+		case 1:
+			TakeShot(TEXT("ue-co-00-board.png"));
+			AutoWait = 0.7f;
+			break;
+		case 2:
+			StartContract(TEXT("coast_run"));
+			bAutoDrive = true;
+			AutoWait = 7.0f;
+			break;
+		case 3:
+			TakeShot(TEXT("ue-co-01-chase.png"));
+			AutoWait = 0.7f;
+			break;
+		case 4:
+			View = EShanhaiView::Close; bCamInit = false;
+			AutoWait = 2.0f;
+			break;
+		case 5:
+			TakeShot(TEXT("ue-co-02-close.png"));
+			AutoWait = 0.7f;
+			break;
+		case 6:
+			View = EShanhaiView::First; bCamInit = false;
+			if (TruckExtGroup) TruckExtGroup->SetVisibility(false, true);
+			if (TrailerRoot) TrailerRoot->SetVisibility(true, true);
+			if (TruckIntGroup) TruckIntGroup->SetVisibility(true, true);
+			AutoWait = 2.4f;
+			break;
+		case 7:
+			TakeShot(TEXT("ue-co-03-cockpit.png"));
+			AutoWait = 0.7f;
+			break;
+		case 8:
+			View = EShanhaiView::Chase; bCamInit = false;
+			bAutoDrive = false; AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			{
+				const FShanhaiRouteFrame F = TruckRoute.FrameAt(Truck.DropS);
+				Truck.Pos = F.Pos + F.Right * 1.88f;
+				Truck.Yaw = F.Yaw; Truck.TrailerYaw = F.Yaw;
+				Truck.S = Truck.DropS; Truck.Lateral = 1.88f; Truck.Speed = 0.f;
+			}
+			TruckToBay();
+			bCamInit = false;
+			AutoWait = 1.9f;
+			break;
+		case 9:
+			TakeShot(TEXT("ue-co-04-bay.png"));
+			AutoWait = 0.6f;
+			break;
+		case 10:
+			FinishRun();
+			AutoWait = 1.5f;
+			break;
+		case 11:
+			TakeShot(TEXT("ue-co-05-result.png"));
+			AutoWait = 0.6f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
 	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("garage"))
 	{
 		// M1.2/M1.3 showcase: garage hub -> select contract -> locked hw_night toast -> start hw_express -> settle -> back to garage

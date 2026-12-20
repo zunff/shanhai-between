@@ -14,6 +14,7 @@ struct FShanhaiContractDef
 	FString Dest;
 	bool bCanal = false;
 	bool bHighway = false;
+	bool bCoast = false; // M2.2 coastal road scene
 	float DistanceKm = 1.4f;
 	int32 BaseReward = 1680;
 	int32 CleanBonus = 420;

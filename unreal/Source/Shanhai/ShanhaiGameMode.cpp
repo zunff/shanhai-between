@@ -78,7 +78,7 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 
 	InitEnvironmentActors();
@@ -602,6 +602,7 @@ void AShanhaiGameMode::EnterMenu(EShanhaiMode Backdrop)
 	View = EShanhaiView::Chase;
 	bSeatMenu = false;
 	bHighwayScene = false;
+	bCoastalScene = false;
 	ClearStage();
 	if (MirrorPods) MirrorPods->SetVisibility(false, true);
 	bCamInit = false; MenuTime = 0.f;
@@ -635,6 +636,7 @@ void AShanhaiGameMode::StartMode(EShanhaiMode InMode)
 	if (InMode == EShanhaiMode::Truck)
 	{
 		bHighwayScene = false;
+		bCoastalScene = false;
 		Career.ActiveContract = TEXT("mtn_cold");
 		BuildTruckWorld();
 		ResetTruckSim();
@@ -714,10 +716,33 @@ void AShanhaiGameMode::StartContract(const FString& Id)
 	}
 	if (D->bCanal) StartMode(EShanhaiMode::Canal);
 	else if (D->bHighway) StartHighway();
+	else if (D->bCoast) StartCoast();
 	else StartMode(EShanhaiMode::Truck);
 	Career.ActiveContract = Id;
 	ShowToast(TEXT("已接单 · ") + D->Title, FString::Printf(TEXT("%s  ·  %s → %s  ·  洁净抵达 +¥%d"), *D->Cargo, *D->Origin, *D->Dest, D->CleanBonus), D->bCanal ? Teal : Amber, 3.6f);
 	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+}
+
+// M2.2: coastal road scene — golden-hour shoreline route with the sea on the left, same depots/bay/cockpit/traffic.
+void AShanhaiGameMode::StartCoast()
+{
+	State = EShanhaiState::Playing;
+	Mode = EShanhaiMode::Truck;
+	bHighwayScene = false;
+	bCoastalScene = true;
+	View = EShanhaiView::Chase;
+	bCamInit = false;
+	PlayTime = 0.f; ShakeAmt = 0.f;
+	bSeatMenu = false;
+	ClearStage();
+	if (MirrorPods) MirrorPods->SetVisibility(false, true);
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.45f * MasterVolume, 1.0f);
+	BuildTruckWorld();
+	ResetTruckSim();
+	ShowToast(TEXT("海岸专线 · 海风鲜运 · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  沿海岸线约 0.95 km"), Amber, 3.6f);
+	ApplyMood(EShanhaiMode::Truck);
+	if (PC) { PC->bShowMouseCursor = false; }
+	HintOverride.Reset();
 }
 
 // M1.4: spend money in the garage — 0 power / 1 tank / 2 comfort upgrades, 3 second garage, 4 hire driver.
@@ -839,7 +864,7 @@ void AShanhaiGameMode::FinishRun()
 		const int32 Hits = Truck.Hits;
 		Grade = (Hits == 0) ? FString(TEXT("S")) : (Hits <= 2 ? FString(TEXT("A")) : FString(TEXT("B")));
 		ResultTitle = (Hits == 0) ? FString(TEXT("丝滑抵达")) : (Hits <= 2 ? FString(TEXT("稳稳抵达")) : FString(TEXT("平安抵达")));
-		ResultSub = bHighwayScene ? TEXT("山海高速 SH-EX  ·  云岭配送中心 已签收") : TEXT("冷链专线 SH-0427  ·  云岭配送中心 已签收");
+		ResultSub = bCoastalScene ? TEXT("海岸专线 SH-C1  ·  云岭配送中心 已签收") : (bHighwayScene ? TEXT("山海高速 SH-EX  ·  云岭配送中心 已签收") : TEXT("冷链专线 SH-0427  ·  云岭配送中心 已签收"));
 		Reward = 1680 + (Hits == 0 ? 420 : (Hits <= 2 ? 180 : 0));
 		Money += Reward;
 		TruckRuns++;
@@ -949,7 +974,7 @@ void AShanhaiGameMode::ReadInput()
 	MousePos = FVector2D(MX, MY);
 	bClick = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton);
 
-	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false, bA = false, bN = false, bTab = false, bT = false;
+	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false, bA = false, bN = false, bTab = false, bT = false, bFive = false;
 	EdgePressed(PC, EKeys::C, bPrevView, bC);
 	EdgePressed(PC, EKeys::Escape, bPrevEsc, bEsc);
 	EdgePressed(PC, EKeys::R, bPrevRetry, bR);
@@ -969,6 +994,7 @@ void AShanhaiGameMode::ReadInput()
 	EdgePressed(PC, EKeys::N, bPrevN, bN);
 	EdgePressed(PC, EKeys::Tab, bPrevTab, bTab);
 	EdgePressed(PC, EKeys::T, bPrevT, bT);
+	EdgePressed(PC, EKeys::Five, bPrevFive, bFive);
 
 	if (State == EShanhaiState::Menu)
 	{
@@ -1004,9 +1030,9 @@ void AShanhaiGameMode::ReadInput()
 		if (bNowUp && !bPrevGarageUp && N > 0) GarageSel = (GarageSel + N - 1) % N;
 		if (bNowDown && !bPrevGarageDown && N > 0) GarageSel = (GarageSel + 1) % N;
 		bPrevGarageUp = bNowUp; bPrevGarageDown = bNowDown;
-		if (bOne) GarageSel = 0; else if (bTwo) GarageSel = 1; else if (bThree) GarageSel = 2; else if (bFour) GarageSel = 3;
+		if (bOne) GarageSel = 0; else if (bTwo) GarageSel = 1; else if (bThree) GarageSel = 2; else if (bFour) GarageSel = 3; else if (bFive) GarageSel = 4;
 		GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, N - 1));
-		for (int32 i = 0; i < N && i < 4; ++i) { if (bClick && L.ContractRow[i].IsInside(D)) GarageSel = i; }
+		for (int32 i = 0; i < N && i < 5; ++i) { if (bClick && L.ContractRow[i].IsInside(D)) GarageSel = i; }
 		if (GarageSel != PrevSel && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.12f);
 		// M1.4 investments (keys Z/X/C/V/B or click on cards)
 		if (bZ) BuyInvestment(0);
@@ -1152,13 +1178,13 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Ui.CompanyFleet = Career.Trucks.Num(); Ui.CompanyGarages = Career.Garages.Num(); Ui.CompanyDrivers = Career.Drivers.Num();
 		Ui.CompanyStats = FString::Printf(TEXT("已完成 %d 趟  ·  总里程 %.1f km  ·  洁净 %d 次  ·  高速 %d 趟"), Career.TruckRuns + Career.CanalRuns, Career.TotalKm, Career.CleanRuns, Career.HighwayRuns);
 		Ui.CompanyFleetLine = FString::Printf(TEXT("%s  ·  %s%s"), Career.Trucks.Num() > 0 ? *Career.Trucks[0] : TEXT("暂无车辆"), Career.Garages.Num() > 0 ? *Career.Garages[0] : TEXT("暂无车库"), Career.Drivers.Num() > 0 ? TEXT("  ·  司机已就位") : TEXT("  ·  暂未雇佣司机"));
-		Ui.GarageSel = FMath::Clamp(GarageSel, 0, 3);
+		Ui.GarageSel = FMath::Clamp(GarageSel, 0, 4);
 		Ui.ContractRows.Reset();
 		for (const FShanhaiContractDef& D : ShanhaiCareer::Contracts())
 		{
 			const bool bLocked = Career.Level < D.MinLevel;
 			const bool bDone = Career.CompletedContracts.Contains(D.Id);
-			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s  ·  %s|%s  →  %s|¥%d|%d|%s"), *D.Title, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : TEXT("山路")), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, bDone ? TEXT("已完成 · 可再次接单") : (bLocked ? TEXT("需联运等级 Lv.2 解锁") : TEXT("洁净抵达另含零磕碰奖励"))));
+			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s  ·  %s|%s  →  %s|¥%d|%d|%s"), *D.Title, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : (D.bCoast ? TEXT("海岸") : TEXT("山路"))), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, bDone ? TEXT("已完成 · 可再次接单") : (bLocked ? TEXT("需联运等级 Lv.2 解锁") : TEXT("洁净抵达另含零磕碰奖励"))));
 		}
 		Ui.GarageCanGo = Ui.ContractRows.IsValidIndex(Ui.GarageSel) && Ui.ContractRows[Ui.GarageSel].Contains(TEXT("|0|"));
 		// M1.4 investment cards
@@ -1223,8 +1249,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	if (Mode == EShanhaiMode::Truck)
 	{
 		Ui.bHighway = bHighwayScene;
-		Ui.ModeTag = bHighwayScene ? TEXT("高速篇  ·  山海高速 SH-EX") : TEXT("公路篇  ·  第 01 程");
-		Ui.Title = bHighwayScene ? TEXT("山海高速  ·  云岭方向") : TEXT("冷链专线 SH-0427");
+		Ui.ModeTag = bCoastalScene ? TEXT("海岸篇  ·  山海海岸 SH-C1") : (bHighwayScene ? TEXT("高速篇  ·  山海高速 SH-EX") : TEXT("公路篇  ·  第 01 程"));
+		Ui.Title = bCoastalScene ? TEXT("山海海岸  ·  向云岭") : (bHighwayScene ? TEXT("山海高速  ·  云岭方向") : TEXT("冷链专线 SH-0427"));
 		Ui.StartLabel = TEXT("海港冷链仓");
 		Ui.EndLabel = TEXT("云岭配送中心");
 		const float Span = FMath::Max(1.f, Truck.DropS - Truck.StartS);
@@ -1241,7 +1267,14 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Ui.bCanInteract = Truck.bCanInteract;
 		Ui.InteractText = TEXT("按 E 靠台卸货  ·  结算运费");
 		Ui.ViewName = (View == EShanhaiView::Chase) ? TEXT("第三人称 · 追尾") : (View == EShanhaiView::Close) ? TEXT("第三人称 · 侧后近景") : TEXT("第一人称 · 驾驶室");
-		if (bHighwayScene)
+		if (bCoastalScene)
+		{
+			if (Truck.bCanInteract) Ui.Hint = TEXT("已停入卸货泊位 · 按 E 靠台卸货");
+			else if (Truck.S > Truck.DropS - 140.f) Ui.Hint = TEXT("即将抵达云岭配送中心 · 靠右驶入金色泊位");
+			else if (Truck.S > Truck.StartS + 160.f) Ui.Hint = TEXT("沿海岸线前行 · 左侧是海 · 留意对向车流");
+			else Ui.Hint = TEXT("山海海岸 · 海风鲜运专线 · 不必赶时间");
+		}
+		else if (bHighwayScene)
 		{
 			if (Truck.bCanInteract) Ui.Hint = TEXT("已停入云岭服务区泊位 · 按 E 靠台卸货");
 			else if (Truck.S > Truck.DropS - 160.f) Ui.Hint = TEXT("即将抵达云岭服务区 · 减速靠右驶入泊位");

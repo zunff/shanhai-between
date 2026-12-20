@@ -44,7 +44,9 @@ float AShanhaiGameMode::TerrainHeight(float X, float Z) const
 	const float North = SS(-980.f, -1500.f, Z);
 	H += North * 30.f * (0.65f + 0.35f * FMath::Sin(X * 0.005f + 0.7f));
 	const float Coast = 86.f + 18.f * FMath::Sin(Z * 0.004f + 0.4f) + 7.f * FMath::Sin(Z * 0.011f);
-	const float Sea = SS(0.f, 52.f, X - Coast);
+	// M2.2 coastal scene: the shoreline drops into the sea right beside the seaward guardrail (ramp starts 10 m inland
+	// of the nominal coast, reaches -6.2 m 6 m offshore), so the ocean is visibly alongside the road.
+	const float Sea = bCoastalScene ? SS(0.f, 16.f, X - (Coast - 10.f)) : SS(0.f, 52.f, X - Coast);
 	H = FMath::Lerp(H, -6.2f, Sea);
 	return H;
 }
@@ -61,8 +63,16 @@ void AShanhaiGameMode::BuildTruckWorld()
 		{0,104},{-4,40},{-18,-30},{-46,-102},{-92,-168},{-150,-228},{-204,-300},{-236,-388},{-240,-482},{-218,-572},
 		{-170,-648},{-110,-712},{-48,-778},{10,-850},{36,-936},{24,-1020},{-34,-1074},{-112,-1092},{-190,-1100}
 	};
+	// M2.2 coastal road: hugs the shoreline (sea to the east = left side when heading south), land & yards on the right.
+	static const FVector2D CtrlCoast[] = {
+		{86,100},{82,50},{74,-20},{66,-90},{60,-170},{58,-250},{60,-330},{59,-410},{56,-490},{52,-570},{50,-650},{54,-720},{58,-790}
+	};
 	TArray<FVector2D> CtrlPts;
-	if (bHighwayScene)
+	if (bCoastalScene)
+	{
+		for (const FVector2D& P : CtrlCoast) CtrlPts.Add(P);
+	}
+	else if (bHighwayScene)
 	{
 		for (const FVector2D& P : CtrlHw) CtrlPts.Add(P);
 	}
@@ -74,6 +84,10 @@ void AShanhaiGameMode::BuildTruckWorld()
 	Truck.DropS = FMath::Max(244.f, TruckRoute.Length - 44.f);
 
 	BuildTruckRoad();
+	if (bCoastalScene)
+	{
+		BuildCoastalSea();
+	}
 
 	// ---------------------------------------------------------------- hero truck
 	TruckRoot = MakeGroup(TEXT("TruckRoot"), StageRoot);
@@ -369,6 +383,7 @@ void AShanhaiGameMode::ScatterTruckTrees()
 			TruckRoute.Nearest(FVector2D(X, Y), S, Lat);
 			if (FMath::Abs(Lat) < MinLat) continue;
 			if (bHighwayScene && FMath::Abs(Lat) < MinLat + 6.2f) continue; // 4-lane expressway + shoulders
+			if (bCoastalScene && Lat < -7.f && Lat > -130.f) continue; // M2.2: keep the sea-side open so the ocean is visible from the road
 			if (S < 64.f && Lat > 0.f && Lat < 56.f && Y > 44.f) continue;           // start warehouse yard
 			if (FMath::Abs(S - Truck.DropS) < 55.f && Lat > 0.f && Lat < 52.f) continue; // destination yard
 			OutP = FVector2D(X, Y); OutLat = Lat;
@@ -1079,4 +1094,36 @@ void AShanhaiGameMode::UpdateTraffic(float Dt)
 			TrafficComps[i]->SetRelativeScale3D(FVector(C.ScaleX, C.ScaleY, C.ScaleZ));
 		}
 	}
+}
+
+// =====================================================================================================================
+//  M2.2 COASTAL SEA: one large animated-looking water sheet east of the coastal road (terrain already drops to -6.2 there).
+// =====================================================================================================================
+void AShanhaiGameMode::BuildCoastalSea()
+{
+	UMaterialInterface* MatWater = ShanhaiAssets::LoadMaterial(TEXT("M_Water"));
+	if (!MatWater)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[Shanhai] M_Water missing — coastal sea skipped"));
+		return;
+	}
+	UProceduralMeshComponent* Proc = MakeProc(TEXT("CoastalSea"));
+	Proc->SetCastShadow(false);
+	FShanhaiMeshBuf Buf;
+	Buf.bNoShadow = true;
+	const float Z = -5.78f;
+	const float X0 = 20.f, X1 = 940.f, Y0 = -1320.f, Y1 = 430.f;
+	const int32 NX = 22, NY = 40;
+	for (int32 iy = 0; iy < NY; ++iy)
+	{
+		const float YA = FMath::Lerp(Y0, Y1, (float)iy / NY), YB = FMath::Lerp(Y0, Y1, (float)(iy + 1) / NY);
+		for (int32 ix = 0; ix < NX; ++ix)
+		{
+			const float XA = FMath::Lerp(X0, X1, (float)ix / NX), XB = FMath::Lerp(X0, X1, (float)(ix + 1) / NX);
+			Buf.AddQuad(FVector(XA * 100.f, YA * 100.f, Z * 100.f), FVector(XB * 100.f, YA * 100.f, Z * 100.f),
+				FVector(XB * 100.f, YB * 100.f, Z * 100.f), FVector(XA * 100.f, YB * 100.f, Z * 100.f),
+				FVector2D(XA / 70.f, YA / 70.f), FVector2D(XB / 70.f, YA / 70.f), FVector2D(XB / 70.f, YB / 70.f), FVector2D(XA / 70.f, YB / 70.f));
+		}
+	}
+	Buf.Build(Proc, 0, MatWater);
 }
