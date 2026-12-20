@@ -653,6 +653,18 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			TakeShot(TEXT("ue-lg-03-garage-brand.png"));
 			AutoWait = 0.5f;
 			break;
+		case 30:
+			OpenMap();
+			AutoWait = 1.0f;
+			break;
+		case 31:
+			TakeShot(TEXT("ue-map-01-routes.png"));
+			AutoWait = 0.6f;
+			break;
+		case 32:
+			CloseMap();
+			AutoWait = 0.8f;
+			break;
 		default:
 			FPlatformMisc::RequestExit(false);
 			break;

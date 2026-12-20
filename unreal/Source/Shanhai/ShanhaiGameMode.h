@@ -28,7 +28,7 @@ class UAudioComponent;
 class USoundBase;
 
 enum class EShanhaiMode : uint8 { Truck = 0, Canal = 1 };
-enum class EShanhaiState : uint8 { Menu, Garage, Ledger, Playing, Paused, Result };
+enum class EShanhaiState : uint8 { Menu, Garage, Ledger, Map, Playing, Paused, Result };
 enum class EShanhaiView : uint8 { Chase, Close, First };
 enum class EAutoScript : uint8 { None, Shots, Test };
 
@@ -100,6 +100,8 @@ struct FShanhaiUi
 	FString CompanyMotto;
 	int32 CompanyBrand = 0;
 	FString WeatherName;
+	TArray<FString> MapNotes; // per-contract completion notes for the route map (5)
+	FString MapSub;
 };
 
 struct FPivotRig
@@ -206,6 +208,8 @@ private:
 	void BuyInvestment(int32 Kind);
 	void OpenLedger();
 	void CloseLedger();
+	void OpenMap();
+	void CloseMap();
 	void CycleBrand();
 	void ApplyWeather(int32 Weather, EShanhaiMode Mood);
 	void CycleWeather();

@@ -61,6 +61,7 @@ namespace ShanhaiUi
 		GarageAch = FBox2D(FVector2D(1240, 588), FVector2D(1360, 632));
 		LedgerBack = FBox2D(FVector2D(84, 822), FVector2D(300, 872));
 		GarageWeather = FBox2D(FVector2D(438, 194), FVector2D(566, 224));
+		MapBack = FBox2D(FVector2D(84, 824), FVector2D(300, 874));
 	}
 
 	FVector2D FLayout::ToDesign(float X, float Y) const
@@ -351,7 +352,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 665, 14.f, Cream, FontBold, 0.5f);
 		Box(L0 + 10, 1120, 650, 240, 50, 25.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
 		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 665, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
-		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 5 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就 · T 天气"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
+		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 5 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就 · T 天气 · R 线路图"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励 + 车库分成 8% + 司机被动收入  ·  每趟累计 XP、等级与成就"), 720, 746, 10.f, WithA(Cream, 0.40f), FontRegular, 0.5f);
 		// toast feedback for purchases / locked contracts / insufficient funds (garage has no in-game HUD toast)
 		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())
@@ -367,6 +368,79 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			if (bSub) Text(L0 + 13, U.ToastSub, 720, TY + 32, 11.5f, WithA(U.ToastAccent, 0.95f * A), FontRegular, 0.5f);
 		}
 		return L0 + 14;
+	}
+
+	// =====================================================================================
+	//  ROUTE NETWORK MAP (M2.4): metro-style overview of the 4 lines / 5 contracts / hubs
+	// =====================================================================================
+	if (U.State == EShanhaiState::Map)
+	{
+		const FLinearColor ColMtn = Amber;
+		const FLinearColor ColHw(0.96f, 0.46f, 0.30f);
+		const FLinearColor ColCoast(0.36f, 0.74f, 0.92f);
+		const FLinearColor ColCanal = Teal;
+		Box(L0 + 8, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.80f));
+		Text(L0 + 9, TEXT("S H A N H A I   L O G I S T I C S   ·   R O U T E   M A P"), 84, 48, 9.5f, WithA(Amber, 0.9f), FontBold, 1.1f);
+		Text(L0 + 9, TEXT("航线网络图"), 84, 64, 38.f, Cream, FontDisplay);
+		Text(L0 + 9, FString::Printf(TEXT("%s  ·  %s"), *U.CompanyName, *U.CompanyBrandName), 360, 84, 12.f, Muted, FontRegular);
+		Text(L0 + 9, TEXT("按 R / Esc 返回车库"), 1356, 82, 11.f, WithA(Cream, 0.55f), FontRegular, 1.f);
+		// map canvas
+		Box(L0 + 9, 84, 118, 1272, 676, 24.f, SR(9, 13, 20, 0.92f), SR(255, 255, 255, 0.10f), 1.2f);
+		Box(L0 + 10, 84, 118, 1272, 3, 0.f, WithA(Amber, 0.85f));
+		auto Seg = [&](float X1, float Y1, float X2, float Y2, float Th, const FLinearColor& C)
+		{
+			if (FMath::Abs(Y2 - Y1) < 0.01f) Box(L0 + 11, FMath::Min(X1, X2) - Th * 0.5f, Y1 - Th * 0.5f, FMath::Abs(X2 - X1) + Th, Th, Th * 0.5f, WithA(C, 0.9f));
+			else Box(L0 + 11, X1 - Th * 0.5f, FMath::Min(Y1, Y2) - Th * 0.5f, Th, FMath::Abs(Y2 - Y1) + Th, Th * 0.5f, WithA(C, 0.9f));
+		};
+		const float AX = 220.f, AY = 470.f, BX = 1050.f, BY = 250.f, CX = 560.f, CY = 700.f, DX = 1120.f, DY = 700.f;
+		// lines (draw highway, coast, mountain, canal)
+		Seg(AX, AY - 14, AX, 340, 4.f, ColHw); Seg(AX, 340, 910, 340, 4.f, ColHw); Seg(910, 340, 910, BY, 4.f, ColHw); Seg(910, BY, BX - 14, BY, 4.f, ColHw);
+		Seg(AX, AY + 14, AX, 606, 4.f, ColCoast); Seg(AX, 606, 960, 606, 4.f, ColCoast); Seg(960, 606, 960, BY + 14, 4.f, ColCoast); Seg(960, BY + 14, BX, BY + 14, 4.f, ColCoast);
+		Seg(AX, AY, 360, AY, 4.f, ColMtn); Seg(360, AY, 360, BY, 4.f, ColMtn); Seg(360, BY, BX - 14, BY, 4.f, ColMtn);
+		Seg(CX, CY, DX, DY, 4.f, ColCanal);
+		for (float X = 650.f; X < 1060.f; X += 22.f) Box(L0 + 12, X, CY - 1.5f, 10.f, 3.f, 1.5f, WithA(Cream, 0.5f));
+		// nodes
+		auto Node = [&](float X, float Y, const FLinearColor& C)
+		{
+			Box(L0 + 13, X - 17, Y - 17, 34, 34, 17.f, SR(10, 14, 20), WithA(C, 0.95f), 3.f);
+			Box(L0 + 14, X - 8, Y - 8, 16, 16, 8.f, C);
+		};
+		Node(AX, AY, Amber); Node(BX, BY, Amber); Node(CX, CY, Teal); Node(DX, DY, Teal);
+		Text(L0 + 14, TEXT("海港冷链仓"), AX, AY - 58, 17.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, TEXT("始发枢纽  ·  冷链仓车场"), AX, AY - 34, 10.f, Muted, FontRegular, 0.5f);
+		Text(L0 + 14, TEXT("云岭配送中心"), BX, BY - 62, 17.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, TEXT("目的地  ·  云岭山麓车场"), BX, BY - 38, 10.f, Muted, FontRegular, 0.5f);
+		Text(L0 + 14, TEXT("柳浪渡口"), CX, CY + 28, 15.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, TEXT("运河登船点"), CX, CY + 50, 9.5f, Muted, FontRegular, 0.5f);
+		Text(L0 + 14, TEXT("枫桥码头"), DX, DY + 28, 15.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, TEXT("三桥靠泊终点"), DX, DY + 50, 9.5f, Muted, FontRegular, 0.5f);
+		// edge labels with completion notes
+		auto Note = [&](int32 Idx) -> FString { return U.MapNotes.IsValidIndex(Idx) ? U.MapNotes[Idx] : FString(); };
+		auto Pill = [&](float X, float Y, float W, const FLinearColor& C, const FString& Title, const FString& Sub)
+		{
+			Box(L0 + 12, X, Y, W, 42, 12.f, SR(12, 16, 24, 0.96f), WithA(C, 0.62f), 1.2f);
+			Box(L0 + 13, X + 10, Y + 10, 4.f, 22, 2.f, C);
+			Text(L0 + 13, Title, X + 24, Y + 7, 12.f, Cream, FontBold);
+			Text(L0 + 13, Sub, X + 24, Y + 24, 9.5f, WithA(C, 0.95f), FontRegular);
+		};
+		Pill(392, 206, 246, ColMtn, TEXT("山路冷链 · 鲜货直达  ¥2100"), TEXT("1.4 km  ·  ") + Note(0));
+		Pill(470, 302, 300, ColHw, TEXT("高速急件 · 山海高速  ¥2580"), TEXT("1.4 km  ·  ") + Note(1));
+		Pill(900, 384, 268, ColHw, TEXT("夜路建材 · 高速夜航  ¥3020"), TEXT("1.4 km  ·  Lv.2  ·  ") + Note(3));
+		Pill(470, 572, 300, ColCoast, TEXT("海岸专线 · 海风鲜运  ¥2300"), TEXT("0.95 km  ·  ") + Note(4));
+		Pill(680, 664, 268, ColCanal, TEXT("水乡茶货 · 枫桥号  ¥1640"), TEXT("0.66 km  ·  ") + Note(2));
+		// legend + footer
+		Box(L0 + 10, 84, 812, 1272, 1, 0.f, SR(255, 255, 255, 0.08f));
+		auto Leg = [&](float X, const FLinearColor& C, const TCHAR* Txt)
+		{
+			Box(L0 + 11, X, 820, 18, 6, 3.f, C);
+			Text(L0 + 11, Txt, X + 26, 814, 10.5f, WithA(Cream, 0.8f), FontRegular);
+		};
+		Leg(110, ColMtn, TEXT("山路冷链")); Leg(230, ColHw, TEXT("高速急件 / 夜路建材")); Leg(430, ColCoast, TEXT("海岸专线")); Leg(590, ColCanal, TEXT("水乡支线"));
+		Text(L0 + 12, TEXT("全路网 4 线 5 单  ·  ") + U.MapSub, 1324, 814, 10.5f, WithA(Cream, 0.55f), FontRegular, 1.f);
+		Box(L0 + 10, 84, 844, 216, 46, 23.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
+		Text(L0 + 11, TEXT("返回车库  ·  Esc / R"), 192, 858, 13.f, Cream, FontBold, 0.5f);
+		Text(L0 + 11, TEXT("完成合同累计趟数、解锁新线路与地标  ·  下一站：城市街区与雪原/茶山"), 720, 860, 10.5f, WithA(Cream, 0.42f), FontRegular, 0.5f);
+		return L0 + 15;
 	}
 
 	// =====================================================================================

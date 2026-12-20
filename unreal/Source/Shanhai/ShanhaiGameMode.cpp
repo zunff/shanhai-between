@@ -176,7 +176,7 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 			bHornWasDown = bHornNow;
 		}
 	}
-	else if (State == EShanhaiState::Menu || State == EShanhaiState::Garage || State == EShanhaiState::Ledger)
+	else if (State == EShanhaiState::Menu || State == EShanhaiState::Garage || State == EShanhaiState::Ledger || State == EShanhaiState::Map)
 	{
 		// Menu hero camera: slow rear-right three-quarter orbit along the road train, sunset ahead,
 		// the rig kept to the right of the frame so the hero copy sits over forest & sky.
@@ -691,6 +691,25 @@ void AShanhaiGameMode::CloseLedger()
 	}
 }
 
+// M2.4: route network map overlay (world keeps rendering behind; no rebuild).
+void AShanhaiGameMode::OpenMap()
+{
+	if (State == EShanhaiState::Garage)
+	{
+		State = EShanhaiState::Map;
+		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, 1.12f);
+	}
+}
+
+void AShanhaiGameMode::CloseMap()
+{
+	if (State == EShanhaiState::Map)
+	{
+		State = EShanhaiState::Garage;
+		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, 0.94f);
+	}
+}
+
 void AShanhaiGameMode::CycleBrand()
 {
 	Career.Brand = (Career.Brand + 1) % 3;
@@ -1041,6 +1060,7 @@ void AShanhaiGameMode::ReadInput()
 		if (bV) BuyInvestment(3);
 		if (bB) BuyInvestment(4);
 		if (bClick) { for (int32 k = 0; k < 5; ++k) { if (L.GarageBuy[k].IsInside(D)) BuyInvestment(k); } }
+		if (bR) { OpenMap(); return; }
 		if (bT || (bClick && L.GarageWeather.IsInside(D))) { CycleWeather(); return; }
 		if (bA || bTab || (bClick && L.GarageAch.IsInside(D))) { OpenLedger(); return; }
 		if (bEsc) { EnterMenu(EShanhaiMode::Truck); if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.32f * MasterVolume, 0.9f); return; }
@@ -1060,6 +1080,12 @@ void AShanhaiGameMode::ReadInput()
 		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
 		if (bN) CycleBrand();
 		if (bEsc || bA || bTab || (bClick && L.LedgerBack.IsInside(D))) CloseLedger();
+		return;
+	}
+
+	if (State == EShanhaiState::Map)
+	{
+		if (bEsc || bR || bTab || bA || bClick) CloseMap();
 		return;
 	}
 
@@ -1208,6 +1234,20 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		return;
 	}
 
+	if (State == EShanhaiState::Map)
+	{
+		Ui.CompanyName = Career.CompanyName; Ui.CompanyBrand = Career.Brand; Ui.CompanyBrandName = ShanhaiCareer::BrandName(Career.Brand);
+		Ui.MapNotes.Reset();
+		for (const FShanhaiContractDef& D : ShanhaiCareer::Contracts())
+		{
+			int32 Cnt = 0;
+			for (const FString& Id : Career.CompletedContracts) { if (Id == D.Id) Cnt++; }
+			if (Career.Level < D.MinLevel) Ui.MapNotes.Add(TEXT("未解锁"));
+			else Ui.MapNotes.Add(Cnt > 0 ? FString::Printf(TEXT("已跑 %d 次"), Cnt) : TEXT("未接单"));
+		}
+		Ui.MapSub = FString::Printf(TEXT("已解锁 %d 座场站  ·  时段 %s  ·  资金 ¥%s"), Career.Garages.Num() + 2, ShanhaiCareer::WeatherName(Career.Weather), *FText::AsNumber(Career.Money).ToString());
+		return;
+	}
 	if (State == EShanhaiState::Ledger)
 	{
 		Ui.CompanyName = Career.CompanyName;
@@ -1498,7 +1538,7 @@ void AShanhaiGameMode::UpdateAudio(float Dt)
 	}
 	float Eng = 0.f, Road = 0.f, Amb = 0.f, Oar = 0.f, EngPitch = 1.f, RoadPitch = 1.f;
 	const bool bAuto = AutoScript != EAutoScript::None;
-	if (State == EShanhaiState::Menu || State == EShanhaiState::Garage || State == EShanhaiState::Ledger)
+	if (State == EShanhaiState::Menu || State == EShanhaiState::Garage || State == EShanhaiState::Ledger || State == EShanhaiState::Map)
 	{
 		if (MenuBackdrop == EShanhaiMode::Truck)
 		{
