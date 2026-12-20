@@ -792,8 +792,16 @@ void AShanhaiGameMode::BuyInvestment(int32 Kind)
 	}
 	else if (Kind == 3)
 	{
-		if (Career.Garages.Num() >= 2) { ShowToast(TEXT("已拥有第二车库"), TEXT("云岭山麓车场已投入运营"), Amber, 2.2f); return; }
-		Cost = 15000; Title = TEXT("已购入 · 云岭山麓车场"); Sub = TEXT("第二车库启用 · 所有合同运费 +8%");
+		// V card: first buys the 2nd garage (云岭山麓车场); once owned it switches to the 2nd truck (SH-0421).
+		if (Career.Garages.Num() < 2)
+		{
+			Cost = 15000; Title = TEXT("已购入 · 云岭山麓车场"); Sub = TEXT("第二车库启用 · 所有合同运费 +8%");
+		}
+		else if (Career.Trucks.Num() < 2)
+		{
+			Cost = 22000; Title = TEXT("已购入 · 第二辆车 SH-0421"); Sub = TEXT("车队扩编至 2 辆 · 强化重卡轮换出车");
+		}
+		else { ShowToast(TEXT("第二辆车已购入"), TEXT("车队已齐备 · 期待更多车型"), Amber, 2.2f); return; }
 	}
 	else if (Kind == 4)
 	{
@@ -814,7 +822,7 @@ void AShanhaiGameMode::BuyInvestment(int32 Kind)
 	if (Kind == 0) Career.UpPower++;
 	else if (Kind == 1) Career.UpTank++;
 	else if (Kind == 2) Career.UpComfort++;
-	else if (Kind == 3) Career.Garages.Add(TEXT("云岭山麓车场 · 第二车库"));
+	else if (Kind == 3) { if (Career.Garages.Num() < 2) Career.Garages.Add(TEXT("云岭山麓车场 · 第二车库")); else Career.Trucks.Add(TEXT("SH-0421 山海重卡 · 6×4 冷链牵引车")); }
 	else if (Kind == 4) Career.Drivers.Add(DriverNames[FMath::Clamp(Career.Drivers.Num(), 0, 2)]);
 	Money = Career.Money;
 	const TArray<FString> NewAch = ShanhaiCareer::EvaluateMeta(Career);
@@ -1238,7 +1246,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Ui.CompanyAch = Career.Achievements.Num(); Ui.CompanyAchTotal = ShanhaiCareer::Achievements().Num();
 		Ui.CompanyFleet = Career.Trucks.Num(); Ui.CompanyGarages = Career.Garages.Num(); Ui.CompanyDrivers = Career.Drivers.Num();
 		Ui.CompanyStats = FString::Printf(TEXT("已完成 %d 趟  ·  总里程 %.1f km  ·  洁净 %d 次  ·  高速 %d 趟"), Career.TruckRuns + Career.CanalRuns, Career.TotalKm, Career.CleanRuns, Career.HighwayRuns);
-		Ui.CompanyFleetLine = FString::Printf(TEXT("%s  ·  %s%s"), Career.Trucks.Num() > 0 ? *Career.Trucks[0] : TEXT("暂无车辆"), Career.Garages.Num() > 0 ? *Career.Garages[0] : TEXT("暂无车库"), Career.Drivers.Num() > 0 ? TEXT("  ·  司机已就位") : TEXT("  ·  暂未雇佣司机"));
+		Ui.CompanyFleetLine = FString::Printf(TEXT("%s%s  ·  %s%s"), Career.Trucks.Num() > 0 ? *Career.Trucks[0] : TEXT("暂无车辆"), Career.Trucks.Num() > 1 ? TEXT("  +  SH-0421") : TEXT(""), Career.Garages.Num() > 0 ? *Career.Garages[0] : TEXT("暂无车库"), Career.Drivers.Num() > 0 ? TEXT("  ·  司机已就位") : TEXT("  ·  暂未雇佣司机"));
 		Ui.GarageSel = FMath::Clamp(GarageSel, 0, 4);
 		Ui.ContractRows.Reset();
 		for (const FShanhaiContractDef& D : ShanhaiCareer::Contracts())
@@ -1261,9 +1269,21 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			if (UpLv[k] >= 3) { Ui.InvestCost[k] = TEXT("已满级"); Ui.InvestCan[k] = false; }
 			else { const int32 Cost = UpCost[k][UpLv[k]]; Ui.InvestCost[k] = FString::Printf(TEXT("¥%s"), *FText::AsNumber(Cost).ToString()); Ui.InvestCan[k] = Career.Money >= Cost; }
 		}
-		Ui.InvestTitle[3] = TEXT("V · 第二车库"); Ui.InvestSub[3] = TEXT("云岭山麓车场 · 运费 +8%");
-		if (Career.Garages.Num() >= 2) { Ui.InvestCost[3] = TEXT("已购"); Ui.InvestCan[3] = false; }
-		else { Ui.InvestCost[3] = TEXT("¥15,000"); Ui.InvestCan[3] = Career.Money >= 15000; }
+		if (Career.Garages.Num() < 2)
+		{
+			Ui.InvestTitle[3] = TEXT("V · 第二车库"); Ui.InvestSub[3] = TEXT("云岭山麓车场 · 运费 +8%");
+			Ui.InvestCost[3] = TEXT("¥15,000"); Ui.InvestCan[3] = Career.Money >= 15000;
+		}
+		else if (Career.Trucks.Num() < 2)
+		{
+			Ui.InvestTitle[3] = TEXT("V · 第二辆车"); Ui.InvestSub[3] = TEXT("SH-0421 强化重卡 · 车队扩编");
+			Ui.InvestCost[3] = TEXT("¥22,000"); Ui.InvestCan[3] = Career.Money >= 22000;
+		}
+		else
+		{
+			Ui.InvestTitle[3] = TEXT("V · 第二辆车"); Ui.InvestSub[3] = TEXT("SH-0421 已入列 · 车队齐备");
+			Ui.InvestCost[3] = TEXT("已购"); Ui.InvestCan[3] = false;
+		}
 		Ui.InvestTitle[4] = TEXT("B · 雇佣司机"); Ui.InvestSub[4] = FString::Printf(TEXT("%d/3 名 · 每趟 +¥260"), Career.Drivers.Num());
 		if (Career.Drivers.Num() >= 3) { Ui.InvestCost[4] = TEXT("已满员"); Ui.InvestCan[4] = false; }
 		else { Ui.InvestCost[4] = TEXT("¥6,000"); Ui.InvestCan[4] = Career.Money >= 6000; }
