@@ -1,0 +1,402 @@
+{
+ "pine": {
+  "key": "pine",
+  "file": "pine.glb",
+  "root": "Pine",
+  "tris": 9811,
+  "verts": 8046,
+  "cards": 469,
+  "tubes": 117,
+  "bbox_blender": [
+   [
+    -4.477,
+    -4.935,
+    -0.034
+   ],
+   [
+    5.416,
+    5.102,
+    10.097
+   ]
+  ],
+  "height": 10.131,
+  "bytes": 1334152,
+  "materials": [
+   "Pine_Bark",
+   "Pine_Needles"
+  ],
+  "leaf_mats": [
+   "Pine_Needles"
+  ],
+  "cutoff": 0.42,
+  "patched": [
+   "Pine_Needles"
+  ]
+ },
+ "fir": {
+  "key": "fir",
+  "file": "fir.glb",
+  "root": "Fir",
+  "tris": 6186,
+  "verts": 5887,
+  "cards": 632,
+  "tubes": 83,
+  "bbox_blender": [
+   [
+    -3.234,
+    -3.05,
+    -0.034
+   ],
+   [
+    3.286,
+    3.162,
+    12.444
+   ]
+  ],
+  "height": 12.478,
+  "bytes": 1646972,
+  "materials": [
+   "Fir_Bark",
+   "Fir_Fronds"
+  ],
+  "leaf_mats": [
+   "Fir_Fronds"
+  ],
+  "cutoff": 0.42,
+  "patched": [
+   "Fir_Fronds"
+  ]
+ },
+ "maple": {
+  "key": "maple",
+  "file": "maple.glb",
+  "root": "Maple",
+  "tris": 5316,
+  "verts": 4454,
+  "cards": 324,
+  "tubes": 53,
+  "bbox_blender": [
+   [
+    -3.955,
+    -4.077,
+    -0.036
+   ],
+   [
+    3.932,
+    3.55,
+    7.973
+   ]
+  ],
+  "height": 8.009,
+  "bytes": 962192,
+  "materials": [
+   "Maple_Bark",
+   "Maple_Leaves"
+  ],
+  "leaf_mats": [
+   "Maple_Leaves"
+  ],
+  "cutoff": 0.4,
+  "patched": [
+   "Maple_Leaves"
+  ]
+ },
+ "ginkgo": {
+  "key": "ginkgo",
+  "file": "ginkgo.glb",
+  "root": "Ginkgo",
+  "tris": 6600,
+  "verts": 5605,
+  "cards": 405,
+  "tubes": 102,
+  "bbox_blender": [
+   [
+    -3.116,
+    -3.001,
+    -0.027
+   ],
+   [
+    3.13,
+    3.166,
+    9.863
+   ]
+  ],
+  "height": 9.89,
+  "bytes": 931492,
+  "materials": [
+   "Ginkgo_Bark",
+   "Ginkgo_Leaves"
+  ],
+  "leaf_mats": [
+   "Ginkgo_Leaves"
+  ],
+  "cutoff": 0.4,
+  "patched": [
+   "Ginkgo_Leaves"
+  ]
+ },
+ "camphor": {
+  "key": "camphor",
+  "file": "camphor.glb",
+  "root": "Camphor",
+  "tris": 7225,
+  "verts": 6010,
+  "cards": 430,
+  "tubes": 75,
+  "bbox_blender": [
+   [
+    -4.121,
+    -4.462,
+    -0.032
+   ],
+   [
+    4.291,
+    4.352,
+    8.621
+   ]
+  ],
+  "height": 8.653,
+  "bytes": 713304,
+  "materials": [
+   "Camphor_Bark",
+   "Camphor_Leaves"
+  ],
+  "leaf_mats": [
+   "Camphor_Leaves"
+  ],
+  "cutoff": 0.4,
+  "patched": [
+   "Camphor_Leaves"
+  ]
+ },
+ "willow": {
+  "key": "willow",
+  "file": "willow.glb",
+  "root": "Willow",
+  "tris": 5985,
+  "verts": 4397,
+  "cards": 205,
+  "tubes": 52,
+  "bbox_blender": [
+   [
+    -3.415,
+    -3.974,
+    -0.066
+   ],
+   [
+    5.195,
+    5.005,
+    8.788
+   ]
+  ],
+  "height": 8.853,
+  "bytes": 1770996,
+  "materials": [
+   "Willow_Bark",
+   "Willow_Strands"
+  ],
+  "leaf_mats": [
+   "Willow_Strands"
+  ],
+  "cutoff": 0.38,
+  "patched": [
+   "Willow_Strands"
+  ]
+ },
+ "bamboo": {
+  "key": "bamboo",
+  "file": "bamboo.glb",
+  "root": "BambooClump",
+  "tris": 6498,
+  "verts": 4707,
+  "cards": 243,
+  "tubes": 93,
+  "bbox_blender": [
+   [
+    -1.741,
+    -1.833,
+    0.018
+   ],
+   [
+    1.742,
+    1.557,
+    7.602
+   ]
+  ],
+  "height": 7.602,
+  "bytes": 709140,
+  "materials": [
+   "Bamboo_Culm",
+   "Bamboo_Leaves"
+  ],
+  "leaf_mats": [
+   "Bamboo_Leaves"
+  ],
+  "cutoff": 0.4,
+  "patched": [
+   "Bamboo_Leaves"
+  ]
+ },
+ "shrub": {
+  "key": "shrub",
+  "file": "shrub.glb",
+  "root": "Shrub",
+  "tris": 1236,
+  "verts": 1215,
+  "cards": 114,
+  "tubes": 9,
+  "bbox_blender": [
+   [
+    -0.891,
+    -0.976,
+    -0.029
+   ],
+   [
+    0.937,
+    1.013,
+    1.337
+   ]
+  ],
+  "height": 1.366,
+  "bytes": 1115032,
+  "materials": [
+   "Shrub_Bark",
+   "Shrub_Leaves"
+  ],
+  "leaf_mats": [
+   "Shrub_Leaves"
+  ],
+  "cutoff": 0.4,
+  "patched": [
+   "Shrub_Leaves"
+  ]
+ },
+ "grass": {
+  "key": "grass",
+  "file": "grass.glb",
+  "root": "GrassTuft",
+  "tris": 96,
+  "verts": 90,
+  "cards": 6,
+  "tubes": 0,
+  "bbox_blender": [
+   [
+    -0.3,
+    -0.234,
+    -0.019
+   ],
+   [
+    0.293,
+    0.324,
+    0.47
+   ]
+  ],
+  "height": 0.488,
+  "bytes": 772580,
+  "materials": [
+   "Grass_Blades"
+  ],
+  "leaf_mats": [
+   "Grass_Blades"
+  ],
+  "cutoff": 0.38,
+  "patched": [
+   "Grass_Blades"
+  ]
+ },
+ "reeds": {
+  "key": "reeds",
+  "file": "reeds.glb",
+  "root": "ReedClump",
+  "tris": 324,
+  "verts": 276,
+  "cards": 15,
+  "tubes": 0,
+  "bbox_blender": [
+   [
+    -0.763,
+    -0.849,
+    -0.026
+   ],
+   [
+    0.645,
+    0.838,
+    1.778
+   ]
+  ],
+  "height": 1.804,
+  "bytes": 391060,
+  "materials": [
+   "Reed_Leaves"
+  ],
+  "leaf_mats": [
+   "Reed_Leaves"
+  ],
+  "cutoff": 0.38,
+  "patched": [
+   "Reed_Leaves"
+  ]
+ },
+ "flowers": {
+  "key": "flowers",
+  "file": "flowers.glb",
+  "root": "Wildflowers",
+  "tris": 108,
+  "verts": 96,
+  "cards": 6,
+  "tubes": 0,
+  "bbox_blender": [
+   [
+    -0.282,
+    -0.252,
+    -0.023
+   ],
+   [
+    0.266,
+    0.283,
+    0.373
+   ]
+  ],
+  "height": 0.396,
+  "bytes": 633580,
+  "materials": [
+   "Wildflower_Clump"
+  ],
+  "leaf_mats": [
+   "Wildflower_Clump"
+  ],
+  "cutoff": 0.38,
+  "patched": [
+   "Wildflower_Clump"
+  ]
+ },
+ "rock": {
+  "key": "rock",
+  "file": "rock.glb",
+  "root": "MossBoulder",
+  "tris": 1920,
+  "verts": 966,
+  "cards": 0,
+  "tubes": 0,
+  "bbox_blender": [
+   [
+    -0.855,
+    -0.636,
+    0.0
+   ],
+   [
+    1.028,
+    0.664,
+    1.142
+   ]
+  ],
+  "height": 1.142,
+  "bytes": 146568,
+  "materials": [
+   "Rock_Moss"
+  ],
+  "leaf_mats": [],
+  "cutoff": null,
+  "patched": []
+ }
+}

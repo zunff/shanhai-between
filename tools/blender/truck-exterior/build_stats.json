@@ -1,0 +1,604 @@
+{
+ "tractor": {
+  "objects": [
+   {
+    "name": "tractor_air_intake_L",
+    "tris": 1240,
+    "verts": 1044,
+    "mats": [
+     "M_Chrome",
+     "M_BlackPlastic",
+     "M_Steel",
+     "M_DarkSteel"
+    ]
+   },
+   {
+    "name": "tractor_cab",
+    "tris": 1156,
+    "verts": 1804,
+    "mats": [
+     "M_PaintSeaBlue",
+     "M_BlackPlastic",
+     "M_Glass"
+    ]
+   },
+   {
+    "name": "tractor_cab_decals",
+    "tris": 4,
+    "verts": 8,
+    "mats": [
+     "M_CabDecal"
+    ]
+   },
+   {
+    "name": "tractor_cab_trim",
+    "tris": 5466,
+    "verts": 3477,
+    "mats": [
+     "M_BlackPlastic",
+     "M_Glass",
+     "M_Chrome",
+     "M_AmberEmit",
+     "M_RubberTrim",
+     "M_PaintDeep",
+     "M_Steel",
+     "M_DarkPlastic",
+     "M_WhiteEmit"
+    ]
+   },
+   {
+    "name": "tractor_chassis",
+    "tris": 1484,
+    "verts": 768,
+    "mats": [
+     "M_DarkSteel",
+     "M_BlackPlastic",
+     "M_DarkPlastic"
+    ]
+   },
+   {
+    "name": "tractor_exhaust_stack_R",
+    "tris": 1416,
+    "verts": 1114,
+    "mats": [
+     "M_Chrome",
+     "M_BlackPlastic",
+     "M_Perf",
+     "M_Steel",
+     "M_DarkSteel"
+    ]
+   },
+   {
+    "name": "tractor_fenders",
+    "tris": 4636,
+    "verts": 2476,
+    "mats": [
+     "M_Fender",
+     "M_DarkSteel",
+     "M_RubberTrim",
+     "M_Mudflap",
+     "M_Reflective"
+    ]
+   },
+   {
+    "name": "tractor_fifth_wheel",
+    "tris": 3024,
+    "verts": 1624,
+    "mats": [
+     "M_CastSteel",
+     "M_Steel",
+     "M_DarkSteel"
+    ]
+   },
+   {
+    "name": "tractor_front_bumper",
+    "tris": 1040,
+    "verts": 588,
+    "mats": [
+     "M_PaintDeep",
+     "M_BlackPlastic",
+     "M_Aluminum",
+     "M_Chrome",
+     "M_RedPaint"
+    ]
+   },
+   {
+    "name": "tractor_front_grille",
+    "tris": 1492,
+    "verts": 784,
+    "mats": [
+     "M_BlackPlastic",
+     "M_GrilleMesh",
+     "M_Chrome",
+     "M_Badge"
+    ]
+   },
+   {
+    "name": "tractor_fuel_tank_L",
+    "tris": 1768,
+    "verts": 1158,
+    "mats": [
+     "M_Brushed",
+     "M_DarkSteel",
+     "M_Chrome",
+     "M_BlackPlastic",
+     "M_DieselLabel"
+    ]
+   },
+   {
+    "name": "tractor_headlights",
+    "tris": 4052,
+    "verts": 3022,
+    "mats": [
+     "M_BlackPlastic",
+     "M_DarkSteel",
+     "M_DRLEmit",
+     "M_Chrome",
+     "M_HeadEmit",
+     "M_Lens",
+     "M_AmberEmit"
+    ]
+   },
+   {
+    "name": "tractor_mirrors",
+    "tris": 3672,
+    "verts": 2644,
+    "mats": [
+     "M_BlackPlastic",
+     "M_Mirror",
+     "M_Orange"
+    ]
+   },
+   {
+    "name": "tractor_plates",
+    "tris": 540,
+    "verts": 456,
+    "mats": [
+     "M_BlackPlastic",
+     "M_PlateTractor",
+     "M_Chrome"
+    ]
+   },
+   {
+    "name": "tractor_rear_lights",
+    "tris": 992,
+    "verts": 580,
+    "mats": [
+     "M_RedEmit",
+     "M_AmberEmit",
+     "M_WhiteEmit",
+     "M_ReflectRed"
+    ]
+   },
+   {
+    "name": "tractor_roof_equipment",
+    "tris": 3816,
+    "verts": 2330,
+    "mats": [
+     "M_PaintSeaBlue",
+     "M_BlackPlastic",
+     "M_AmberEmit",
+     "M_Chrome",
+     "M_DarkSteel",
+     "M_Cream",
+     "M_Orange"
+    ]
+   },
+   {
+    "name": "tractor_side_gear_R",
+    "tris": 2404,
+    "verts": 1568,
+    "mats": [
+     "M_DarkPlastic",
+     "M_BlackPlastic",
+     "M_Chrome",
+     "M_Aluminum",
+     "M_DarkSteel",
+     "M_CoolantBlue"
+    ]
+   },
+   {
+    "name": "tractor_steps",
+    "tris": 1256,
+    "verts": 656,
+    "mats": [
+     "M_BlackPlastic",
+     "M_Aluminum",
+     "M_DarkSteel"
+    ]
+   },
+   {
+    "name": "WHEEL_drive_L1",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_drive_L2",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_drive_R1",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_drive_R2",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_steer_L",
+    "tris": 3914,
+    "verts": 2825,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_steer_R",
+    "tris": 3914,
+    "verts": 2825,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   }
+  ],
+  "total_tris": 69342,
+  "node_count": 24,
+  "wheel_nodes": [
+   "WHEEL_drive_L1",
+   "WHEEL_drive_L2",
+   "WHEEL_drive_R1",
+   "WHEEL_drive_R2",
+   "WHEEL_steer_L",
+   "WHEEL_steer_R"
+  ]
+ },
+ "trailer": {
+  "objects": [
+   {
+    "name": "trailer_body",
+    "tris": 3224,
+    "verts": 1746,
+    "mats": [
+     "M_CreamMatte",
+     "M_Cream",
+     "M_Aluminum",
+     "M_AmberEmit",
+     "M_RedEmit",
+     "M_Reflective"
+    ]
+   },
+   {
+    "name": "trailer_fenders",
+    "tris": 7380,
+    "verts": 3926,
+    "mats": [
+     "M_Fender",
+     "M_DarkSteel",
+     "M_RubberTrim",
+     "M_Mudflap",
+     "M_AmberEmit"
+    ]
+   },
+   {
+    "name": "trailer_landing_gear",
+    "tris": 1468,
+    "verts": 1044,
+    "mats": [
+     "M_DarkSteel",
+     "M_Steel",
+     "M_BlackPlastic"
+    ]
+   },
+   {
+    "name": "trailer_livery_L",
+    "tris": 2,
+    "verts": 4,
+    "mats": [
+     "M_LiverySide"
+    ]
+   },
+   {
+    "name": "trailer_livery_R",
+    "tris": 2,
+    "verts": 4,
+    "mats": [
+     "M_LiverySide"
+    ]
+   },
+   {
+    "name": "trailer_rear_brand",
+    "tris": 2,
+    "verts": 4,
+    "mats": [
+     "M_RearBrand"
+    ]
+   },
+   {
+    "name": "trailer_rear_door_L",
+    "tris": 2028,
+    "verts": 1186,
+    "mats": [
+     "M_Cream",
+     "M_CreamMatte",
+     "M_Steel",
+     "M_Chrome",
+     "M_ReflectAmber"
+    ]
+   },
+   {
+    "name": "trailer_rear_door_R",
+    "tris": 2028,
+    "verts": 1186,
+    "mats": [
+     "M_Cream",
+     "M_CreamMatte",
+     "M_Steel",
+     "M_Chrome",
+     "M_ReflectAmber"
+    ]
+   },
+   {
+    "name": "trailer_rear_frame",
+    "tris": 1340,
+    "verts": 832,
+    "mats": [
+     "M_Aluminum",
+     "M_BlackPlastic",
+     "M_RubberTrim"
+    ]
+   },
+   {
+    "name": "trailer_rear_lights",
+    "tris": 1438,
+    "verts": 836,
+    "mats": [
+     "M_BlackPlastic",
+     "M_RedEmit",
+     "M_AmberEmit",
+     "M_WhiteEmit",
+     "M_PlateTrailer",
+     "M_Chrome"
+    ]
+   },
+   {
+    "name": "trailer_rear_underrun",
+    "tris": 630,
+    "verts": 332,
+    "mats": [
+     "M_Aluminum",
+     "M_Reflective",
+     "M_DarkSteel",
+     "M_ReflectRed"
+    ]
+   },
+   {
+    "name": "trailer_reefer_tank",
+    "tris": 1420,
+    "verts": 884,
+    "mats": [
+     "M_Brushed",
+     "M_DarkSteel",
+     "M_BlackPlastic",
+     "M_Steel"
+    ]
+   },
+   {
+    "name": "trailer_reefer_unit",
+    "tris": 1414,
+    "verts": 756,
+    "mats": [
+     "M_ReeferHousing",
+     "M_ReeferFront",
+     "M_Orange",
+     "M_Steel",
+     "M_BlackPlastic",
+     "M_DarkPlastic",
+     "M_ReeferSide"
+    ]
+   },
+   {
+    "name": "trailer_side_guards",
+    "tris": 2552,
+    "verts": 1328,
+    "mats": [
+     "M_Aluminum",
+     "M_Steel",
+     "M_DarkSteel",
+     "M_ReflectAmber"
+    ]
+   },
+   {
+    "name": "trailer_spare_wheel",
+    "tris": 3468,
+    "verts": 2214,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_DarkSteel"
+    ]
+   },
+   {
+    "name": "trailer_toolbox",
+    "tris": 760,
+    "verts": 400,
+    "mats": [
+     "M_Aluminum",
+     "M_Brushed",
+     "M_Chrome",
+     "M_DarkSteel"
+    ]
+   },
+   {
+    "name": "trailer_undercarriage",
+    "tris": 1504,
+    "verts": 900,
+    "mats": [
+     "M_BlackPlastic",
+     "M_DarkSteel",
+     "M_Steel"
+    ]
+   },
+   {
+    "name": "WHEEL_trailer_L1",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_trailer_L2",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_trailer_L3",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_trailer_R1",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_trailer_R2",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   },
+   {
+    "name": "WHEEL_trailer_R3",
+    "tris": 5514,
+    "verts": 3895,
+    "mats": [
+     "M_TireRubber",
+     "M_Steel",
+     "M_Rubber",
+     "M_Chrome",
+     "M_Stainless",
+     "M_RimFace",
+     "M_HubCap",
+     "M_TireDecal"
+    ]
+   }
+  ],
+  "total_tris": 63744,
+  "node_count": 23,
+  "wheel_nodes": [
+   "WHEEL_trailer_L1",
+   "WHEEL_trailer_L2",
+   "WHEEL_trailer_L3",
+   "WHEEL_trailer_R1",
+   "WHEEL_trailer_R2",
+   "WHEEL_trailer_R3"
+  ]
+ }
+}

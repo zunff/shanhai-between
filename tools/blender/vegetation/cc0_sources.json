@@ -1,0 +1,126 @@
+{
+ "license": "CC0 1.0 Universal — Poly Haven (https://polyhaven.com/license)",
+ "fetched_for": "Jiangnan vegetation pack",
+ "assets": [
+  {
+   "id": "chinese_cedar_bark",
+   "title": "Chinese Cedar Bark",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/chinese_cedar_bark",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chinese_cedar_bark/chinese_cedar_bark_diff_1k.jpg",
+   "local": "textures/cc0/chinese_cedar_bark_diff_1k.jpg",
+   "bytes": 735610,
+   "sha256": "53e388eda1394bcb322d5c36f4fceeee23fd6888245a59bbd229d0319f4646cd",
+   "role": "base albedo for bark_fir.jpg (杉木) and bark_pine.jpg (松)"
+  },
+  {
+   "id": "bark_willow",
+   "title": "Bark Willow",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/bark_willow",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow/bark_willow_diff_1k.jpg",
+   "local": "textures/cc0/bark_willow_diff_1k.jpg",
+   "bytes": 779438,
+   "sha256": "c7de3072c2320934a3d9f5bc6c9cb58819952c0b3bd04f4e71b24cf89dbb6ad6",
+   "role": "base albedo for bark_willow.jpg (垂柳)"
+  },
+  {
+   "id": "chinese_hackberry_bark",
+   "title": "Chinese Hackberry Bark",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/chinese_hackberry_bark",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chinese_hackberry_bark/chinese_hackberry_bark_diff_1k.jpg",
+   "local": "textures/cc0/chinese_hackberry_bark_diff_1k.jpg",
+   "bytes": 1466689,
+   "sha256": "dea0ece8e153a614331f51291eefdee71b8f5948395eecb40ffcd9aa67016913",
+   "role": "base albedo for bark_camphor.jpg (香樟)"
+  },
+  {
+   "id": "bark_brown_02",
+   "title": "Bark Brown 02",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/bark_brown_02",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg",
+   "local": "textures/cc0/bark_brown_02_diff_1k.jpg",
+   "bytes": 659592,
+   "sha256": "920fa0bed0c9d78c1d530e99795113afd532d7db746de440f4a85d7c83ed0f1a",
+   "role": "base albedo for bark_ginkgo.jpg / bark_shrub.jpg"
+  },
+  {
+   "id": "bark_platanus",
+   "title": "Bark Platanus",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/bark_platanus",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_diff_1k.jpg",
+   "local": "textures/cc0/bark_platanus_diff_1k.jpg",
+   "bytes": 906704,
+   "sha256": "4e302eeb6a66d50880484a08bd2c6e43974eb1636397d94d9c8bc54d508c2c1b",
+   "role": "base albedo for bark_maple.jpg (秋枫)"
+  },
+  {
+   "id": "mossy_rock",
+   "title": "Mossy Rock",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/mossy_rock",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+   "local": "textures/cc0/mossy_rock_diff_1k.jpg",
+   "bytes": 1124438,
+   "sha256": "4dbf37f1b0465c9c8914213163923be159716f5b97fb6946437b6c5e143ef540",
+   "role": "base albedo for rock_moss.jpg (苔石)"
+  },
+  {
+   "id": "lichen_rock",
+   "title": "Lichen Rock",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/lichen_rock",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/lichen_rock/lichen_rock_diff_1k.jpg",
+   "local": "textures/cc0/lichen_rock_diff_1k.jpg",
+   "bytes": 1070311,
+   "sha256": "780128a5757920a7e30c50042e8975e8333ef4ae5809b30bb5be6a2f9fec3ec5",
+   "role": "accent layer in rock_moss.jpg (地衣)"
+  },
+  {
+   "id": "forest_ground_04",
+   "title": "Forest Ground 04",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/forest_ground_04",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg",
+   "local": "textures/cc0/forest_ground_04_diff_1k.jpg",
+   "bytes": 1113899,
+   "sha256": "50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c",
+   "role": "preview-only forest floor (forest_truck.png)"
+  },
+  {
+   "id": "brown_mud_leaves_01",
+   "title": "Brown Mud Leaves 01",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/brown_mud_leaves_01",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_diff_1k.jpg",
+   "local": "textures/cc0/brown_mud_leaves_01_diff_1k.jpg",
+   "bytes": 1206953,
+   "sha256": "c598c555f13cd5328409fd5e2a45496a26e319e52299e3959042f1449c2f1b06",
+   "role": "preview-only canal bank earth (canal_willow.png)"
+  },
+  {
+   "id": "grass_path_2",
+   "title": "Grass Path 2",
+   "authors": "Poly Haven",
+   "license": "CC0 1.0 Universal (Public Domain Dedication)",
+   "source_page": "https://polyhaven.com/a/grass_path_2",
+   "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_path_2/grass_path_2_diff_1k.jpg",
+   "local": "textures/cc0/grass_path_2_diff_1k.jpg",
+   "bytes": 716010,
+   "sha256": "7f30b163739435c11f500f3818c7bb4922bab5f2734cc9ba6dd36817f0c9a8ab",
+   "role": "preview-only grass / path in forest scene"
+  }
+ ]
+}

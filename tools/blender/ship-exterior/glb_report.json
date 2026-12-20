@@ -1,0 +1,3892 @@
+{
+  "glb": "C:\\code\\driver\\public\\models\\ship\\boat.glb",
+  "bytes": 25035180,
+  "mb": 23.88,
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.5.51",
+    "version": "2.0"
+  },
+  "extensionsUsed": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+  ],
+  "extensionsRequired": [],
+  "counts": {
+    "nodes": 72,
+    "meshes": 71,
+    "materials": 44,
+    "textures": 48,
+    "images": 44,
+    "mesh_nodes": 71,
+    "total_tris": 314031,
+    "total_verts": 406397,
+    "embedded_image_bytes": 10238409
+  },
+  "bounds_gltf": {
+    "min": [
+      -8.27,
+      -0.941,
+      -11.303
+    ],
+    "max": [
+      8.27,
+      6.9,
+      12.145
+    ],
+    "dims": [
+      16.54,
+      7.841,
+      23.448
+    ]
+  },
+  "contract": {
+    "RADAR": {
+      "path": "FengqiaoHao/RADAR",
+      "origin_gltf": [
+        0,
+        5.9,
+        -3.28
+      ],
+      "tris": 1428,
+      "min": [
+        -0.695,
+        5.88,
+        -3.416
+      ],
+      "max": [
+        0.695,
+        6.9,
+        -3.144
+      ]
+    },
+    "FLAG": {
+      "path": "FengqiaoHao/FLAG",
+      "origin_gltf": [
+        0,
+        4.8688,
+        -10.35
+      ],
+      "tris": 520,
+      "min": [
+        -1.28,
+        -0.479,
+        -0.068
+      ],
+      "max": [
+        0,
+        0.363,
+        0.111
+      ]
+    },
+    "HELM": {
+      "path": "FengqiaoHao/HELM",
+      "origin_gltf": [
+        0,
+        4.02,
+        -2.95
+      ],
+      "tris": 3636,
+      "min": [
+        -0.443,
+        -0.941,
+        -1.197
+      ],
+      "max": [
+        0.443,
+        -0.071,
+        -0.744
+      ]
+    }
+  },
+  "empties": [
+    {
+      "name": "FengqiaoHao",
+      "path": "FengqiaoHao",
+      "children": [
+        "FLAG",
+        "HELM",
+        "KIT_Bollard_01",
+        "KIT_Bollard_02",
+        "KIT_Bollard_03",
+        "KIT_Bollard_04",
+        "KIT_Bollard_05",
+        "KIT_Bollard_06",
+        "KIT_Bollard_07",
+        "KIT_Bollard_08",
+        "KIT_Bow_Post",
+        "KIT_Bow_Stem",
+        "KIT_Bridge_Interior",
+        "KIT_Bucket_01",
+        "KIT_Crate_01",
+        "KIT_Crate_02",
+        "KIT_Crate_03",
+        "KIT_Crate_04",
+        "KIT_Deck",
+        "KIT_Deckhouse_Frame",
+        "KIT_Deckhouse_Shell",
+        "KIT_Door_Rear",
+        "KIT_Fender_01",
+        "KIT_Fender_02",
+        "KIT_Fender_03",
+        "KIT_Fender_04",
+        "KIT_Fender_05",
+        "KIT_Fender_06",
+        "KIT_Flagpole",
+        "KIT_Funnel",
+        "KIT_Hatch_01",
+        "KIT_Hatch_02",
+        "KIT_Hull",
+        "KIT_Hull_Decals",
+        "KIT_Hull_Trim",
+        "KIT_Jar_01",
+        "KIT_Jar_02",
+        "KIT_Jar_03",
+        "KIT_Jar_04",
+        "KIT_Lantern_01",
+        "KIT_Lantern_02",
+        "KIT_Lantern_03",
+        "KIT_Lantern_04",
+        "KIT_Lantern_05",
+        "KIT_Lantern_06",
+        "KIT_Lantern_07",
+        "KIT_Lantern_08",
+        "KIT_Lantern_09",
+        "KIT_Lifebuoy_01",
+        "KIT_Lifebuoy_02",
+        "KIT_Lifebuoy_03",
+        "KIT_Mast",
+        "KIT_MooringLine_01",
+        "KIT_MooringLine_02",
+        "KIT_Plaque",
+        "KIT_Punt_Pole_01",
+        "KIT_Rail_Aft",
+        "KIT_Rail_Side_Port",
+        "KIT_Rail_Side_Stbd",
+        "KIT_Roof_Bridge_Eaves",
+        "KIT_Roof_Bridge_Ridge",
+        "KIT_Roof_Bridge_Tiles",
+        "KIT_Roof_Main_Eaves",
+        "KIT_Roof_Main_Ridge",
+        "KIT_Roof_Main_Tiles",
+        "KIT_RopeCoil_01",
+        "KIT_RopeCoil_02",
+        "KIT_RopeCoil_03",
+        "KIT_Wheelhouse",
+        "KIT_WindowSet_Deckhouse",
+        "RADAR"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "FLAG",
+      "path": "FengqiaoHao/FLAG",
+      "translation": [
+        0,
+        4.8688,
+        -10.35
+      ],
+      "tris": 520,
+      "verts": 572,
+      "min": [
+        -1.28,
+        -0.479,
+        -0.068
+      ],
+      "max": [
+        0,
+        0.363,
+        0.111
+      ],
+      "materials": [
+        "M_Flag"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "HELM",
+      "path": "FengqiaoHao/HELM",
+      "translation": [
+        0,
+        4.02,
+        -2.95
+      ],
+      "tris": 3636,
+      "verts": 4042,
+      "min": [
+        -0.443,
+        -0.941,
+        -1.197
+      ],
+      "max": [
+        0.443,
+        -0.071,
+        -0.744
+      ],
+      "materials": [
+        "M_DarkWood",
+        "M_RedLacquer",
+        "M_Brass",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bollard_01",
+      "path": "FengqiaoHao/KIT_Bollard_01",
+      "translation": [
+        1.17,
+        1.2492,
+        -9.98
+      ],
+      "tris": 2294,
+      "verts": 2658,
+      "min": [
+        0.864,
+        1.249,
+        -10.11
+      ],
+      "max": [
+        1.749,
+        1.877,
+        -9.841
+      ],
+      "materials": [
+        "M_Iron",
+        "M_BrassAged",
+        "M_Brass",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bollard_02",
+      "path": "FengqiaoHao/KIT_Bollard_02",
+      "translation": [
+        -1.17,
+        1.2492,
+        -9.98
+      ],
+      "tris": 2294,
+      "verts": 2658,
+      "min": [
+        -1.749,
+        1.249,
+        -10.119
+      ],
+      "max": [
+        -0.864,
+        1.877,
+        -9.85
+      ],
+      "materials": [
+        "M_Iron",
+        "M_BrassAged",
+        "M_Brass",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bollard_03",
+      "path": "FengqiaoHao/KIT_Bollard_03",
+      "translation": [
+        2.33,
+        1.0265,
+        -0.95
+      ],
+      "tris": 2294,
+      "verts": 2658,
+      "min": [
+        2.026,
+        1.027,
+        -1.1
+      ],
+      "max": [
+        2.897,
+        1.654,
+        -0.761
+      ],
+      "materials": [
+        "M_Iron",
+        "M_BrassAged",
+        "M_Brass",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bollard_04",
+      "path": "FengqiaoHao/KIT_Bollard_04",
+      "translation": [
+        -2.33,
+        1.0265,
+        -0.95
+      ],
+      "tris": 2294,
+      "verts": 2658,
+      "min": [
+        -2.916,
+        1.027,
+        -1.1
+      ],
+      "max": [
+        -2.026,
+        1.654,
+        -0.8
+      ],
+      "materials": [
+        "M_Iron",
+        "M_BrassAged",
+        "M_Brass",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bollard_05",
+      "path": "FengqiaoHao/KIT_Bollard_05",
+      "translation": [
+        2.08,
+        1.1902,
+        6.62
+      ],
+      "tris": 2294,
+      "verts": 2658,
+      "min": [
+        1.776,
+        1.19,
+        6.466
+      ],
+      "max": [
+        2.643,
+        1.818,
+        6.819
+      ],
+      "materials": [
+        "M_Iron",
+        "M_BrassAged",
+        "M_Brass",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bollard_06",
+      "path": "FengqiaoHao/KIT_Bollard_06",
+      "translation": [
+        -2.08,
+        1.1902,
+        6.62
+      ],
+      "tris": 2294,
+      "verts": 2658,
+      "min": [
+        -2.666,
+        1.19,
+        6.466
+      ],
+      "max": [
+        -1.776,
+        1.818,
+        6.774
+      ],
+      "materials": [
+        "M_Iron",
+        "M_BrassAged",
+        "M_Brass",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bollard_07",
+      "path": "FengqiaoHao/KIT_Bollard_07",
+      "translation": [
+        1.3,
+        1.4447,
+        8.78
+      ],
+      "tris": 2294,
+      "verts": 2658,
+      "min": [
+        1.005,
+        1.445,
+        8.598
+      ],
+      "max": [
+        1.83,
+        2.072,
+        9.056
+      ],
+      "materials": [
+        "M_Iron",
+        "M_BrassAged",
+        "M_Brass",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bollard_08",
+      "path": "FengqiaoHao/KIT_Bollard_08",
+      "translation": [
+        -1.3,
+        1.4447,
+        8.78
+      ],
+      "tris": 2294,
+      "verts": 2658,
+      "min": [
+        -1.885,
+        1.445,
+        8.598
+      ],
+      "max": [
+        -1.005,
+        2.072,
+        8.962
+      ],
+      "materials": [
+        "M_Iron",
+        "M_BrassAged",
+        "M_Brass",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bow_Post",
+      "path": "FengqiaoHao/KIT_Bow_Post",
+      "translation": [
+        0,
+        1.9082,
+        10.52
+      ],
+      "tris": 2914,
+      "verts": 3174,
+      "min": [
+        -0.24,
+        1.908,
+        10.333
+      ],
+      "max": [
+        0.24,
+        4.238,
+        11.073
+      ],
+      "materials": [
+        "M_Teak",
+        "M_RedLacquer",
+        "M_Brass",
+        "M_BrassAged",
+        "M_LampGlow"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bow_Stem",
+      "path": "FengqiaoHao/KIT_Bow_Stem",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 2708,
+      "verts": 2988,
+      "min": [
+        -0.19,
+        0.1,
+        8.595
+      ],
+      "max": [
+        0.19,
+        3.029,
+        12.145
+      ],
+      "materials": [
+        "M_DarkWood",
+        "M_Brass",
+        "M_BrassAged",
+        "M_HullRed"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bridge_Interior",
+      "path": "FengqiaoHao/KIT_Bridge_Interior",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 3234,
+      "verts": 4636,
+      "min": [
+        -1.47,
+        3.1,
+        -4.48
+      ],
+      "max": [
+        1.47,
+        4.847,
+        -0.793
+      ],
+      "materials": [
+        "M_Teak",
+        "M_InteriorWarm",
+        "M_DarkWood",
+        "M_RedLacquer",
+        "M_Cream",
+        "M_Brass",
+        "M_LampGlow",
+        "M_Iron"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Bucket_01",
+      "path": "FengqiaoHao/KIT_Bucket_01",
+      "translation": [
+        -0.94,
+        1.1949,
+        -9.36
+      ],
+      "tris": 1070,
+      "verts": 1156,
+      "min": [
+        -1.12,
+        1.195,
+        -9.54
+      ],
+      "max": [
+        -0.76,
+        1.73,
+        -9.18
+      ],
+      "materials": [
+        "M_Teak",
+        "M_Iron",
+        "M_CeramicTeal",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Crate_01",
+      "path": "FengqiaoHao/KIT_Crate_01",
+      "translation": [
+        -1.07,
+        1.2424,
+        7.02
+      ],
+      "tris": 860,
+      "verts": 1752,
+      "min": [
+        -1.505,
+        1.216,
+        6.601
+      ],
+      "max": [
+        -0.635,
+        1.822,
+        7.439
+      ],
+      "materials": [
+        "M_Teak",
+        "M_DarkWood",
+        "M_BrassAged",
+        "M_RedLacquer",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Crate_02",
+      "path": "FengqiaoHao/KIT_Crate_02",
+      "translation": [
+        -1.05,
+        1.8274,
+        7.05
+      ],
+      "tris": 860,
+      "verts": 1752,
+      "min": [
+        -1.441,
+        1.797,
+        6.688
+      ],
+      "max": [
+        -0.659,
+        2.267,
+        7.412
+      ],
+      "materials": [
+        "M_Teak",
+        "M_DarkWood",
+        "M_BrassAged",
+        "M_RedLacquer",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Crate_03",
+      "path": "FengqiaoHao/KIT_Crate_03",
+      "translation": [
+        1.22,
+        1.2565,
+        7.22
+      ],
+      "tris": 860,
+      "verts": 1752,
+      "min": [
+        0.76,
+        1.228,
+        6.79
+      ],
+      "max": [
+        1.68,
+        1.757,
+        7.65
+      ],
+      "materials": [
+        "M_Teak",
+        "M_DarkWood",
+        "M_BrassAged",
+        "M_RedLacquer",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Crate_04",
+      "path": "FengqiaoHao/KIT_Crate_04",
+      "translation": [
+        -1.22,
+        1.1663,
+        -9.02
+      ],
+      "tris": 860,
+      "verts": 1752,
+      "min": [
+        -1.545,
+        1.143,
+        -9.345
+      ],
+      "max": [
+        -0.895,
+        1.606,
+        -8.695
+      ],
+      "materials": [
+        "M_Teak",
+        "M_DarkWood",
+        "M_BrassAged",
+        "M_RedLacquer",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Deck",
+      "path": "FengqiaoHao/KIT_Deck",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 5392,
+      "verts": 8202,
+      "min": [
+        -2.652,
+        1.009,
+        -11.087
+      ],
+      "max": [
+        2.652,
+        2.274,
+        11.1
+      ],
+      "materials": [
+        "M_Deck",
+        "M_Teak"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Deckhouse_Frame",
+      "path": "FengqiaoHao/KIT_Deckhouse_Frame",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 6120,
+      "verts": 12528,
+      "min": [
+        -3.082,
+        -0.075,
+        -9.773
+      ],
+      "max": [
+        3.082,
+        3.008,
+        -1.457
+      ],
+      "materials": [
+        "M_DarkWood",
+        "M_RedLacquer",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Deckhouse_Shell",
+      "path": "FengqiaoHao/KIT_Deckhouse_Shell",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 1624,
+      "verts": 3504,
+      "min": [
+        -1.945,
+        1.01,
+        -8.75
+      ],
+      "max": [
+        1.945,
+        3.007,
+        -2.48
+      ],
+      "materials": [
+        "M_Teak",
+        "M_DarkWood",
+        "M_Plaster"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Door_Rear",
+      "path": "FengqiaoHao/KIT_Door_Rear",
+      "translation": [
+        0,
+        1.02,
+        -8.73
+      ],
+      "tris": 2544,
+      "verts": 3760,
+      "min": [
+        -0.565,
+        0.99,
+        -8.965
+      ],
+      "max": [
+        0.565,
+        2.672,
+        -8.625
+      ],
+      "materials": [
+        "M_RedLacquer",
+        "M_Brass",
+        "M_Teak",
+        "M_DarkWood",
+        "M_WindowGlow",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Fender_01",
+      "path": "FengqiaoHao/KIT_Fender_01",
+      "translation": [
+        2.683,
+        1.5325,
+        -2.25
+      ],
+      "tris": 1688,
+      "verts": 1936,
+      "min": [
+        2.391,
+        0.183,
+        -2.359
+      ],
+      "max": [
+        2.993,
+        1.546,
+        -2.141
+      ],
+      "materials": [
+        "M_Rope",
+        "M_Tire"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Fender_02",
+      "path": "FengqiaoHao/KIT_Fender_02",
+      "translation": [
+        2.6767,
+        1.5336,
+        0.85
+      ],
+      "tris": 708,
+      "verts": 786,
+      "min": [
+        2.572,
+        0.31,
+        0.739
+      ],
+      "max": [
+        2.8,
+        1.547,
+        0.961
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Fender_03",
+      "path": "FengqiaoHao/KIT_Fender_03",
+      "translation": [
+        2.6253,
+        1.5808,
+        3.95
+      ],
+      "tris": 708,
+      "verts": 786,
+      "min": [
+        2.513,
+        0.31,
+        3.839
+      ],
+      "max": [
+        2.741,
+        1.594,
+        4.061
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Fender_04",
+      "path": "FengqiaoHao/KIT_Fender_04",
+      "translation": [
+        -2.6838,
+        1.5298,
+        -1.55
+      ],
+      "tris": 708,
+      "verts": 786,
+      "min": [
+        -2.921,
+        0.31,
+        -1.661
+      ],
+      "max": [
+        2.883,
+        1.546,
+        -1.439
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Fender_05",
+      "path": "FengqiaoHao/KIT_Fender_05",
+      "translation": [
+        -2.672,
+        1.5404,
+        1.65
+      ],
+      "tris": 1688,
+      "verts": 1936,
+      "min": [
+        -2.908,
+        0.183,
+        1.541
+      ],
+      "max": [
+        2.981,
+        1.556,
+        1.759
+      ],
+      "materials": [
+        "M_Rope",
+        "M_Tire"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Fender_06",
+      "path": "FengqiaoHao/KIT_Fender_06",
+      "translation": [
+        -2.6038,
+        1.5971,
+        4.55
+      ],
+      "tris": 708,
+      "verts": 786,
+      "min": [
+        -2.834,
+        0.31,
+        4.439
+      ],
+      "max": [
+        2.786,
+        1.613,
+        4.661
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Flagpole",
+      "path": "FengqiaoHao/KIT_Flagpole",
+      "translation": [
+        0,
+        1.3088,
+        -10.35
+      ],
+      "tris": 1460,
+      "verts": 1600,
+      "min": [
+        -0.175,
+        1.309,
+        -10.522
+      ],
+      "max": [
+        0.175,
+        5.609,
+        -10.178
+      ],
+      "materials": [
+        "M_Teak",
+        "M_RedLacquer",
+        "M_Brass",
+        "M_Rope",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Funnel",
+      "path": "FengqiaoHao/KIT_Funnel",
+      "translation": [
+        0,
+        3.36,
+        -5.5
+      ],
+      "tris": 6088,
+      "verts": 6770,
+      "min": [
+        -0.608,
+        3.352,
+        -6.12
+      ],
+      "max": [
+        0.608,
+        5.535,
+        -4.909
+      ],
+      "materials": [
+        "M_TealPaint",
+        "M_Brass",
+        "M_Cream",
+        "M_CreamDark",
+        "M_BrassAged",
+        "M_Soot"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Hatch_01",
+      "path": "FengqiaoHao/KIT_Hatch_01",
+      "translation": [
+        0,
+        1.074,
+        2.35
+      ],
+      "tris": 13582,
+      "verts": 16806,
+      "min": [
+        -1.433,
+        1.001,
+        0.774
+      ],
+      "max": [
+        1.433,
+        1.899,
+        3.929
+      ],
+      "materials": [
+        "M_DarkWood",
+        "M_Teak",
+        "M_BrassAged",
+        "M_Brass",
+        "M_TarpOlive",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Hatch_02",
+      "path": "FengqiaoHao/KIT_Hatch_02",
+      "translation": [
+        0,
+        1.1417,
+        5.15
+      ],
+      "tris": 13582,
+      "verts": 16806,
+      "min": [
+        -1.343,
+        1.067,
+        3.743
+      ],
+      "max": [
+        1.343,
+        1.952,
+        6.551
+      ],
+      "materials": [
+        "M_DarkWood",
+        "M_Teak",
+        "M_BrassAged",
+        "M_Brass",
+        "M_TarpBrown",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Hull",
+      "path": "FengqiaoHao/KIT_Hull",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 11631,
+      "verts": 14609,
+      "min": [
+        -2.624,
+        -0.0,
+        -11.163
+      ],
+      "max": [
+        2.624,
+        2.46,
+        11.25
+      ],
+      "materials": [
+        "M_HullRed",
+        "M_Cream",
+        "M_BrassTrim",
+        "M_HullTeal"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Hull_Decals",
+      "path": "FengqiaoHao/KIT_Hull_Decals",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 1770,
+      "verts": 2404,
+      "min": [
+        -2.31,
+        0.16,
+        -11.303
+      ],
+      "max": [
+        2.31,
+        1.499,
+        10.224
+      ],
+      "materials": [
+        "M_SideName",
+        "M_Draft",
+        "M_Eye",
+        "M_Brass",
+        "M_Teak",
+        "M_RedLacquer",
+        "M_TransomName"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Hull_Trim",
+      "path": "FengqiaoHao/KIT_Hull_Trim",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 14968,
+      "verts": 19832,
+      "min": [
+        -2.784,
+        0.352,
+        -11.195
+      ],
+      "max": [
+        2.784,
+        2.441,
+        11.249
+      ],
+      "materials": [
+        "M_Teak",
+        "M_Brass",
+        "M_BrassAged",
+        "M_BrassTrim"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Jar_01",
+      "path": "FengqiaoHao/KIT_Jar_01",
+      "translation": [
+        1.02,
+        1.4242,
+        8.62
+      ],
+      "tris": 1130,
+      "verts": 1218,
+      "min": [
+        0.758,
+        1.424,
+        8.358
+      ],
+      "max": [
+        1.282,
+        2.058,
+        8.895
+      ],
+      "materials": [
+        "M_CeramicBrown",
+        "M_CeramicCream",
+        "M_ClothRed",
+        "M_BrassTrim",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Jar_02",
+      "path": "FengqiaoHao/KIT_Jar_02",
+      "translation": [
+        1.34,
+        1.3661,
+        8.27
+      ],
+      "tris": 1130,
+      "verts": 1218,
+      "min": [
+        1.126,
+        1.366,
+        8.056
+      ],
+      "max": [
+        1.554,
+        1.887,
+        8.495
+      ],
+      "materials": [
+        "M_CeramicCream",
+        "M_ClothRed",
+        "M_BrassTrim",
+        "M_ClothBlue",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Jar_03",
+      "path": "FengqiaoHao/KIT_Jar_03",
+      "translation": [
+        -1.16,
+        1.43,
+        8.68
+      ],
+      "tris": 1130,
+      "verts": 1218,
+      "min": [
+        -1.394,
+        1.43,
+        8.446
+      ],
+      "max": [
+        -0.926,
+        1.996,
+        8.914
+      ],
+      "materials": [
+        "M_CeramicTeal",
+        "M_CeramicCream",
+        "M_ClothRed",
+        "M_BrassTrim",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Jar_04",
+      "path": "FengqiaoHao/KIT_Jar_04",
+      "translation": [
+        1.38,
+        1.16,
+        -8.95
+      ],
+      "tris": 1130,
+      "verts": 1218,
+      "min": [
+        1.166,
+        1.16,
+        -9.164
+      ],
+      "max": [
+        1.606,
+        1.681,
+        -8.736
+      ],
+      "materials": [
+        "M_CeramicBrown",
+        "M_CeramicCream",
+        "M_ClothRed",
+        "M_BrassTrim",
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_01",
+      "path": "FengqiaoHao/KIT_Lantern_01",
+      "translation": [
+        -1.93,
+        2.965,
+        -9.03
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        -2.159,
+        1.842,
+        -9.26
+      ],
+      "max": [
+        -1.7,
+        2.965,
+        -8.8
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_02",
+      "path": "FengqiaoHao/KIT_Lantern_02",
+      "translation": [
+        1.93,
+        2.965,
+        -9.03
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        1.701,
+        1.842,
+        -9.26
+      ],
+      "max": [
+        2.16,
+        2.965,
+        -8.8
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_03",
+      "path": "FengqiaoHao/KIT_Lantern_03",
+      "translation": [
+        -2.05,
+        2.955,
+        -7.05
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        -2.252,
+        1.969,
+        -7.252
+      ],
+      "max": [
+        -1.847,
+        2.955,
+        -6.848
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_04",
+      "path": "FengqiaoHao/KIT_Lantern_04",
+      "translation": [
+        2.05,
+        2.955,
+        -7.05
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        1.848,
+        1.969,
+        -7.252
+      ],
+      "max": [
+        2.253,
+        2.955,
+        -6.848
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_05",
+      "path": "FengqiaoHao/KIT_Lantern_05",
+      "translation": [
+        -2.05,
+        2.955,
+        -4.45
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        -2.252,
+        1.969,
+        -4.652
+      ],
+      "max": [
+        -1.847,
+        2.955,
+        -4.248
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_06",
+      "path": "FengqiaoHao/KIT_Lantern_06",
+      "translation": [
+        2.05,
+        2.955,
+        -4.45
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        1.848,
+        1.969,
+        -4.652
+      ],
+      "max": [
+        2.253,
+        2.955,
+        -4.248
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_07",
+      "path": "FengqiaoHao/KIT_Lantern_07",
+      "translation": [
+        -1.72,
+        4.54,
+        -1.77
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        -1.889,
+        3.715,
+        -1.94
+      ],
+      "max": [
+        -1.55,
+        4.54,
+        -1.6
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_08",
+      "path": "FengqiaoHao/KIT_Lantern_08",
+      "translation": [
+        1.72,
+        4.54,
+        -1.77
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        1.551,
+        3.715,
+        -1.94
+      ],
+      "max": [
+        1.89,
+        4.54,
+        -1.6
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lantern_09",
+      "path": "FengqiaoHao/KIT_Lantern_09",
+      "translation": [
+        0,
+        3.435,
+        11.01
+      ],
+      "tris": 2626,
+      "verts": 3016,
+      "min": [
+        -0.22,
+        2.358,
+        10.789
+      ],
+      "max": [
+        0.221,
+        3.435,
+        11.231
+      ],
+      "materials": [
+        "M_ClothRed",
+        "M_Brass",
+        "M_Lantern",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lifebuoy_01",
+      "path": "FengqiaoHao/KIT_Lifebuoy_01",
+      "translation": [
+        1.972,
+        2.24,
+        -5.66
+      ],
+      "tris": 2944,
+      "verts": 3376,
+      "min": [
+        1.887,
+        1.906,
+        -5.994
+      ],
+      "max": [
+        2.057,
+        2.575,
+        -5.326
+      ],
+      "materials": [
+        "M_LifeOrange",
+        "M_LifeCream",
+        "M_Rope",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lifebuoy_02",
+      "path": "FengqiaoHao/KIT_Lifebuoy_02",
+      "translation": [
+        -1.972,
+        2.24,
+        -5.66
+      ],
+      "tris": 2944,
+      "verts": 3376,
+      "min": [
+        -2.057,
+        1.906,
+        -5.994
+      ],
+      "max": [
+        -1.887,
+        2.575,
+        -5.326
+      ],
+      "materials": [
+        "M_LifeOrange",
+        "M_LifeCream",
+        "M_Rope",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Lifebuoy_03",
+      "path": "FengqiaoHao/KIT_Lifebuoy_03",
+      "translation": [
+        0.88,
+        1.955,
+        -11.065
+      ],
+      "tris": 2944,
+      "verts": 3376,
+      "min": [
+        0.546,
+        1.621,
+        -11.15
+      ],
+      "max": [
+        1.214,
+        2.29,
+        -10.98
+      ],
+      "materials": [
+        "M_LifeOrange",
+        "M_LifeCream",
+        "M_Rope",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Mast",
+      "path": "FengqiaoHao/KIT_Mast",
+      "translation": [
+        0,
+        5.04,
+        -3.28
+      ],
+      "tris": 1790,
+      "verts": 2006,
+      "min": [
+        -1.272,
+        4.674,
+        -3.952
+      ],
+      "max": [
+        1.272,
+        5.88,
+        -2.608
+      ],
+      "materials": [
+        "M_BrassAged",
+        "M_DarkWood",
+        "M_Brass",
+        "M_Teak",
+        "M_Rope",
+        "M_LampGlow"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_MooringLine_01",
+      "path": "FengqiaoHao/KIT_MooringLine_01",
+      "translation": [
+        1.3,
+        1.7619,
+        8.72
+      ],
+      "tris": 1132,
+      "verts": 1276,
+      "min": [
+        1.276,
+        0.556,
+        -0.87
+      ],
+      "max": [
+        2.78,
+        1.792,
+        8.725
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_MooringLine_02",
+      "path": "FengqiaoHao/KIT_MooringLine_02",
+      "translation": [
+        -1.3,
+        1.7619,
+        8.72
+      ],
+      "tris": 1132,
+      "verts": 1276,
+      "min": [
+        -2.78,
+        0.615,
+        -0.87
+      ],
+      "max": [
+        -1.276,
+        1.792,
+        8.725
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Plaque",
+      "path": "FengqiaoHao/KIT_Plaque",
+      "translation": [
+        0,
+        2.8,
+        -8.88
+      ],
+      "tris": 566,
+      "verts": 796,
+      "min": [
+        -0.77,
+        1.494,
+        0.219
+      ],
+      "max": [
+        0.77,
+        2.325,
+        0.467
+      ],
+      "materials": [
+        "M_RedLacquer",
+        "M_Plaque",
+        "M_DarkWood",
+        "M_Brass",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Punt_Pole_01",
+      "path": "FengqiaoHao/KIT_Punt_Pole_01",
+      "translation": [
+        2.14,
+        1.0821,
+        0.55
+      ],
+      "tris": 616,
+      "verts": 680,
+      "min": [
+        2.098,
+        1.062,
+        0.528
+      ],
+      "max": [
+        2.392,
+        1.146,
+        6.928
+      ],
+      "materials": [
+        "M_Bamboo",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Rail_Aft",
+      "path": "FengqiaoHao/KIT_Rail_Aft",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 3736,
+      "verts": 4402,
+      "min": [
+        -1.645,
+        1.487,
+        -11.2
+      ],
+      "max": [
+        1.645,
+        2.395,
+        -10.697
+      ],
+      "materials": [
+        "M_Teak",
+        "M_BrassAged",
+        "M_DarkWood",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Rail_Side_Port",
+      "path": "FengqiaoHao/KIT_Rail_Side_Port",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 13504,
+      "verts": 14850,
+      "min": [
+        -0.01,
+        1.186,
+        -10.858
+      ],
+      "max": [
+        2.713,
+        2.868,
+        10.595
+      ],
+      "materials": [
+        "M_Teak",
+        "M_BrassAged",
+        "M_DarkWood",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Rail_Side_Stbd",
+      "path": "FengqiaoHao/KIT_Rail_Side_Stbd",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 13504,
+      "verts": 14850,
+      "min": [
+        -2.713,
+        1.186,
+        -10.858
+      ],
+      "max": [
+        0.01,
+        2.868,
+        10.595
+      ],
+      "materials": [
+        "M_Teak",
+        "M_BrassAged",
+        "M_DarkWood",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Roof_Bridge_Eaves",
+      "path": "FengqiaoHao/KIT_Roof_Bridge_Eaves",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 15488,
+      "verts": 28136,
+      "min": [
+        -4.35,
+        4.362,
+        -5.177
+      ],
+      "max": [
+        4.35,
+        4.957,
+        4.96
+      ],
+      "materials": [
+        "M_RedLacquer",
+        "M_Brass",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Roof_Bridge_Ridge",
+      "path": "FengqiaoHao/KIT_Roof_Bridge_Ridge",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 6486,
+      "verts": 7308,
+      "min": [
+        -2.327,
+        4.773,
+        -5.231
+      ],
+      "max": [
+        2.327,
+        5.8,
+        -1.329
+      ],
+      "materials": [
+        "M_TileGlaze",
+        "M_BrassAged",
+        "M_CeramicDark",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Roof_Bridge_Tiles",
+      "path": "FengqiaoHao/KIT_Roof_Bridge_Tiles",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 24252,
+      "verts": 27148,
+      "min": [
+        -2.339,
+        4.476,
+        -5.218
+      ],
+      "max": [
+        2.339,
+        5.104,
+        -1.342
+      ],
+      "materials": [
+        "M_RoofTile",
+        "M_TileGlaze",
+        "M_TileEnd",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Roof_Main_Eaves",
+      "path": "FengqiaoHao/KIT_Roof_Main_Eaves",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 17600,
+      "verts": 32264,
+      "min": [
+        -8.27,
+        2.782,
+        -9.415
+      ],
+      "max": [
+        8.27,
+        3.456,
+        9.15
+      ],
+      "materials": [
+        "M_RedLacquer",
+        "M_Brass",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Roof_Main_Ridge",
+      "path": "FengqiaoHao/KIT_Roof_Main_Ridge",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 6910,
+      "verts": 7748,
+      "min": [
+        -2.697,
+        3.254,
+        -9.479
+      ],
+      "max": [
+        2.697,
+        4.65,
+        -3.921
+      ],
+      "materials": [
+        "M_TileGlaze",
+        "M_BrassAged",
+        "M_CeramicDark",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Roof_Main_Tiles",
+      "path": "FengqiaoHao/KIT_Roof_Main_Tiles",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 27876,
+      "verts": 31252,
+      "min": [
+        -2.732,
+        2.896,
+        -9.467
+      ],
+      "max": [
+        2.732,
+        3.713,
+        -3.933
+      ],
+      "materials": [
+        "M_RoofTile",
+        "M_TileGlaze",
+        "M_TileEnd",
+        "M_BrassAged"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_RopeCoil_01",
+      "path": "FengqiaoHao/KIT_RopeCoil_01",
+      "translation": [
+        0.66,
+        1.3305,
+        7.82
+      ],
+      "tris": 2424,
+      "verts": 2732,
+      "min": [
+        0.4,
+        1.333,
+        7.584
+      ],
+      "max": [
+        1.391,
+        1.634,
+        8.05
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_RopeCoil_02",
+      "path": "FengqiaoHao/KIT_RopeCoil_02",
+      "translation": [
+        -0.6,
+        1.501,
+        8.98
+      ],
+      "tris": 2008,
+      "verts": 2264,
+      "min": [
+        -0.814,
+        1.503,
+        8.539
+      ],
+      "max": [
+        -0.014,
+        1.755,
+        9.203
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_RopeCoil_03",
+      "path": "FengqiaoHao/KIT_RopeCoil_03",
+      "translation": [
+        0.7,
+        1.2019,
+        -9.42
+      ],
+      "tris": 2216,
+      "verts": 2498,
+      "min": [
+        0.456,
+        1.204,
+        -9.642
+      ],
+      "max": [
+        0.939,
+        1.481,
+        -9.033
+      ],
+      "materials": [
+        "M_Rope"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_Wheelhouse",
+      "path": "FengqiaoHao/KIT_Wheelhouse",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 6502,
+      "verts": 10984,
+      "min": [
+        -1.595,
+        2.502,
+        -4.56
+      ],
+      "max": [
+        1.595,
+        4.71,
+        -1.932
+      ],
+      "materials": [
+        "M_Teak",
+        "M_DarkWood",
+        "M_Cream",
+        "M_RedLacquer",
+        "M_BrassAged",
+        "M_Glass",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "KIT_WindowSet_Deckhouse",
+      "path": "FengqiaoHao/KIT_WindowSet_Deckhouse",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "tris": 7032,
+      "verts": 11184,
+      "min": [
+        -1.995,
+        1.255,
+        -8.825
+      ],
+      "max": [
+        1.995,
+        2.72,
+        -2.405
+      ],
+      "materials": [
+        "M_WindowGlow",
+        "M_DarkWood",
+        "M_RedLacquer",
+        "M_BrassAged",
+        "M_Teak",
+        "M_Brass"
+      ],
+      "rotation": null,
+      "scale": null
+    },
+    {
+      "name": "RADAR",
+      "path": "FengqiaoHao/RADAR",
+      "translation": [
+        0,
+        5.9,
+        -3.28
+      ],
+      "tris": 1428,
+      "verts": 1922,
+      "min": [
+        -0.695,
+        5.88,
+        -3.416
+      ],
+      "max": [
+        0.695,
+        6.9,
+        -3.144
+      ],
+      "materials": [
+        "M_DarkWood",
+        "M_Brass",
+        "M_Cream",
+        "M_TealPaint",
+        "M_Steel",
+        "M_BrassAged",
+        "M_Beacon"
+      ],
+      "rotation": null,
+      "scale": null
+    }
+  ],
+  "materials": [
+    {
+      "index": 0,
+      "name": "M_Flag",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.7200000286102295,
+      "baseColorTex": 0,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 1,
+      "name": "M_DarkWood",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 3,
+      "metalRoughTex": 2,
+      "normalTex": 1,
+      "occlusionTex": 2,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 2,
+      "name": "M_RedLacquer",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 6,
+      "metalRoughTex": 5,
+      "normalTex": 4,
+      "occlusionTex": 5,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 3,
+      "name": "M_Brass",
+      "baseColorFactor": [
+        0.84,
+        0.6,
+        0.23,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 0.23999999463558197,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 4,
+      "name": "M_BrassAged",
+      "baseColorFactor": [
+        0.56,
+        0.41,
+        0.18,
+        1
+      ],
+      "metallicFactor": 0.9200000166893005,
+      "roughnessFactor": 0.41999998688697815,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 5,
+      "name": "M_Iron",
+      "baseColorFactor": [
+        0.038,
+        0.04,
+        0.044,
+        1
+      ],
+      "metallicFactor": 0.8500000238418579,
+      "roughnessFactor": 0.47999998927116394,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 6,
+      "name": "M_Rope",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 9,
+      "metalRoughTex": 8,
+      "normalTex": 7,
+      "occlusionTex": 8,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 7,
+      "name": "M_Teak",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 12,
+      "metalRoughTex": 11,
+      "normalTex": 10,
+      "occlusionTex": 11,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 8,
+      "name": "M_LampGlow",
+      "baseColorFactor": [
+        1,
+        0.72,
+        0.4,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.5,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": [
+        1,
+        0.6200000047683716,
+        0.2800000011920929
+      ],
+      "emissiveTex": null,
+      "emissiveStrength": 5,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_emissive_strength"
+      ]
+    },
+    {
+      "index": 9,
+      "name": "M_HullRed",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 15,
+      "metalRoughTex": 14,
+      "normalTex": 13,
+      "occlusionTex": 14,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 10,
+      "name": "M_InteriorWarm",
+      "baseColorFactor": [
+        0.74,
+        0.62,
+        0.45,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.7200000286102295,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": [
+        0.3799999952316284,
+        0.22800000619888294,
+        0.10639999911785125
+      ],
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 11,
+      "name": "M_Cream",
+      "baseColorFactor": [
+        0.8,
+        0.725,
+        0.575,
+        1
+      ],
+      "metallicFactor": 0.019999999552965164,
+      "roughnessFactor": 0.4000000059604645,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 12,
+      "name": "M_CeramicTeal",
+      "baseColorFactor": [
+        0.035,
+        0.13,
+        0.14,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.20000000298023224,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 13,
+      "name": "M_Deck",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 18,
+      "metalRoughTex": 17,
+      "normalTex": 16,
+      "occlusionTex": 17,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 14,
+      "name": "M_Plaster",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 21,
+      "metalRoughTex": 20,
+      "normalTex": 19,
+      "occlusionTex": 20,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 15,
+      "name": "M_WindowGlow",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.6200000047683716,
+      "baseColorTex": 22,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": [
+        1,
+        1,
+        1
+      ],
+      "emissiveTex": 22,
+      "emissiveStrength": 2.299999952316284,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_emissive_strength"
+      ]
+    },
+    {
+      "index": 16,
+      "name": "M_Tire",
+      "baseColorFactor": [
+        0.016,
+        0.016,
+        0.018,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.8199999928474426,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 17,
+      "name": "M_TealPaint",
+      "baseColorFactor": [
+        0.018,
+        0.125,
+        0.145,
+        1
+      ],
+      "metallicFactor": 0.10000000149011612,
+      "roughnessFactor": 0.30000001192092896,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 18,
+      "name": "M_CreamDark",
+      "baseColorFactor": [
+        0.62,
+        0.55,
+        0.42,
+        1
+      ],
+      "metallicFactor": 0.019999999552965164,
+      "roughnessFactor": 0.47999998927116394,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 19,
+      "name": "M_Soot",
+      "baseColorFactor": [
+        0.016,
+        0.016,
+        0.018,
+        1
+      ],
+      "metallicFactor": 0.25,
+      "roughnessFactor": 0.6200000047683716,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 20,
+      "name": "M_TarpOlive",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 25,
+      "metalRoughTex": 24,
+      "normalTex": 23,
+      "occlusionTex": 24,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 21,
+      "name": "M_TarpBrown",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 26,
+      "metalRoughTex": 24,
+      "normalTex": 23,
+      "occlusionTex": 24,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 22,
+      "name": "M_BrassTrim",
+      "baseColorFactor": [
+        0.7,
+        0.49,
+        0.17,
+        1
+      ],
+      "metallicFactor": 0.949999988079071,
+      "roughnessFactor": 0.30000001192092896,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 23,
+      "name": "M_HullTeal",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 29,
+      "metalRoughTex": 28,
+      "normalTex": 27,
+      "occlusionTex": 28,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 24,
+      "name": "M_SideName",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.5,
+      "baseColorTex": 30,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 25,
+      "name": "M_Draft",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.550000011920929,
+      "baseColorTex": 31,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 26,
+      "name": "M_Eye",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0.05000000074505806,
+      "roughnessFactor": 0.3499999940395355,
+      "baseColorTex": 32,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 27,
+      "name": "M_TransomName",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0.07999999821186066,
+      "roughnessFactor": 0.4000000059604645,
+      "baseColorTex": 33,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 28,
+      "name": "M_CeramicBrown",
+      "baseColorFactor": [
+        0.19,
+        0.075,
+        0.032,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.20000000298023224,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 29,
+      "name": "M_CeramicCream",
+      "baseColorFactor": [
+        0.62,
+        0.55,
+        0.43,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.23999999463558197,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 30,
+      "name": "M_ClothRed",
+      "baseColorFactor": [
+        0.5,
+        0.065,
+        0.045,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.8199999928474426,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 31,
+      "name": "M_ClothBlue",
+      "baseColorFactor": [
+        0.055,
+        0.13,
+        0.21,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.8399999737739563,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 32,
+      "name": "M_Lantern",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.5799999833106995,
+      "baseColorTex": 34,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": [
+        1,
+        1,
+        1
+      ],
+      "emissiveTex": 34,
+      "emissiveStrength": 2.4000000953674316,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_emissive_strength"
+      ]
+    },
+    {
+      "index": 33,
+      "name": "M_LifeOrange",
+      "baseColorFactor": [
+        0.8,
+        0.2,
+        0.045,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.5199999809265137,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 34,
+      "name": "M_LifeCream",
+      "baseColorFactor": [
+        0.86,
+        0.82,
+        0.7,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.5199999809265137,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 35,
+      "name": "M_Plaque",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0.07999999821186066,
+      "roughnessFactor": 0.41999998688697815,
+      "baseColorTex": 35,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 36,
+      "name": "M_Bamboo",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.46000000834465027,
+      "baseColorTex": 36,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 37,
+      "name": "M_TileGlaze",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 39,
+      "metalRoughTex": 38,
+      "normalTex": 37,
+      "occlusionTex": 38,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 38,
+      "name": "M_CeramicDark",
+      "baseColorFactor": [
+        0.052,
+        0.062,
+        0.074,
+        1
+      ],
+      "metallicFactor": 0.18000000715255737,
+      "roughnessFactor": 0.30000001192092896,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 39,
+      "name": "M_RoofTile",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 1.0,
+      "roughnessFactor": 1.0,
+      "baseColorTex": 42,
+      "metalRoughTex": 41,
+      "normalTex": 40,
+      "occlusionTex": 41,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 40,
+      "name": "M_TileEnd",
+      "baseColorFactor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallicFactor": 0.3499999940395355,
+      "roughnessFactor": 0.3400000035762787,
+      "baseColorTex": 43,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 41,
+      "name": "M_Glass",
+      "baseColorFactor": [
+        0.03,
+        0.085,
+        0.105,
+        0.34
+      ],
+      "metallicFactor": 0.25,
+      "roughnessFactor": 0.03500000014901161,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_clearcoat"
+      ]
+    },
+    {
+      "index": 42,
+      "name": "M_Steel",
+      "baseColorFactor": [
+        0.3,
+        0.31,
+        0.32,
+        1
+      ],
+      "metallicFactor": 0.8999999761581421,
+      "roughnessFactor": 0.36000001430511475,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": null,
+      "emissiveTex": null,
+      "emissiveStrength": null,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": []
+    },
+    {
+      "index": 43,
+      "name": "M_Beacon",
+      "baseColorFactor": [
+        0.9,
+        0.1,
+        0.04,
+        1
+      ],
+      "metallicFactor": 0,
+      "roughnessFactor": 0.30000001192092896,
+      "baseColorTex": null,
+      "metalRoughTex": null,
+      "normalTex": null,
+      "occlusionTex": null,
+      "emissiveFactor": [
+        1,
+        0.11999999731779099,
+        0.03999999910593033
+      ],
+      "emissiveTex": null,
+      "emissiveStrength": 4,
+      "alphaMode": "OPAQUE",
+      "doubleSided": true,
+      "extensions": [
+        "KHR_materials_emissive_strength"
+      ]
+    }
+  ],
+  "images": [
+    {
+      "index": 0,
+      "name": "flag_base",
+      "mime": "image/jpeg",
+      "bytes": 96268,
+      "dims": [
+        768,
+        448
+      ],
+      "sig": "JPEG",
+      "sha": "46e97e48dc"
+    },
+    {
+      "index": 1,
+      "name": "cc_darkwood_normal",
+      "mime": "image/jpeg",
+      "bytes": 82441,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "ae2bafd586"
+    },
+    {
+      "index": 2,
+      "name": "cc_darkwood_orm",
+      "mime": "image/jpeg",
+      "bytes": 191293,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "2de742cd17"
+    },
+    {
+      "index": 3,
+      "name": "cc_darkwood_base",
+      "mime": "image/jpeg",
+      "bytes": 285875,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "80a4b4ca3a"
+    },
+    {
+      "index": 4,
+      "name": "cc_redlacquer_normal",
+      "mime": "image/jpeg",
+      "bytes": 16260,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "df7533586b"
+    },
+    {
+      "index": 5,
+      "name": "cc_redlacquer_orm",
+      "mime": "image/jpeg",
+      "bytes": 154747,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "3042c935e8"
+    },
+    {
+      "index": 6,
+      "name": "cc_redlacquer_base",
+      "mime": "image/jpeg",
+      "bytes": 207195,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "2f08435fc5"
+    },
+    {
+      "index": 7,
+      "name": "cc_rope_normal",
+      "mime": "image/jpeg",
+      "bytes": 161885,
+      "dims": [
+        512,
+        512
+      ],
+      "sig": "JPEG",
+      "sha": "796e067e0d"
+    },
+    {
+      "index": 8,
+      "name": "cc_rope_orm",
+      "mime": "image/jpeg",
+      "bytes": 85353,
+      "dims": [
+        512,
+        512
+      ],
+      "sig": "JPEG",
+      "sha": "8104ae1c36"
+    },
+    {
+      "index": 9,
+      "name": "cc_rope_base",
+      "mime": "image/jpeg",
+      "bytes": 102689,
+      "dims": [
+        512,
+        512
+      ],
+      "sig": "JPEG",
+      "sha": "2e4bc43047"
+    },
+    {
+      "index": 10,
+      "name": "cc_teak_normal",
+      "mime": "image/jpeg",
+      "bytes": 56727,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "0991477596"
+    },
+    {
+      "index": 11,
+      "name": "cc_teak_orm",
+      "mime": "image/jpeg",
+      "bytes": 54435,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "5e1acb20bb"
+    },
+    {
+      "index": 12,
+      "name": "cc_teak_base",
+      "mime": "image/jpeg",
+      "bytes": 368324,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "adc84b08bd"
+    },
+    {
+      "index": 13,
+      "name": "hull_red_normal",
+      "mime": "image/jpeg",
+      "bytes": 409060,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "152f7821ca"
+    },
+    {
+      "index": 14,
+      "name": "hull_red_orm",
+      "mime": "image/jpeg",
+      "bytes": 70850,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "5327a4817b"
+    },
+    {
+      "index": 15,
+      "name": "hull_red_base",
+      "mime": "image/jpeg",
+      "bytes": 314890,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "1ef9dfc754"
+    },
+    {
+      "index": 16,
+      "name": "deck_normal",
+      "mime": "image/jpeg",
+      "bytes": 1101552,
+      "dims": [
+        2048,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "d56dc5a507"
+    },
+    {
+      "index": 17,
+      "name": "deck_orm",
+      "mime": "image/jpeg",
+      "bytes": 168052,
+      "dims": [
+        2048,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "e986808376"
+    },
+    {
+      "index": 18,
+      "name": "deck_base",
+      "mime": "image/jpeg",
+      "bytes": 418957,
+      "dims": [
+        2048,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "fc99749b16"
+    },
+    {
+      "index": 19,
+      "name": "cc_plaster_normal",
+      "mime": "image/jpeg",
+      "bytes": 461002,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "2a2e2eef3c"
+    },
+    {
+      "index": 20,
+      "name": "cc_plaster_orm",
+      "mime": "image/jpeg",
+      "bytes": 348255,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "4ba0f033ec"
+    },
+    {
+      "index": 21,
+      "name": "cc_plaster_base",
+      "mime": "image/jpeg",
+      "bytes": 412835,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "b902ebbed8"
+    },
+    {
+      "index": 22,
+      "name": "window_glow",
+      "mime": "image/jpeg",
+      "bytes": 51215,
+      "dims": [
+        512,
+        512
+      ],
+      "sig": "JPEG",
+      "sha": "432d1efec2"
+    },
+    {
+      "index": 23,
+      "name": "tarp_normal",
+      "mime": "image/jpeg",
+      "bytes": 689210,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "43dcbe90af"
+    },
+    {
+      "index": 24,
+      "name": "tarp_orm",
+      "mime": "image/jpeg",
+      "bytes": 339810,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "c47ea8cc3d"
+    },
+    {
+      "index": 25,
+      "name": "tarp_olive_base",
+      "mime": "image/jpeg",
+      "bytes": 408238,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "8241bac8a0"
+    },
+    {
+      "index": 26,
+      "name": "tarp_brown_base",
+      "mime": "image/jpeg",
+      "bytes": 440430,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "ab0e8d04d1"
+    },
+    {
+      "index": 27,
+      "name": "hull_teal_normal",
+      "mime": "image/jpeg",
+      "bytes": 647431,
+      "dims": [
+        2048,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "667c0c7b0d"
+    },
+    {
+      "index": 28,
+      "name": "hull_teal_orm",
+      "mime": "image/jpeg",
+      "bytes": 353833,
+      "dims": [
+        2048,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "b2e6ec3f2f"
+    },
+    {
+      "index": 29,
+      "name": "hull_teal_base",
+      "mime": "image/jpeg",
+      "bytes": 135425,
+      "dims": [
+        2048,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "dc2f51732f"
+    },
+    {
+      "index": 30,
+      "name": "side_name",
+      "mime": "image/png",
+      "bytes": 60719,
+      "dims": [
+        1024,
+        192
+      ],
+      "sig": "PNG",
+      "sha": "3600d3a825"
+    },
+    {
+      "index": 31,
+      "name": "draftmarks",
+      "mime": "image/png",
+      "bytes": 101057,
+      "dims": [
+        192,
+        512
+      ],
+      "sig": "PNG",
+      "sha": "5ef10d43fb"
+    },
+    {
+      "index": 32,
+      "name": "eye",
+      "mime": "image/png",
+      "bytes": 94971,
+      "dims": [
+        256,
+        256
+      ],
+      "sig": "PNG",
+      "sha": "cec178db81"
+    },
+    {
+      "index": 33,
+      "name": "transom_name",
+      "mime": "image/jpeg",
+      "bytes": 103504,
+      "dims": [
+        1024,
+        320
+      ],
+      "sig": "JPEG",
+      "sha": "3ab98afaf1"
+    },
+    {
+      "index": 34,
+      "name": "lantern_base",
+      "mime": "image/jpeg",
+      "bytes": 31436,
+      "dims": [
+        512,
+        256
+      ],
+      "sig": "JPEG",
+      "sha": "00ab7288bf"
+    },
+    {
+      "index": 35,
+      "name": "plaque_fengqiao",
+      "mime": "image/jpeg",
+      "bytes": 110967,
+      "dims": [
+        1024,
+        384
+      ],
+      "sig": "JPEG",
+      "sha": "7fc4517538"
+    },
+    {
+      "index": 36,
+      "name": "bamboo_base",
+      "mime": "image/jpeg",
+      "bytes": 6275,
+      "dims": [
+        256,
+        512
+      ],
+      "sig": "JPEG",
+      "sha": "56efdef6a7"
+    },
+    {
+      "index": 37,
+      "name": "tileglaze_normal",
+      "mime": "image/jpeg",
+      "bytes": 64295,
+      "dims": [
+        256,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "da56c926d0"
+    },
+    {
+      "index": 38,
+      "name": "tileglaze_orm",
+      "mime": "image/jpeg",
+      "bytes": 19553,
+      "dims": [
+        256,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "298a1e9226"
+    },
+    {
+      "index": 39,
+      "name": "tileglaze_base",
+      "mime": "image/jpeg",
+      "bytes": 28265,
+      "dims": [
+        256,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "ddabe72773"
+    },
+    {
+      "index": 40,
+      "name": "cc_rooftile_normal",
+      "mime": "image/jpeg",
+      "bytes": 413970,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "01f44020ca"
+    },
+    {
+      "index": 41,
+      "name": "cc_rooftile_orm",
+      "mime": "image/jpeg",
+      "bytes": 287640,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "0fe547f5af"
+    },
+    {
+      "index": 42,
+      "name": "cc_rooftile_base",
+      "mime": "image/jpeg",
+      "bytes": 270065,
+      "dims": [
+        1024,
+        1024
+      ],
+      "sig": "JPEG",
+      "sha": "2a7eb8c5ee"
+    },
+    {
+      "index": 43,
+      "name": "tileend_base",
+      "mime": "image/jpeg",
+      "bytes": 11155,
+      "dims": [
+        256,
+        256
+      ],
+      "sig": "JPEG",
+      "sha": "712f2dcbdb"
+    }
+  ],
+  "texture_bytes_by_material": {
+    "M_Flag": 96268,
+    "M_DarkWood": 750902,
+    "M_RedLacquer": 532949,
+    "M_Rope": 435280,
+    "M_Teak": 533921,
+    "M_HullRed": 865650,
+    "M_Deck": 1856613,
+    "M_Plaster": 1570347,
+    "M_WindowGlow": 102430,
+    "M_TarpOlive": 1777068,
+    "M_TarpBrown": 1809260,
+    "M_HullTeal": 1490522,
+    "M_SideName": 60719,
+    "M_Draft": 101057,
+    "M_Eye": 94971,
+    "M_TransomName": 103504,
+    "M_Lantern": 62872,
+    "M_Plaque": 110967,
+    "M_Bamboo": 6275,
+    "M_TileGlaze": 131666,
+    "M_RoofTile": 1259315,
+    "M_TileEnd": 11155
+  },
+  "unused_images": [],
+  "has_root_FengqiaoHao": true,
+  "root_children": [
+    "FLAG",
+    "HELM",
+    "KIT_Bollard_01",
+    "KIT_Bollard_02",
+    "KIT_Bollard_03",
+    "KIT_Bollard_04",
+    "KIT_Bollard_05",
+    "KIT_Bollard_06",
+    "KIT_Bollard_07",
+    "KIT_Bollard_08",
+    "KIT_Bow_Post",
+    "KIT_Bow_Stem",
+    "KIT_Bridge_Interior",
+    "KIT_Bucket_01",
+    "KIT_Crate_01",
+    "KIT_Crate_02",
+    "KIT_Crate_03",
+    "KIT_Crate_04",
+    "KIT_Deck",
+    "KIT_Deckhouse_Frame",
+    "KIT_Deckhouse_Shell",
+    "KIT_Door_Rear",
+    "KIT_Fender_01",
+    "KIT_Fender_02",
+    "KIT_Fender_03",
+    "KIT_Fender_04",
+    "KIT_Fender_05",
+    "KIT_Fender_06",
+    "KIT_Flagpole",
+    "KIT_Funnel",
+    "KIT_Hatch_01",
+    "KIT_Hatch_02",
+    "KIT_Hull",
+    "KIT_Hull_Decals",
+    "KIT_Hull_Trim",
+    "KIT_Jar_01",
+    "KIT_Jar_02",
+    "KIT_Jar_03",
+    "KIT_Jar_04",
+    "KIT_Lantern_01",
+    "KIT_Lantern_02",
+    "KIT_Lantern_03",
+    "KIT_Lantern_04",
+    "KIT_Lantern_05",
+    "KIT_Lantern_06",
+    "KIT_Lantern_07",
+    "KIT_Lantern_08",
+    "KIT_Lantern_09",
+    "KIT_Lifebuoy_01",
+    "KIT_Lifebuoy_02",
+    "KIT_Lifebuoy_03",
+    "KIT_Mast",
+    "KIT_MooringLine_01",
+    "KIT_MooringLine_02",
+    "KIT_Plaque",
+    "KIT_Punt_Pole_01",
+    "KIT_Rail_Aft",
+    "KIT_Rail_Side_Port",
+    "KIT_Rail_Side_Stbd",
+    "KIT_Roof_Bridge_Eaves",
+    "KIT_Roof_Bridge_Ridge",
+    "KIT_Roof_Bridge_Tiles",
+    "KIT_Roof_Main_Eaves",
+    "KIT_Roof_Main_Ridge",
+    "KIT_Roof_Main_Tiles",
+    "KIT_RopeCoil_01",
+    "KIT_RopeCoil_02",
+    "KIT_RopeCoil_03",
+    "KIT_Wheelhouse",
+    "KIT_WindowSet_Deckhouse",
+    "RADAR"
+  ]
+}

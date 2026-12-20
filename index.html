@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0c1218" />
+    <title>山海之间 · 公路与运河模拟</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f1c26'/%3E%3Cpath d='M10 42 24 22l9 13 6-8 15 15' fill='none' stroke='%23f2b45f' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M10 48c8-4 14 4 22 0s14 4 22 0' fill='none' stroke='%2382e0cf' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  </head>
+  <body data-mode="truck">
+    <div id="app">
+      <canvas id="scene" aria-label="山海之间 3D 场景"></canvas>
+
+      <!-- ============================================================ HUB -->
+      <section id="hub" class="hub">
+        <header class="hub-top">
+          <div class="brand-mini">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 40 40"><path d="M5 26 14 13l6 8 4-5 11 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 31c5-2.6 9 2.6 14 0s9 2.6 14 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" opacity=".65"/></svg>
+            </span>
+            <div class="brand-text"><strong>山海之间</strong><span>SHANHAI DRIVER</span></div>
+          </div>
+          <div class="hub-top-right">
+            <div class="wallet"><span>营运账户</span><strong id="hub-money">¥ 12,860</strong></div>
+            <button id="sound-hub" class="icon-btn glass-btn" type="button" aria-label="切换声音">♪</button>
+          </div>
+        </header>
+
+        <div class="hub-hero">
+          <p class="eyebrow"><i></i> A SLOW JOURNEY BETWEEN MOUNTAINS &amp; TIDES</p>
+          <h1><span class="grad">山海</span>之间</h1>
+          <p class="hero-sub">公路与运河模拟 · 不赶时间的两种远方</p>
+          <p class="hero-copy">把一车冷鲜货送进暮色里的云岭，或撑着漕船穿过三座古桥。<br />没有倒计时，只有风景、引擎声和一段刚刚好的路。</p>
+          <div class="hub-pills">
+            <span><i>01</i>驾驶重卡</span>
+            <span><i>02</i>执舵行船</span>
+            <span><i>03</i>随时切换</span>
+          </div>
+        </div>
+
+        <div class="mode-cards" role="group" aria-label="选择体验模式">
+          <button class="mode-card truck active" data-mode="truck" type="button" aria-label="进入卡车模拟器">
+            <div class="card-art truck-art">
+              <svg viewBox="0 0 480 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f3e73"/><stop offset=".62" stop-color="#cf7d5f"/><stop offset="1" stop-color="#ffc480"/></linearGradient>
+                  <linearGradient id="roadT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b444e"/><stop offset="1" stop-color="#11161c"/></linearGradient>
+                  <linearGradient id="cabT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e8fc0"/><stop offset="1" stop-color="#0f3d62"/></linearGradient>
+                </defs>
+                <rect width="480" height="130" fill="url(#skyT)"/>
+                <circle cx="372" cy="56" r="34" fill="#ffdca0" opacity=".95"/>
+                <circle cx="372" cy="56" r="58" fill="#ffcf8c" opacity=".22"/>
+                <path d="M0 84 58 56l42 18 46-26 58 36 48-12 64 26 60-18 60 24H0Z" fill="#29455b" opacity=".85"/>
+                <path d="M0 96 80 76l64 18 70-14 78 22 84-14 58 16 46-8v34H0Z" fill="#1a2c3c"/>
+                <path d="M196 130 318 86h22l76 44Z" fill="url(#roadT)"/>
+                <path d="M273 130 318 86h22l-8 6h-12l-22 38h-6l30-38h-8l-30 38Z" fill="#f0e0bd" opacity=".55"/>
+                <g transform="translate(302 68)">
+                  <rect x="-118" y="-20" width="190" height="36" rx="3" fill="#f1ece1"/>
+                  <rect x="-118" y="-2" width="190" height="6" fill="#e8682a"/>
+                  <rect x="66" y="-27" width="50" height="43" rx="7" fill="url(#cabT)"/>
+                  <rect x="72" y="-22" width="36" height="15" rx="3" fill="#102434"/>
+                  <rect x="62" y="10" width="58" height="7" rx="3" fill="#0e141a"/>
+                  <rect x="6" y="16" width="162" height="5" fill="#0f1419"/>
+                  <g fill="#0b0e12"><circle cx="-92" cy="22" r="11"/><circle cx="-52" cy="22" r="11"/><circle cx="80" cy="22" r="11"/></g>
+                  <g fill="#aeb8bd" opacity=".8"><circle cx="-92" cy="22" r="4.6"/><circle cx="-52" cy="22" r="4.6"/><circle cx="80" cy="22" r="4.6"/></g>
+                  <circle cx="6" cy="25" r="13" fill="#0b0e12"/><circle cx="34" cy="25" r="13" fill="#0b0e12"/><circle cx="-18" cy="25" r="13" fill="#0b0e12"/>
+                  <circle cx="6" cy="25" r="5.6" fill="#b9c2c7"/><circle cx="34" cy="25" r="5.6" fill="#b9c2c7"/><circle cx="-18" cy="25" r="5.6" fill="#b9c2c7"/>
+                  <rect x="-99" y="-14" width="3" height="30" fill="rgba(0,0,0,.16)"/>
+                  <rect x="-58" y="-14" width="3" height="30" fill="rgba(0,0,0,.12)"/>
+                </g>
+                <rect x="0" y="0" width="480" height="130" fill="none"/>
+              </svg>
+              <span class="art-index">01</span>
+            </div>
+            <div class="card-body">
+              <div class="card-meta"><span>公路篇 · HIGHWAY HAUL</span><span class="card-time">约 2 分钟 · 慢享</span></div>
+              <h2>卡车模拟器 <small>HIGHWAY HAUL</small></h2>
+              <p>驾驶满载冷鲜的「山海物流」重卡，沿金色夕照里的山海干线，从海港冷链仓驶向暮色中的云岭镇。</p>
+              <div class="card-foot">
+                <span class="card-tags">重卡 + 13 m 挂车 · 约 1.3 km</span>
+                <span class="card-go">握好方向盘 <b>→</b></span>
+              </div>
+            </div>
+          </button>
+
+          <button class="mode-card ship" data-mode="ship" type="button" aria-label="进入运河船舶模拟器">
+            <div class="card-art ship-art">
+              <svg viewBox="0 0 480 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77a9c7"/><stop offset=".55" stop-color="#e6dcc0"/><stop offset="1" stop-color="#f8e3bd"/></linearGradient>
+                  <linearGradient id="waterS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a9890"/><stop offset=".55" stop-color="#246466"/><stop offset="1" stop-color="#123a42"/></linearGradient>
+                </defs>
+                <rect width="480" height="130" fill="url(#skyS)"/>
+                <circle cx="96" cy="38" r="24" fill="#fff3d0" opacity=".85"/>
+                <path d="M0 70c40-14 70-10 108 0s70 8 100-2 68-6 104 4 80 2 168-6v64H0Z" fill="#2d3f45" opacity=".22"/>
+                <!-- houses -->
+                <g opacity=".9">
+                  <path d="M28 64h30v26H28z" fill="#efe7d6"/><path d="M22 64 43 50l21 14z" fill="#37454a"/>
+                  <path d="M66 58h26v30H66z" fill="#e9dfca"/><path d="M60 58 79 44l19 14z" fill="#2e3a40"/>
+                  <path d="M386 56h32v32h-32z" fill="#ede4d0"/><path d="M380 56 402 42l22 14z" fill="#303c42"/>
+                  <path d="M424 66h22v24h-22z" fill="#e3d7bf"/><path d="M419 66l16-11 16 11z" fill="#364348"/>
+                  <rect x="76" y="68" width="6" height="8" fill="#ffbf66"/><rect x="396" y="66" width="6" height="8" fill="#ffbf66"/><rect x="410" y="66" width="6" height="8" fill="#ffbf66"/>
+                </g>
+                <!-- stone arch bridge -->
+                <path d="M188 114h104V72c0-15-20-28-46-30v72h-44V78c-6 3-10 7-14 13z" fill="none"/>
+                <path d="M168 72c8-24 34-36 70-36s62 12 70 36v42h-44V76c-6-12-16-19-26-19s-20 7-26 19v38h-44Z" fill="#8d8a7e"/>
+                <path d="M160 72c10-26 38-40 78-40s68 14 78 40l-8 2c-9-21-34-34-70-34s-61 13-70 34z" fill="#a7a293"/>
+                <path d="M236 114V76c0-10 4-19 12-19s12 9 12 19v38Z" fill="#244d52"/>
+                <g fill="#d63f29"><circle cx="224" cy="84" r="5"/><circle cx="272" cy="84" r="5"/><circle cx="248" cy="68" r="4.5"/></g>
+                <!-- water & reflection -->
+                <rect y="88" width="480" height="42" fill="url(#waterS)"/>
+                <g opacity=".45" fill="#f0d9ab"><rect x="226" y="98" width="8" height="18" rx="3"/><rect x="268" y="98" width="8" height="18" rx="3"/><rect x="394" y="100" width="6" height="14" rx="2"/></g>
+                <g stroke="rgba(255,255,255,.28)" stroke-width="1.6" stroke-linecap="round"><path d="M40 104h38M118 112h46M328 102h44M360 118h58M206 119h26"/></g>
+                <!-- boat -->
+                <g transform="translate(286 84)">
+                  <path d="M-70 8h132l-14 14h-104z" fill="#1c4a54"/>
+                  <path d="M-58 8h104l-7 5h-92z" fill="#e7d6b3" opacity=".85"/>
+                  <rect x="-36" y="-16" width="44" height="24" rx="3" fill="#f0e5ce"/>
+                  <path d="M-42-16h56l-8-12h-40z" fill="#2c3338"/>
+                  <rect x="-20" y="-36" width="4" height="14" fill="#3f2a1c"/>
+                  <rect x="-10" y="-26" width="27" height="10" rx="1" fill="#f3ead6"/>
+                  <path d="M17-30h8l4 10h-12z" fill="#d7cfbf"/>
+                  <rect x="-27" y="-9" width="8" height="8" fill="#ffbf66"/><rect x="-14" y="-9" width="8" height="8" fill="#ffbf66"/>
+                  <rect x="28" y="-46" width="2" height="34" fill="#3d2a1c"/>
+                  <path d="M30-45h17v10H30z" fill="#b8322a"/>
+                  <g fill="#dd3f29"><circle cx="-48" cy="-4" r="4.5"/><circle cx="18" cy="-22" r="4.5"/></g>
+                  <g fill="rgba(255,160,80,.28)"><circle cx="-48" cy="-4" r="11"/><circle cx="18" cy="-22" r="11"/></g>
+                </g>
+                <g stroke="rgba(255,255,255,.32)" stroke-width="2" stroke-linecap="round" fill="none"><path d="M206 108c12-4 18 4 30 0s18 4 30 0"/></g>
+              </svg>
+              <span class="art-index">02</span>
+            </div>
+            <div class="card-body">
+              <div class="card-meta"><span>运河篇 · CANAL CRUISE</span><span class="card-time">约 2.5 分钟 · 慢享</span></div>
+              <h2>运河船舶模拟器 <small>CANAL CRUISE</small></h2>
+              <p>登上「枫桥号」，驶过通济桥、烟雨廊桥与虹桥，在两岸灯笼与垂柳的倒影里，把船稳稳泊进枫桥码头的金色光圈。</p>
+              <div class="card-foot">
+                <span class="card-tags">内河货船 · 三座古桥 · 约 0.7 km</span>
+                <span class="card-go">解缆启航 <b>→</b></span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <footer class="hub-foot">
+          <span>W A S D 驾驶 &nbsp;·&nbsp; E 交互 &nbsp;·&nbsp; C 视角 &nbsp;·&nbsp; H 鸣笛 &nbsp;·&nbsp; Esc 暂停</span>
+          <span>PROLOGUE BUILD 0.1 &nbsp;·&nbsp; 慢慢开，风景会等你</span>
+        </footer>
+      </section>
+
+      <!-- ============================================================ GAME HUD -->
+      <section id="game" class="game hidden">
+        <div class="hud" id="hud">
+          <div class="hud-tl">
+            <div class="mission-card glass">
+              <div class="mission-top">
+                <span class="rec"><i></i><span id="hud-chapter">公路篇 · 第 01 程</span></span>
+                <span class="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.6V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="hud-timer">00:00</span></span>
+              </div>
+              <h3 id="hud-mission">冷链专线 SH-0427</h3>
+              <div class="route-row">
+                <span id="hud-from">海港冷链仓</span>
+                <span class="route-line"><i id="hud-progress-fill"></i><b></b></span>
+                <span id="hud-to">云岭配送中心</span>
+              </div>
+              <div class="mission-progress">
+                <span id="hud-objective">沿山海干线前往云岭镇</span>
+                <em id="hud-progress-label">0%</em>
+              </div>
+            </div>
+            <div class="stage-list glass hidden" id="hud-stages"></div>
+          </div>
+
+          <div class="hud-tr">
+            <div class="hud-utility">
+              <button id="btn-view" class="icon-btn glass-btn small text-btn" type="button" aria-label="切换第一人称或第三人称视角" title="切换视角 (C)">第三人称</button>
+              <button id="btn-sound" class="icon-btn glass-btn small" type="button" aria-label="切换声音">♪</button>
+              <button id="btn-pause" class="icon-btn glass-btn small" type="button" aria-label="暂停">Ⅱ</button>
+            </div>
+            <div class="minimap-wrap glass">
+              <canvas id="minimap" width="360" height="360"></canvas>
+              <span class="minimap-label"><i></i><span id="minimap-title">山海干线</span></span>
+            </div>
+          </div>
+
+          <div class="toast-zone" id="toast-zone" aria-live="polite"></div>
+
+          <div class="hud-bl">
+            <div class="meters glass" id="hud-meters"></div>
+          </div>
+
+          <div class="hud-bc">
+            <div class="interact-prompt hidden" id="interact-prompt"><kbd>E</kbd><span id="interact-text">靠台卸货</span></div>
+            <div class="gauge-wrap"><canvas id="gauge" width="520" height="340"></canvas></div>
+            <div class="hint-line" id="hud-hint"></div>
+          </div>
+
+          <div class="hud-br">
+            <div class="controls-card glass" id="controls-card"></div>
+          </div>
+
+          <div class="flash-damage" id="flash-damage"></div>
+          <div class="flash-good" id="flash-good"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ PAUSE -->
+      <div id="pause" class="overlay hidden" role="dialog" aria-modal="true" aria-label="暂停">
+        <div class="modal pause-modal">
+          <p class="eyebrow center"><i></i> PAUSED <i></i></p>
+          <h2>歇一会儿</h2>
+          <p class="modal-sub">风景不会跑，慢慢来。</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn primary" type="button">继续驾驶 <span>Esc</span></button>
+            <button id="btn-restart" class="btn ghost" type="button">重新出发</button>
+            <button id="btn-quit" class="btn ghost" type="button">回到山海边</button>
+          </div>
+          <div class="modal-tips" id="pause-tips"></div>
+        </div>
+      </div>
+
+      <!-- ============================================================ RESULT -->
+      <div id="result" class="overlay hidden" role="dialog" aria-modal="true" aria-label="行程结算">
+        <div class="modal result-modal" id="result-modal">
+          <div class="result-head">
+            <div class="grade-wrap"><span class="grade-label">本程评价</span><strong id="res-grade">S</strong></div>
+            <div class="result-titles">
+              <p class="eyebrow"><i></i><span id="res-chapter">公路篇 · 第 01 程</span></p>
+              <h2 id="res-title">完美交付</h2>
+              <p class="modal-sub" id="res-subtitle"></p>
+            </div>
+          </div>
+          <div class="stat-grid" id="res-stats"></div>
+          <div class="payout-row">
+            <div><span id="res-payout-label">本程运费</span><small id="res-payout-note">已存入营运账户</small></div>
+            <strong id="res-payout">+ ¥ 2,000</strong>
+          </div>
+          <div class="modal-actions row">
+            <button id="btn-again" class="btn primary" type="button">再跑一趟 <span>Enter</span></button>
+            <button id="btn-hub" class="btn ghost" type="button">回到山海边 <span>Esc</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ LOADING -->
+      <div id="loading" class="loading">
+        <div class="loading-inner">
+          <div class="loading-mark">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 42 23 20l10 14 7-9 16 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 50c8-4 14 4 24 0s16 4 24 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>
+          </div>
+          <h2>山海之间</h2>
+          <p class="loading-en">SHANHAI DRIVER</p>
+          <div class="loading-bar"><i></i></div>
+          <p class="loading-status" id="loading-status">正在整备车队与河道…</p>
+        </div>
+      </div>
+
+      <div id="fatal" class="fatal hidden"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

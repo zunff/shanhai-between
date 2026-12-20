@@ -1,0 +1,2940 @@
+{
+ "total_tris": 48711,
+ "total_bytes": 11036912,
+ "total_mb": 10.53,
+ "glb_count": 12,
+ "all_ok": true,
+ "species": {
+  "pine": {
+   "key": "pine",
+   "file": "pine.glb",
+   "bytes": 1334152,
+   "kb": 1302.9,
+   "root_node": "Pine",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Pine_Bark",
+     "tris": 4183,
+     "verts": 3303,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Pine_Needles",
+     "tris": 5628,
+     "verts": 5628,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 9811,
+   "bbox_gltf": {
+    "min": [
+     -4.477,
+     -0.034,
+     -5.102
+    ],
+    "max": [
+     5.416,
+     10.097,
+     4.935
+    ]
+   },
+   "height": 10.13,
+   "crown_width": 9.89,
+   "depth": 10.04,
+   "min_y": -0.034,
+   "materials": [
+    {
+     "name": "Pine_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.9200000166893005
+    },
+    {
+     "name": "Pine_Needles",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.42,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.7200000286102295
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_pine",
+     "mime": "image/jpeg",
+     "bytes": 67377,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    },
+    {
+     "name": "leaves_pine",
+     "mime": "image/png",
+     "bytes": 919268,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 9
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Pine_Bark": "OPAQUE",
+    "Pine_Needles": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "fir": {
+   "key": "fir",
+   "file": "fir.glb",
+   "bytes": 1646972,
+   "kb": 1608.4,
+   "root_node": "Fir",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Fir_Bark",
+     "tris": 3610,
+     "verts": 2767,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Fir_Fronds",
+     "tris": 2576,
+     "verts": 3828,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 6186,
+   "bbox_gltf": {
+    "min": [
+     -3.234,
+     -0.034,
+     -3.162
+    ],
+    "max": [
+     3.286,
+     12.444,
+     3.05
+    ]
+   },
+   "height": 12.48,
+   "crown_width": 6.52,
+   "depth": 6.21,
+   "min_y": -0.034,
+   "materials": [
+    {
+     "name": "Fir_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    },
+    {
+     "name": "Fir_Fronds",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.42,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.699999988079071
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_fir",
+     "mime": "image/jpeg",
+     "bytes": 56037,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    },
+    {
+     "name": "leaves_fir",
+     "mime": "image/png",
+     "bytes": 1339931,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 9
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Fir_Bark": "OPAQUE",
+    "Fir_Fronds": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "maple": {
+   "key": "maple",
+   "file": "maple.glb",
+   "bytes": 962192,
+   "kb": 939.6,
+   "root_node": "Maple",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Maple_Bark",
+     "tris": 2724,
+     "verts": 2040,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Maple_Leaves",
+     "tris": 2592,
+     "verts": 2916,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 5316,
+   "bbox_gltf": {
+    "min": [
+     -3.955,
+     -0.036,
+     -3.55
+    ],
+    "max": [
+     3.932,
+     7.973,
+     4.077
+    ]
+   },
+   "height": 8.01,
+   "crown_width": 7.89,
+   "depth": 7.63,
+   "min_y": -0.036,
+   "materials": [
+    {
+     "name": "Maple_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8600000143051147
+    },
+    {
+     "name": "Maple_Leaves",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.699999988079071
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_maple",
+     "mime": "image/jpeg",
+     "bytes": 59702,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    },
+    {
+     "name": "leaves_maple",
+     "mime": "image/png",
+     "bytes": 709146,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 9
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Maple_Bark": "OPAQUE",
+    "Maple_Leaves": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "ginkgo": {
+   "key": "ginkgo",
+   "file": "ginkgo.glb",
+   "bytes": 931492,
+   "kb": 909.7,
+   "root_node": "Ginkgo",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Ginkgo_Bark",
+     "tris": 3360,
+     "verts": 2692,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Ginkgo_Leaves",
+     "tris": 3240,
+     "verts": 3645,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 6600,
+   "bbox_gltf": {
+    "min": [
+     -3.116,
+     -0.027,
+     -3.166
+    ],
+    "max": [
+     3.13,
+     9.863,
+     3.001
+    ]
+   },
+   "height": 9.89,
+   "crown_width": 6.25,
+   "depth": 6.17,
+   "min_y": -0.027,
+   "materials": [
+    {
+     "name": "Ginkgo_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8799999952316284
+    },
+    {
+     "name": "Ginkgo_Leaves",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.699999988079071
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_ginkgo",
+     "mime": "image/jpeg",
+     "bytes": 48123,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    },
+    {
+     "name": "leaves_ginkgo",
+     "mime": "image/png",
+     "bytes": 638123,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 9
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Ginkgo_Bark": "OPAQUE",
+    "Ginkgo_Leaves": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "camphor": {
+   "key": "camphor",
+   "file": "camphor.glb",
+   "bytes": 713304,
+   "kb": 696.6,
+   "root_node": "Camphor",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Camphor_Bark",
+     "tris": 3785,
+     "verts": 2844,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Camphor_Leaves",
+     "tris": 3440,
+     "verts": 3870,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 7225,
+   "bbox_gltf": {
+    "min": [
+     -4.121,
+     -0.032,
+     -4.352
+    ],
+    "max": [
+     4.291,
+     8.621,
+     4.462
+    ]
+   },
+   "height": 8.65,
+   "crown_width": 8.41,
+   "depth": 8.81,
+   "min_y": -0.032,
+   "materials": [
+    {
+     "name": "Camphor_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    },
+    {
+     "name": "Camphor_Leaves",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.6200000047683716
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_camphor",
+     "mime": "image/jpeg",
+     "bytes": 44202,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    },
+    {
+     "name": "leaves_camphor",
+     "mime": "image/png",
+     "bytes": 408029,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 9
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Camphor_Bark": "OPAQUE",
+    "Camphor_Leaves": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "willow": {
+   "key": "willow",
+   "file": "willow.glb",
+   "bytes": 1770996,
+   "kb": 1729.5,
+   "root_node": "Willow",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Willow_Bark",
+     "tris": 3525,
+     "verts": 2502,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Willow_Strands",
+     "tris": 2460,
+     "verts": 2460,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 5985,
+   "bbox_gltf": {
+    "min": [
+     -3.415,
+     -0.066,
+     -5.005
+    ],
+    "max": [
+     5.195,
+     8.788,
+     3.974
+    ]
+   },
+   "height": 8.85,
+   "crown_width": 8.61,
+   "depth": 8.98,
+   "min_y": -0.066,
+   "materials": [
+    {
+     "name": "Willow_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.9200000166893005
+    },
+    {
+     "name": "Willow_Strands",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.38,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.7200000286102295
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_willow",
+     "mime": "image/jpeg",
+     "bytes": 61716,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    },
+    {
+     "name": "leaves_willow",
+     "mime": "image/png",
+     "bytes": 1511720,
+     "w": 1023,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 9
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Willow_Bark": "OPAQUE",
+    "Willow_Strands": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "bamboo": {
+   "key": "bamboo",
+   "file": "bamboo.glb",
+   "bytes": 618984,
+   "kb": 604.5,
+   "root_node": "BambooClump",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Bamboo_Culm",
+     "tris": 2840,
+     "verts": 1984,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Bamboo_Leaves",
+     "tris": 1064,
+     "verts": 1197,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 3904,
+   "bbox_gltf": {
+    "min": [
+     -1.323,
+     0.02,
+     -1.351
+    ],
+    "max": [
+     1.787,
+     7.909,
+     1.39
+    ]
+   },
+   "height": 7.89,
+   "crown_width": 3.11,
+   "depth": 2.74,
+   "min_y": 0.02,
+   "materials": [
+    {
+     "name": "Bamboo_Culm",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.44999998807907104
+    },
+    {
+     "name": "Bamboo_Leaves",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.6399999856948853
+    }
+   ],
+   "images": [
+    {
+     "name": "bamboo_culm",
+     "mime": "image/jpeg",
+     "bytes": 13181,
+     "w": 256,
+     "h": 256,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    },
+    {
+     "name": "leaves_bamboo",
+     "mime": "image/png",
+     "bytes": 477709,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 9
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Bamboo_Culm": "OPAQUE",
+    "Bamboo_Leaves": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "shrub": {
+   "key": "shrub",
+   "file": "shrub.glb",
+   "bytes": 1115032,
+   "kb": 1088.9,
+   "root_node": "Shrub",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Shrub_Bark",
+     "tris": 324,
+     "verts": 261,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Shrub_Leaves",
+     "tris": 912,
+     "verts": 1026,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 1236,
+   "bbox_gltf": {
+    "min": [
+     -0.891,
+     -0.029,
+     -1.013
+    ],
+    "max": [
+     0.937,
+     1.337,
+     0.976
+    ]
+   },
+   "height": 1.37,
+   "crown_width": 1.83,
+   "depth": 1.99,
+   "min_y": -0.029,
+   "materials": [
+    {
+     "name": "Shrub_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    },
+    {
+     "name": "Shrub_Leaves",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.6800000071525574
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_shrub",
+     "mime": "image/jpeg",
+     "bytes": 15067,
+     "w": 256,
+     "h": 256,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    },
+    {
+     "name": "leaves_shrub",
+     "mime": "image/png",
+     "bytes": 1048518,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 9
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Shrub_Bark": "OPAQUE",
+    "Shrub_Leaves": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "grass": {
+   "key": "grass",
+   "file": "grass.glb",
+   "bytes": 772580,
+   "kb": 754.5,
+   "root_node": "GrassTuft",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Grass_Blades",
+     "tris": 96,
+     "verts": 90,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 96,
+   "bbox_gltf": {
+    "min": [
+     -0.3,
+     -0.019,
+     -0.324
+    ],
+    "max": [
+     0.293,
+     0.47,
+     0.234
+    ]
+   },
+   "height": 0.49,
+   "crown_width": 0.59,
+   "depth": 0.56,
+   "min_y": -0.019,
+   "materials": [
+    {
+     "name": "Grass_Blades",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.38,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.7799999713897705
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_grass",
+     "mime": "image/png",
+     "bytes": 767386,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Grass_Blades": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "reeds": {
+   "key": "reeds",
+   "file": "reeds.glb",
+   "bytes": 391060,
+   "kb": 381.9,
+   "root_node": "ReedClump",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Reed_Leaves",
+     "tris": 324,
+     "verts": 276,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 324,
+   "bbox_gltf": {
+    "min": [
+     -0.763,
+     -0.026,
+     -0.838
+    ],
+    "max": [
+     0.645,
+     1.778,
+     0.849
+    ]
+   },
+   "height": 1.8,
+   "crown_width": 1.41,
+   "depth": 1.69,
+   "min_y": -0.026,
+   "materials": [
+    {
+     "name": "Reed_Leaves",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.38,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.7799999713897705
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_reeds",
+     "mime": "image/png",
+     "bytes": 378537,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Reed_Leaves": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "flowers": {
+   "key": "flowers",
+   "file": "flowers.glb",
+   "bytes": 633580,
+   "kb": 618.7,
+   "root_node": "Wildflowers",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Wildflower_Clump",
+     "tris": 108,
+     "verts": 96,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 108,
+   "bbox_gltf": {
+    "min": [
+     -0.282,
+     -0.023,
+     -0.283
+    ],
+    "max": [
+     0.266,
+     0.373,
+     0.252
+    ]
+   },
+   "height": 0.4,
+   "crown_width": 0.55,
+   "depth": 0.54,
+   "min_y": -0.023,
+   "materials": [
+    {
+     "name": "Wildflower_Clump",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.38,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.7599999904632568
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_flowers",
+     "mime": "image/png",
+     "bytes": 628102,
+     "w": 1024,
+     "h": 1024,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Wildflower_Clump": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "rock": {
+   "key": "rock",
+   "file": "rock.glb",
+   "bytes": 146568,
+   "kb": 143.1,
+   "root_node": "MossBoulder",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Rock_Moss",
+     "tris": 1920,
+     "verts": 966,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 1920,
+   "bbox_gltf": {
+    "min": [
+     -0.855,
+     0,
+     -0.664
+    ],
+    "max": [
+     1.028,
+     1.142,
+     0.636
+    ]
+   },
+   "height": 1.14,
+   "crown_width": 1.88,
+   "depth": 1.3,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Rock_Moss",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8799999952316284
+    }
+   ],
+   "images": [
+    {
+     "name": "rock_moss",
+     "mime": "image/jpeg",
+     "bytes": 102442,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Rock_Moss": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  }
+ },
+ "kit": {
+  "bamboo_culm": {
+   "key": "bamboo_culm",
+   "file": "bamboo_culm.glb",
+   "bytes": 20140,
+   "kb": 19.7,
+   "root_node": "Kit_BambooCulm",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Bamboo_Culm",
+     "tris": 186,
+     "verts": 125,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 186,
+   "bbox_gltf": {
+    "min": [
+     -0.053,
+     0.021,
+     -0.046
+    ],
+    "max": [
+     0.086,
+     3.001,
+     0.049
+    ]
+   },
+   "height": 2.98,
+   "crown_width": 0.14,
+   "depth": 0.1,
+   "min_y": 0.021,
+   "materials": [
+    {
+     "name": "Bamboo_Culm",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.44999998807907104
+    }
+   ],
+   "images": [
+    {
+     "name": "bamboo_culm",
+     "mime": "image/jpeg",
+     "bytes": 13181,
+     "w": 256,
+     "h": 256,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Bamboo_Culm": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "branch_broadleaf": {
+   "key": "branch_broadleaf",
+   "file": "branch_broadleaf.glb",
+   "bytes": 58320,
+   "kb": 57.0,
+   "root_node": "Kit_Branch_Broadleaf",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Camphor_Bark",
+     "tris": 381,
+     "verts": 311,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 381,
+   "bbox_gltf": {
+    "min": [
+     -0.06,
+     -0.047,
+     -1.121
+    ],
+    "max": [
+     1.847,
+     1.365,
+     0.364
+    ]
+   },
+   "height": 1.41,
+   "crown_width": 1.91,
+   "depth": 1.49,
+   "min_y": -0.047,
+   "materials": [
+    {
+     "name": "Camphor_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_camphor",
+     "mime": "image/jpeg",
+     "bytes": 44202,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Camphor_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "branch_fir": {
+   "key": "branch_fir",
+   "file": "branch_fir.glb",
+   "bytes": 64660,
+   "kb": 63.1,
+   "root_node": "Kit_Branch_Fir",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Fir_Bark",
+     "tris": 202,
+     "verts": 174,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 202,
+   "bbox_gltf": {
+    "min": [
+     -0.01,
+     -0.213,
+     -0.164
+    ],
+    "max": [
+     1.327,
+     0.048,
+     0.68
+    ]
+   },
+   "height": 0.26,
+   "crown_width": 1.34,
+   "depth": 0.84,
+   "min_y": -0.213,
+   "materials": [
+    {
+     "name": "Fir_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_fir",
+     "mime": "image/jpeg",
+     "bytes": 56037,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Fir_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "branch_pine": {
+   "key": "branch_pine",
+   "file": "branch_pine.glb",
+   "bytes": 85132,
+   "kb": 83.1,
+   "root_node": "Kit_Branch_Pine",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Pine_Bark",
+     "tris": 486,
+     "verts": 406,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 486,
+   "bbox_gltf": {
+    "min": [
+     -0.042,
+     -0.058,
+     -1.237
+    ],
+    "max": [
+     2.078,
+     0.527,
+     0.554
+    ]
+   },
+   "height": 0.58,
+   "crown_width": 2.12,
+   "depth": 1.79,
+   "min_y": -0.058,
+   "materials": [
+    {
+     "name": "Pine_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_pine",
+     "mime": "image/jpeg",
+     "bytes": 67377,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Pine_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "branch_willow": {
+   "key": "branch_willow",
+   "file": "branch_willow.glb",
+   "bytes": 74872,
+   "kb": 73.1,
+   "root_node": "Kit_Branch_Willow",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Willow_Bark",
+     "tris": 360,
+     "verts": 285,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 360,
+   "bbox_gltf": {
+    "min": [
+     -0.074,
+     -0.034,
+     -1.554
+    ],
+    "max": [
+     2.116,
+     1.347,
+     0.78
+    ]
+   },
+   "height": 1.38,
+   "crown_width": 2.19,
+   "depth": 2.33,
+   "min_y": -0.034,
+   "materials": [
+    {
+     "name": "Willow_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_willow",
+     "mime": "image/jpeg",
+     "bytes": 61716,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Willow_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "leafcard_bamboo": {
+   "key": "leafcard_bamboo",
+   "file": "leafcard_bamboo.glb",
+   "bytes": 152340,
+   "kb": 148.8,
+   "root_node": "Kit_LeafCards_Bamboo",
+   "node_count": 5,
+   "prims": [
+    {
+     "material": "Kit_Leaf_Bamboo",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Bamboo",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Bamboo",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Bamboo",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 32,
+   "bbox_gltf": {
+    "min": [
+     -0.5,
+     0,
+     -0.053
+    ],
+    "max": [
+     0.5,
+     1,
+     0.107
+    ]
+   },
+   "height": 1,
+   "crown_width": 1.0,
+   "depth": 0.16,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Kit_Leaf_Bamboo",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.47999998927116394
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_bamboo_384",
+     "mime": "image/png",
+     "bytes": 147250,
+     "w": 384,
+     "h": 384,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Kit_Leaf_Bamboo": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "leafcard_camphor": {
+   "key": "leafcard_camphor",
+   "file": "leafcard_camphor.glb",
+   "bytes": 122016,
+   "kb": 119.2,
+   "root_node": "Kit_LeafCards_Camphor",
+   "node_count": 5,
+   "prims": [
+    {
+     "material": "Kit_Leaf_Camphor",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Camphor",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Camphor",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Camphor",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 32,
+   "bbox_gltf": {
+    "min": [
+     -0.5,
+     0,
+     -0.053
+    ],
+    "max": [
+     0.5,
+     1,
+     0.107
+    ]
+   },
+   "height": 1,
+   "crown_width": 1.0,
+   "depth": 0.16,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Kit_Leaf_Camphor",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.46000000834465027
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_camphor_384",
+     "mime": "image/png",
+     "bytes": 116914,
+     "w": 384,
+     "h": 384,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Kit_Leaf_Camphor": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "leafcard_fir": {
+   "key": "leafcard_fir",
+   "file": "leafcard_fir.glb",
+   "bytes": 314848,
+   "kb": 307.5,
+   "root_node": "Kit_LeafCards_Fir",
+   "node_count": 5,
+   "prims": [
+    {
+     "material": "Kit_Leaf_Fir",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Fir",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Fir",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Fir",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 32,
+   "bbox_gltf": {
+    "min": [
+     -0.5,
+     0,
+     -0.053
+    ],
+    "max": [
+     0.5,
+     1,
+     0.107
+    ]
+   },
+   "height": 1,
+   "crown_width": 1.0,
+   "depth": 0.16,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Kit_Leaf_Fir",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.42,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.5799999833106995
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_fir_384",
+     "mime": "image/png",
+     "bytes": 309795,
+     "w": 384,
+     "h": 384,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Kit_Leaf_Fir": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "leafcard_ginkgo": {
+   "key": "leafcard_ginkgo",
+   "file": "leafcard_ginkgo.glb",
+   "bytes": 154600,
+   "kb": 151.0,
+   "root_node": "Kit_LeafCards_Ginkgo",
+   "node_count": 5,
+   "prims": [
+    {
+     "material": "Kit_Leaf_Ginkgo",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Ginkgo",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Ginkgo",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Ginkgo",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 32,
+   "bbox_gltf": {
+    "min": [
+     -0.5,
+     0,
+     -0.053
+    ],
+    "max": [
+     0.5,
+     1,
+     0.107
+    ]
+   },
+   "height": 1,
+   "crown_width": 1.0,
+   "depth": 0.16,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Kit_Leaf_Ginkgo",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.6200000047683716
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_ginkgo_384",
+     "mime": "image/png",
+     "bytes": 149514,
+     "w": 384,
+     "h": 384,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Kit_Leaf_Ginkgo": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "leafcard_maple": {
+   "key": "leafcard_maple",
+   "file": "leafcard_maple.glb",
+   "bytes": 160356,
+   "kb": 156.6,
+   "root_node": "Kit_LeafCards_Maple",
+   "node_count": 5,
+   "prims": [
+    {
+     "material": "Kit_Leaf_Maple",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Maple",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Maple",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Maple",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 32,
+   "bbox_gltf": {
+    "min": [
+     -0.5,
+     0,
+     -0.053
+    ],
+    "max": [
+     0.5,
+     1,
+     0.107
+    ]
+   },
+   "height": 1,
+   "crown_width": 1.0,
+   "depth": 0.16,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Kit_Leaf_Maple",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.6399999856948853
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_maple_384",
+     "mime": "image/png",
+     "bytes": 155282,
+     "w": 384,
+     "h": 384,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Kit_Leaf_Maple": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "leafcard_pine": {
+   "key": "leafcard_pine",
+   "file": "leafcard_pine.glb",
+   "bytes": 233228,
+   "kb": 227.8,
+   "root_node": "Kit_LeafCards_Pine",
+   "node_count": 5,
+   "prims": [
+    {
+     "material": "Kit_Leaf_Pine",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Pine",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Pine",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Pine",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 32,
+   "bbox_gltf": {
+    "min": [
+     -0.5,
+     0,
+     -0.053
+    ],
+    "max": [
+     0.5,
+     1,
+     0.107
+    ]
+   },
+   "height": 1,
+   "crown_width": 1.0,
+   "depth": 0.16,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Kit_Leaf_Pine",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.42,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.6200000047683716
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_pine_384",
+     "mime": "image/png",
+     "bytes": 228164,
+     "w": 384,
+     "h": 384,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Kit_Leaf_Pine": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "leafcard_shrub": {
+   "key": "leafcard_shrub",
+   "file": "leafcard_shrub.glb",
+   "bytes": 265068,
+   "kb": 258.9,
+   "root_node": "Kit_LeafCards_Shrub",
+   "node_count": 5,
+   "prims": [
+    {
+     "material": "Kit_Leaf_Shrub",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Shrub",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Shrub",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Shrub",
+     "tris": 8,
+     "verts": 9,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 32,
+   "bbox_gltf": {
+    "min": [
+     -0.5,
+     0,
+     -0.053
+    ],
+    "max": [
+     0.5,
+     1,
+     0.107
+    ]
+   },
+   "height": 1,
+   "crown_width": 1.0,
+   "depth": 0.16,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Kit_Leaf_Shrub",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.4,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.5199999809265137
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_shrub_384",
+     "mime": "image/png",
+     "bytes": 259994,
+     "w": 384,
+     "h": 384,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Kit_Leaf_Shrub": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "leafcard_willow": {
+   "key": "leafcard_willow",
+   "file": "leafcard_willow.glb",
+   "bytes": 299956,
+   "kb": 292.9,
+   "root_node": "Kit_LeafCards_Willow",
+   "node_count": 4,
+   "prims": [
+    {
+     "material": "Kit_Leaf_Willow",
+     "tris": 12,
+     "verts": 12,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Willow",
+     "tris": 12,
+     "verts": 12,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    },
+    {
+     "material": "Kit_Leaf_Willow",
+     "tris": 12,
+     "verts": 12,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 36,
+   "bbox_gltf": {
+    "min": [
+     -0.5,
+     -3,
+     -0.06
+    ],
+    "max": [
+     0.5,
+     0,
+     0.153
+    ]
+   },
+   "height": 3,
+   "crown_width": 1.0,
+   "depth": 0.21,
+   "min_y": -3,
+   "materials": [
+    {
+     "name": "Kit_Leaf_Willow",
+     "alphaMode": "MASK",
+     "alphaCutoff": 0.38,
+     "doubleSided": true,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.5799999833106995
+    }
+   ],
+   "images": [
+    {
+     "name": "leaves_willow_384",
+     "mime": "image/png",
+     "bytes": 295529,
+     "w": 384,
+     "h": 384,
+     "fmt": "PNG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Kit_Leaf_Willow": "MASK"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "rock_moss_medium": {
+   "key": "rock_moss_medium",
+   "file": "rock_moss_medium.glb",
+   "bytes": 132452,
+   "kb": 129.3,
+   "root_node": "Kit_Rock_Moss_Medium",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Rock_Moss",
+     "tris": 1280,
+     "verts": 642,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 1280,
+   "bbox_gltf": {
+    "min": [
+     -0.589,
+     0,
+     -0.507
+    ],
+    "max": [
+     0.578,
+     0.727,
+     0.476
+    ]
+   },
+   "height": 0.73,
+   "crown_width": 1.17,
+   "depth": 0.98,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Rock_Moss",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8799999952316284
+    }
+   ],
+   "images": [
+    {
+     "name": "rock_moss",
+     "mime": "image/jpeg",
+     "bytes": 102442,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Rock_Moss": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "rock_moss_small": {
+   "key": "rock_moss_small",
+   "file": "rock_moss_small.glb",
+   "bytes": 111324,
+   "kb": 108.7,
+   "root_node": "Kit_Rock_Moss_Small",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Rock_Moss",
+     "tris": 320,
+     "verts": 162,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 320,
+   "bbox_gltf": {
+    "min": [
+     -0.318,
+     0,
+     -0.274
+    ],
+    "max": [
+     0.293,
+     0.443,
+     0.266
+    ]
+   },
+   "height": 0.44,
+   "crown_width": 0.61,
+   "depth": 0.54,
+   "min_y": 0,
+   "materials": [
+    {
+     "name": "Rock_Moss",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8799999952316284
+    }
+   ],
+   "images": [
+    {
+     "name": "rock_moss",
+     "mime": "image/jpeg",
+     "bytes": 102442,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Rock_Moss": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "trunk_camphor": {
+   "key": "trunk_camphor",
+   "file": "trunk_camphor.glb",
+   "bytes": 50364,
+   "kb": 49.2,
+   "root_node": "Kit_Trunk_Camphor",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Camphor_Bark",
+     "tris": 152,
+     "verts": 107,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 152,
+   "bbox_gltf": {
+    "min": [
+     -0.268,
+     -0.002,
+     -0.274
+    ],
+    "max": [
+     0.269,
+     3.001,
+     0.25
+    ]
+   },
+   "height": 3.0,
+   "crown_width": 0.54,
+   "depth": 0.52,
+   "min_y": -0.002,
+   "materials": [
+    {
+     "name": "Camphor_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_camphor",
+     "mime": "image/jpeg",
+     "bytes": 44202,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Camphor_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "trunk_fir": {
+   "key": "trunk_fir",
+   "file": "trunk_fir.glb",
+   "bytes": 62180,
+   "kb": 60.7,
+   "root_node": "Kit_Trunk_Fir",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Fir_Bark",
+     "tris": 152,
+     "verts": 107,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 152,
+   "bbox_gltf": {
+    "min": [
+     -0.209,
+     -0.001,
+     -0.207
+    ],
+    "max": [
+     0.203,
+     3.001,
+     0.203
+    ]
+   },
+   "height": 3.0,
+   "crown_width": 0.41,
+   "depth": 0.41,
+   "min_y": -0.001,
+   "materials": [
+    {
+     "name": "Fir_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_fir",
+     "mime": "image/jpeg",
+     "bytes": 56037,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Fir_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "trunk_ginkgo": {
+   "key": "trunk_ginkgo",
+   "file": "trunk_ginkgo.glb",
+   "bytes": 54284,
+   "kb": 53.0,
+   "root_node": "Kit_Trunk_Ginkgo",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Ginkgo_Bark",
+     "tris": 152,
+     "verts": 107,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 152,
+   "bbox_gltf": {
+    "min": [
+     -0.209,
+     -0.001,
+     -0.208
+    ],
+    "max": [
+     0.213,
+     3.001,
+     0.21
+    ]
+   },
+   "height": 3.0,
+   "crown_width": 0.42,
+   "depth": 0.42,
+   "min_y": -0.001,
+   "materials": [
+    {
+     "name": "Ginkgo_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_ginkgo",
+     "mime": "image/jpeg",
+     "bytes": 48123,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Ginkgo_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "trunk_maple": {
+   "key": "trunk_maple",
+   "file": "trunk_maple.glb",
+   "bytes": 65852,
+   "kb": 64.3,
+   "root_node": "Kit_Trunk_Maple",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Maple_Bark",
+     "tris": 152,
+     "verts": 107,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 152,
+   "bbox_gltf": {
+    "min": [
+     -0.212,
+     -0.001,
+     -0.224
+    ],
+    "max": [
+     0.228,
+     3.001,
+     0.219
+    ]
+   },
+   "height": 3.0,
+   "crown_width": 0.44,
+   "depth": 0.44,
+   "min_y": -0.001,
+   "materials": [
+    {
+     "name": "Maple_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_maple",
+     "mime": "image/jpeg",
+     "bytes": 59702,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Maple_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "trunk_pine": {
+   "key": "trunk_pine",
+   "file": "trunk_pine.glb",
+   "bytes": 73528,
+   "kb": 71.8,
+   "root_node": "Kit_Trunk_Pine",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Pine_Bark",
+     "tris": 152,
+     "verts": 107,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 152,
+   "bbox_gltf": {
+    "min": [
+     -0.224,
+     -0.001,
+     -0.232
+    ],
+    "max": [
+     0.242,
+     3.001,
+     0.237
+    ]
+   },
+   "height": 3.0,
+   "crown_width": 0.47,
+   "depth": 0.47,
+   "min_y": -0.001,
+   "materials": [
+    {
+     "name": "Pine_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_pine",
+     "mime": "image/jpeg",
+     "bytes": 67377,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Pine_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  },
+  "trunk_willow": {
+   "key": "trunk_willow",
+   "file": "trunk_willow.glb",
+   "bytes": 67872,
+   "kb": 66.3,
+   "root_node": "Kit_Trunk_Willow",
+   "node_count": 2,
+   "prims": [
+    {
+     "material": "Willow_Bark",
+     "tris": 152,
+     "verts": 107,
+     "attrs": [
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+     ]
+    }
+   ],
+   "tris": 152,
+   "bbox_gltf": {
+    "min": [
+     -0.262,
+     -0.003,
+     -0.283
+    ],
+    "max": [
+     0.301,
+     3.003,
+     0.277
+    ]
+   },
+   "height": 3.01,
+   "crown_width": 0.56,
+   "depth": 0.56,
+   "min_y": -0.003,
+   "materials": [
+    {
+     "name": "Willow_Bark",
+     "alphaMode": "OPAQUE",
+     "alphaCutoff": null,
+     "doubleSided": false,
+     "hasBaseColorTex": true,
+     "baseColorFactor": null,
+     "metallic": 0,
+     "roughness": 0.8999999761581421
+    }
+   ],
+   "images": [
+    {
+     "name": "bark_willow",
+     "mime": "image/jpeg",
+     "bytes": 61716,
+     "w": 512,
+     "h": 512,
+     "fmt": "JPEG",
+     "embedded": true,
+     "bufferView": 4
+    }
+   ],
+   "samplers": [
+    {
+     "magFilter": 9729,
+     "minFilter": 9987,
+     "wrapS": 10497,
+     "wrapT": 10497
+    }
+   ],
+   "alpha_modes": {
+    "Willow_Bark": "OPAQUE"
+   },
+   "generator": "Khronos glTF Blender I/O v4.5.51",
+   "issues": []
+  }
+ },
+ "kit_total_tris": 4387,
+ "kit_total_bytes": 2623392,
+ "kit_mb": 2.5,
+ "kit_count": 21,
+ "kit_ok": true,
+ "grand_total_bytes": 13660304,
+ "grand_total_tris": 53098,
+ "grand_total_mb": 13.03,
+ "all_ok_including_kit": true
+}

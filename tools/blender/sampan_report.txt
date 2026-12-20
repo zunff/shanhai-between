@@ -1,0 +1,62 @@
+SAMPAN BUILD REPORT — 《山海之间》 Jiangnan covered sampan
+generated: 2026-12-20 17:26:05
+blender: 4.5.10 LTS
+script: tools/blender/build_sampan.py
+glb: public/models/sampan.glb (817.6 KB)
+preview: public/models/sampan_preview.png
+
+AXES
+  Blender: bow=+Y, starboard=+X, up=+Z, origin at centre/waterline (z=0)
+  glTF (Y-up conversion): bow/forward=-Z, up=+Y, starboard=+X
+  waterline in glTF: y=0; hull bottom at glTF y=-0.245; canopy top at glTF y=1.919
+
+DIMENSIONS (metres, overall incl. stems / oar / lantern)
+  length (Y, stern->bow incl. stems): 7.327   (hull tip-to-tip sheer = 7.00)
+  beam   (X): 2.125   (hull max beam = 1.80; the stowed oar blade reaches +X)
+  height (Z): 2.164   (top above waterline 1.919, keel bottom -0.245)
+  bounds Blender: min=(-0.965, -3.624, -0.245) max=(1.160, 3.703, 1.919)
+
+GEOMETRY
+  Sampan_Hull        verts=  5096  polys=  4940  tris=  9834
+  Sampan_Canopy      verts=  2604  polys=  2496  tris=  5052
+  Sampan_Oar         verts=   744  polys=   678  tris=  1452
+  Sampan_Ropes       verts=  1667  polys=  1554  tris=  3266
+  Sampan_Lanterns    verts=  1658  polys=  1606  tris=  3164
+  Sampan_Plaque      verts=  1256  polys=  1014  tris=  1472
+  TOTAL              verts= 13025  tris= 24240
+  (plaque calligraphy adds 944 tris inside Sampan_Plaque)
+
+MATERIALS (Principled BSDF only, 6 total, zero image textures)
+  1. Sampan_HullTarred   base(0.030, 0.013, 0.007) rough 0.50 + clearcoat — tarred hull planking, caps, seams
+  2. Sampan_WarmCedar    base(0.300, 0.090, 0.026) rough 0.42 + clearcoat — gunwales, strakes, ribs, decks,
+                         thwarts, oar shaft/blade, rest crooks, lantern post, plaque standoffs
+  3. Sampan_CanopyWoven  base(0.014, 0.015, 0.020) rough 0.50 — charcoal woven-bamboo canopy shells
+  4. Sampan_BambooHoney  base(0.365, 0.166, 0.037) rough 0.36 + clearcoat — hoops, ridge beams, weave ribs,
+                         plaque frame, woven rain hat, finials, oar spine/ferrule
+  5. Sampan_LanternEmber base(0.500, 0.022, 0.004) rough 0.46; emissiveFactor(0.95, 0.074, 0.008) —
+                         three lantern bodies + tassels + plaque seal
+  6. Sampan_HempRope     base(0.330, 0.205, 0.088) rough 0.86 + sheen — rope coil, fender, lashings, tie loop
+  glTF extensionsUsed: KHR_materials_clearcoat, KHR_materials_specular, KHR_materials_sheen
+
+VERIFICATION (parsed back from the exported GLB, Y-up)
+  GLB: glTF 2.0 binary, 817.6 KiB (JSON+BIN chunks); generator Khronos glTF Blender I/O v4.5.51
+  nodes: root 'Sampan' Empty (extras forward_gltf=-Z, up_gltf=+Y, waterline_gltf_y=0) + 6 mesh children
+  meshes 6 | primitives 20 | materials 6 | textures 0 | images 0
+  cameras 0 | KHR_lights_punctual absent | animations 0 | skins 0 — boat only, no preview objects
+  triangle total from glTF indices: 24240 (budget 5,000-25,000) — matches build count
+  glTF bounds: min=(-0.965, -0.245, -3.703) max=(1.160, 1.919, 3.624)
+  bow/forward = glTF -Z (Zmin -3.703); waterline y=0; keel y=-0.245; top above water y=1.919
+
+NOTES / CAVEATS
+  * Preview-only collection: water plane, sky world, sun/fill/rim lights, three lantern point lights,
+    camera, and an optional far-bank backdrop (--backdrop, off by default). None of it is exported.
+  * Reproduce exactly: blender --background --factory-startup --python tools/blender/build_sampan.py
+    (default preview 800x600, Cycles CPU, 56 samples + OIDN, 9–16 s on an 8-core CPU; whole run 10–18 s).
+  * Plaque calligraphy uses a system CJK font (C:\Windows\Fonts\simkai.ttf); the font is not embedded.
+    If no candidate font exists, the script warns and still builds the plaque board/frame without letters.
+  * Lantern emission is baked into glTF emissiveFactor (0.95, 0.074, 0.008) on Sampan_LanternEmber;
+    add a local light / bloom in-engine if a stronger glow is wanted at dusk. Materials are doubleSided.
+  * Hull max beam 1.80 m; overall X = 2.125 m because the stowed sculling oar blade reaches x = +1.160.
+  * Hull tip-to-tip = 7.00 m; overall length = 7.327 m including bow/stern stems & finials.
+
+TIMING: build 0.9s, render 9.3s, total 10.2s

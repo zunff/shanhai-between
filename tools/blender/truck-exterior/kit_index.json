@@ -1,0 +1,1758 @@
+{
+ "project": "山海之间 — SHANHAI LOGISTICS heavy truck exterior kit",
+ "units": "metres",
+ "axes": "glTF Y-up, +Z front, +X truck-left; Blender Z-up, -Y front, +X truck-left",
+ "coupling": "glTF trailer root at (0, 1.36, -1.05) relative to tractor root (Blender: (0, 1.05, 1.36))",
+ "wheel_contract": "Each WHEEL_* node is a direct child of its root, origin = wheel centre, no rotation/scale; spin & steer around local X.",
+ "parts": [
+  {
+   "node": "tractor_air_intake_L",
+   "glb": "tractor.glb",
+   "kit_group": "Air_Intake_L",
+   "category": "intake",
+   "reusable": true,
+   "notes": "Chrome air-intake stack, mushroom cap, clamps, under-floor pipe — left side",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 1240,
+   "materials": [
+    "M_Chrome",
+    "M_BlackPlastic",
+    "M_Steel",
+    "M_DarkSteel"
+   ],
+   "bbox_min": [
+    0.583,
+    0.219,
+    -0.565
+   ],
+   "bbox_max": [
+    1.472,
+    3.265,
+    0.47
+   ],
+   "size": [
+    0.889,
+    3.046,
+    1.034
+   ]
+  },
+  {
+   "node": "tractor_cab",
+   "glb": "tractor.glb",
+   "kit_group": "Cab_Shell",
+   "category": "body",
+   "reusable": false,
+   "notes": "Cab-over high-roof shell (single loft, includes integrated roof fairing, windscreen + A-pillar glass; doors are part of the shell)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 1156,
+   "materials": [
+    "M_PaintSeaBlue",
+    "M_BlackPlastic",
+    "M_Glass"
+   ],
+   "bbox_min": [
+    -1.235,
+    0.97,
+    0.38
+   ],
+   "bbox_max": [
+    1.235,
+    4.07,
+    3.655
+   ],
+   "size": [
+    2.47,
+    3.1,
+    3.275
+   ]
+  },
+  {
+   "node": "tractor_cab_decals",
+   "glb": "tractor.glb",
+   "kit_group": "Cab_Decal",
+   "category": "decal",
+   "reusable": true,
+   "notes": "Left/right door livery decal planes (alpha MASK, M_CabDecal)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 4,
+   "materials": [
+    "M_CabDecal"
+   ],
+   "bbox_min": [
+    -1.239,
+    1.3,
+    1.04
+   ],
+   "bbox_max": [
+    1.239,
+    2.1,
+    3.12
+   ],
+   "size": [
+    2.478,
+    0.8,
+    2.08
+   ]
+  },
+  {
+   "node": "tractor_cab_trim",
+   "glb": "tractor.glb",
+   "kit_group": "Cab_Trim",
+   "category": "trim",
+   "reusable": true,
+   "notes": "Side window glass/gaskets, door seams, handles, grab bars, arch lips, wipers/cowl, rear cab wall hatch/louvres/rear window",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 5466,
+   "materials": [
+    "M_BlackPlastic",
+    "M_Glass",
+    "M_Chrome",
+    "M_AmberEmit",
+    "M_RubberTrim",
+    "M_PaintDeep",
+    "M_Steel",
+    "M_DarkPlastic",
+    "M_WhiteEmit"
+   ],
+   "bbox_min": [
+    -1.269,
+    0.453,
+    0.322
+   ],
+   "bbox_max": [
+    1.269,
+    3.325,
+    3.672
+   ],
+   "size": [
+    2.538,
+    2.872,
+    3.35
+   ]
+  },
+  {
+   "node": "tractor_chassis",
+   "glb": "tractor.glb",
+   "kit_group": "Chassis",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Frame rails, cross members, under-cab engine mass, gearbox, rear light-bar housing, rear underrun bar",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 1484,
+   "materials": [
+    "M_DarkSteel",
+    "M_BlackPlastic",
+    "M_DarkPlastic"
+   ],
+   "bbox_min": [
+    -1.16,
+    0.515,
+    -3.35
+   ],
+   "bbox_max": [
+    1.16,
+    1.06,
+    2.7
+   ],
+   "size": [
+    2.32,
+    0.545,
+    6.05
+   ]
+  },
+  {
+   "node": "tractor_exhaust_stack_R",
+   "glb": "tractor.glb",
+   "kit_group": "Exhaust_Stack_R",
+   "category": "exhaust",
+   "reusable": true,
+   "notes": "Chrome exhaust stack, angled tip, perforated heat shield, clamps, under-floor pipe — right side",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 1416,
+   "materials": [
+    "M_Chrome",
+    "M_BlackPlastic",
+    "M_Perf",
+    "M_Steel",
+    "M_DarkSteel"
+   ],
+   "bbox_min": [
+    -1.47,
+    0.444,
+    -0.507
+   ],
+   "bbox_max": [
+    -0.581,
+    3.519,
+    0.47
+   ],
+   "size": [
+    0.889,
+    3.075,
+    0.977
+   ]
+  },
+  {
+   "node": "tractor_fenders",
+   "glb": "tractor.glb",
+   "kit_group": "Drive_Fenders",
+   "category": "fender",
+   "reusable": true,
+   "notes": "Tandem drive-axle fender arcs, support brackets, mudflaps (M_Mudflap), reflective strips",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 4636,
+   "materials": [
+    "M_Fender",
+    "M_DarkSteel",
+    "M_RubberTrim",
+    "M_Mudflap",
+    "M_Reflective"
+   ],
+   "bbox_min": [
+    -1.41,
+    0.33,
+    -2.794
+   ],
+   "bbox_max": [
+    1.41,
+    1.12,
+    -0.404
+   ],
+   "size": [
+    2.82,
+    0.79,
+    2.39
+   ]
+  },
+  {
+   "node": "tractor_fifth_wheel",
+   "glb": "tractor.glb",
+   "kit_group": "Fifth_Wheel",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Slotted cast fifth wheel, polished steel top plate, rear ramps, pivot boss, cross tube — origin at kingpin (0,1.35,-1.05)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 3024,
+   "materials": [
+    "M_CastSteel",
+    "M_Steel",
+    "M_DarkSteel"
+   ],
+   "bbox_min": [
+    -0.634,
+    1.04,
+    -1.912
+   ],
+   "bbox_max": [
+    0.674,
+    1.352,
+    -0.396
+   ],
+   "size": [
+    1.308,
+    0.312,
+    1.516
+   ]
+  },
+  {
+   "node": "tractor_front_bumper",
+   "glb": "tractor.glb",
+   "kit_group": "Front_Bumper",
+   "category": "front",
+   "reusable": true,
+   "notes": "Deep-blue bumper, black valance, aluminium skid lip, chrome strip, tow hooks",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 1040,
+   "materials": [
+    "M_PaintDeep",
+    "M_BlackPlastic",
+    "M_Aluminum",
+    "M_Chrome",
+    "M_RedPaint"
+   ],
+   "bbox_min": [
+    -1.235,
+    0.436,
+    3.44
+   ],
+   "bbox_max": [
+    1.235,
+    1.09,
+    3.788
+   ],
+   "size": [
+    2.47,
+    0.654,
+    0.348
+   ]
+  },
+  {
+   "node": "tractor_front_grille",
+   "glb": "tractor.glb",
+   "kit_group": "Grille_Assembly",
+   "category": "front",
+   "reusable": true,
+   "notes": "Diamond grille mesh + 5 chrome slats + chrome frame + SHANHAI badge",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 1492,
+   "materials": [
+    "M_BlackPlastic",
+    "M_GrilleMesh",
+    "M_Chrome",
+    "M_Badge"
+   ],
+   "bbox_min": [
+    -0.751,
+    1.539,
+    3.65
+   ],
+   "bbox_max": [
+    0.751,
+    2.335,
+    3.73
+   ],
+   "size": [
+    1.502,
+    0.796,
+    0.08
+   ]
+  },
+  {
+   "node": "tractor_fuel_tank_L",
+   "glb": "tractor.glb",
+   "kit_group": "Fuel_Tank_L",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Brushed aluminium fuel tank (approx. 480 L), 2 straps + tensioners, filler, DIESEL decal — left side",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 1768,
+   "materials": [
+    "M_Brushed",
+    "M_DarkSteel",
+    "M_Chrome",
+    "M_BlackPlastic",
+    "M_DieselLabel"
+   ],
+   "bbox_min": [
+    0.47,
+    0.337,
+    -0.4
+   ],
+   "bbox_max": [
+    1.352,
+    1.08,
+    0.84
+   ],
+   "size": [
+    0.882,
+    0.743,
+    1.24
+   ]
+  },
+  {
+   "node": "tractor_headlights",
+   "glb": "tractor.glb",
+   "kit_group": "Headlamp_Assembly",
+   "category": "light",
+   "reusable": true,
+   "notes": "2 LED headlamp clusters (housing, chrome projector bowls, DRL, amber indicators, lens) + 2 fog lamps",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 4052,
+   "materials": [
+    "M_BlackPlastic",
+    "M_DarkSteel",
+    "M_DRLEmit",
+    "M_Chrome",
+    "M_HeadEmit",
+    "M_Lens",
+    "M_AmberEmit"
+   ],
+   "bbox_min": [
+    -1.16,
+    0.749,
+    3.658
+   ],
+   "bbox_max": [
+    1.16,
+    1.55,
+    3.799
+   ],
+   "size": [
+    2.32,
+    0.801,
+    0.141
+   ]
+  },
+  {
+   "node": "tractor_mirrors",
+   "glb": "tractor.glb",
+   "kit_group": "Mirror_Assembly",
+   "category": "mirror",
+   "reusable": true,
+   "notes": "Main mirror + wide-angle mirror + front under-view mirror, arms & mounts (L/R pair)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 3672,
+   "materials": [
+    "M_BlackPlastic",
+    "M_Mirror",
+    "M_Orange"
+   ],
+   "bbox_min": [
+    -1.617,
+    2.21,
+    3.11
+   ],
+   "bbox_max": [
+    1.617,
+    3.415,
+    3.638
+   ],
+   "size": [
+    3.235,
+    1.205,
+    0.528
+   ]
+  },
+  {
+   "node": "tractor_plates",
+   "glb": "tractor.glb",
+   "kit_group": "Plates",
+   "category": "decal",
+   "reusable": true,
+   "notes": "Front + rear licence plates 鲁B·8K521 with chrome bolts",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 540,
+   "materials": [
+    "M_BlackPlastic",
+    "M_PlateTractor",
+    "M_Chrome"
+   ],
+   "bbox_min": [
+    -0.315,
+    0.75,
+    -3.357
+   ],
+   "bbox_max": [
+    0.315,
+    0.976,
+    3.754
+   ],
+   "size": [
+    0.63,
+    0.226,
+    7.111
+   ]
+  },
+  {
+   "node": "tractor_rear_lights",
+   "glb": "tractor.glb",
+   "kit_group": "Rear_Lights",
+   "category": "light",
+   "reusable": true,
+   "notes": "LED tail clusters (red/amber/white), round reflectors, reverse lamps",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 992,
+   "materials": [
+    "M_RedEmit",
+    "M_AmberEmit",
+    "M_WhiteEmit",
+    "M_ReflectRed"
+   ],
+   "bbox_min": [
+    -1.2,
+    0.748,
+    -3.345
+   ],
+   "bbox_max": [
+    1.2,
+    0.925,
+    -3.318
+   ],
+   "size": [
+    2.4,
+    0.177,
+    0.027
+   ]
+  },
+  {
+   "node": "tractor_roof_equipment",
+   "glb": "tractor.glb",
+   "kit_group": "Roof_Kit",
+   "category": "roof",
+   "reusable": true,
+   "notes": "Sun visor + amber clearance lamps, roof markers, twin air horns, beacon, antenna, roof stripes, rear roof side fins",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 3816,
+   "materials": [
+    "M_PaintSeaBlue",
+    "M_BlackPlastic",
+    "M_AmberEmit",
+    "M_Chrome",
+    "M_DarkSteel",
+    "M_Cream",
+    "M_Orange"
+   ],
+   "bbox_min": [
+    -1.278,
+    3.32,
+    0.111
+   ],
+   "bbox_max": [
+    1.278,
+    4.86,
+    3.485
+   ],
+   "size": [
+    2.557,
+    1.54,
+    3.374
+   ]
+  },
+  {
+   "node": "tractor_side_gear_R",
+   "glb": "tractor.glb",
+   "kit_group": "Side_Gear_R",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Battery box + chrome latches, AdBlue/urea tank (blue cap), 2 air tanks on rear cross-member — right side",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 2404,
+   "materials": [
+    "M_DarkPlastic",
+    "M_BlackPlastic",
+    "M_Chrome",
+    "M_Aluminum",
+    "M_DarkSteel",
+    "M_CoolantBlue"
+   ],
+   "bbox_min": [
+    -1.276,
+    0.41,
+    -3.075
+   ],
+   "bbox_max": [
+    0.56,
+    1.03,
+    0.79
+   ],
+   "size": [
+    1.836,
+    0.62,
+    3.865
+   ]
+  },
+  {
+   "node": "tractor_steps",
+   "glb": "tractor.glb",
+   "kit_group": "Cab_Steps",
+   "category": "body",
+   "reusable": true,
+   "notes": "2-step aluminium treads + hangers (L/R)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "ground under vehicle centre",
+   "tris": 1256,
+   "materials": [
+    "M_BlackPlastic",
+    "M_Aluminum",
+    "M_DarkSteel"
+   ],
+   "bbox_min": [
+    -1.405,
+    0.29,
+    0.83
+   ],
+   "bbox_max": [
+    1.405,
+    0.98,
+    1.295
+   ],
+   "size": [
+    2.81,
+    0.69,
+    0.465
+   ]
+  },
+  {
+   "node": "WHEEL_drive_L1",
+   "glb": "tractor.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    1.07,
+    0.52,
+    -1.0
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    0.777,
+    -0.001,
+    -1.52
+   ],
+   "bbox_max": [
+    1.37,
+    1.041,
+    -0.48
+   ],
+   "size": [
+    0.593,
+    1.042,
+    1.04
+   ]
+  },
+  {
+   "node": "WHEEL_drive_L2",
+   "glb": "tractor.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    1.07,
+    0.52,
+    -2.1
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    0.777,
+    -0.001,
+    -2.62
+   ],
+   "bbox_max": [
+    1.37,
+    1.041,
+    -1.58
+   ],
+   "size": [
+    0.593,
+    1.042,
+    1.04
+   ]
+  },
+  {
+   "node": "WHEEL_drive_R1",
+   "glb": "tractor.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    -1.07,
+    0.52,
+    -1.0
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    -1.37,
+    -0.001,
+    -1.52
+   ],
+   "bbox_max": [
+    -0.777,
+    1.041,
+    -0.48
+   ],
+   "size": [
+    0.593,
+    1.042,
+    1.04
+   ]
+  },
+  {
+   "node": "WHEEL_drive_R2",
+   "glb": "tractor.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    -1.07,
+    0.52,
+    -2.1
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    -1.37,
+    -0.001,
+    -2.62
+   ],
+   "bbox_max": [
+    -0.777,
+    1.041,
+    -1.58
+   ],
+   "size": [
+    0.593,
+    1.042,
+    1.04
+   ]
+  },
+  {
+   "node": "WHEEL_steer_L",
+   "glb": "tractor.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    1.09,
+    0.52,
+    1.8
+   ],
+   "origin": "wheel centre",
+   "tris": 3914,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    0.936,
+    -0.001,
+    1.28
+   ],
+   "bbox_max": [
+    1.263,
+    1.041,
+    2.32
+   ],
+   "size": [
+    0.327,
+    1.042,
+    1.04
+   ]
+  },
+  {
+   "node": "WHEEL_steer_R",
+   "glb": "tractor.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    -1.09,
+    0.52,
+    1.8
+   ],
+   "origin": "wheel centre",
+   "tris": 3914,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    -1.263,
+    -0.001,
+    1.28
+   ],
+   "bbox_max": [
+    -0.936,
+    1.041,
+    2.32
+   ],
+   "size": [
+    0.327,
+    1.042,
+    1.04
+   ]
+  },
+  {
+   "node": "trailer_body",
+   "glb": "trailer.glb",
+   "kit_group": "Box_Shell",
+   "category": "body",
+   "reusable": false,
+   "notes": "13.2 m insulated box shell (rounded loft), roof bows, aluminium top/bottom rails, corner posts/castings, side markers, reflective tape",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 3224,
+   "materials": [
+    "M_CreamMatte",
+    "M_Cream",
+    "M_Aluminum",
+    "M_AmberEmit",
+    "M_RedEmit",
+    "M_Reflective"
+   ],
+   "bbox_min": [
+    -1.315,
+    0.077,
+    -12.23
+   ],
+   "bbox_max": [
+    1.315,
+    2.93,
+    1.03
+   ],
+   "size": [
+    2.63,
+    2.853,
+    13.26
+   ]
+  },
+  {
+   "node": "trailer_fenders",
+   "glb": "trailer.glb",
+   "kit_group": "Trailer_Fenders",
+   "category": "fender",
+   "reusable": true,
+   "notes": "3-axle fender arcs, hangers, mudflaps (M_Mudflap), amber markers",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 7380,
+   "materials": [
+    "M_Fender",
+    "M_DarkSteel",
+    "M_RubberTrim",
+    "M_Mudflap",
+    "M_AmberEmit"
+   ],
+   "bbox_min": [
+    -1.468,
+    -1.11,
+    -11.819
+   ],
+   "bbox_max": [
+    1.468,
+    -0.09,
+    -8.379
+   ],
+   "size": [
+    2.935,
+    1.02,
+    3.44
+   ]
+  },
+  {
+   "node": "trailer_landing_gear",
+   "glb": "trailer.glb",
+   "kit_group": "Landing_Gear",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "2 landing legs with sand shoes, braces, cross shaft, crank handle",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 1468,
+   "materials": [
+    "M_DarkSteel",
+    "M_Steel",
+    "M_BlackPlastic"
+   ],
+   "bbox_min": [
+    -0.995,
+    -1.097,
+    -3.322
+   ],
+   "bbox_max": [
+    1.101,
+    0.09,
+    -2.438
+   ],
+   "size": [
+    2.096,
+    1.188,
+    0.884
+   ]
+  },
+  {
+   "node": "trailer_livery_L",
+   "glb": "trailer.glb",
+   "kit_group": "Livery_Side_L",
+   "category": "decal",
+   "reusable": true,
+   "notes": "Left side livery skin — 4096x880 M_LiverySide on a quad (x=+1.2638)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 2,
+   "materials": [
+    "M_LiverySide"
+   ],
+   "bbox_min": [
+    1.264,
+    0.1,
+    -12.2
+   ],
+   "bbox_max": [
+    1.264,
+    2.9,
+    1.0
+   ],
+   "size": [
+    0.0,
+    2.8,
+    13.2
+   ]
+  },
+  {
+   "node": "trailer_livery_R",
+   "glb": "trailer.glb",
+   "kit_group": "Livery_Side_R",
+   "category": "decal",
+   "reusable": true,
+   "notes": "Right side livery skin — same texture, non-mirrored via flipped U (x=-1.2638)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 2,
+   "materials": [
+    "M_LiverySide"
+   ],
+   "bbox_min": [
+    -1.264,
+    0.1,
+    -12.2
+   ],
+   "bbox_max": [
+    -1.264,
+    2.9,
+    1.0
+   ],
+   "size": [
+    0.0,
+    2.8,
+    13.2
+   ]
+  },
+  {
+   "node": "trailer_rear_brand",
+   "glb": "trailer.glb",
+   "kit_group": "Rear_Brand_Decal",
+   "category": "decal",
+   "reusable": true,
+   "notes": "Rear brand decal plate on the upper doors (M_RearBrand)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 2,
+   "materials": [
+    "M_RearBrand"
+   ],
+   "bbox_min": [
+    -0.99,
+    2.34,
+    -12.287
+   ],
+   "bbox_max": [
+    0.99,
+    2.712,
+    -12.287
+   ],
+   "size": [
+    1.98,
+    0.372,
+    0.0
+   ]
+  },
+  {
+   "node": "trailer_rear_door_L",
+   "glb": "trailer.glb",
+   "kit_group": "Rear_Door_L",
+   "category": "door",
+   "reusable": true,
+   "notes": "Left rear door assembly: leaf, ribs, 3 hinges, 2 lock rods + keepers + handle, amber reflector (hinge axis x=+1.185)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 2028,
+   "materials": [
+    "M_Cream",
+    "M_CreamMatte",
+    "M_Steel",
+    "M_Chrome",
+    "M_ReflectAmber"
+   ],
+   "bbox_min": [
+    0.007,
+    0.22,
+    -12.373
+   ],
+   "bbox_max": [
+    1.21,
+    2.82,
+    -12.217
+   ],
+   "size": [
+    1.202,
+    2.6,
+    0.155
+   ]
+  },
+  {
+   "node": "trailer_rear_door_R",
+   "glb": "trailer.glb",
+   "kit_group": "Rear_Door_R",
+   "category": "door",
+   "reusable": true,
+   "notes": "Right rear door assembly: leaf, ribs, 3 hinges, 2 lock rods + keepers + handle, amber reflector (hinge axis x=-1.185)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 2028,
+   "materials": [
+    "M_Cream",
+    "M_CreamMatte",
+    "M_Steel",
+    "M_Chrome",
+    "M_ReflectAmber"
+   ],
+   "bbox_min": [
+    -1.21,
+    0.22,
+    -12.373
+   ],
+   "bbox_max": [
+    -0.007,
+    2.82,
+    -12.217
+   ],
+   "size": [
+    1.202,
+    2.6,
+    0.155
+   ]
+  },
+  {
+   "node": "trailer_rear_frame",
+   "glb": "trailer.glb",
+   "kit_group": "Rear_Frame",
+   "category": "body",
+   "reusable": true,
+   "notes": "Aluminium rear frame, corner castings, rubber perimeter seal, centre seam",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 1340,
+   "materials": [
+    "M_Aluminum",
+    "M_BlackPlastic",
+    "M_RubberTrim"
+   ],
+   "bbox_min": [
+    -1.3,
+    0.08,
+    -12.299
+   ],
+   "bbox_max": [
+    1.3,
+    2.94,
+    -12.075
+   ],
+   "size": [
+    2.6,
+    2.86,
+    0.224
+   ]
+  },
+  {
+   "node": "trailer_rear_lights",
+   "glb": "trailer.glb",
+   "kit_group": "Trailer_Rear_Lights",
+   "category": "light",
+   "reusable": true,
+   "notes": "LED tail clusters, licence plate 鲁B·8K5挂 + plate lamps",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 1438,
+   "materials": [
+    "M_BlackPlastic",
+    "M_RedEmit",
+    "M_AmberEmit",
+    "M_WhiteEmit",
+    "M_PlateTrailer",
+    "M_Chrome"
+   ],
+   "bbox_min": [
+    -1.23,
+    -0.23,
+    -12.342
+   ],
+   "bbox_max": [
+    1.23,
+    0.351,
+    -12.207
+   ],
+   "size": [
+    2.46,
+    0.581,
+    0.135
+   ]
+  },
+  {
+   "node": "trailer_rear_underrun",
+   "glb": "trailer.glb",
+   "kit_group": "Rear_Underrun",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Aluminium rear underrun bar + red/white reflective tape + 4 brackets + corner reflectors",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 630,
+   "materials": [
+    "M_Aluminum",
+    "M_Reflective",
+    "M_DarkSteel",
+    "M_ReflectRed"
+   ],
+   "bbox_min": [
+    -1.295,
+    -0.657,
+    -12.416
+   ],
+   "bbox_max": [
+    1.295,
+    0.47,
+    -12.07
+   ],
+   "size": [
+    2.59,
+    1.127,
+    0.346
+   ]
+  },
+  {
+   "node": "trailer_reefer_tank",
+   "glb": "trailer.glb",
+   "kit_group": "Reefer_Fuel_Tank",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Small brushed aluminium fuel tank for reefer unit, straps, filler",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 1420,
+   "materials": [
+    "M_Brushed",
+    "M_DarkSteel",
+    "M_BlackPlastic",
+    "M_Steel"
+   ],
+   "bbox_min": [
+    -1.277,
+    -0.597,
+    -3.96
+   ],
+   "bbox_max": [
+    -0.47,
+    -0.115,
+    -3.12
+   ],
+   "size": [
+    0.807,
+    0.482,
+    0.84
+   ]
+  },
+  {
+   "node": "trailer_reefer_unit",
+   "glb": "trailer.glb",
+   "kit_group": "Reefer_Unit",
+   "category": "reefer",
+   "reusable": true,
+   "notes": "COLD KING CR-450 reefer housing, 1024² fascia, side louvres, side brand decals, rain hood, brackets",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 1414,
+   "materials": [
+    "M_ReeferHousing",
+    "M_ReeferFront",
+    "M_Orange",
+    "M_Steel",
+    "M_BlackPlastic",
+    "M_DarkPlastic",
+    "M_ReeferSide"
+   ],
+   "bbox_min": [
+    -1.11,
+    0.75,
+    0.96
+   ],
+   "bbox_max": [
+    1.11,
+    2.852,
+    1.454
+   ],
+   "size": [
+    2.22,
+    2.102,
+    0.494
+   ]
+  },
+  {
+   "node": "trailer_side_guards",
+   "glb": "trailer.glb",
+   "kit_group": "Side_Guards",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Aluminium underrun guard rails (2 heights) + posts + brackets + amber end markers",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 2552,
+   "materials": [
+    "M_Aluminum",
+    "M_Steel",
+    "M_DarkSteel",
+    "M_ReflectAmber"
+   ],
+   "bbox_min": [
+    -1.258,
+    -0.748,
+    -8.3
+   ],
+   "bbox_max": [
+    1.258,
+    -0.02,
+    -4.18
+   ],
+   "size": [
+    2.516,
+    0.728,
+    4.12
+   ]
+  },
+  {
+   "node": "trailer_spare_wheel",
+   "glb": "trailer.glb",
+   "kit_group": "Spare_Wheel",
+   "category": "spare",
+   "reusable": true,
+   "notes": "Horizontal spare wheel in cradle (uses the single-wheel kit at R=0.50)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 3468,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_DarkSteel"
+   ],
+   "bbox_min": [
+    -0.51,
+    -0.473,
+    -6.55
+   ],
+   "bbox_max": [
+    0.51,
+    0.0,
+    -5.55
+   ],
+   "size": [
+    1.02,
+    0.473,
+    1.0
+   ]
+  },
+  {
+   "node": "trailer_toolbox",
+   "glb": "trailer.glb",
+   "kit_group": "Toolbox",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Brushed aluminium toolbox with lid, latches, handle, brackets",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 760,
+   "materials": [
+    "M_Aluminum",
+    "M_Brushed",
+    "M_Chrome",
+    "M_DarkSteel"
+   ],
+   "bbox_min": [
+    0.84,
+    -0.62,
+    -3.99
+   ],
+   "bbox_max": [
+    1.377,
+    -0.138,
+    -3.09
+   ],
+   "size": [
+    0.537,
+    0.482,
+    0.9
+   ]
+  },
+  {
+   "node": "trailer_undercarriage",
+   "glb": "trailer.glb",
+   "kit_group": "Undercarriage",
+   "category": "chassis",
+   "reusable": true,
+   "notes": "Floor sheet, 2 I-beam runners, cross members, kingpin + bolster plate (origin at kingpin)",
+   "pivot_gltf": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "origin": "kingpin",
+   "tris": 1504,
+   "materials": [
+    "M_BlackPlastic",
+    "M_DarkSteel",
+    "M_Steel"
+   ],
+   "bbox_min": [
+    -1.22,
+    -0.112,
+    -12.14
+   ],
+   "bbox_max": [
+    1.22,
+    0.11,
+    0.92
+   ],
+   "size": [
+    2.44,
+    0.222,
+    13.06
+   ]
+  },
+  {
+   "node": "WHEEL_trailer_L1",
+   "glb": "trailer.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    1.08,
+    -0.86,
+    -8.95
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    0.787,
+    -1.361,
+    -9.45
+   ],
+   "bbox_max": [
+    1.38,
+    -0.359,
+    -8.45
+   ],
+   "size": [
+    0.593,
+    1.002,
+    1.0
+   ]
+  },
+  {
+   "node": "WHEEL_trailer_L2",
+   "glb": "trailer.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    1.08,
+    -0.86,
+    -10.05
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    0.787,
+    -1.361,
+    -10.55
+   ],
+   "bbox_max": [
+    1.38,
+    -0.359,
+    -9.55
+   ],
+   "size": [
+    0.593,
+    1.002,
+    1.0
+   ]
+  },
+  {
+   "node": "WHEEL_trailer_L3",
+   "glb": "trailer.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    1.08,
+    -0.86,
+    -11.15
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    0.787,
+    -1.361,
+    -11.65
+   ],
+   "bbox_max": [
+    1.38,
+    -0.359,
+    -10.65
+   ],
+   "size": [
+    0.593,
+    1.002,
+    1.0
+   ]
+  },
+  {
+   "node": "WHEEL_trailer_R1",
+   "glb": "trailer.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    -1.08,
+    -0.86,
+    -8.95
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    -1.38,
+    -1.361,
+    -9.45
+   ],
+   "bbox_max": [
+    -0.787,
+    -0.359,
+    -8.45
+   ],
+   "size": [
+    0.593,
+    1.002,
+    1.0
+   ]
+  },
+  {
+   "node": "WHEEL_trailer_R2",
+   "glb": "trailer.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    -1.08,
+    -0.86,
+    -10.05
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    -1.38,
+    -1.361,
+    -10.55
+   ],
+   "bbox_max": [
+    -0.787,
+    -0.359,
+    -9.55
+   ],
+   "size": [
+    0.593,
+    1.002,
+    1.0
+   ]
+  },
+  {
+   "node": "WHEEL_trailer_R3",
+   "glb": "trailer.glb",
+   "kit_group": "Wheel_Kit",
+   "category": "wheel",
+   "reusable": true,
+   "notes": "Shared wheel mesh; origin at wheel centre, spin axis = local X; 38-lug tread + lathe carcass + textured rim + 10 lug nuts + hubcap + sidewall decal",
+   "pivot_gltf": [
+    -1.08,
+    -0.86,
+    -11.15
+   ],
+   "origin": "wheel centre",
+   "tris": 5514,
+   "materials": [
+    "M_TireRubber",
+    "M_Steel",
+    "M_Rubber",
+    "M_Chrome",
+    "M_Stainless",
+    "M_RimFace",
+    "M_HubCap",
+    "M_TireDecal"
+   ],
+   "bbox_min": [
+    -1.38,
+    -1.361,
+    -11.65
+   ],
+   "bbox_max": [
+    -0.787,
+    -0.359,
+    -10.65
+   ],
+   "size": [
+    0.593,
+    1.002,
+    1.0
+   ]
+  }
+ ]
+}

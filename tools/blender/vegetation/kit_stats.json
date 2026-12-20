@@ -1,0 +1,564 @@
+{
+ "trunk_pine": {
+  "root": "Kit_Trunk_Pine",
+  "objects": [
+   "Trunk_Pine"
+  ],
+  "tris": 152,
+  "verts": 81,
+  "bytes": 73528,
+  "bbox_blender": [
+   [
+    -0.224,
+    -0.237,
+    -0.001
+   ],
+   [
+    0.242,
+    0.232,
+    3.001
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "3.0 m stackable trunk module, r 0.230->0.205 m, pivot base centre, grows +Y"
+ },
+ "trunk_fir": {
+  "root": "Kit_Trunk_Fir",
+  "objects": [
+   "Trunk_Fir"
+  ],
+  "tris": 152,
+  "verts": 81,
+  "bytes": 62180,
+  "bbox_blender": [
+   [
+    -0.209,
+    -0.203,
+    -0.001
+   ],
+   [
+    0.203,
+    0.207,
+    3.001
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "3.0 m stackable trunk module, r 0.205->0.180 m, pivot base centre, grows +Y"
+ },
+ "trunk_maple": {
+  "root": "Kit_Trunk_Maple",
+  "objects": [
+   "Trunk_Maple"
+  ],
+  "tris": 152,
+  "verts": 81,
+  "bytes": 65852,
+  "bbox_blender": [
+   [
+    -0.212,
+    -0.219,
+    -0.001
+   ],
+   [
+    0.228,
+    0.224,
+    3.001
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "3.0 m stackable trunk module, r 0.220->0.198 m, pivot base centre, grows +Y"
+ },
+ "trunk_ginkgo": {
+  "root": "Kit_Trunk_Ginkgo",
+  "objects": [
+   "Trunk_Ginkgo"
+  ],
+  "tris": 152,
+  "verts": 81,
+  "bytes": 54284,
+  "bbox_blender": [
+   [
+    -0.209,
+    -0.21,
+    -0.001
+   ],
+   [
+    0.213,
+    0.208,
+    3.001
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "3.0 m stackable trunk module, r 0.205->0.188 m, pivot base centre, grows +Y"
+ },
+ "trunk_camphor": {
+  "root": "Kit_Trunk_Camphor",
+  "objects": [
+   "Trunk_Camphor"
+  ],
+  "tris": 152,
+  "verts": 81,
+  "bytes": 50364,
+  "bbox_blender": [
+   [
+    -0.268,
+    -0.25,
+    -0.002
+   ],
+   [
+    0.269,
+    0.274,
+    3.001
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "3.0 m stackable trunk module, r 0.262->0.232 m, pivot base centre, grows +Y"
+ },
+ "trunk_willow": {
+  "root": "Kit_Trunk_Willow",
+  "objects": [
+   "Trunk_Willow"
+  ],
+  "tris": 152,
+  "verts": 81,
+  "bytes": 67872,
+  "bbox_blender": [
+   [
+    -0.262,
+    -0.277,
+    -0.003
+   ],
+   [
+    0.301,
+    0.283,
+    3.003
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "3.0 m stackable trunk module, r 0.268->0.236 m, pivot base centre, grows +Y"
+ },
+ "branch_pine": {
+  "root": "Kit_Branch_Pine",
+  "objects": [
+   "Branch_Pine"
+  ],
+  "tris": 486,
+  "verts": 289,
+  "bytes": 85132,
+  "bbox_blender": [
+   [
+    -0.042,
+    -0.554,
+    -0.058
+   ],
+   [
+    2.078,
+    1.237,
+    0.527
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "pine limb 1.55 m + 4 secondary + twigs; pivot at attachment, grows +Y"
+ },
+ "branch_fir": {
+  "root": "Kit_Branch_Fir",
+  "objects": [
+   "Branch_Fir"
+  ],
+  "tris": 202,
+  "verts": 122,
+  "bytes": 64660,
+  "bbox_blender": [
+   [
+    -0.01,
+    -0.68,
+    -0.213
+   ],
+   [
+    1.327,
+    0.164,
+    0.048
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "fir branch 1.25 m + 7 drooping branchlets; pivot at attachment, grows +Y"
+ },
+ "branch_broadleaf": {
+  "root": "Kit_Branch_Broadleaf",
+  "objects": [
+   "Branch_Broadleaf"
+  ],
+  "tris": 381,
+  "verts": 224,
+  "bytes": 58320,
+  "bbox_blender": [
+   [
+    -0.06,
+    -0.364,
+    -0.047
+   ],
+   [
+    1.847,
+    1.121,
+    1.365
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "broadleaf limb 1.85 m + 4 secondaries + twigs; pivot at attachment, grows +Y"
+ },
+ "branch_willow": {
+  "root": "Kit_Branch_Willow",
+  "objects": [
+   "Branch_Willow"
+  ],
+  "tris": 360,
+  "verts": 208,
+  "bytes": 74872,
+  "bbox_blender": [
+   [
+    -0.074,
+    -0.78,
+    -0.034
+   ],
+   [
+    2.116,
+    1.554,
+    1.347
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "willow arching limb 2.1 m + 3 drooping secondaries + twigs; pivot at attachment, grows +Y"
+ },
+ "bamboo_culm": {
+  "root": "Kit_BambooCulm",
+  "objects": [
+   "BambooCulm"
+  ],
+  "tris": 186,
+  "verts": 97,
+  "bytes": 20140,
+  "bbox_blender": [
+   [
+    -0.053,
+    -0.049,
+    0.021
+   ],
+   [
+    0.086,
+    0.046,
+    3.001
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "3.0 m jointed bamboo culm (5 internodes), pivot base centre, grows +Y"
+ },
+ "leafcard_pine": {
+  "root": "Kit_LeafCards_Pine",
+  "objects": [
+   "LeafCard_Pine_A",
+   "LeafCard_Pine_B",
+   "LeafCard_Pine_C",
+   "LeafCard_Pine_D"
+  ],
+  "tris": 32,
+  "verts": 36,
+  "bytes": 233228,
+  "bbox_blender": [
+   [
+    -2.33,
+    -0.107,
+    0.0
+   ],
+   [
+    2.33,
+    0.053,
+    1.0
+   ]
+  ],
+  "leaf_mats": [
+   "Kit_Leaf_Pine"
+  ],
+  "note": "4 curved leaf-cluster cards (1.0 x 1.0 m, pivot bottom)",
+  "card_size_m": [
+   1.0,
+   1.0
+  ],
+  "pivot": "bottom"
+ },
+ "leafcard_fir": {
+  "root": "Kit_LeafCards_Fir",
+  "objects": [
+   "LeafCard_Fir_A",
+   "LeafCard_Fir_B",
+   "LeafCard_Fir_C",
+   "LeafCard_Fir_D"
+  ],
+  "tris": 32,
+  "verts": 36,
+  "bytes": 314848,
+  "bbox_blender": [
+   [
+    -2.33,
+    -0.107,
+    0.0
+   ],
+   [
+    2.33,
+    0.053,
+    1.0
+   ]
+  ],
+  "leaf_mats": [
+   "Kit_Leaf_Fir"
+  ],
+  "note": "4 curved leaf-cluster cards (1.0 x 1.0 m, pivot bottom)",
+  "card_size_m": [
+   1.0,
+   1.0
+  ],
+  "pivot": "bottom"
+ },
+ "leafcard_maple": {
+  "root": "Kit_LeafCards_Maple",
+  "objects": [
+   "LeafCard_Maple_A",
+   "LeafCard_Maple_B",
+   "LeafCard_Maple_C",
+   "LeafCard_Maple_D"
+  ],
+  "tris": 32,
+  "verts": 36,
+  "bytes": 160356,
+  "bbox_blender": [
+   [
+    -2.33,
+    -0.107,
+    0.0
+   ],
+   [
+    2.33,
+    0.053,
+    1.0
+   ]
+  ],
+  "leaf_mats": [
+   "Kit_Leaf_Maple"
+  ],
+  "note": "4 curved leaf-cluster cards (1.0 x 1.0 m, pivot bottom)",
+  "card_size_m": [
+   1.0,
+   1.0
+  ],
+  "pivot": "bottom"
+ },
+ "leafcard_ginkgo": {
+  "root": "Kit_LeafCards_Ginkgo",
+  "objects": [
+   "LeafCard_Ginkgo_A",
+   "LeafCard_Ginkgo_B",
+   "LeafCard_Ginkgo_C",
+   "LeafCard_Ginkgo_D"
+  ],
+  "tris": 32,
+  "verts": 36,
+  "bytes": 154600,
+  "bbox_blender": [
+   [
+    -2.33,
+    -0.107,
+    0.0
+   ],
+   [
+    2.33,
+    0.053,
+    1.0
+   ]
+  ],
+  "leaf_mats": [
+   "Kit_Leaf_Ginkgo"
+  ],
+  "note": "4 curved leaf-cluster cards (1.0 x 1.0 m, pivot bottom)",
+  "card_size_m": [
+   1.0,
+   1.0
+  ],
+  "pivot": "bottom"
+ },
+ "leafcard_camphor": {
+  "root": "Kit_LeafCards_Camphor",
+  "objects": [
+   "LeafCard_Camphor_A",
+   "LeafCard_Camphor_B",
+   "LeafCard_Camphor_C",
+   "LeafCard_Camphor_D"
+  ],
+  "tris": 32,
+  "verts": 36,
+  "bytes": 122016,
+  "bbox_blender": [
+   [
+    -2.33,
+    -0.107,
+    0.0
+   ],
+   [
+    2.33,
+    0.053,
+    1.0
+   ]
+  ],
+  "leaf_mats": [
+   "Kit_Leaf_Camphor"
+  ],
+  "note": "4 curved leaf-cluster cards (1.0 x 1.0 m, pivot bottom)",
+  "card_size_m": [
+   1.0,
+   1.0
+  ],
+  "pivot": "bottom"
+ },
+ "leafcard_willow": {
+  "root": "Kit_LeafCards_Willow",
+  "objects": [
+   "LeafCard_Willow_A",
+   "LeafCard_Willow_B",
+   "LeafCard_Willow_C"
+  ],
+  "tris": 36,
+  "verts": 36,
+  "bytes": 299956,
+  "bbox_blender": [
+   [
+    -1.72,
+    -0.153,
+    -3.0
+   ],
+   [
+    1.72,
+    0.06,
+    0.0
+   ]
+  ],
+  "leaf_mats": [
+   "Kit_Leaf_Willow"
+  ],
+  "note": "3 curved leaf-cluster cards (1.0 x 3.0 m, pivot top)",
+  "card_size_m": [
+   1.0,
+   3.0
+  ],
+  "pivot": "top"
+ },
+ "leafcard_bamboo": {
+  "root": "Kit_LeafCards_Bamboo",
+  "objects": [
+   "LeafCard_Bamboo_A",
+   "LeafCard_Bamboo_B",
+   "LeafCard_Bamboo_C",
+   "LeafCard_Bamboo_D"
+  ],
+  "tris": 32,
+  "verts": 36,
+  "bytes": 152340,
+  "bbox_blender": [
+   [
+    -2.33,
+    -0.107,
+    0.0
+   ],
+   [
+    2.33,
+    0.053,
+    1.0
+   ]
+  ],
+  "leaf_mats": [
+   "Kit_Leaf_Bamboo"
+  ],
+  "note": "4 curved leaf-cluster cards (1.0 x 1.0 m, pivot bottom)",
+  "card_size_m": [
+   1.0,
+   1.0
+  ],
+  "pivot": "bottom"
+ },
+ "leafcard_shrub": {
+  "root": "Kit_LeafCards_Shrub",
+  "objects": [
+   "LeafCard_Shrub_A",
+   "LeafCard_Shrub_B",
+   "LeafCard_Shrub_C",
+   "LeafCard_Shrub_D"
+  ],
+  "tris": 32,
+  "verts": 36,
+  "bytes": 265068,
+  "bbox_blender": [
+   [
+    -2.33,
+    -0.107,
+    0.0
+   ],
+   [
+    2.33,
+    0.053,
+    1.0
+   ]
+  ],
+  "leaf_mats": [
+   "Kit_Leaf_Shrub"
+  ],
+  "note": "4 curved leaf-cluster cards (1.0 x 1.0 m, pivot bottom)",
+  "card_size_m": [
+   1.0,
+   1.0
+  ],
+  "pivot": "bottom"
+ },
+ "rock_moss_small": {
+  "root": "Kit_Rock_Moss_Small",
+  "objects": [
+   "Rock_Small"
+  ],
+  "tris": 320,
+  "verts": 162,
+  "bytes": 111324,
+  "bbox_blender": [
+   [
+    -0.318,
+    -0.266,
+    0.0
+   ],
+   [
+    0.293,
+    0.274,
+    0.443
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "mossy boulder, pivot ground centre, ~0.7 m wide"
+ },
+ "rock_moss_medium": {
+  "root": "Kit_Rock_Moss_Medium",
+  "objects": [
+   "Rock_Medium"
+  ],
+  "tris": 1280,
+  "verts": 642,
+  "bytes": 132452,
+  "bbox_blender": [
+   [
+    -0.589,
+    -0.476,
+    0.0
+   ],
+   [
+    0.578,
+    0.507,
+    0.727
+   ]
+  ],
+  "leaf_mats": [],
+  "note": "mossy boulder, pivot ground centre, ~1.2 m wide"
+ }
+}
