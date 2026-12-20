@@ -103,10 +103,14 @@
 
 ## 6. 工作日志
 
+### 2026-12-21 03:41（续跑第 17 轮 · 目标轮 15）
+- 交付验证轮：03:40 重打包（136 秒）并入连洁奖金；打包 exe 实跑 `-ShanhaiScript=garage` 通过：14 张、两次结算 `reward=3226 (streak=40)` / `reward=3266 (streak=80)`、`lv=3`、音频 7/7、0 Fatal/Assertion。打包版与 `main`（`7991e7e`）对齐。
+- 下一步：M2.3 城市街区/枢纽场景；易碎/温控；跨海桥/渔港；运河小木船；M4 基准/拆分；M5 发布。
+
 ### 2026-12-21 03:36（续跑第 16 轮 · 定时唤醒）
 - M3.2 连洁奖金：`Career.CleanStreak`（存档 `cleanStreak`）；`ApplyRun` 洁净抵达 +1、剐蹭清零，`StreakBonus = min(streak,5)*40` 计入酬劳；结算日志加 `streak=`；结算明细追加「+ 40 连洁(1连)」；结果页截图 `27b-invested-result.png` 刷新。
 - 验证：`-ShanhaiScript=garage` 通过：14 张；两次结算 `reward=3226 base=2100 clean=480 garage=206 time=280 eco=120 streak=40` → `reward=3266 … streak=80`（1 连→2 连递增生效、连洁入账），`lv=6`、`ach=8/8`、0 Fatal/Assertion。
-- 打包版仍为 03:24 版（不含 03:35 连洁奖金），下次重打包并入。
+- 打包版：03:40 重打包完成（136 秒）；打包 exe 实跑 `-ShanhaiScript=garage`：10 gr + 3 lg + 1 map，连续两次结算 `reward=3226 … streak=40` → `reward=3266 … streak=80`（连洁奖金与存档跨会话递增进包生效）、`lv=3`、音频 7/7、`Fatal/Assertion=0`；**exe 与源码 `7991e7e` 对齐**。
 - 下一步：M2.3 城市街区/枢纽场景；易碎/温控；跨海桥/渔港；运河小木船；M4 基准/拆分；M5 发布。
 
 ### 2026-12-21 03:32（续跑第 15 轮 · 目标轮 14 · 全量回归 QA）
