@@ -43,7 +43,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			const FShanhaiRouteFrame F = TruckRoute.FrameAt(FMath::Min(Truck.S + 11.f, TruckRoute.Length - 4.f));
 			const float DesiredYaw = F.Yaw - (Truck.Lateral - (bHighwayScene ? 2.35f : 1.85f)) * 0.050f;
 			AutoSteer = FMath::Clamp(FMath::UnwindRadians(DesiredYaw - Truck.Yaw) * 3.2f - Truck.Steer * 0.35f, -0.9f, 0.9f);
-			AutoThrottle = bCompiling ? 0.f : FMath::Clamp(((bHighwayScene ? 21.0f : 12.5f) - Truck.Speed) * 0.45f, 0.f, 1.f);
+			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((((bHighwayScene ? 21.0f : 12.5f) + 1.0f * (float)Career.UpPower) - Truck.Speed) * 0.45f, 0.f, 1.f);
 			AutoBrake = bCompiling ? 0.55f : 0.f;
 		}
 		else if (Mode == EShanhaiMode::Canal && bAutoDrive)
@@ -447,6 +447,48 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			break;
 		case 13:
 			TakeShot(TEXT("ue-gr-06-garage-after.png"));
+			AutoWait = 0.6f;
+			break;
+		case 14:
+			BuyInvestment(0); // 动力升级 Lv.1
+			AutoWait = 0.5f;
+			break;
+		case 15:
+			BuyInvestment(3); // 第二车库
+			AutoWait = 0.5f;
+			break;
+		case 16:
+			BuyInvestment(4); // 雇司机
+			AutoWait = 1.0f;
+			break;
+		case 17:
+			TakeShot(TEXT("ue-gr-07-invest.png"));
+			AutoWait = 0.7f;
+			break;
+		case 18:
+			StartContract(TEXT("hw_express"));
+			bAutoDrive = true;
+			AutoWait = 3.2f;
+			break;
+		case 19:
+			TakeShot(TEXT("ue-gr-08-contract2-drive.png"));
+			bAutoDrive = false; AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			AutoWait = 0.5f;
+			break;
+		case 20:
+			FinishRun();
+			AutoWait = 1.5f;
+			break;
+		case 21:
+			TakeShot(TEXT("ue-gr-09-invested-result.png"));
+			AutoWait = 0.6f;
+			break;
+		case 22:
+			EnterGarage();
+			AutoWait = 1.8f;
+			break;
+		case 23:
+			TakeShot(TEXT("ue-gr-10-garage-invested.png"));
 			AutoWait = 0.6f;
 			break;
 		default:

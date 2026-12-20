@@ -87,6 +87,11 @@ struct FShanhaiUi
 	int32 CompanyFleet = 1, CompanyGarages = 1, CompanyDrivers = 0;
 	FString CompanyStats;
 	FString CompanyFleetLine;
+	// M1.4 investments (garage cards)
+	FString InvestTitle[5];
+	FString InvestSub[5];
+	FString InvestCost[5];
+	bool InvestCan[5] = { false, false, false, false, false };
 };
 
 struct FPivotRig
@@ -190,6 +195,7 @@ private:
 	void RestartMode();
 	void EnterGarage();
 	void StartContract(const FString& Id);
+	void BuyInvestment(int32 Kind);
 	void TogglePause();
 	void ToggleView();
 	void CycleView();
@@ -364,7 +370,7 @@ private:
 	bool bInThrottle = false, bInBrake = false, bInLeft = false, bInRight = false;
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
-	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevGarageUp = false, bPrevGarageDown = false;
+	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevGarageUp = false, bPrevGarageDown = false;
 	int32 GarageSel = 0;
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;

@@ -50,9 +50,14 @@ namespace ShanhaiUi
 		ResultRetry = FBox2D(FVector2D(440, 696), FVector2D(702, 748));
 		ResultMenu = FBox2D(FVector2D(720, 696), FVector2D(1000, 748));
 		MenuGarage = FBox2D(FVector2D(1124, 82), FVector2D(1356, 120));
-		GarageGo = FBox2D(FVector2D(1120, 690), FVector2D(1360, 744));
-		GarageBack = FBox2D(FVector2D(620, 690), FVector2D(860, 744));
-		for (int32 i = 0; i < 4; ++i) ContractRow[i] = FBox2D(FVector2D(620, 300 + i * 88), FVector2D(1360, 300 + i * 88 + 78));
+		GarageGo = FBox2D(FVector2D(1120, 660), FVector2D(1360, 712));
+		GarageBack = FBox2D(FVector2D(620, 660), FVector2D(860, 712));
+		for (int32 i = 0; i < 4; ++i) ContractRow[i] = FBox2D(FVector2D(620, 186 + i * 86), FVector2D(1360, 186 + i * 86 + 76));
+		GarageBuy[0] = FBox2D(FVector2D(620, 534), FVector2D(860, 584));
+		GarageBuy[1] = FBox2D(FVector2D(870, 534), FVector2D(1110, 584));
+		GarageBuy[2] = FBox2D(FVector2D(1120, 534), FVector2D(1360, 584));
+		GarageBuy[3] = FBox2D(FVector2D(620, 592), FVector2D(920, 642));
+		GarageBuy[4] = FBox2D(FVector2D(930, 592), FVector2D(1230, 642));
 	}
 
 	FVector2D FLayout::ToDesign(float X, float Y) const
@@ -244,7 +249,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 	{
 		Box(L0 + 8, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.52f));
 		// ---------------- left: company hub card
-		Box(L0 + 9, 64, 96, 516, 650, 24.f, SR(9, 13, 20, 0.91f), SR(255, 255, 255, 0.10f), 1.2f);
+		Box(L0 + 9, 64, 96, 516, 634, 24.f, SR(9, 13, 20, 0.91f), SR(255, 255, 255, 0.10f), 1.2f);
 		Box(L0 + 10, 64, 96, 516, 3, 0.f, WithA(Amber, 0.9f));
 		Text(L0 + 10, TEXT("S H A N H A I   L O G I S T I C S   ·   H U B"), 90, 124, 9.5f, WithA(Amber, 0.9f), FontBold);
 		Text(L0 + 10, U.CompanyName, 90, 144, 40.f, Cream, FontDisplay);
@@ -277,24 +282,24 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 10, U.CompanyStats, 90, 472, 12.f, WithA(Cream, 0.86f), FontRegular);
 		Text(L0 + 10, U.CompanyFleetLine, 90, 500, 11.f, WithA(Cream, 0.58f), FontRegular);
 		// selected contract summary
-		Box(L0 + 10, 90, 552, 472, 164, 14.f, SR(12, 18, 26, 0.88f), SR(255, 255, 255, 0.10f), 1.f);
-		Text(L0 + 11, TEXT("本 程 合 同"), 108, 568, 9.5f, Muted, FontBold);
+		Box(L0 + 10, 90, 540, 472, 166, 14.f, SR(12, 18, 26, 0.88f), SR(255, 255, 255, 0.10f), 1.f);
+		Text(L0 + 11, TEXT("本 程 合 同"), 108, 556, 9.5f, Muted, FontBold);
 		{
 			TArray<FString> SP;
 			if (U.ContractRows.IsValidIndex(U.GarageSel)) U.ContractRows[U.GarageSel].ParseIntoArray(SP, TEXT("|"), false);
 			if (SP.Num() >= 6)
 			{
 				const bool bLockSel = SP[4] == TEXT("1");
-				Text(L0 + 11, SP[0], 108, 590, 24.f, bLockSel ? WithA(Cream, 0.45f) : Cream, FontDisplay);
-				Text(L0 + 11, SP[1], 108, 630, 12.f, Muted, FontRegular);
-				Text(L0 + 11, SP[2], 108, 656, 12.5f, WithA(Cream, 0.82f), FontRegular);
-				Text(L0 + 11, bLockSel ? TEXT("达到联运等级 Lv.2 后解锁") : FString::Printf(TEXT("基础 ¥%s  +  洁净奖励"), *SP[3].RightChop(1)), 108, 686, 12.f, bLockSel ? WithA(Cream, 0.42f) : WithA(Amber, 0.92f), FontBold);
+				Text(L0 + 11, SP[0], 108, 578, 23.f, bLockSel ? WithA(Cream, 0.45f) : Cream, FontDisplay);
+				Text(L0 + 11, SP[1], 108, 616, 11.5f, Muted, FontRegular);
+				Text(L0 + 11, SP[2], 108, 640, 12.f, WithA(Cream, 0.82f), FontRegular);
+				Text(L0 + 11, bLockSel ? TEXT("达到联运等级 Lv.2 后解锁") : FString::Printf(TEXT("基础 ¥%s  +  洁净奖励"), *SP[3].RightChop(1)), 108, 668, 12.f, bLockSel ? WithA(Cream, 0.42f) : WithA(Amber, 0.92f), FontBold);
 			}
 		}
 		// ---------------- right: contract board
-		Text(L0 + 9, TEXT("联 运 合 同 市 场   ·   C O N T R A C T   B O A R D"), 620, 108, 10.f, WithA(Amber, 0.9f), FontBold);
-		Text(L0 + 9, TEXT("今日可接合同"), 620, 130, 34.f, Cream, FontDisplay);
-		Text(L0 + 9, TEXT("选一份合同启程 · 洁净抵达拿全额零磕碰奖励 · 累计 XP 解锁更高等级合同"), 620, 184, 12.f, Muted, FontRegular);
+		Text(L0 + 9, TEXT("联 运 合 同 市 场   ·   C O N T R A C T   B O A R D"), 620, 100, 10.f, WithA(Amber, 0.9f), FontBold);
+		Text(L0 + 9, TEXT("今日可接合同"), 620, 116, 30.f, Cream, FontDisplay);
+		Text(L0 + 9, TEXT("选一份合同启程 · 洁净抵达拿全额零磕碰奖励 · 累计 XP 解锁更高等级合同"), 620, 158, 11.5f, Muted, FontRegular);
 		for (int32 i = 0; i < U.ContractRows.Num() && i < 4; ++i)
 		{
 			TArray<FString> P;
@@ -302,31 +307,59 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			if (P.Num() < 6) continue;
 			const bool bSel = (U.GarageSel == i);
 			const bool bLocked = P[4] == TEXT("1");
-			const float RY = 216.f + i * 104.f;
-			Box(L0 + 10, 620, RY, 740, 90, 18.f, bSel ? SR(26, 22, 16, 0.95f) : SR(10, 14, 21, 0.88f), bSel ? WithA(Amber, 0.95f) : SR(255, 255, 255, 0.10f), bSel ? 1.8f : 1.f);
-			if (bSel) Box(L0 + 11, 620, RY + 18, 4, 54, 2.f, Amber);
+			const float RY = 186.f + i * 86.f;
+			Box(L0 + 10, 620, RY, 740, 76, 16.f, bSel ? SR(26, 22, 16, 0.95f) : SR(10, 14, 21, 0.88f), bSel ? WithA(Amber, 0.95f) : SR(255, 255, 255, 0.10f), bSel ? 1.8f : 1.f);
+			if (bSel) Box(L0 + 11, 620, RY + 14, 4, 48, 2.f, Amber);
 			const FLinearColor TC = bLocked ? WithA(Cream, 0.38f) : (bSel ? Cream : WithA(Cream, 0.9f));
-			Text(L0 + 11, P[0], 650, RY + 15, 20.f, TC, FontBold);
-			Text(L0 + 11, P[1], 650, RY + 52, 11.5f, bLocked ? WithA(Cream, 0.32f) : Muted, FontRegular);
-			Text(L0 + 11, P[2], 942, RY + 17, 12.5f, bLocked ? WithA(Cream, 0.35f) : WithA(Cream, 0.80f), FontRegular);
-			Text(L0 + 11, P[5], 942, RY + 52, 10.5f, bLocked ? WithA(Cream, 0.32f) : WithA(Teal, 0.82f), FontRegular);
+			Text(L0 + 11, P[0], 650, RY + 10, 19.f, TC, FontBold);
+			Text(L0 + 11, P[1], 650, RY + 44, 11.f, bLocked ? WithA(Cream, 0.32f) : Muted, FontRegular);
+			Text(L0 + 11, P[2], 942, RY + 12, 12.f, bLocked ? WithA(Cream, 0.35f) : WithA(Cream, 0.80f), FontRegular);
+			Text(L0 + 11, P[5], 942, RY + 44, 10.f, bLocked ? WithA(Cream, 0.32f) : WithA(Teal, 0.82f), FontRegular);
 			if (bLocked)
 			{
-				Box(L0 + 11, 1262, RY + 30, 78, 30, 15.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.14f), 1.f);
-				Text(L0 + 12, TEXT("未解锁"), 1301, RY + 38, 10.5f, WithA(Cream, 0.5f), FontBold, 0.5f);
+				Box(L0 + 11, 1262, RY + 23, 78, 30, 15.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.14f), 1.f);
+				Text(L0 + 12, TEXT("未解锁"), 1301, RY + 31, 10.5f, WithA(Cream, 0.5f), FontBold, 0.5f);
 			}
 			else
 			{
-				Text(L0 + 11, P[3], 1328, RY + 28, 23.f, bSel ? Amber : WithA(Cream, 0.86f), FontNumeric, 1.f);
+				Text(L0 + 11, P[3], 1328, RY + 21, 22.f, bSel ? Amber : WithA(Cream, 0.86f), FontNumeric, 1.f);
 			}
 		}
+		// ---- M1.4 investment cards: upgrades (Z/X/C), second garage (V), hire driver (B)
+		for (int32 k = 0; k < 5; ++k)
+		{
+			const float IX = (k < 3) ? 620.f + k * 250.f : (k == 3 ? 620.f : 930.f);
+			const float IY = (k < 3) ? 534.f : 592.f;
+			const float IW = (k < 3) ? 240.f : 300.f;
+			const bool bCan = U.InvestCan[k];
+			Box(L0 + 10, IX, IY, IW, 50, 12.f, bCan ? SR(14, 20, 28, 0.94f) : SR(10, 13, 19, 0.82f), bCan ? WithA(Teal, 0.50f) : SR(255, 255, 255, 0.08f), 1.f);
+			Text(L0 + 11, U.InvestTitle[k], IX + 14, IY + 8, 12.5f, bCan ? Cream : WithA(Cream, 0.56f), FontBold);
+			Text(L0 + 11, U.InvestSub[k], IX + 14, IY + 28, 9.5f, bCan ? Muted : WithA(Cream, 0.36f), FontRegular);
+			Text(L0 + 11, U.InvestCost[k], IX + IW - 14, IY + 10, 12.5f, bCan ? Amber : WithA(Cream, 0.44f), FontNumeric, 1.f);
+		}
+		Box(L0 + 10, 1240, 592, 120, 50, 12.f, SR(14, 20, 28, 0.94f), SR(255, 255, 255, 0.10f), 1.f);
+		Text(L0 + 11, TEXT("成 就"), 1300, 600, 9.f, Muted, FontBold, 0.5f);
+		Text(L0 + 11, FString::Printf(TEXT("%d / %d"), U.CompanyAch, U.CompanyAchTotal), 1300, 614, 17.f, Teal, FontNumeric, 0.5f);
 		// bottom buttons
-		Box(L0 + 10, 620, 690, 240, 54, 27.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
-		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 707, 14.f, Cream, FontBold, 0.5f);
-		Box(L0 + 10, 1120, 690, 240, 54, 27.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
-		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 707, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
-		Text(L0 + 10, TEXT("W / S 选择合同   ·   1 – 4 直选   ·   Enter 接单出发   ·   Esc 返回主菜单"), 720, 780, 11.f, WithA(Cream, 0.56f), FontRegular, 0.5f);
-		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励  ·  每次完成累计 XP 与成就  ·  车库/购车/雇司机即将开放"), 720, 806, 10.5f, WithA(Cream, 0.40f), FontRegular, 0.5f);
+		Box(L0 + 10, 620, 660, 240, 52, 26.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
+		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 676, 14.f, Cream, FontBold, 0.5f);
+		Box(L0 + 10, 1120, 660, 240, 52, 26.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
+		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 676, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
+		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 4 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机"), 720, 738, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
+		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励 + 车库分成 8% + 司机被动收入  ·  每趟累计 XP、等级与成就"), 720, 760, 10.f, WithA(Cream, 0.40f), FontRegular, 0.5f);
+		// toast feedback for purchases / locked contracts / insufficient funds (garage has no in-game HUD toast)
+		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())
+		{
+			const float A = FMath::Clamp(U.ToastAlpha, 0.f, 1.f);
+			const float TY = 64.f - (1.f - A) * 8.f;
+			const bool bSub = !U.ToastSub.IsEmpty();
+			const float TH = bSub ? 58.f : 42.f;
+			const float TW = FMath::Clamp(440.f + (bSub ? 6.5f * (float)U.ToastSub.Len() : 0.f), 420.f, 760.f);
+			Box(L0 + 12, 720 - TW * 0.5f, TY, TW, TH, 16.f, SR(7, 10, 16, 0.94f * A), WithA(U.ToastAccent, 0.72f * A), 1.2f);
+			Box(L0 + 13, 720 - TW * 0.5f + 20, TY + 12, 3.5f, TH - 24, 1.5f, WithA(U.ToastAccent, A));
+			Text(L0 + 13, U.ToastText, 720, TY + 9, 14.5f, WithA(Cream, A), FontBold, 0.5f);
+			if (bSub) Text(L0 + 13, U.ToastSub, 720, TY + 32, 11.5f, WithA(U.ToastAccent, 0.95f * A), FontRegular, 0.5f);
+		}
 		return L0 + 14;
 	}
 

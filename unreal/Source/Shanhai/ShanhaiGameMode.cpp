@@ -615,6 +615,55 @@ void AShanhaiGameMode::StartContract(const FString& Id)
 	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
 }
 
+// M1.4: spend money in the garage — 0 power / 1 tank / 2 comfort upgrades, 3 second garage, 4 hire driver.
+void AShanhaiGameMode::BuyInvestment(int32 Kind)
+{
+	static const int32 UpCost[3][3] = { { 3200, 5200, 7800 }, { 1800, 2800, 4200 }, { 2600, 4200, 6400 } };
+	static const TCHAR* UpNames[3] = { TEXT("动力升级"), TEXT("油箱扩容"), TEXT("座舱舒适") };
+	static const TCHAR* DriverNames[3] = { TEXT("阿海"), TEXT("阿云"), TEXT("阿岭") };
+	int32 Cost = 0; FString Title, Sub;
+	if (Kind >= 0 && Kind <= 2)
+	{
+		const int32 Lv = (Kind == 0) ? Career.UpPower : (Kind == 1 ? Career.UpTank : Career.UpComfort);
+		if (Lv >= 3) { ShowToast(TEXT("已满级"), FString::Printf(TEXT("%s 已是最高等级"), UpNames[Kind]), Amber, 2.2f); return; }
+		Cost = UpCost[Kind][Lv];
+		Title = FString::Printf(TEXT("已升级 · %s Lv.%d"), UpNames[Kind], Lv + 1);
+		Sub = (Kind == 0) ? TEXT("极速与加速提升 · 高速巡航更从容") : (Kind == 1 ? TEXT("油耗降低 10% · 续航更远") : TEXT("洁净奖励 +8% · 平稳驾驶回报更高"));
+	}
+	else if (Kind == 3)
+	{
+		if (Career.Garages.Num() >= 2) { ShowToast(TEXT("已拥有第二车库"), TEXT("云岭山麓车场已投入运营"), Amber, 2.2f); return; }
+		Cost = 15000; Title = TEXT("已购入 · 云岭山麓车场"); Sub = TEXT("第二车库启用 · 所有合同运费 +8%");
+	}
+	else if (Kind == 4)
+	{
+		if (Career.Drivers.Num() >= 3) { ShowToast(TEXT("司机已满员"), TEXT("车队现有 3 名司机"), Amber, 2.2f); return; }
+		Cost = 6000; Title = FString::Printf(TEXT("已雇佣 · 司机%s"), DriverNames[FMath::Clamp(Career.Drivers.Num(), 0, 2)]); Sub = TEXT("每趟结算 +¥260 被动收入");
+	}
+	else
+	{
+		return;
+	}
+	if (Career.Money < Cost)
+	{
+		ShowToast(TEXT("资金不足"), FString::Printf(TEXT("还差 ¥%s"), *FText::AsNumber(Cost - Career.Money).ToString()), Amber, 2.2f);
+		if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.74f);
+		return;
+	}
+	Career.Money -= Cost;
+	if (Kind == 0) Career.UpPower++;
+	else if (Kind == 1) Career.UpTank++;
+	else if (Kind == 2) Career.UpComfort++;
+	else if (Kind == 3) Career.Garages.Add(TEXT("云岭山麓车场 · 第二车库"));
+	else if (Kind == 4) Career.Drivers.Add(DriverNames[FMath::Clamp(Career.Drivers.Num(), 0, 2)]);
+	Money = Career.Money;
+	const TArray<FString> NewAch = ShanhaiCareer::EvaluateMeta(Career);
+	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	if (SndChime) UGameplayStatics::PlaySound2D(this, SndChime, 0.50f * MasterVolume, 1.08f);
+	ShowToast(Title, NewAch.Num() > 0 ? FString::Printf(TEXT("%s  ·  成就解锁：%s"), *Sub, *NewAch[0]) : Sub, Amber, 3.0f);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Purchase kind=%d cost=%d | %s"), Kind, Cost, *ShanhaiCareer::DebugSummary(Career));
+}
+
 void AShanhaiGameMode::TogglePause()
 {
 	if (State == EShanhaiState::Playing)
@@ -734,8 +783,8 @@ void AShanhaiGameMode::FinishRun()
 			ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *Out.NewAchievements[0]), FString::Printf(TEXT("山海联运 · 已解锁 %d / %d"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num()), Amber, 3.2f);
 		}
 		ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
-		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d | %s"),
-			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d | %s"),
+			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
 			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), *ShanhaiCareer::DebugSummary(Career));
 	}
 	SaveProgress();
@@ -795,7 +844,7 @@ void AShanhaiGameMode::ReadInput()
 	MousePos = FVector2D(MX, MY);
 	bClick = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton);
 
-	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false;
+	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false;
 	EdgePressed(PC, EKeys::C, bPrevView, bC);
 	EdgePressed(PC, EKeys::Escape, bPrevEsc, bEsc);
 	EdgePressed(PC, EKeys::R, bPrevRetry, bR);
@@ -807,6 +856,10 @@ void AShanhaiGameMode::ReadInput()
 	EdgePressed(PC, EKeys::Three, bPrevThree, bThree);
 	EdgePressed(PC, EKeys::Four, bPrevFour, bFour);
 	EdgePressed(PC, EKeys::G, bPrevG, bG);
+	EdgePressed(PC, EKeys::Z, bPrevZ, bZ);
+	EdgePressed(PC, EKeys::X, bPrevX, bX);
+	EdgePressed(PC, EKeys::V, bPrevV, bV);
+	EdgePressed(PC, EKeys::B, bPrevB, bB);
 
 	if (State == EShanhaiState::Menu)
 	{
@@ -846,6 +899,13 @@ void AShanhaiGameMode::ReadInput()
 		GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, N - 1));
 		for (int32 i = 0; i < N && i < 4; ++i) { if (bClick && L.ContractRow[i].IsInside(D)) GarageSel = i; }
 		if (GarageSel != PrevSel && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.12f);
+		// M1.4 investments (keys Z/X/C/V/B or click on cards)
+		if (bZ) BuyInvestment(0);
+		if (bX) BuyInvestment(1);
+		if (bC) BuyInvestment(2);
+		if (bV) BuyInvestment(3);
+		if (bB) BuyInvestment(4);
+		if (bClick) { for (int32 k = 0; k < 5; ++k) { if (L.GarageBuy[k].IsInside(D)) BuyInvestment(k); } }
 		if (bEsc) { EnterMenu(EShanhaiMode::Truck); if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.32f * MasterVolume, 0.9f); return; }
 		if (bClick && L.GarageBack.IsInside(D)) { EnterMenu(EShanhaiMode::Truck); return; }
 		if (Cs.IsValidIndex(GarageSel) && (bEnter || bSpace || (bClick && L.GarageGo.IsInside(D)) || (bClick && L.ContractRow[GarageSel].IsInside(D) && (PC->IsInputKeyDown(EKeys::LeftShift) || PC->IsInputKeyDown(EKeys::RightShift)))))
@@ -978,6 +1038,24 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s  ·  %s|%s  →  %s|¥%d|%d|%s"), *D.Title, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : TEXT("山路")), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, bDone ? TEXT("已完成 · 可再次接单") : (bLocked ? TEXT("需联运等级 Lv.2 解锁") : TEXT("洁净抵达另含零磕碰奖励"))));
 		}
 		Ui.GarageCanGo = Ui.ContractRows.IsValidIndex(Ui.GarageSel) && Ui.ContractRows[Ui.GarageSel].Contains(TEXT("|0|"));
+		// M1.4 investment cards
+		static const int32 UpCost[3][3] = { { 3200, 5200, 7800 }, { 1800, 2800, 4200 }, { 2600, 4200, 6400 } };
+		const int32 UpLv[3] = { Career.UpPower, Career.UpTank, Career.UpComfort };
+		const TCHAR* InvNames[3] = { TEXT("Z · 动力升级"), TEXT("X · 油箱扩容"), TEXT("C · 座舱舒适") };
+		const TCHAR* InvSubs[3] = { TEXT("极速/加速 +8% /级"), TEXT("油耗 -10% /级"), TEXT("洁净奖励 +8% /级") };
+		for (int32 k = 0; k < 3; ++k)
+		{
+			Ui.InvestTitle[k] = InvNames[k];
+			Ui.InvestSub[k] = FString::Printf(TEXT("Lv.%d/3 · %s"), UpLv[k], InvSubs[k]);
+			if (UpLv[k] >= 3) { Ui.InvestCost[k] = TEXT("已满级"); Ui.InvestCan[k] = false; }
+			else { const int32 Cost = UpCost[k][UpLv[k]]; Ui.InvestCost[k] = FString::Printf(TEXT("¥%s"), *FText::AsNumber(Cost).ToString()); Ui.InvestCan[k] = Career.Money >= Cost; }
+		}
+		Ui.InvestTitle[3] = TEXT("V · 第二车库"); Ui.InvestSub[3] = TEXT("云岭山麓车场 · 运费 +8%");
+		if (Career.Garages.Num() >= 2) { Ui.InvestCost[3] = TEXT("已购"); Ui.InvestCan[3] = false; }
+		else { Ui.InvestCost[3] = TEXT("¥15,000"); Ui.InvestCan[3] = Career.Money >= 15000; }
+		Ui.InvestTitle[4] = TEXT("B · 雇佣司机"); Ui.InvestSub[4] = FString::Printf(TEXT("%d/3 名 · 每趟 +¥260"), Career.Drivers.Num());
+		if (Career.Drivers.Num() >= 3) { Ui.InvestCost[4] = TEXT("已满员"); Ui.InvestCan[4] = false; }
+		else { Ui.InvestCost[4] = TEXT("¥6,000"); Ui.InvestCan[4] = Career.Money >= 6000; }
 		return;
 	}
 

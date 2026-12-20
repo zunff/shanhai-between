@@ -520,7 +520,8 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 {
 	FTruckSim& T = Truck;
 	T.Elapsed += Dt;
-	const float MaxFwd = 22.2f, MaxRev = 6.2f;
+	const float PowMul = 1.f + 0.08f * (float)Career.UpPower;   // M1.4 动力升级
+	const float MaxFwd = 22.2f * PowMul, MaxRev = 6.2f;
 	const float PrevSpeed = T.Speed;
 
 	// Cruise control (optional): holds a relaxed highway speed, cancelled by pedals.
@@ -539,11 +540,11 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 	{
 		if (T.Speed < -0.3f)
 		{
-			Accel += 8.5f * Throttle;
+			Accel += 8.5f * PowMul * Throttle;
 		}
 		else
 		{
-			const float A = 3.9f * (1.f - FMath::Clamp(T.Speed / (MaxFwd + 2.f), 0.f, 1.f));
+			const float A = 3.9f * PowMul * (1.f - FMath::Clamp(T.Speed / (MaxFwd + 2.f), 0.f, 1.f));
 			Accel += FMath::Max(A, 0.55f) * Throttle;
 		}
 	}
@@ -620,7 +621,7 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 	T.Speed = FMath::Clamp(T.Speed, -MaxRev, MaxFwd);
 
 	// fuel burn
-	T.Fuel = FMath::Max(0.08f, T.Fuel - Dt * (0.00028f + Throttle * 0.00075f + FMath::Abs(T.Speed) * 0.000025f));
+	T.Fuel = FMath::Max(0.08f, T.Fuel - Dt * (1.f - 0.10f * (float)Career.UpTank) * (0.00028f + Throttle * 0.00075f + FMath::Abs(T.Speed) * 0.000025f));
 
 	// trailer tracks the tractor with a little lag so lane changes feel articulated.
 	const float LagYaw = T.Yaw - T.Steer * 0.55f * FMath::Clamp(FMath::Abs(T.Speed) / 14.f, 0.f, 1.f) * FMath::Sign(T.Speed);

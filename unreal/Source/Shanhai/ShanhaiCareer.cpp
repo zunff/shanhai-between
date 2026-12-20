@@ -114,6 +114,7 @@ namespace ShanhaiCareer
 			C.Trucks = ReadArr(O, TEXT("trucks")); if (C.Trucks.Num() == 0) C.Trucks = Defaults().Trucks;
 			C.Garages = ReadArr(O, TEXT("garages")); if (C.Garages.Num() == 0) C.Garages = Defaults().Garages;
 			C.Drivers = ReadArr(O, TEXT("drivers"));
+			C.UpPower = ReadInt(O, TEXT("upPower"), 0); C.UpTank = ReadInt(O, TEXT("upTank"), 0); C.UpComfort = ReadInt(O, TEXT("upComfort"), 0);
 			C.UnlockedRoutes = ReadArr(O, TEXT("unlockedRoutes")); if (C.UnlockedRoutes.Num() == 0) C.UnlockedRoutes = Defaults().UnlockedRoutes;
 			C.TruckRuns = ReadInt(O, TEXT("truckRuns"), 0);
 			C.HighwayRuns = ReadInt(O, TEXT("highwayRuns"), 0);
@@ -150,6 +151,9 @@ namespace ShanhaiCareer
 		WriteArr(O, TEXT("trucks"), C.Trucks);
 		WriteArr(O, TEXT("garages"), C.Garages);
 		WriteArr(O, TEXT("drivers"), C.Drivers);
+		O->SetNumberField(TEXT("upPower"), C.UpPower);
+		O->SetNumberField(TEXT("upTank"), C.UpTank);
+		O->SetNumberField(TEXT("upComfort"), C.UpComfort);
 		WriteArr(O, TEXT("unlockedRoutes"), C.UnlockedRoutes);
 		O->SetNumberField(TEXT("truckRuns"), C.TruckRuns);
 		O->SetNumberField(TEXT("highwayRuns"), C.HighwayRuns);
@@ -179,10 +183,12 @@ namespace ShanhaiCareer
 		const int32 DefBase = bCanal ? 1280 : 1680;
 		Out.XPBefore = C.XP; Out.LevelBefore = C.Level;
 		Out.BaseReward = D ? D->BaseReward : DefBase;
-		const int32 CleanFull = D ? D->CleanBonus : (bCanal ? 360 : 420);
+		int32 CleanFull = D ? D->CleanBonus : (bCanal ? 360 : 420);
+		CleanFull = FMath::RoundToInt((float)CleanFull * (1.f + 0.08f * (float)C.UpComfort));
 		Out.CleanBonus = (Hits == 0) ? CleanFull : (Hits <= 2 ? CleanFull / 3 : 0);
 		Out.DriverIncome = C.Drivers.Num() * 260;
-		Out.Reward = Out.BaseReward + Out.CleanBonus;
+		Out.GarageBonus = (C.Garages.Num() >= 2) ? FMath::RoundToInt(0.08f * (float)(Out.BaseReward + Out.CleanBonus)) : 0;
+		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus;
 
 		C.Money += Out.Reward + Out.DriverIncome;
 		if (bCanal) { C.CanalRuns++; C.BestCanal = (C.BestCanal <= 0.f) ? Elapsed : FMath::Min(C.BestCanal, Elapsed); }
@@ -223,11 +229,26 @@ namespace ShanhaiCareer
 		if (C.CleanRuns >= 5) Unlock(TEXT("clean5"));
 		if (C.HighwayRuns >= 1) Unlock(TEXT("expressway"));
 		if (bCanal && Hits == 0) Unlock(TEXT("canal_clean"));
+		if (Done >= 10) Unlock(TEXT("veteran10"));
+		for (const FString& T : EvaluateMeta(C)) { if (!Out.NewAchievements.Contains(T)) Out.NewAchievements.Add(T); }
+		return Out;
+	}
+
+	TArray<FString> EvaluateMeta(FShanhaiCareer& C)
+	{
+		TArray<FString> NewTitles;
+		auto Unlock = [&](const TCHAR* Id)
+		{
+			if (!C.Achievements.Contains(Id))
+			{
+				C.Achievements.Add(Id);
+				for (const TPair<FString, FString>& A : Achievements()) { if (A.Key == Id) NewTitles.Add(A.Value); }
+			}
+		};
 		if (C.Level >= 5) Unlock(TEXT("level5"));
 		if (C.Trucks.Num() >= 2 || C.Garages.Num() >= 2) Unlock(TEXT("fleet"));
 		if (C.Money >= 50000) Unlock(TEXT("capital50k"));
-		if (Done >= 10) Unlock(TEXT("veteran10"));
-		return Out;
+		return NewTitles;
 	}
 
 	FString DebugSummary(const FShanhaiCareer& C)

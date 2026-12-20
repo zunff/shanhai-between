@@ -36,6 +36,9 @@ struct FShanhaiCareer
 	TArray<FString> Garages;
 	TArray<FString> Drivers;
 	TArray<FString> UnlockedRoutes;
+	int32 UpPower = 0;   // 动力升级 0..3: top speed & acceleration +8% per level
+	int32 UpTank = 0;    // 油箱扩容 0..3: fuel burn -10% per level
+	int32 UpComfort = 0; // 座舱舒适 0..3: clean bonus +8% per level
 
 	// records
 	int32 TruckRuns = 0;
@@ -77,6 +80,7 @@ namespace ShanhaiCareer
 		int32 Reward = 0;
 		int32 BaseReward = 0;
 		int32 CleanBonus = 0;
+		int32 GarageBonus = 0; // +8% when the second garage (云岭山麓车场) is owned
 		float XPBefore = 0.f;
 		float XPAfter = 0.f;
 		int32 LevelBefore = 1;
@@ -88,5 +92,7 @@ namespace ShanhaiCareer
 	FRunOutcome ApplyRun(FShanhaiCareer& Career, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition);
 
 	bool IsAchievementUnlocked(const FShanhaiCareer& Career, const FString& Id);
+	// Re-evaluate non-run achievements (fleet / capital / level) after purchases; returns newly unlocked titles.
+	TArray<FString> EvaluateMeta(FShanhaiCareer& Career);
 	FString DebugSummary(const FShanhaiCareer& Career);
 }
