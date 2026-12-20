@@ -943,8 +943,8 @@ void AShanhaiGameMode::FinishRun()
 			ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *Out.NewAchievements[0]), FString::Printf(TEXT("山海联运 · 已解锁 %d / %d"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num()), Amber, 3.2f);
 		}
 		ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
-		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d | %s"),
-			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d | %s"),
+			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.WeatherBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
 			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), *ShanhaiCareer::DebugSummary(Career));
 	}
 	SaveProgress();

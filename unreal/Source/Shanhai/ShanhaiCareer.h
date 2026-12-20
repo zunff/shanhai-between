@@ -87,6 +87,7 @@ namespace ShanhaiCareer
 		int32 BaseReward = 0;
 		int32 CleanBonus = 0;
 		int32 GarageBonus = 0; // +8% when the second garage (云岭山麓车场) is owned
+		int32 WeatherBonus = 0; // +10% base reward when dispatched in rain / night (risk premium)
 		float XPBefore = 0.f;
 		float XPAfter = 0.f;
 		int32 LevelBefore = 1;

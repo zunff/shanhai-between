@@ -116,8 +116,8 @@ namespace ShanhaiCareer
 		switch (Weather & 3)
 		{
 		case 1: return TEXT("高照日光 · 通透山谷与清亮路面");
-		case 2: return TEXT("铅灰云层 · 雨雾压低能见度 · 慢一点更稳");
-		case 3: return TEXT("蓝调月夜 · 车灯与路灯下的赶路时刻");
+		case 2: return TEXT("铅灰云层 · 雨雾压低能见度 · 出车运费 +10%");
+		case 3: return TEXT("蓝调月夜 · 车灯与路灯下的赶路时刻 · 出车运费 +10%");
 		default: return TEXT("金色黄昏 · 默认的山海暮色");
 		}
 	}
@@ -225,7 +225,9 @@ namespace ShanhaiCareer
 		Out.CleanBonus = (Hits == 0) ? CleanFull : (Hits <= 2 ? CleanFull / 3 : 0);
 		Out.DriverIncome = C.Drivers.Num() * 260;
 		Out.GarageBonus = (C.Garages.Num() >= 2) ? FMath::RoundToInt(0.08f * (float)(Out.BaseReward + Out.CleanBonus)) : 0;
-		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus;
+		// M3.2 risk premium: dispatching in rain or at night pays +10% base freight.
+		Out.WeatherBonus = (C.Weather == 2 || C.Weather == 3) ? FMath::RoundToInt(0.10f * (float)Out.BaseReward) : 0;
+		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus;
 
 		C.Money += Out.Reward + Out.DriverIncome;
 		if (bCanal) { C.CanalRuns++; if (Elapsed >= 20.f) C.BestCanal = (C.BestCanal <= 0.f) ? Elapsed : FMath::Min(C.BestCanal, Elapsed); }
