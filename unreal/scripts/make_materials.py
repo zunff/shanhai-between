@@ -43,9 +43,15 @@ def import_texture(filepath, name, normal=False):
 
 def tex_path(slug, suffix):
     d = os.path.join(EXT, slug).replace("\\", "/")
-    for f in os.listdir(d):
-        if suffix in f.lower():
-            return d + "/" + f
+    if os.path.isdir(d):
+        for f in os.listdir(d):
+            if suffix in f.lower():
+                return d + "/" + f
+    # flat vendored subset (assets/cc0_used/<slug>_<suffix>.jpg)
+    if os.path.isdir(EXT):
+        for f in os.listdir(EXT):
+            if f.startswith(slug + "_") and suffix in f.lower():
+                return EXT.replace("\\", "/") + "/" + f
     return None
 
 # ----------------------------------------------------------------------------- material helpers

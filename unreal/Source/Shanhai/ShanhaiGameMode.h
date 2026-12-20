@@ -257,8 +257,9 @@ private:
 	// ---------------------------------------------------------------- feedback
 	FString ToastText, ToastSub;
 	FLinearColor ToastAccent = FLinearColor(1.f, 0.62f, 0.25f);
-	float ToastUntil = 0.f;
-	float ToastStart = 0.f;
+	// double: FPlatformTime::Seconds() is ~1.68e7 (2^24 offset); float would quantise toast timing to 2 s steps.
+	double ToastUntil = 0.0;
+	double ToastStart = 0.0;
 	FString HintOverride;
 	float HintUntil = 0.f;
 	double RealTime = 0.0;

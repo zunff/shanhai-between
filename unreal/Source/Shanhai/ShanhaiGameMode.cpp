@@ -655,8 +655,8 @@ void AShanhaiGameMode::ReturnToMenu()
 void AShanhaiGameMode::ShowToast(const FString& Text, const FString& Sub, const FLinearColor& Accent, float Seconds)
 {
 	ToastText = Text; ToastSub = Sub; ToastAccent = Accent;
-	ToastStart = (float)RealTime;
-	ToastUntil = (float)RealTime + Seconds;
+	ToastStart = RealTime;
+	ToastUntil = RealTime + (double)Seconds;
 }
 
 void AShanhaiGameMode::TakeShot(const FString& Name)
@@ -766,9 +766,9 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.View = View;
 	Ui.Time = (float)FMath::Fmod(RealTime, 3600.0);
 	Ui.ToastText = ToastText; Ui.ToastSub = ToastSub; Ui.ToastAccent = ToastAccent;
-	const float Now = (float)RealTime;
-	const float FadeIn = FMath::Clamp((Now - ToastStart) / 0.18f, 0.f, 1.f);
-	const float FadeOut = FMath::Clamp((ToastUntil - Now) / 0.45f, 0.f, 1.f);
+	const double Now = RealTime;
+	const float FadeIn = (float)FMath::Clamp((Now - ToastStart) / 0.18, 0.0, 1.0);
+	const float FadeOut = (float)FMath::Clamp((ToastUntil - Now) / 0.45, 0.0, 1.0);
 	Ui.ToastAlpha = (Now < ToastUntil) ? FadeIn * FadeOut : 0.f;
 	Ui.bFirstPerson = (View == EShanhaiView::First);
 	Ui.ResultGrade = Grade; Ui.ResultTitle = ResultTitle; Ui.ResultSub = ResultSub; Ui.ResultStats = ResultStats;

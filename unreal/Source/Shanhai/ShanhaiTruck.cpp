@@ -80,7 +80,9 @@ void AShanhaiGameMode::BuildTruckWorld()
 
 	// ---------------------------------------------------------------- first-person cabin (hidden unless FP view)
 	TruckIntGroup = MakeGroup(TEXT("TruckIntGroup"), TruckRoot);
-	AddGroupTo(TEXT("truck/cab_interior"), TruckIntGroup, nullptr, true, { TEXT("STEER_WHEEL") });
+	// first-person trim: hide the baked fake e-mirror pictures, the low roof header/headliner/visors/overhead console that
+	// frame the top edge, and the centre stack screen at the right edge; driver sees wheel + cluster + clean windscreen.
+	AddGroupTo(TEXT("truck/cab_interior"), TruckIntGroup, nullptr, true, { TEXT("STEER_WHEEL"), TEXT("MOD_Mirror_L"), TEXT("MOD_Mirror_R"), TEXT("MOD_Roof_Header"), TEXT("MOD_Roof_Headliner"), TEXT("MOD_SunVisor_L"), TEXT("MOD_SunVisor_R"), TEXT("MOD_Overhead_Console"), TEXT("MOD_Center_Display"), TEXT("MOD_CenterStack"), TEXT("MOD_Side_Frames"), TEXT("MOD_Windshield_Gasket") });
 	CabSteerPivot = AddPivotRig(TEXT("truck/cab_interior"), TEXT("STEER_WHEEL"), TruckIntGroup, FVector(58, 271, 248.5));
 
 	// Warm interior fill so the cabin reads well even when the sun is low.
@@ -466,11 +468,14 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 		T.Speed = FMath::Clamp(T.Speed + Accel * Dt, -MaxRev, MaxFwd);
 	}
 
-	// Steering: plenty at low speed, tighter at highway pace.
+	// Steering (ETS2-like weight): generous lock at walking pace, only a narrow band at highway speed,
+	// and a slower, heavier turn-in. Big steering-wheel animation carries the feedback instead of camera sway.
 	const float SpeedNorm = FMath::Clamp(FMath::Abs(T.Speed) / MaxFwd, 0.f, 1.f);
-	const float MaxSteer = FMath::Lerp(0.60f, 0.19f, SpeedNorm);
+	const float MaxSteer = FMath::Lerp(0.56f, 0.095f, FMath::Pow(SpeedNorm, 0.80f));
 	const float TargetSteer = SteerAxis * MaxSteer;
-	T.Steer = FMath::FInterpTo(T.Steer, TargetSteer, Dt, FMath::Abs(SteerAxis) > 0.01f ? 5.2f : 3.4f);
+	const bool bSteering = FMath::Abs(SteerAxis) > 0.01f;
+	const float SteerRate = bSteering ? FMath::Lerp(4.6f, 2.4f, SpeedNorm) : FMath::Lerp(3.8f, 3.0f, SpeedNorm);
+	T.Steer = FMath::FInterpTo(T.Steer, TargetSteer, Dt, SteerRate);
 	const float YawRate = (T.Speed / 3.3f) * FMath::Tan(T.Steer);
 	T.Yaw += YawRate * Dt;
 	const FVector2D F(-FMath::Sin(T.Yaw), FMath::Cos(T.Yaw));
@@ -522,8 +527,10 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 	T.TrailerYaw = FMath::FInterpTo(T.TrailerYaw, LagYaw, Dt, 3.2f);
 
 	const float RealAccel = (T.Speed - PrevSpeed) / FMath::Max(Dt, 0.001f);
-	T.BodyPitch = FMath::FInterpTo(T.BodyPitch, FMath::Clamp(RealAccel * 0.006f, -0.045f, 0.05f), Dt, 4.5f);
-	T.BodyRoll = FMath::FInterpTo(T.BodyRoll, FMath::Clamp(YawRate * T.Speed * 0.010f, -0.055f, 0.055f), Dt, 4.f);
+	// Cab body motion: present enough to feel the weight transfer, but small like an air-suspended cab
+	// (max ~1.3 deg roll, ~1.0 deg pitch) so the cockpit view stays calm instead of swaying.
+	T.BodyPitch = FMath::FInterpTo(T.BodyPitch, FMath::Clamp(RealAccel * 0.0032f, -0.018f, 0.018f), Dt, 4.5f);
+	T.BodyRoll = FMath::FInterpTo(T.BodyRoll, FMath::Clamp(YawRate * T.Speed * 0.0040f, -0.022f, 0.022f), Dt, 4.f);
 	T.Shake = FMath::Max(0.f, T.Shake - Dt * 2.2f);
 	T.WheelSpin += T.Speed * Dt;
 
@@ -603,18 +610,32 @@ void AShanhaiGameMode::UpdateTruckCamera(float Dt)
 
 	if (View == EShanhaiView::First)
 	{
-		// Eye point inside the cab (measured from the cab_interior GLB) with subtle engine/road shake.
-		const float Shake = T.Shake;
-		FVector LocalEye(58.f, 172.f, 276.f);
-		LocalEye.X += FMath::Sin(TNow * 47.f) * (0.12f + SpeedNorm * 0.18f + Shake * 12.f);
-		LocalEye.Z += FMath::Sin(TNow * 53.f + 1.2f) * (0.10f + SpeedNorm * 0.15f + Shake * 9.f) + FMath::Sin(TNow * 21.f) * SpeedNorm * 0.3f;
-		const FVector Eye = Pos3 + QYaw.RotateVector(LocalEye);
-		const FVector LocalTarget(58.f, 3172.f, 236.f);
-		const FVector Target = Pos3 + QYaw.RotateVector(LocalTarget);
-		const FRotator Base = (Target - Eye).Rotation();
-		FQuat QR = Base.Quaternion() * FQuat(FVector(0, 1, 0), -T.BodyRoll * 0.65f + FMath::Sin(TNow * 37.f) * Shake * 0.035f);
+		// ETS2-style cockpit camera: rigidly bolted to the cab. The driver's eye is part of the truck root
+		// transform (yaw + the cab's own small body pitch/roll + idle), so the dashboard and steering wheel
+		// stay 100% locked to the camera and never jitter against the horizon. No artificial head-bob, no
+		// high-frequency eye noise, no speed FOV pumping - only a brief decaying jolt on an actual impact.
+		const float IdleZ = 0.25f * FMath::Sin(TNow * 34.f) * (0.35f + 0.65f * FMath::Clamp(FMath::Abs(T.Speed) / 8.f, 0.f, 1.f));
+		const FQuat QPitch(FVector(1, 0, 0), T.BodyPitch);
+		const FQuat QRoll(FVector(0, 1, 0), T.BodyRoll);
+		const FQuat QTruck = QYaw * QPitch * QRoll;
+		const FVector CabBase = Pos3 + FVector(0.f, 0.f, IdleZ);
+		// Seat position measured from the cab_interior GLB: pulled back a little from the dash so the road,
+		// not the interior trim, is the main subject (windshield ~2/3 of the frame). MOD_Mirror_L/R and the low
+		// MOD_Roof_Header are hidden in BuildTruckWorld.
+		FVector LocalEye(58.f, 204.f, 292.f);
+		LocalEye.X += FMath::Sin(TNow * 67.f) * T.Shake * 0.8f;
+		LocalEye.Z += FMath::Sin(TNow * 53.f + 1.1f) * T.Shake * 0.6f;
+		const FVector Eye = CabBase + QTruck.RotateVector(LocalEye);
+		const FVector LocalTarget(58.f, 2500.f, 20.f);
+		const FVector Target = CabBase + QTruck.RotateVector(LocalTarget);
+		FQuat QR = (Target - Eye).Rotation().Quaternion();
+		if (T.Shake > 0.001f)
+		{
+			QR = QR * FQuat(FVector(1, 0, 0), FMath::Sin(TNow * 49.f) * T.Shake * 0.030f)
+			        * FQuat(FVector(0, 1, 0), FMath::Sin(TNow * 61.f) * T.Shake * 0.022f);
+		}
 		CameraActor->SetActorLocationAndRotation(Eye, QR);
-		const float TargetFov = 95.f;
+		const float TargetFov = 80.f;
 		CamFov = bCamInit ? FMath::FInterpTo(CamFov, TargetFov, Dt, 6.f) : TargetFov;
 		CameraActor->GetCameraComponent()->SetFieldOfView(CamFov);
 		bCamInit = true;
