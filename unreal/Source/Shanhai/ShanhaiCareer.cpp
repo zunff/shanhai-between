@@ -1,0 +1,239 @@
+// Copyright (c) 2026 Shanhai Between. All Rights Reserved.
+// Career / meta-game state (M1): JSON persistence, contract catalog, rewards, XP/levels, achievements.
+#include "ShanhaiCareer.h"
+#include "Dom/JsonObject.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
+
+namespace
+{
+	TSharedPtr<FJsonObject> MakeObj() { return MakeShared<FJsonObject>(); }
+
+	void WriteArr(const TSharedRef<FJsonObject>& O, const TCHAR* Key, const TArray<FString>& A)
+	{
+		TArray<TSharedPtr<FJsonValue>> V;
+		for (const FString& S : A) V.Add(MakeShared<FJsonValueString>(S));
+		O->SetArrayField(Key, V);
+	}
+	TArray<FString> ReadArr(const TSharedPtr<FJsonObject>& O, const TCHAR* Key)
+	{
+		TArray<FString> Out;
+		const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+		if (O.IsValid() && O->TryGetArrayField(Key, V) && V)
+		{
+			for (const auto& E : *V) { FString S; if (E.IsValid() && E->TryGetString(S)) Out.Add(S); }
+		}
+		return Out;
+	}
+	FString ReadStr(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, const FString& Def)
+	{
+		FString V;
+		return (O.IsValid() && O->TryGetStringField(Key, V) && !V.IsEmpty()) ? V : Def;
+	}
+	int32 ReadInt(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, int32 Def)
+	{
+		double V = 0.0;
+		return (O.IsValid() && O->TryGetNumberField(Key, V)) ? (int32)FMath::RoundToInt(V) : Def;
+	}
+	double ReadNum(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, double Def)
+	{
+		double V = 0.0;
+		return (O.IsValid() && O->TryGetNumberField(Key, V)) ? V : Def;
+	}
+}
+
+namespace ShanhaiCareer
+{
+	const TArray<FShanhaiContractDef>& Contracts()
+	{
+		static TArray<FShanhaiContractDef> List;
+		if (List.Num() == 0)
+		{
+			auto Add = [](const TCHAR* Id, const TCHAR* Title, const TCHAR* Cargo, const TCHAR* Org, const TCHAR* Dst, bool bCanal, bool bHighway, float Km, int32 Base, int32 Clean, int32 Fuel, int32 MinLv, const TCHAR* Weather)
+			{
+				FShanhaiContractDef D; D.Id = Id; D.Title = Title; D.Cargo = Cargo; D.Origin = Org; D.Dest = Dst;
+				D.bCanal = bCanal; D.bHighway = bHighway; D.DistanceKm = Km; D.BaseReward = Base; D.CleanBonus = Clean;
+				D.FuelCost = Fuel; D.MinLevel = MinLv; D.Weather = Weather; List.Add(D);
+			};
+			Add(TEXT("mtn_cold"), TEXT("山路冷链 · 鲜货直达"), TEXT("冷链鲜货 12.4 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, false, 1.4f, 1680, 420, 110, 1, TEXT("Dusk"));
+			Add(TEXT("hw_express"), TEXT("高速急件 · 山海高速"), TEXT("冷链急件 12.4 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, true, 1.4f, 2100, 480, 140, 1, TEXT("Dusk"));
+			Add(TEXT("canal_tea"), TEXT("水乡茶货 · 枫桥号"), TEXT("明前茶与瓷罐"), TEXT("柳浪渡口"), TEXT("枫桥码头"), true, false, 0.66f, 1280, 360, 0, 1, TEXT("Dusk"));
+			Add(TEXT("hw_night"), TEXT("夜路建材 · 高速夜航"), TEXT("钢构件与防水卷材"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, true, 1.4f, 2500, 520, 150, 2, TEXT("Night"));
+		}
+		return List;
+	}
+
+	const FShanhaiContractDef* FindContract(const FString& Id)
+	{
+		for (const FShanhaiContractDef& D : Contracts()) { if (D.Id == Id) return &D; }
+		return nullptr;
+	}
+
+	const TArray<TPair<FString, FString>>& Achievements()
+	{
+		static TArray<TPair<FString, FString>> A;
+		if (A.Num() == 0)
+		{
+			A.Emplace(TEXT("first_job"), TEXT("首单启程"));
+			A.Emplace(TEXT("clean5"), TEXT("零剐蹭 × 5"));
+			A.Emplace(TEXT("expressway"), TEXT("高速初体验"));
+			A.Emplace(TEXT("canal_clean"), TEXT("三桥零磕碰"));
+			A.Emplace(TEXT("level5"), TEXT("联运新星 Lv.5"));
+			A.Emplace(TEXT("fleet"), TEXT("车队初成"));
+			A.Emplace(TEXT("capital50k"), TEXT("资产五万"));
+			A.Emplace(TEXT("veteran10"), TEXT("老司机 × 10 趟"));
+		}
+		return A;
+	}
+
+	FShanhaiCareer Defaults()
+	{
+		FShanhaiCareer C;
+		C.Trucks = { TEXT("SH-0427 山海重卡 · 6×4 冷链牵引车") };
+		C.Garages = { TEXT("海港车场 · 冷链仓") };
+		C.UnlockedRoutes = { TEXT("mtn_cold"), TEXT("hw_express"), TEXT("canal_tea") };
+		return C;
+	}
+
+	FShanhaiCareer LoadOrMigrate(const FString& SavedDir, int32 LegacyMoney, int32 LegacyTruckRuns, int32 LegacyCanalRuns, float LegacyBestTruck, float LegacyBestCanal)
+	{
+		const FString File = SavedDir / TEXT("shanhai_career.json");
+		FString Raw;
+		FShanhaiCareer C = Defaults();
+		TSharedPtr<FJsonObject> O;
+		if (FFileHelper::LoadFileToString(Raw, *File) && FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Raw), O) && O.IsValid())
+		{
+			C.CompanyName = ReadStr(O, TEXT("company"), C.CompanyName);
+			C.Money = ReadInt(O, TEXT("money"), C.Money);
+			C.XP = (float)ReadNum(O, TEXT("xp"), C.XP);
+			C.Level = FMath::Max(1, ReadInt(O, TEXT("level"), C.Level));
+			C.ActiveContract = ReadStr(O, TEXT("activeContract"), C.ActiveContract);
+			C.Trucks = ReadArr(O, TEXT("trucks")); if (C.Trucks.Num() == 0) C.Trucks = Defaults().Trucks;
+			C.Garages = ReadArr(O, TEXT("garages")); if (C.Garages.Num() == 0) C.Garages = Defaults().Garages;
+			C.Drivers = ReadArr(O, TEXT("drivers"));
+			C.UnlockedRoutes = ReadArr(O, TEXT("unlockedRoutes")); if (C.UnlockedRoutes.Num() == 0) C.UnlockedRoutes = Defaults().UnlockedRoutes;
+			C.TruckRuns = ReadInt(O, TEXT("truckRuns"), 0);
+			C.HighwayRuns = ReadInt(O, TEXT("highwayRuns"), 0);
+			C.CanalRuns = ReadInt(O, TEXT("canalRuns"), 0);
+			C.CleanRuns = ReadInt(O, TEXT("cleanRuns"), 0);
+			C.TotalHits = ReadInt(O, TEXT("totalHits"), 0);
+			C.TotalKm = (float)ReadNum(O, TEXT("totalKm"), 0.0);
+			C.BestTruck = (float)ReadNum(O, TEXT("bestTruck"), 0.0);
+			C.BestCanal = (float)ReadNum(O, TEXT("bestCanal"), 0.0);
+			C.CompletedContracts = ReadArr(O, TEXT("completedContracts"));
+			C.Achievements = ReadArr(O, TEXT("achievements"));
+			return C;
+		}
+		// First run of the career layer: migrate the legacy progress so nothing is lost.
+		C.Money = FMath::Max(LegacyMoney, C.Money);
+		C.TruckRuns = LegacyTruckRuns;
+		C.CanalRuns = LegacyCanalRuns;
+		C.BestTruck = LegacyBestTruck;
+		C.BestCanal = LegacyBestCanal;
+		Save(SavedDir, C);
+		return C;
+	}
+
+	bool Save(const FString& SavedDir, const FShanhaiCareer& C)
+	{
+		const FString File = SavedDir / TEXT("shanhai_career.json");
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetNumberField(TEXT("version"), C.Version);
+		O->SetStringField(TEXT("company"), C.CompanyName);
+		O->SetNumberField(TEXT("money"), C.Money);
+		O->SetNumberField(TEXT("xp"), C.XP);
+		O->SetNumberField(TEXT("level"), C.Level);
+		O->SetStringField(TEXT("activeContract"), C.ActiveContract);
+		WriteArr(O, TEXT("trucks"), C.Trucks);
+		WriteArr(O, TEXT("garages"), C.Garages);
+		WriteArr(O, TEXT("drivers"), C.Drivers);
+		WriteArr(O, TEXT("unlockedRoutes"), C.UnlockedRoutes);
+		O->SetNumberField(TEXT("truckRuns"), C.TruckRuns);
+		O->SetNumberField(TEXT("highwayRuns"), C.HighwayRuns);
+		O->SetNumberField(TEXT("canalRuns"), C.CanalRuns);
+		O->SetNumberField(TEXT("cleanRuns"), C.CleanRuns);
+		O->SetNumberField(TEXT("totalHits"), C.TotalHits);
+		O->SetNumberField(TEXT("totalKm"), C.TotalKm);
+		O->SetNumberField(TEXT("bestTruck"), C.BestTruck);
+		O->SetNumberField(TEXT("bestCanal"), C.BestCanal);
+		WriteArr(O, TEXT("completedContracts"), C.CompletedContracts);
+		WriteArr(O, TEXT("achievements"), C.Achievements);
+		FString Out;
+		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
+		FJsonSerializer::Serialize(O, Writer);
+		return FFileHelper::SaveStringToFile(Out, *File, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
+
+	bool IsAchievementUnlocked(const FShanhaiCareer& C, const FString& Id)
+	{
+		return C.Achievements.Contains(Id);
+	}
+
+	FRunOutcome ApplyRun(FShanhaiCareer& C, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition)
+	{
+		FRunOutcome Out;
+		const FShanhaiContractDef* D = FindContract(ContractId);
+		const int32 DefBase = bCanal ? 1280 : 1680;
+		Out.XPBefore = C.XP; Out.LevelBefore = C.Level;
+		Out.BaseReward = D ? D->BaseReward : DefBase;
+		const int32 CleanFull = D ? D->CleanBonus : (bCanal ? 360 : 420);
+		Out.CleanBonus = (Hits == 0) ? CleanFull : (Hits <= 2 ? CleanFull / 3 : 0);
+		Out.DriverIncome = C.Drivers.Num() * 260;
+		Out.Reward = Out.BaseReward + Out.CleanBonus;
+
+		C.Money += Out.Reward + Out.DriverIncome;
+		if (bCanal) { C.CanalRuns++; C.BestCanal = (C.BestCanal <= 0.f) ? Elapsed : FMath::Min(C.BestCanal, Elapsed); }
+		else
+		{
+			C.TruckRuns++;
+			if (bHighway) C.HighwayRuns++;
+			C.BestTruck = (C.BestTruck <= 0.f) ? Elapsed : FMath::Min(C.BestTruck, Elapsed);
+		}
+		C.TotalHits += FMath::Max(0, Hits);
+		if (Hits == 0) C.CleanRuns++;
+		const float Km = D ? D->DistanceKm : (bCanal ? 0.66f : 1.4f);
+		C.TotalKm += Km;
+		C.CompletedContracts.Add(ContractId);
+
+		// XP / company level (progressive: 600 * level per level)
+		const float Gain = 100.f + (Hits == 0 ? 80.f : 0.f) + Km * 20.f + (bHighway ? 20.f : 0.f);
+		C.XP += Gain;
+		while (C.XP >= 600.f * (float)C.Level)
+		{
+			C.XP -= 600.f * (float)C.Level;
+			C.Level++;
+		}
+		Out.XPAfter = Gain;
+		Out.LevelAfter = C.Level;
+
+		// achievements
+		auto Unlock = [&](const TCHAR* Id)
+		{
+			if (!C.Achievements.Contains(Id))
+			{
+				C.Achievements.Add(Id);
+				for (const TPair<FString, FString>& A : Achievements()) { if (A.Key == Id) Out.NewAchievements.Add(A.Value); }
+			}
+		};
+		const int32 Done = C.TruckRuns + C.CanalRuns;
+		if (Done >= 1) Unlock(TEXT("first_job"));
+		if (C.CleanRuns >= 5) Unlock(TEXT("clean5"));
+		if (C.HighwayRuns >= 1) Unlock(TEXT("expressway"));
+		if (bCanal && Hits == 0) Unlock(TEXT("canal_clean"));
+		if (C.Level >= 5) Unlock(TEXT("level5"));
+		if (C.Trucks.Num() >= 2 || C.Garages.Num() >= 2) Unlock(TEXT("fleet"));
+		if (C.Money >= 50000) Unlock(TEXT("capital50k"));
+		if (Done >= 10) Unlock(TEXT("veteran10"));
+		return Out;
+	}
+
+	FString DebugSummary(const FShanhaiCareer& C)
+	{
+		return FString::Printf(TEXT("company=%s money=%d lv=%d xp=%.0f/%.0f trucks=%d garages=%d drivers=%d runs=%d(truck %d/hw %d/canal %d) clean=%d ach=%d/%d km=%.1f"),
+			*C.CompanyName, C.Money, C.Level, C.XP, C.XPForNextLevel(), C.Trucks.Num(), C.Garages.Num(), C.Drivers.Num(),
+			C.TruckRuns + C.CanalRuns, C.TruckRuns, C.HighwayRuns, C.CanalRuns, C.CleanRuns, C.Achievements.Num(), Achievements().Num(), C.TotalKm);
+	}
+}

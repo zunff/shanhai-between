@@ -924,6 +924,7 @@ void AShanhaiGameMode::StartHighway()
 	State = EShanhaiState::Playing;
 	Mode = EShanhaiMode::Truck;
 	bHighwayScene = true;
+	Career.ActiveContract = TEXT("hw_express");
 	View = EShanhaiView::Chase;
 	bCamInit = false;
 	PlayTime = 0.f; ShakeAmt = 0.f;

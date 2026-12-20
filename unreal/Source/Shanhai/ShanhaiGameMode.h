@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "ShanhaiRoute.h"
+#include "ShanhaiCareer.h"
 #include "ShanhaiGameMode.generated.h"
 
 class ACameraActor;
@@ -314,6 +315,7 @@ private:
 	FShanhaiUi Ui;
 	FShanhaiRoute TruckRoute;
 	FShanhaiRoute CanalRoute;
+	FShanhaiCareer Career;
 	FTruckSim Truck;
 	FCanalSim Canal;
 

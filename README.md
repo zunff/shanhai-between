@@ -125,6 +125,7 @@ unreal/
                                 水岸古镇与三桥落位、植被、船只物理（擦岸/过桥打点/靠泊判定）、3 个相机
     ShanhaiUI.cpp               纯 Slate 自绘：品牌/菜单双模式卡/HUD/航程表/弧形速度表/按键卡/暂停/结算/Toast
     ShanhaiRoute.h/.cpp         一维路线：Catmull-Rom → 等弧长采样；FrameAt(S) 切线/右向/航向；Nearest 投影
+    ShanhaiCareer.h/.cpp        M1 生涯层：合同/成就目录、资金/XP/等级/司机、JSON 存档与旧档迁移（Saved/shanhai_career.json）
     ShanhaiMesh.h/.cpp          程序网格工具：AddQuad/AddStrip/AddVerticalWall/AddBox/Build（地形/路/水面/岸）
     ShanhaiAssets.h/.cpp        读取生成的 inl，按组键加载 StaticMesh / 材质 / 贴图
     ShanhaiAuto.cpp             自动演示/截图脚本（-ShanhaiScript=shots），带循线驾驶辅助
@@ -246,7 +247,7 @@ RunUAT.bat BuildCookRun -project="<repo>\unreal\Shanhai.uproject" -noP4 -platfor
 - **打包**：已产出 Development 独立包（1.04 GB，见上节）；未做 Shipping/安装器/图标/签名/发布页；`artifacts/` 不入 git，克隆后需 `.\package.ps1` 自行打包。
 - **UE 安装与许可**：本会话中已按用户要求安装 UE 5.9.0（Epic Games Launcher 已登录）并代用户接受 EULA；UE 引擎本体和 DDC、编译中间产物均不在仓库内。
 - **Web 原型**：`src/` 等仍可 `pnpm dev` 运行，但不再修复其已知问题（第一人称黑块、建模粗糙、船尾穿模），仅作设计参考与对照。
-- **资金/存档**：存档在 `unreal/Saved/shanhai_save.txt`，不在仓库；首次运行从默认资金开始；自动演示会累计资金与趟数（本次截图中的金额来自多轮自动演示累积，不是初始值）。
+- **资金/存档（M1 生涯层已起步）**：旧档 `unreal/Saved/shanhai_save.txt` 仍兼容；新增 `unreal/Saved/shanhai_career.json`（公司名、资金、XP/等级、车辆/车库/司机、完成合同、8 个成就、里程/洁净/最佳用时等），首次启动自动从旧档迁移；结算按合同目录（`mtn_cold` 山路冷链 1680+420、`hw_express` 高速急件 2100+480、`canal_tea` 水乡茶货 1280+360、`hw_night` 夜路建材 2500+520 预留 Lv.2）计算酬劳/洁净奖励/司机被动收入并写回；结算日志形如 `[Shanhai] Career settle: reward=… base=… clean=… xpGain=… ach=…`。车库/合同/公司界面与消费闭环见 [`docs/ROADMAP_V2.md`](docs/ROADMAP_V2.md) M1.2–M1.6（下一轮继续）。
 
 ---
 

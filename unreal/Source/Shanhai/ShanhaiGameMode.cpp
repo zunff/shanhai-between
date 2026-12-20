@@ -72,6 +72,9 @@ void AShanhaiGameMode::BeginPlay()
 	PC = GetWorld()->GetFirstPlayerController();
 	LoadProgress();
 	LoadCockpitSettings();
+	Career = ShanhaiCareer::LoadOrMigrate(FPaths::ProjectSavedDir(), Money, TruckRuns, CanalRuns, BestTruck, BestCanal);
+	Money = Career.Money; TruckRuns = Career.TruckRuns; CanalRuns = Career.CanalRuns; BestTruck = Career.BestTruck; BestCanal = Career.BestCanal;
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career loaded: %s"), *ShanhaiCareer::DebugSummary(Career));
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
@@ -554,15 +557,17 @@ void AShanhaiGameMode::StartMode(EShanhaiMode InMode)
 	if (InMode == EShanhaiMode::Truck)
 	{
 		bHighwayScene = false;
+		Career.ActiveContract = TEXT("mtn_cold");
 		BuildTruckWorld();
 		ResetTruckSim();
-		ShowToast(TEXT("冷链专线 SH-0427 · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  约 1.4 km"), Amber, 3.6f);
+		ShowToast(TEXT("山路冷链 · 鲜货直达 · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  约 1.4 km"), Amber, 3.6f);
 	}
 	else
 	{
+		Career.ActiveContract = TEXT("canal_tea");
 		BuildCanalWorld();
 		ResetCanalSim();
-		ShowToast(TEXT("枫桥号 · 午后航班解缆"), TEXT("穿过三座古桥  ·  靠泊枫桥码头  ·  约 0.65 km"), Teal, 3.6f);
+		ShowToast(TEXT("水乡茶货 · 枫桥号解缆"), TEXT("穿过三座古桥  ·  靠泊枫桥码头  ·  约 0.65 km"), Teal, 3.6f);
 	}
 	ApplyMood(InMode);
 	if (PC) { PC->bShowMouseCursor = false; }
@@ -676,6 +681,29 @@ void AShanhaiGameMode::FinishRun()
 			FString::Printf(TEXT("船体|%d%%"), FMath::RoundToInt(Canal.Hull * 100.f)),
 			FString::Printf(TEXT("三桥通过|%d / 3"), (Canal.StageDone[0] ? 1 : 0) + (Canal.StageDone[1] ? 1 : 0) + (Canal.StageDone[2] ? 1 : 0))
 		};
+	}
+	// -------- career layer (M1): rewards, XP/level, records, achievements, drivers passive income, save --------
+	{
+		const bool bCanalRun = (Mode != EShanhaiMode::Truck);
+		const int32 RunHits = bCanalRun ? Canal.Hits : Truck.Hits;
+		const float RunElapsed = bCanalRun ? Canal.Elapsed : Truck.Elapsed;
+		const float RunFuel = bCanalRun ? Canal.Hull : Truck.Fuel;
+		const float RunCond = bCanalRun ? Canal.Hull : Truck.Condition;
+		const bool bHw = bHighwayScene && !bCanalRun;
+		const ShanhaiCareer::FRunOutcome Out = ShanhaiCareer::ApplyRun(Career, Career.ActiveContract, bCanalRun, bHw, RunHits, RunElapsed, RunFuel, RunCond);
+		Reward = Out.Reward;
+		Money = Career.Money;
+		TruckRuns = Career.TruckRuns; CanalRuns = Career.CanalRuns;
+		BestTruck = Career.BestTruck; BestCanal = Career.BestCanal;
+		ResultSub += FString::Printf(TEXT("  ·  联运等级 Lv.%d"), Career.Level);
+		if (Out.NewAchievements.Num() > 0)
+		{
+			ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *Out.NewAchievements[0]), FString::Printf(TEXT("山海联运 · 已解锁 %d / %d"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num()), Amber, 3.2f);
+		}
+		ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d | %s"),
+			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
+			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), *ShanhaiCareer::DebugSummary(Career));
 	}
 	SaveProgress();
 }
