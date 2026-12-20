@@ -639,6 +639,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			break;
 		case 26:
 			CycleBrand();
+			CycleCompanyName();
 			AutoWait = 0.9f;
 			break;
 		case 27:

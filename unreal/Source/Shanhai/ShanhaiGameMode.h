@@ -211,6 +211,7 @@ private:
 	void OpenMap();
 	void CloseMap();
 	void CycleBrand();
+	void CycleCompanyName();
 	void ApplyWeather(int32 Weather, EShanhaiMode Mood);
 	void CycleWeather();
 	void TogglePause();

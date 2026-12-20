@@ -710,6 +710,17 @@ void AShanhaiGameMode::CloseMap()
 	}
 }
 
+void AShanhaiGameMode::CycleCompanyName()
+{
+	static const TCHAR* Names[3] = { TEXT("山海联运"), TEXT("云岭冷链"), TEXT("海港急送") };
+	int32 Next = 0;
+	for (int32 i = 0; i < 3; ++i) { if (Career.CompanyName == Names[i]) { Next = (i + 1) % 3; break; } }
+	Career.CompanyName = Names[Next];
+	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.36f * MasterVolume, 1.02f);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Company -> %s"), *Career.CompanyName);
+}
+
 void AShanhaiGameMode::CycleBrand()
 {
 	Career.Brand = (Career.Brand + 1) % 3;
@@ -1079,12 +1090,25 @@ void AShanhaiGameMode::ReadInput()
 		const ShanhaiUi::FLayout L((float)VX, (float)VY);
 		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
 		if (bN) CycleBrand();
+		if (bM) CycleCompanyName();
 		if (bEsc || bA || bTab || (bClick && L.LedgerBack.IsInside(D))) CloseLedger();
 		return;
 	}
 
 	if (State == EShanhaiState::Map)
 	{
+		// M2.4b: number keys 1-5 launch the matching contract straight from the map (locked ones stay on the map).
+		const int32 Pick = bOne ? 0 : (bTwo ? 1 : (bThree ? 2 : (bFour ? 3 : (bFive ? 4 : -1))));
+		if (Pick >= 0)
+		{
+			const TArray<FShanhaiContractDef>& Cs = ShanhaiCareer::Contracts();
+			if (Cs.IsValidIndex(Pick) && Career.Level >= Cs[Pick].MinLevel)
+			{
+				CloseMap();
+				StartContract(Cs[Pick].Id);
+				return;
+			}
+		}
 		if (bEsc || bR || bTab || bA || bClick) CloseMap();
 		return;
 	}

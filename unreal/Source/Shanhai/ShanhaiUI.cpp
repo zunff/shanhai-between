@@ -439,7 +439,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 12, TEXT("全路网 4 线 5 单  ·  ") + U.MapSub, 1324, 814, 10.5f, WithA(Cream, 0.55f), FontRegular, 1.f);
 		Box(L0 + 10, 84, 844, 216, 46, 23.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
 		Text(L0 + 11, TEXT("返回车库  ·  Esc / R"), 192, 858, 13.f, Cream, FontBold, 0.5f);
-		Text(L0 + 11, TEXT("完成合同累计趟数、解锁新线路与地标  ·  下一站：城市街区与雪原/茶山"), 720, 860, 10.5f, WithA(Cream, 0.42f), FontRegular, 0.5f);
+		Text(L0 + 11, TEXT("按 1 – 5 直接接单出发：山路 / 高速 / 运河 / 夜路建材 / 海岸   ·   完成合同累计地标与解锁"), 720, 860, 10.5f, WithA(Cream, 0.42f), FontRegular, 0.5f);
 		return L0 + 15;
 	}
 
@@ -453,7 +453,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 9, TEXT("S H A N H A I   L O G I S T I C S   ·   L E D G E R"), 84, 56, 9.5f, WithA(BrandCol, 0.92f), FontBold, 1.1f);
 		Text(L0 + 9, TEXT("成就与经营"), 84, 72, 38.f, Cream, FontDisplay);
 		Text(L0 + 9, FString::Printf(TEXT("%s  ·  %s"), *U.CompanyName, *U.CompanyBrandName), 360, 92, 12.f, Muted, FontRegular);
-		Text(L0 + 9, TEXT("按 A / Esc 返回车库   ·   N 更换公司品牌"), 1356, 90, 11.f, WithA(Cream, 0.55f), FontRegular, 1.f);
+		Text(L0 + 9, TEXT("按 A / Esc 返回车库   ·   N 更换品牌色   ·   M 更换公司名"), 1356, 90, 11.f, WithA(Cream, 0.55f), FontRegular, 1.f);
 
 		// ---- left: company card + stats
 		Box(L0 + 9, 84, 132, 580, 672, 22.f, SR(9, 13, 20, 0.93f), SR(255, 255, 255, 0.10f), 1.2f);
@@ -509,7 +509,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		// back button + footer
 		Box(L0 + 10, 84, 822, 216, 50, 25.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
 		Text(L0 + 11, TEXT("返回车库  ·  Esc"), 192, 838, 13.5f, Cream, FontBold, 0.5f);
-		Text(L0 + 11, TEXT("经营数据随每趟结算自动写盘  ·  N 更换品牌色（山海橙 / 雾青 / 松绿）"), 700, 838, 10.5f, WithA(Cream, 0.45f), FontRegular);
+		Text(L0 + 11, TEXT("经营数据随每趟结算自动写盘  ·  N 换品牌色（山海橙/雾青/松绿）  ·  M 换公司名（山海联运/云岭冷链/海港急送）"), 700, 838, 10.5f, WithA(Cream, 0.45f), FontRegular);
 		return L0 + 14;
 	}
 
