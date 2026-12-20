@@ -60,6 +60,7 @@ namespace ShanhaiUi
 		GarageBuy[4] = FBox2D(FVector2D(930, 592), FVector2D(1230, 642));
 		GarageAch = FBox2D(FVector2D(1240, 592), FVector2D(1360, 642));
 		LedgerBack = FBox2D(FVector2D(84, 822), FVector2D(300, 872));
+		GarageWeather = FBox2D(FVector2D(438, 194), FVector2D(566, 224));
 	}
 
 	FVector2D FLayout::ToDesign(float X, float Y) const
@@ -256,6 +257,8 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 10, TEXT("S H A N H A I   L O G I S T I C S   ·   H U B"), 90, 124, 9.5f, WithA(Amber, 0.9f), FontBold);
 		Text(L0 + 10, U.CompanyName, 90, 144, 40.f, Cream, FontDisplay);
 		Text(L0 + 10, FString::Printf(TEXT("联运车库 · 调度台   ·   品牌 %s"), *U.CompanyBrandName), 90, 208, 12.5f, Muted, FontRegular);
+		Box(L0 + 11, 438, 194, 128, 30, 15.f, SR(14, 20, 28, 0.9f), WithA(Teal, 0.48f), 1.f);
+		Text(L0 + 12, FString::Printf(TEXT("时段 · %s  T"), *U.WeatherName), 502, 202, 10.5f, Teal, FontBold, 0.5f);
 		// money / level cards
 		Box(L0 + 10, 90, 244, 220, 82, 14.f, SR(13, 18, 27, 0.9f), WithA(Amber, 0.26f), 1.f);
 		Text(L0 + 11, TEXT("营 运 资 金"), 106, 258, 9.5f, Muted, FontBold);
@@ -347,7 +350,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 676, 14.f, Cream, FontBold, 0.5f);
 		Box(L0 + 10, 1120, 660, 240, 52, 26.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
 		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 676, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
-		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 4 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就"), 720, 738, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
+		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 4 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就 · T 天气"), 720, 738, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励 + 车库分成 8% + 司机被动收入  ·  每趟累计 XP、等级与成就"), 720, 760, 10.f, WithA(Cream, 0.40f), FontRegular, 0.5f);
 		// toast feedback for purchases / locked contracts / insufficient funds (garage has no in-game HUD toast)
 		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())

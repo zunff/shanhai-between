@@ -78,7 +78,7 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 
 	InitEnvironmentActors();
@@ -359,6 +359,84 @@ void AShanhaiGameMode::ApplyMood(EShanhaiMode Mood)
 		S.AutoExposureMinBrightness = 2.5f;
 		S.AutoExposureMaxBrightness = 7.5f;
 	}
+	if (Career.Weather != 0)
+	{
+		ApplyWeather(Career.Weather, Mood);
+	}
+}
+
+// M2.1: weather / time-of-day presets layered over the base mood. 0 keeps the legacy look (truck golden hour, canal afternoon).
+void AShanhaiGameMode::ApplyWeather(int32 Weather, EShanhaiMode Mood)
+{
+	if (!SunActor || !FogActor || !PostActor || !SkyActor || Weather <= 0)
+	{
+		return;
+	}
+	UDirectionalLightComponent* D = Cast<UDirectionalLightComponent>(SunActor->GetLightComponent());
+	UExponentialHeightFogComponent* F = FogActor->GetComponent();
+	USkyLightComponent* SL = SkyActor->GetLightComponent();
+	FPostProcessSettings& S = PostActor->Settings;
+	if (Weather == 1)
+	{
+		// NOON: high hard sun, crisp valley, cool clear sky.
+		SunActor->SetActorRotation(FRotator(-58.f, 38.f, 0.f));
+		if (D) { D->SetIntensity(15.0f); D->SetLightColor(FLinearColor(1.0f, 0.97f, 0.90f)); }
+		if (SL) { SL->SetIntensity(3.0f); SL->SetLightColor(FLinearColor(0.90f, 0.95f, 1.0f)); SL->SetLowerHemisphereColor(FLinearColor(0.24f, 0.25f, 0.23f)); }
+		if (F)
+		{
+			F->SetFogDensity(0.0013f); F->SetFogHeightFalloff(0.05f); F->SetFogMaxOpacity(0.46f); F->SetStartDistance(3400.f);
+			F->SetFogInscatteringColor(FLinearColor(0.72f, 0.82f, 0.92f));
+			F->SetDirectionalInscatteringColor(FLinearColor(0.98f, 0.95f, 0.84f));
+			F->SetDirectionalInscatteringExponent(12.f);
+			F->SetDirectionalInscatteringStartDistance(3000.f);
+		}
+		S.AutoExposureBias = 0.15f; S.BloomIntensity = 0.24f; S.VignetteIntensity = 0.30f; S.FilmGrainIntensity = 0.05f;
+		S.AutoExposureMinBrightness = 2.6f; S.AutoExposureMaxBrightness = 8.0f;
+	}
+	else if (Weather == 2)
+	{
+		// OVERCAST RAIN: dense cold mist, flat grey light, low contrast, heavier vignette/grain.
+		SunActor->SetActorRotation(FRotator(-34.f, 72.f, 0.f));
+		if (D) { D->SetIntensity(2.0f); D->SetLightColor(FLinearColor(0.70f, 0.77f, 0.86f)); }
+		if (SL) { SL->SetIntensity(3.1f); SL->SetLightColor(FLinearColor(0.62f, 0.70f, 0.82f)); SL->SetLowerHemisphereColor(FLinearColor(0.14f, 0.16f, 0.19f)); }
+		if (F)
+		{
+			F->SetFogDensity(0.018f); F->SetFogHeightFalloff(0.040f); F->SetFogMaxOpacity(0.90f); F->SetStartDistance(700.f);
+			F->SetFogInscatteringColor(FLinearColor(0.42f, 0.48f, 0.55f));
+			F->SetDirectionalInscatteringColor(FLinearColor(0.48f, 0.53f, 0.60f));
+			F->SetDirectionalInscatteringExponent(6.f);
+			F->SetDirectionalInscatteringStartDistance(2500.f);
+		}
+		S.AutoExposureBias = 0.85f; S.BloomIntensity = 0.34f; S.VignetteIntensity = 0.54f; S.FilmGrainIntensity = 0.24f;
+		S.AutoExposureMinBrightness = 2.2f; S.AutoExposureMaxBrightness = 6.2f;
+	}
+	else if (Weather == 3)
+	{
+		// NIGHT: blue moon light, deep blue fog, warm interior/mirror contrast, moody exposure.
+		SunActor->SetActorRotation(FRotator(-21.f, 152.f, 0.f));
+		if (D) { D->SetIntensity(2.6f); D->SetLightColor(FLinearColor(0.62f, 0.72f, 1.0f)); }
+		if (SL) { SL->SetIntensity(3.9f); SL->SetLightColor(FLinearColor(0.46f, 0.58f, 0.94f)); SL->SetLowerHemisphereColor(FLinearColor(0.12f, 0.14f, 0.22f)); }
+		if (F)
+		{
+			F->SetFogDensity(0.0040f); F->SetFogHeightFalloff(0.055f); F->SetFogMaxOpacity(0.56f); F->SetStartDistance(1900.f);
+			F->SetFogInscatteringColor(FLinearColor(0.075f, 0.105f, 0.19f));
+			F->SetDirectionalInscatteringColor(FLinearColor(0.26f, 0.34f, 0.58f));
+			F->SetDirectionalInscatteringExponent(10.f);
+			F->SetDirectionalInscatteringStartDistance(2600.f);
+		}
+		S.AutoExposureBias = 1.2f; S.BloomIntensity = 0.90f; S.VignetteIntensity = 0.48f; S.FilmGrainIntensity = 0.16f;
+		S.AutoExposureMinBrightness = 2.2f; S.AutoExposureMaxBrightness = 7.0f;
+	}
+}
+
+void AShanhaiGameMode::CycleWeather()
+{
+	Career.Weather = (Career.Weather + 1) % 4;
+	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	ApplyMood(Mode);
+	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.36f * MasterVolume, 1.08f);
+	ShowToast(FString::Printf(TEXT("时段 · %s"), ShanhaiCareer::WeatherName(Career.Weather)), ShanhaiCareer::WeatherDesc(Career.Weather), Amber, 2.8f);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Weather -> %d"), Career.Weather);
 }
 
 // =====================================================================================================================
@@ -871,7 +949,7 @@ void AShanhaiGameMode::ReadInput()
 	MousePos = FVector2D(MX, MY);
 	bClick = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton);
 
-	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false, bA = false, bN = false, bTab = false;
+	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false, bA = false, bN = false, bTab = false, bT = false;
 	EdgePressed(PC, EKeys::C, bPrevView, bC);
 	EdgePressed(PC, EKeys::Escape, bPrevEsc, bEsc);
 	EdgePressed(PC, EKeys::R, bPrevRetry, bR);
@@ -890,6 +968,7 @@ void AShanhaiGameMode::ReadInput()
 	EdgePressed(PC, EKeys::A, bPrevA, bA);
 	EdgePressed(PC, EKeys::N, bPrevN, bN);
 	EdgePressed(PC, EKeys::Tab, bPrevTab, bTab);
+	EdgePressed(PC, EKeys::T, bPrevT, bT);
 
 	if (State == EShanhaiState::Menu)
 	{
@@ -936,6 +1015,7 @@ void AShanhaiGameMode::ReadInput()
 		if (bV) BuyInvestment(3);
 		if (bB) BuyInvestment(4);
 		if (bClick) { for (int32 k = 0; k < 5; ++k) { if (L.GarageBuy[k].IsInside(D)) BuyInvestment(k); } }
+		if (bT || (bClick && L.GarageWeather.IsInside(D))) { CycleWeather(); return; }
 		if (bA || bTab || (bClick && L.GarageAch.IsInside(D))) { OpenLedger(); return; }
 		if (bEsc) { EnterMenu(EShanhaiMode::Truck); if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.32f * MasterVolume, 0.9f); return; }
 		if (bClick && L.GarageBack.IsInside(D)) { EnterMenu(EShanhaiMode::Truck); return; }
@@ -1066,6 +1146,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	{
 		Ui.CompanyName = Career.CompanyName;
 		Ui.CompanyBrand = Career.Brand; Ui.CompanyBrandName = ShanhaiCareer::BrandName(Career.Brand);
+		Ui.WeatherName = ShanhaiCareer::WeatherName(Career.Weather);
 		Ui.CompanyLevel = Career.Level; Ui.CompanyXp = Career.XP; Ui.CompanyXpNeed = Career.XPForNextLevel();
 		Ui.CompanyAch = Career.Achievements.Num(); Ui.CompanyAchTotal = ShanhaiCareer::Achievements().Num();
 		Ui.CompanyFleet = Career.Trucks.Num(); Ui.CompanyGarages = Career.Garages.Num(); Ui.CompanyDrivers = Career.Drivers.Num();

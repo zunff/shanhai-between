@@ -27,6 +27,7 @@ struct FShanhaiCareer
 	int32 Version = 2;
 	FString CompanyName = TEXT("山海联运");
 	int32 Brand = 0; // 0 = 山海橙, 1 = 雾青, 2 = 松绿
+	int32 Weather = 0; // 0 = 默认(黄昏/午后), 1 = 正午, 2 = 阴雨, 3 = 夜晚
 	int32 Money = 17156;
 	float XP = 0.f;
 	int32 Level = 1;
@@ -71,6 +72,8 @@ namespace ShanhaiCareer
 
 	FShanhaiCareer Defaults();
 	const TCHAR* BrandName(int32 Brand);
+	const TCHAR* WeatherName(int32 Weather);
+	const TCHAR* WeatherDesc(int32 Weather);
 
 	// Load Saved/shanhai_career.json; if missing, migrate from the legacy fields (shanhaisave) passed in.
 	FShanhaiCareer LoadOrMigrate(const FString& SavedDir, int32 LegacyMoney, int32 LegacyTruckRuns, int32 LegacyCanalRuns, float LegacyBestTruck, float LegacyBestCanal);

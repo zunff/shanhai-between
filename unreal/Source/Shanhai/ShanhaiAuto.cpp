@@ -386,6 +386,71 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		++AutoStep;
 	}
 
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("weather"))
+	{
+		// M2.1 showcase: garage weather chip -> noon / overcast rain / night / dusk on the expressway
+		switch (AutoStep)
+		{
+		case 0:
+			EnterGarage();
+			CycleWeather(); // 0 -> 1 noon
+			AutoWait = 1.8f;
+			break;
+		case 1:
+			TakeShot(TEXT("ue-wx-00-garage-noon.png"));
+			AutoWait = 0.6f;
+			break;
+		case 2:
+			StartHighway();
+			bAutoDrive = true;
+			AutoWait = 5.0f;
+			break;
+		case 3:
+			TakeShot(TEXT("ue-wx-01-noon.png"));
+			AutoWait = 0.6f;
+			break;
+		case 4:
+			Career.Weather = 2; ApplyMood(EShanhaiMode::Truck);
+			AutoWait = 1.4f;
+			break;
+		case 5:
+			TakeShot(TEXT("ue-wx-02-overcast.png"));
+			AutoWait = 0.6f;
+			break;
+		case 6:
+			Career.Weather = 3; ApplyMood(EShanhaiMode::Truck);
+			AutoWait = 1.4f;
+			break;
+		case 7:
+			TakeShot(TEXT("ue-wx-03-night.png"));
+			AutoWait = 0.6f;
+			break;
+		case 8:
+			View = EShanhaiView::First; bCamInit = false;
+			if (TruckExtGroup) TruckExtGroup->SetVisibility(false, true);
+			if (TrailerRoot) TrailerRoot->SetVisibility(true, true);
+			if (TruckIntGroup) TruckIntGroup->SetVisibility(true, true);
+			AutoWait = 2.0f;
+			break;
+		case 9:
+			TakeShot(TEXT("ue-wx-04-night-cockpit.png"));
+			AutoWait = 0.6f;
+			break;
+		case 10:
+			Career.Weather = 0; ApplyMood(EShanhaiMode::Truck);
+			ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+			AutoWait = 1.6f;
+			break;
+		case 11:
+			TakeShot(TEXT("ue-wx-05-dusk.png"));
+			AutoWait = 0.5f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
 	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("garage"))
 	{
 		// M1.2/M1.3 showcase: garage hub -> select contract -> locked hw_night toast -> start hw_express -> settle -> back to garage

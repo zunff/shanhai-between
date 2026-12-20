@@ -99,6 +99,28 @@ namespace ShanhaiCareer
 		}
 	}
 
+	const TCHAR* WeatherName(int32 Weather)
+	{
+		switch (Weather & 3)
+		{
+		case 1: return TEXT("正午");
+		case 2: return TEXT("阴雨");
+		case 3: return TEXT("夜晚");
+		default: return TEXT("黄昏");
+		}
+	}
+
+	const TCHAR* WeatherDesc(int32 Weather)
+	{
+		switch (Weather & 3)
+		{
+		case 1: return TEXT("高照日光 · 通透山谷与清亮路面");
+		case 2: return TEXT("铅灰云层 · 雨雾压低能见度 · 慢一点更稳");
+		case 3: return TEXT("蓝调月夜 · 车灯与路灯下的赶路时刻");
+		default: return TEXT("金色黄昏 · 默认的山海暮色");
+		}
+	}
+
 	FShanhaiCareer Defaults()
 	{
 		FShanhaiCareer C;
@@ -118,6 +140,7 @@ namespace ShanhaiCareer
 		{
 			C.CompanyName = ReadStr(O, TEXT("company"), C.CompanyName);
 			C.Brand = FMath::Clamp(ReadInt(O, TEXT("brand"), 0), 0, 2);
+			C.Weather = FMath::Clamp(ReadInt(O, TEXT("weather"), 0), 0, 3);
 			C.Money = ReadInt(O, TEXT("money"), C.Money);
 			C.XP = (float)ReadNum(O, TEXT("xp"), C.XP);
 			C.Level = FMath::Max(1, ReadInt(O, TEXT("level"), C.Level));
@@ -156,6 +179,7 @@ namespace ShanhaiCareer
 		O->SetNumberField(TEXT("version"), C.Version);
 		O->SetStringField(TEXT("company"), C.CompanyName);
 		O->SetNumberField(TEXT("brand"), C.Brand);
+		O->SetNumberField(TEXT("weather"), C.Weather);
 		O->SetNumberField(TEXT("money"), C.Money);
 		O->SetNumberField(TEXT("xp"), C.XP);
 		O->SetNumberField(TEXT("level"), C.Level);

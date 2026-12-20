@@ -99,6 +99,7 @@ struct FShanhaiUi
 	FString CompanyBrandName;
 	FString CompanyMotto;
 	int32 CompanyBrand = 0;
+	FString WeatherName;
 };
 
 struct FPivotRig
@@ -206,6 +207,8 @@ private:
 	void OpenLedger();
 	void CloseLedger();
 	void CycleBrand();
+	void ApplyWeather(int32 Weather, EShanhaiMode Mood);
+	void CycleWeather();
 	void TogglePause();
 	void ToggleView();
 	void CycleView();
@@ -380,7 +383,7 @@ private:
 	bool bInThrottle = false, bInBrake = false, bInLeft = false, bInRight = false;
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
-	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevGarageUp = false, bPrevGarageDown = false;
+	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevT = false, bPrevGarageUp = false, bPrevGarageDown = false;
 	int32 GarageSel = 0;
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;
