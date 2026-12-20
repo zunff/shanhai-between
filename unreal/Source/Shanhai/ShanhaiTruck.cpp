@@ -13,7 +13,14 @@
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
+#include "ProceduralMeshComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
 #include "ProceduralMeshComponent.h"
 
@@ -44,12 +51,25 @@ float AShanhaiGameMode::TerrainHeight(float X, float Z) const
 
 void AShanhaiGameMode::BuildTruckWorld()
 {
+	// Two roads between the same two yards: the original winding mountain trunk road, or the sweeping
+	// "山海高速" expressway (highway scene). Both share the same terrain, depots, truck, cameras and bay logic.
 	static const FVector2D Ctrl[] = {
 		{0,96},{0,36},{0,-34},{-6,-104},{-32,-170},{-80,-225},{-142,-262},{-206,-300},{-250,-360},{-260,-430},{-230,-495},
 		{-170,-535},{-95,-555},{-25,-590},{18,-650},{28,-720},{2,-790},{-52,-835},{-122,-852},{-188,-885},{-226,-945},{-250,-1025}
 	};
+	static const FVector2D CtrlHw[] = {
+		{0,104},{-4,40},{-18,-30},{-46,-102},{-92,-168},{-150,-228},{-204,-300},{-236,-388},{-240,-482},{-218,-572},
+		{-170,-648},{-110,-712},{-48,-778},{10,-850},{36,-936},{24,-1020},{-34,-1074},{-112,-1092},{-190,-1100}
+	};
 	TArray<FVector2D> CtrlPts;
-	for (const FVector2D& P : Ctrl) CtrlPts.Add(P);
+	if (bHighwayScene)
+	{
+		for (const FVector2D& P : CtrlHw) CtrlPts.Add(P);
+	}
+	else
+	{
+		for (const FVector2D& P : Ctrl) CtrlPts.Add(P);
+	}
 	TruckRoute.Build(CtrlPts, 2.f);
 	Truck.DropS = FMath::Max(244.f, TruckRoute.Length - 44.f);
 
@@ -102,8 +122,12 @@ void AShanhaiGameMode::BuildTruckWorld()
 	}
 	TruckIntGroup->SetVisibility(false, true);
 
+	// live rear-view mirror pods + scene captures (built once, attached to the camera; shown only in first person)
+	BuildTruckCockpitExtras();
+
 	ScatterTruckTrees();
 	BuildTruckDepot();
+	BuildTraffic();
 }
 
 void AShanhaiGameMode::BuildTruckRoad()
@@ -113,6 +137,8 @@ void AShanhaiGameMode::BuildTruckRoad()
 	UMaterialInterface* MatLine = ShanhaiAssets::LoadMaterial(TEXT("M_RoadLine"));
 	UMaterialInterface* MatMetal = ShanhaiAssets::LoadMaterial(TEXT("M_Metal"));
 	UMaterialInterface* MatGravel = ShanhaiAssets::LoadMaterial(TEXT("M_Gravel"));
+	UMaterialInterface* MatConcrete = ShanhaiAssets::LoadMaterial(TEXT("M_Concrete"));
+	UMaterialInterface* MatVP = ShanhaiAssets::LoadMaterial(TEXT("M_VertexPaint"));
 
 	// ---------------------------------------------------------------- terrain
 	{
@@ -143,9 +169,9 @@ void AShanhaiGameMode::BuildTruckRoad()
 	{
 		UProceduralMeshComponent* Proc = MakeProc(TEXT("TruckRoad"));
 		FShanhaiMeshBuf Buf;
-		const float HalfW = 5.0f;
+		const float HalfW = bHighwayScene ? 10.2f : 5.0f;
 		const float Step = 2.5f;
-		const int32 Cols = 5;
+		const int32 Cols = bHighwayScene ? 8 : 5;
 		const float T = 6.f;
 		auto EdgePoint = [&](float S, float Lat, float ExtraZ) -> FVector
 		{
@@ -175,7 +201,7 @@ void AShanhaiGameMode::BuildTruckRoad()
 			const float S1 = FMath::Min(S + Step, TruckRoute.Length);
 			for (int32 side = -1; side <= 1; side += 2)
 			{
-				const float A0 = side * HalfW, A1 = side * (HalfW + 2.2f);
+				const float A0 = side * HalfW, A1 = side * (HalfW + (bHighwayScene ? 1.5f : 2.2f));
 				const float L0 = FMath::Min(A0, A1), L1 = FMath::Max(A0, A1);
 				const FVector A = EdgePoint(S, L0, -0.03f), B = EdgePoint(S1, L0, -0.03f), C = EdgePoint(S1, L1, -0.03f), D = EdgePoint(S, L1, -0.03f);
 				Sh.AddQuad(A, B, C, D, FVector2D(L0 * 0.4f, S * 0.4f), FVector2D(L0 * 0.4f, S1 * 0.4f), FVector2D(L1 * 0.4f, S1 * 0.4f), FVector2D(L1 * 0.4f, S * 0.4f));
@@ -198,11 +224,27 @@ void AShanhaiGameMode::BuildTruckRoad()
 			}
 		};
 		const float L = TruckRoute.Length;
-		AddPaint(2.f, L - 2.f, 4.52f, 0.075f);
-		AddPaint(2.f, L - 2.f, -4.52f, 0.075f);
-		for (float S = 6.f; S < L - 8.f; S += 11.f)
+		if (bHighwayScene)
 		{
-			AddPaint(S, FMath::Min(S + 5.0f, L - 2.f), 0.f, 0.075f);
+			// 4-lane divided expressway: our carriageway is the right half (+), the opposite one the left half (-).
+			AddPaint(2.f, L - 2.f, 0.68f, 0.075f);
+			AddPaint(2.f, L - 2.f, -0.68f, 0.075f);
+			AddPaint(2.f, L - 2.f, 8.25f, 0.075f);
+			AddPaint(2.f, L - 2.f, -8.25f, 0.075f);
+			for (float S = 6.f; S < L - 10.f; S += 15.f)
+			{
+				AddPaint(S, FMath::Min(S + 6.0f, L - 2.f), 4.2f, 0.075f);
+				AddPaint(S, FMath::Min(S + 6.0f, L - 2.f), -4.2f, 0.075f);
+			}
+		}
+		else
+		{
+			AddPaint(2.f, L - 2.f, 4.52f, 0.075f);
+			AddPaint(2.f, L - 2.f, -4.52f, 0.075f);
+			for (float S = 6.f; S < L - 8.f; S += 11.f)
+			{
+				AddPaint(S, FMath::Min(S + 5.0f, L - 2.f), 0.f, 0.075f);
+			}
 		}
 		Mk.Build(ProcMk, 0, MatLine);
 
@@ -212,7 +254,7 @@ void AShanhaiGameMode::BuildTruckRoad()
 		Rail.bNoShadow = false;
 		for (int32 side = -1; side <= 1; side += 2)
 		{
-			const float Lat = side * 6.35f;
+			const float Lat = side * (bHighwayScene ? 10.55f : 6.35f);
 			for (float S = 4.f; S < L - 4.f; S += 9.f)
 			{
 				const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
@@ -238,6 +280,63 @@ void AShanhaiGameMode::BuildTruckRoad()
 			}
 		}
 		Rail.Build(ProcRail, 0, MatMetal);
+
+		if (bHighwayScene)
+		{
+			// median jersey barrier
+			{
+				UProceduralMeshComponent* ProcMed = MakeProc(TEXT("HighwayMedian"));
+				FShanhaiMeshBuf Med;
+				for (float S = 2.f; S < L - 2.f; S += 4.f)
+				{
+					const float E = FMath::Min(S + 4.f, L - 2.f);
+					const float M = 0.5f * (S + E);
+					const FShanhaiRouteFrame F = TruckRoute.FrameAt(M);
+					const float Z = TerrainHeight(F.Pos.X, F.Pos.Y) + 0.245f;
+					const FQuat Q(FVector(0, 0, 1), F.Yaw);
+					Med.AddBox(FTransform(Q, FVector(F.Pos.X * 100.f, F.Pos.Y * 100.f, (Z + 0.40f) * 100.f)), FVector(32.f, (E - S) * 50.f + 4.f, 40.f), FLinearColor(0.58f, 0.60f, 0.62f), 2.f);
+				}
+				Med.Build(ProcMed, 0, MatConcrete);
+			}
+			// overhead gantry signs + street lights (vertex painted)
+			{
+				UProceduralMeshComponent* ProcFur = MakeProc(TEXT("HighwayFurniture"));
+				FShanhaiMeshBuf Fur;
+				auto BoxW = [&](const FShanhaiRouteFrame& F, float Lat, float H, float HalfX, float HalfY, float HalfZ, const FLinearColor& Col)
+				{
+					const FVector2D P = F.Pos + F.Right * Lat;
+					const float Z = TerrainHeight(P.X, P.Y) + 0.245f;
+					Fur.AddBox(FTransform(FQuat(FVector(0, 0, 1), F.Yaw), FVector(P.X * 100.f, P.Y * 100.f, (Z + H) * 100.f)), FVector(HalfX * 100.f, HalfY * 100.f, HalfZ * 100.f), Col, 2.f);
+				};
+				const FLinearColor Steel(0.52f, 0.55f, 0.58f), Board(0.03f, 0.24f, 0.15f), BoardEdge(0.86f, 0.88f, 0.84f), SignText(0.9f, 0.9f, 0.86f), Pole(0.42f, 0.45f, 0.48f), LampWarm(1.0f, 0.80f, 0.50f);
+				for (float S = 150.f; S < L - 80.f; S += 360.f)
+				{
+					const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
+					BoxW(F, -11.3f, 3.5f, 0.20f, 0.20f, 3.5f, Steel);
+					BoxW(F, 11.3f, 3.5f, 0.20f, 0.20f, 3.5f, Steel);
+					BoxW(F, 0.f, 6.85f, 11.5f, 0.22f, 0.22f, Steel);
+					BoxW(F, 0.f, 5.55f, 4.6f, 0.08f, 1.05f, Board);
+					BoxW(F, 0.f, 6.62f, 4.70f, 0.10f, 0.06f, BoardEdge);
+					BoxW(F, 0.f, 4.50f, 4.70f, 0.10f, 0.06f, BoardEdge);
+					BoxW(F, -2.6f, 5.55f, 0.07f, 0.11f, 0.82f, BoardEdge);
+					BoxW(F, 2.6f, 5.55f, 0.07f, 0.11f, 0.82f, BoardEdge);
+					for (int32 k = 0; k < 3; ++k) BoxW(F, -1.9f + k * 1.9f, 5.62f, 0.62f, 0.12f, 0.32f, SignText);
+					for (int32 k = 0; k < 4; ++k) BoxW(F, -2.7f + k * 1.8f, 5.05f, 0.48f, 0.12f, 0.14f, SignText);
+				}
+				for (float S = 70.f; S < L - 40.f; S += 72.f)
+				{
+					const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
+					BoxW(F, -11.0f, 4.5f, 0.11f, 0.11f, 4.5f, Pole);
+					BoxW(F, 11.0f, 4.5f, 0.11f, 0.11f, 4.5f, Pole);
+					BoxW(F, -9.7f, 9.05f, 1.35f, 0.10f, 0.10f, Pole);
+					BoxW(F, 9.7f, 9.05f, 1.35f, 0.10f, 0.10f, Pole);
+					BoxW(F, -8.5f, 8.95f, 0.55f, 0.22f, 0.09f, LampWarm);
+					BoxW(F, 8.5f, 8.95f, 0.55f, 0.22f, 0.09f, LampWarm);
+				}
+				if (Fur.NumVerts() > 0) Fur.Build(ProcFur, 0, MatVP ? MatVP : MatMetal);
+				else ProcFur->DestroyComponent();
+			}
+		}
 	}
 }
 
@@ -269,6 +368,7 @@ void AShanhaiGameMode::ScatterTruckTrees()
 			float S = 0, Lat = 0;
 			TruckRoute.Nearest(FVector2D(X, Y), S, Lat);
 			if (FMath::Abs(Lat) < MinLat) continue;
+			if (bHighwayScene && FMath::Abs(Lat) < MinLat + 6.2f) continue; // 4-lane expressway + shoulders
 			if (S < 64.f && Lat > 0.f && Lat < 56.f && Y > 44.f) continue;           // start warehouse yard
 			if (FMath::Abs(S - Truck.DropS) < 55.f && Lat > 0.f && Lat < 52.f) continue; // destination yard
 			OutP = FVector2D(X, Y); OutLat = Lat;
@@ -362,7 +462,7 @@ void AShanhaiGameMode::BuildTruckDepot()
 	{
 		const float DropS = FMath::Max(244.f, TruckRoute.Length - 44.f);
 		const FShanhaiRouteFrame F = TruckRoute.FrameAt(DropS);
-		const FVector2D Bay = F.Pos + F.Right * 1.88f;
+		const FVector2D Bay = F.Pos + F.Right * (bHighwayScene ? 3.0f : 1.88f);
 		const float BayZ = (TerrainHeight(Bay.X, Bay.Y) + 0.245f) * 100.f;
 		UProceduralMeshComponent* ProcRing = MakeProc(TEXT("BayRing"));
 		ProcRing->SetCastShadow(false);
@@ -405,7 +505,7 @@ void AShanhaiGameMode::ResetTruckSim()
 	Truck.StartS = StartS;
 	Truck.DropS = FMath::Max(StartS + 200.f, TruckRoute.Length - 44.f);
 	Truck.S = StartS;
-	Truck.Lateral = 1.85f;
+	Truck.Lateral = bHighwayScene ? 2.35f : 1.85f;
 	Truck.Pos = F.Pos + F.Right * Truck.Lateral;
 	Truck.Yaw = F.Yaw;
 	Truck.TrailerYaw = F.Yaw;
@@ -497,7 +597,7 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 		Lat = FMath::Clamp(Lat, -4.5f, 4.5f);
 		T.Speed = FMath::Min(0.f, T.Speed);
 	}
-	const float Limit = 5.45f;
+	const float Limit = bHighwayScene ? 9.0f : 5.45f;
 	if (FMath::Abs(Lat) > Limit)
 	{
 		const FShanhaiRouteFrame Fr = TruckRoute.FrameAt(S);
@@ -535,7 +635,7 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 	T.WheelSpin += T.Speed * Dt;
 
 	// Delivery bay: right lane, near dropS, almost stopped.
-	T.bAtBay = FMath::Abs(S - T.DropS) < 13.f && Lat > 0.7f && Lat < 4.7f;
+	T.bAtBay = FMath::Abs(S - T.DropS) < 13.f && Lat > 0.7f && Lat < (bHighwayScene ? 7.8f : 4.7f);
 	T.bCanInteract = T.bAtBay && FMath::Abs(T.Speed) < 1.0f;
 }
 
@@ -587,10 +687,13 @@ void AShanhaiGameMode::UpdateTruckVisuals(float Dt)
 		CabSteerPivot->SetRelativeRotation(FQuat(Axis, -CabSteerSmoothed * 8.5f));
 	}
 	// Visibilities follow camera view (also set when cycling, kept here for safety).
+	// The trailer stays visible in first person: it is behind the cab (never in the forward view) and is what the
+	// live rear-view mirrors show. Only the tractor exterior and cab interior swap with the view.
 	const bool bFp = (View == EShanhaiView::First);
 	if (TruckExtGroup) TruckExtGroup->SetVisibility(!bFp, true);
-	if (TrailerRoot) TrailerRoot->SetVisibility(!bFp, true);
+	if (TrailerRoot) TrailerRoot->SetVisibility(true, true);
 	if (TruckIntGroup) TruckIntGroup->SetVisibility(bFp, true);
+	if (MirrorPods) MirrorPods->SetVisibility(bFp, true);
 }
 
 void AShanhaiGameMode::UpdateTruckCamera(float Dt)
@@ -610,39 +713,50 @@ void AShanhaiGameMode::UpdateTruckCamera(float Dt)
 
 	if (View == EShanhaiView::First)
 	{
-		// ETS2-style cockpit camera: rigidly bolted to the cab. The driver's eye is part of the truck root
-		// transform (yaw + the cab's own small body pitch/roll + idle), so the dashboard and steering wheel
-		// stay 100% locked to the camera and never jitter against the horizon. No artificial head-bob, no
-		// high-frequency eye noise, no speed FOV pumping - only a brief decaying jolt on an actual impact.
+		UpdateCockpitLook(Dt, !bSeatMenu);
+		if (MirrorPods) MirrorPods->SetVisibility(true, true);
+		// ETS2-style cockpit camera: rigidly bolted to the cab. Seat position, FOV, pitch and the roll
+		// "horizontal lock" are adjustable in the F4 panel (persisted to Saved/shanhai_cockpit.txt).
+		// No artificial head-bob / high-frequency eye noise; an impact only adds a short decaying jolt.
 		const float IdleZ = 0.25f * FMath::Sin(TNow * 34.f) * (0.35f + 0.65f * FMath::Clamp(FMath::Abs(T.Speed) / 8.f, 0.f, 1.f));
+		const float Horizon = FMath::Clamp(SeatHorizon, 0.f, 1.f);
 		const FQuat QPitch(FVector(1, 0, 0), T.BodyPitch);
-		const FQuat QRoll(FVector(0, 1, 0), T.BodyRoll);
+		const FQuat QRoll(FVector(0, 1, 0), T.BodyRoll * (1.f - Horizon));
 		const FQuat QTruck = QYaw * QPitch * QRoll;
 		const FVector CabBase = Pos3 + FVector(0.f, 0.f, IdleZ);
-		// Seat position measured from the cab_interior GLB: pulled back a little from the dash so the road,
-		// not the interior trim, is the main subject (windshield ~2/3 of the frame). MOD_Mirror_L/R and the low
-		// MOD_Roof_Header are hidden in BuildTruckWorld.
-		FVector LocalEye(58.f, 204.f, 292.f);
+		FVector LocalEye(58.f + SeatLateral, 204.f - SeatForward, 292.f + SeatHeight);
 		LocalEye.X += FMath::Sin(TNow * 67.f) * T.Shake * 0.8f;
 		LocalEye.Z += FMath::Sin(TNow * 53.f + 1.1f) * T.Shake * 0.6f;
 		const FVector Eye = CabBase + QTruck.RotateVector(LocalEye);
-		const FVector LocalTarget(58.f, 2500.f, 20.f);
+		const float PitchRad = FMath::DegreesToRadians(FMath::Clamp(SeatPitch, -20.f, 10.f));
+		const FVector LocalTarget = LocalEye + FVector(0.f, 2400.f, 2400.f * FMath::Tan(PitchRad));
 		const FVector Target = CabBase + QTruck.RotateVector(LocalTarget);
 		FQuat QR = (Target - Eye).Rotation().Quaternion();
+		// right-mouse-button free look relative to the fixed seat direction (restored smoothly on release)
+		QR = QR * FQuat(FVector(0, 0, 1), LookYaw) * FQuat(FVector(0, 1, 0), LookPitch);
 		if (T.Shake > 0.001f)
 		{
 			QR = QR * FQuat(FVector(1, 0, 0), FMath::Sin(TNow * 49.f) * T.Shake * 0.030f)
 			        * FQuat(FVector(0, 1, 0), FMath::Sin(TNow * 61.f) * T.Shake * 0.022f);
 		}
 		CameraActor->SetActorLocationAndRotation(Eye, QR);
-		const float TargetFov = 80.f;
-		CamFov = bCamInit ? FMath::FInterpTo(CamFov, TargetFov, Dt, 6.f) : TargetFov;
+		const float TargetFov = FMath::Clamp(SeatFov, 45.f, 105.f);
+		CamFov = bCamInit ? FMath::FInterpTo(CamFov, TargetFov, Dt, 8.f) : TargetFov;
 		CameraActor->GetCameraComponent()->SetFieldOfView(CamFov);
+		if (MirrorPods)
+		{
+			// Mirror pods live in camera space at depth 62 cm. Scaling Y/Z about the camera origin by
+			// tan(fov/2)/tan(40deg) keeps them pinned to the same screen-edge spot & pixel size for any FOV.
+			const float PodS = FMath::Clamp(FMath::Tan(FMath::DegreesToRadians(CamFov * 0.5f)) / 0.8391f, 0.5f, 1.6f);
+			MirrorPods->SetRelativeScale3D(FVector(1.f, PodS, PodS));
+		}
 		bCamInit = true;
 		CamPos = Eye; CamLook = Target;
 		T.Shake = FMath::Max(0.f, T.Shake - Dt * 2.2f);
+		UpdateTruckMirrors();
 		return;
 	}
+	if (MirrorPods) { MirrorPods->SetVisibility(false, true); MirrorPods->SetRelativeScale3D(FVector(1.f)); }
 
 	FVector Desired, Look;
 	float TargetFov;
@@ -672,4 +786,295 @@ void AShanhaiGameMode::UpdateTruckCamera(float Dt)
 	CameraActor->SetActorLocationAndRotation(CamPos, (CamLook - CamPos).Rotation());
 	CameraActor->GetCameraComponent()->SetFieldOfView(CamFov);
 	T.Shake = FMath::Max(0.f, T.Shake - Dt * 2.2f);
+}
+
+// =====================================================================================================================
+//  COCKPIT EXTRAS: live SceneCapture rear-view mirrors, right-mouse free look
+// =====================================================================================================================
+void AShanhaiGameMode::BuildTruckCockpitExtras()
+{
+	if (bCockpitBuilt || !CameraActor || MirrorPods)
+	{
+		return;
+	}
+	UMaterialInterface* MatMirror = ShanhaiAssets::LoadMaterial(TEXT("M_MirrorScreen"));
+	UMaterialInterface* MatDark = ShanhaiAssets::LoadMaterial(TEXT("M_RoofDark"));
+	UProceduralMeshComponent* Proc = NewObject<UProceduralMeshComponent>(CameraActor, TEXT("TruckMirrorPods"));
+	Proc->SetMobility(EComponentMobility::Movable);
+	Proc->SetupAttachment(CameraActor->GetRootComponent());
+	Proc->RegisterComponent();
+	Proc->SetCastShadow(false);
+
+	// Two small live mirror pods fixed in camera space (X forward, Y right, Z up, cm). They sit at the upper
+	// left / right edges of the first-person frame, outboard of the road view and below the HUD header.
+	FShanhaiMeshBuf BufL, BufR, BufBez;
+	const float Dist = 62.f;
+	const float HalfW = 8.0f, HalfH = 6.25f, Cz = 8.0f, Cy = 41.0f;
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const float Side = i == 0 ? -1.f : 1.f; // screen right = +Y
+		const float Cx = Dist, Cc = Side * Cy;
+		FShanhaiMeshBuf& B = i == 0 ? BufL : BufR;
+		B.AddQuad(FVector(Cx, Cc - HalfW, Cz + HalfH), FVector(Cx, Cc + HalfW, Cz + HalfH),
+		          FVector(Cx, Cc + HalfW, Cz - HalfH), FVector(Cx, Cc - HalfW, Cz - HalfH),
+		          FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1), FLinearColor::White);
+		// dark bezel + short mounting stalk, just behind the screen
+		const float BX = Cx + 0.35f;
+		const float BW = HalfW + 1.15f, BH = HalfH + 1.15f;
+		BufBez.AddQuad(FVector(BX, Cc - BW, Cz + BH), FVector(BX, Cc + BW, Cz + BH),
+		               FVector(BX, Cc + BW, Cz - BH), FVector(BX, Cc - BW, Cz - BH),
+		               FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1), FLinearColor::White);
+		BufBez.AddBox(FTransform(FRotator(0.f, 0.f, 0.f), FVector(Cx + 0.9f, Cc, Cz - BH - 1.7f)), FVector(0.55f, 2.4f, 1.8f), FLinearColor::White, 1.f);
+	}
+
+	for (int32 i = 0; i < 2; ++i)
+	{
+		UTextureRenderTarget2D* RT = NewObject<UTextureRenderTarget2D>(this, i == 0 ? TEXT("MirrorRT_L") : TEXT("MirrorRT_R"));
+		RT->RenderTargetFormat = RTF_RGBA8;
+		RT->ClearColor = FLinearColor(0.02f, 0.025f, 0.03f, 1.f);
+		RT->bAutoGenerateMips = false;
+		RT->InitAutoFormat(512, 384);
+		RT->UpdateResourceImmediate(true);
+		MirrorRT[i] = RT;
+
+		UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(MatMirror ? MatMirror : MatDark, this);
+		if (MID)
+		{
+			MID->SetTextureParameterValue(TEXT("MirrorTex"), RT);
+		}
+		MirrorMID[i] = MID;
+
+		USceneCaptureComponent2D* Cap = NewObject<USceneCaptureComponent2D>(this, i == 0 ? TEXT("MirrorCap_L") : TEXT("MirrorCap_R"));
+		Cap->RegisterComponent();
+		Cap->TextureTarget = RT;
+		Cap->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+		Cap->FOVAngle = 58.f;
+		Cap->bCaptureEveryFrame = false;
+		Cap->bCaptureOnMovement = false;
+		Cap->bAlwaysPersistRenderingState = true;
+		Cap->ShowFlags.SetMotionBlur(false);
+		Cap->ShowFlags.SetVignette(false);
+		MirrorCap[i] = Cap;
+	}
+
+	if (BufL.NumVerts() && MirrorMID[0]) BufL.Build(Proc, 0, MirrorMID[0], false);
+	if (BufR.NumVerts() && MirrorMID[1]) BufR.Build(Proc, 1, MirrorMID[1], false);
+	if (BufBez.NumVerts() && MatDark) BufBez.Build(Proc, 2, MatDark, false);
+	Proc->SetVisibility(false, true);
+	MirrorPods = Proc;
+	bCockpitBuilt = true;
+}
+
+void AShanhaiGameMode::UpdateTruckMirrors()
+{
+	FTruckSim& T = Truck;
+	if (!MirrorCap[0] || !MirrorCap[1])
+	{
+		return;
+	}
+	// capture cameras sit just outside the cab on each side, behind the driver's shoulder, looking rearward and
+	// slightly outboard/down: the trailer side + the lane behind both show up in the mirror.
+	const float G = (TerrainHeight(T.Pos.X, T.Pos.Y) + 0.24f) * 100.f;
+	const FVector Pos3(T.Pos.X * 100.f, T.Pos.Y * 100.f, G);
+	const FQuat QYaw(FVector(0, 0, 1), T.Yaw);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const float Side = i == 0 ? 1.f : -1.f; // i=0 left mirror (truck local +X = left)
+		const FVector LocalPos(Side * 156.f, 30.f, 306.f);
+		const FVector LocalDir = FVector(Side * 0.155f, -0.978f, -0.075f).GetSafeNormal();
+		const FVector WPos = Pos3 + QYaw.RotateVector(LocalPos);
+		const FVector WDir = QYaw.RotateVector(LocalDir);
+		MirrorCap[i]->SetWorldLocationAndRotation(WPos, WDir.Rotation());
+		MirrorCap[i]->CaptureScene();
+	}
+}
+
+void AShanhaiGameMode::UpdateCockpitLook(float Dt, bool bCanLook)
+{
+	if (PC && bCanLook && PC->IsInputKeyDown(EKeys::RightMouseButton))
+	{
+		if (!bLookWasHeld)
+		{
+			LookMousePrev = MousePos;
+			bLookWasHeld = true;
+		}
+		const FVector2D D = MousePos - LookMousePrev;
+		LookMousePrev = MousePos;
+		// 1440x900 design space: ~0.17 deg/px yaw, ~0.14 deg/px pitch; clamped so you can look at the mirrors
+		// and side windows but never spin the head around unnaturally.
+		LookYaw = FMath::Clamp(LookYaw + (float)D.X * 0.0030f, -1.95f, 1.95f);
+		LookPitch = FMath::Clamp(LookPitch + (float)D.Y * 0.0024f, -0.40f, 0.52f);
+	}
+	else
+	{
+		bLookWasHeld = false;
+		if (AutoScript == EAutoScript::None)
+		{
+			LookYaw = FMath::FInterpTo(LookYaw, 0.f, Dt, 7.f);
+			LookPitch = FMath::FInterpTo(LookPitch, 0.f, Dt, 7.f);
+		}
+	}
+}
+
+// =====================================================================================================================
+//  HAI SHAN EXPRESSWAY (third scene): same truck + depots, wide 4-lane divided road, gantries & traffic
+// =====================================================================================================================
+void AShanhaiGameMode::StartHighway()
+{
+	State = EShanhaiState::Playing;
+	Mode = EShanhaiMode::Truck;
+	bHighwayScene = true;
+	View = EShanhaiView::Chase;
+	bCamInit = false;
+	PlayTime = 0.f; ShakeAmt = 0.f;
+	bSeatMenu = false;
+	ClearStage();
+	if (MirrorPods) MirrorPods->SetVisibility(false, true);
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.45f * MasterVolume, 1.0f);
+	BuildTruckWorld();
+	ResetTruckSim();
+	ShowToast(TEXT("山海高速 SH-EX · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  双向四车道  ·  留意车流"), Amber, 3.6f);
+	ApplyMood(EShanhaiMode::Truck);
+	if (PC) PC->bShowMouseCursor = false;
+	HintOverride.Reset();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+//  AI traffic: low-poly vertex-painted cars driving along the active TruckRoute.
+//  Mountain road: 3 same-direction cars ahead + 5 oncoming in the opposite lane.
+//  Expressway: 6 cars on our carriageway (inner fast / outer slow lanes) + 6 oncoming on the other carriageway.
+// ---------------------------------------------------------------------------------------------------------------------
+void AShanhaiGameMode::BuildTraffic()
+{
+	TrafficRoot = MakeGroup(TEXT("TrafficRoot"), StageRoot);
+	TrafficCars.Reset();
+	TrafficComps.Reset();
+	UMaterialInterface* MatVP = ShanhaiAssets::LoadMaterial(TEXT("M_VertexPaint"));
+	if (!MatVP)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[Shanhai] M_VertexPaint missing — traffic skipped"));
+		return;
+	}
+	FRandomStream Rnd(447721);
+	const FLinearColor Pal[8] = {
+		FLinearColor(0.70f, 0.71f, 0.70f), FLinearColor(0.40f, 0.42f, 0.45f), FLinearColor(0.06f, 0.10f, 0.23f), FLinearColor(0.40f, 0.055f, 0.045f),
+		FLinearColor(0.028f, 0.032f, 0.038f), FLinearColor(0.045f, 0.19f, 0.20f), FLinearColor(0.55f, 0.40f, 0.07f), FLinearColor(0.06f, 0.16f, 0.09f) };
+	const FLinearColor Glass(0.030f, 0.045f, 0.062f), Dark(0.018f, 0.018f, 0.020f), Tail(0.80f, 0.045f, 0.025f), Head(0.95f, 0.88f, 0.68f);
+	const float StartS = 22.f;
+	const int32 N = bHighwayScene ? 12 : 8;
+	for (int32 i = 0; i < N; ++i)
+	{
+		FTrafficCar C;
+		const bool bOn = bHighwayScene ? (i >= 6) : (i >= 3);
+		C.bOncoming = bOn;
+		if (bHighwayScene)
+		{
+			// our side: even = inner fast lane (+2.35), odd = outer slow lane (+6.2)
+			// opposite side: even = inner fast (-2.35), odd = outer slow (-6.2)
+			C.Lat = (i % 2 == 0) ? (bOn ? -2.35f : 2.35f) : (bOn ? -6.2f : 6.2f);
+			if (bOn) { C.Speed = (i % 2 == 0) ? 19.f + Rnd.FRand() * 3.f : 15.f + Rnd.FRand() * 2.f; C.S = StartS + 150.f + (i - 6) * 62.f; }
+			else if (i % 2 == 0) { C.Speed = 23.f + Rnd.FRand() * 3.f; C.S = StartS + 210.f + (i / 2) * 130.f; }
+			else { C.Speed = 14.5f + Rnd.FRand() * 2.f; C.S = StartS + 60.f + (i / 2) * 70.f; }
+		}
+		else
+		{
+			C.Lat = bOn ? -1.85f : 1.85f;
+			if (bOn) { C.Speed = 12.5f + Rnd.FRand() * 4.5f; C.S = StartS + 95.f + (i - 3) * 62.f; }
+			else { C.Speed = 13.5f + Rnd.FRand() * 2.2f; C.S = StartS + 62.f + i * 46.f; }
+		}
+		const FLinearColor Body = Pal[Rnd.RandRange(0, 7)];
+		const bool bVan = Rnd.FRand() < 0.28f;
+		FShanhaiMeshBuf Buf;
+		auto B = [&Buf](float X, float Y, float Z, float HX, float HY, float HZ, const FLinearColor& Col)
+		{
+			Buf.AddBox(FTransform(FRotator::ZeroRotator, FVector(X, Y, Z)), FVector(HX, HY, HZ), Col, 1.f);
+		};
+		if (bVan)
+		{
+			B(0, 0, 60, 89, 222, 30, Body);           // lower body
+			B(0, -18, 112, 82, 150, 26, Glass);       // greenhouse
+			B(0, -18, 140, 80, 148, 5, Body);         // roof
+			B(0, 218, 42, 86, 8, 11, Dark);           // front bumper
+			B(0, -220, 42, 86, 8, 11, Dark);
+			B(0, 196, 72, 74, 18, 10, Body);          // short bonnet
+			for (int32 sx = -1; sx <= 1; sx += 2)
+			{
+				B(sx * 86.f, 135.f, 31.f, 11.f, 32.f, 31.f, Dark);
+				B(sx * 86.f, -135.f, 31.f, 11.f, 32.f, 31.f, Dark);
+				B(sx * 58.f, 228.f, 60.f, 15.f, 3.f, 6.f, Head);
+				B(sx * 58.f, -228.f, 62.f, 15.f, 3.f, 6.f, Tail);
+			}
+		}
+		else
+		{
+			B(0, 0, 56, 86, 214, 24, Body);           // lower body
+			B(0, -8, 102, 74, 106, 24, Glass);        // greenhouse
+			B(0, -8, 130, 72, 96, 5, Body);           // roof
+			B(0, 212, 42, 84, 8, 10, Dark);
+			B(0, -214, 42, 84, 8, 10, Dark);
+			for (int32 sx = -1; sx <= 1; sx += 2)
+			{
+				B(sx * 86.f, 135.f, 31.f, 11.f, 32.f, 31.f, Dark);
+				B(sx * 86.f, -135.f, 31.f, 11.f, 32.f, 31.f, Dark);
+				B(sx * 56.f, 221.f, 62.f, 16.f, 3.f, 6.f, Head);
+				B(sx * 56.f, -221.f, 62.f, 16.f, 3.f, 6.f, Tail);
+			}
+		}
+		C.ScaleX = 0.96f + Rnd.FRand() * 0.09f;
+		C.ScaleY = (bVan ? 0.98f : 0.94f) + Rnd.FRand() * 0.10f;
+		C.ScaleZ = (bVan ? 1.12f : 0.93f) + Rnd.FRand() * 0.10f;
+		UProceduralMeshComponent* Proc = MakeProc(FString::Printf(TEXT("TrafficCar_%02d"), i), TrafficRoot);
+		Buf.Build(Proc, 0, MatVP);
+		Proc->SetCastShadow(true);
+		TrafficCars.Add(C);
+		TrafficComps.Add(Proc);
+	}
+	UpdateTraffic(0.f);
+}
+
+void AShanhaiGameMode::UpdateTraffic(float Dt)
+{
+	if (!TrafficRoot || TrafficCars.Num() == 0)
+	{
+		return;
+	}
+	const float L = TruckRoute.Length;
+	for (int32 i = 0; i < TrafficCars.Num(); ++i)
+	{
+		FTrafficCar& C = TrafficCars[i];
+		const float Dir = C.bOncoming ? -1.f : 1.f;
+		C.S += Dir * C.Speed * Dt;
+		if (bHighwayScene)
+		{
+			if (!C.bOncoming)
+			{
+				if (C.S > L - 22.f) C.S = 26.f + i * 23.f;
+			}
+			else
+			{
+				if (C.S < 20.f) C.S = L - 30.f - (float)((i * 31) % 180);
+			}
+		}
+		else
+		{
+			if (!C.bOncoming)
+			{
+				if (C.S > L - 18.f) C.S = 34.f + (float)((i * 31) % 130);
+			}
+			else
+			{
+				if (C.S < 18.f) C.S = L - 26.f - (float)((i * 47) % 280);
+			}
+		}
+		C.S = FMath::Clamp(C.S, 8.f, L - 12.f);
+		const FShanhaiRouteFrame F = TruckRoute.FrameAt(C.S);
+		const FVector2D P = F.Pos + F.Right * C.Lat;
+		const float Z = TerrainHeight(P.X, P.Y) + 0.245f;
+		const float Yaw = F.Yaw + (C.bOncoming ? PI : 0.f);
+		if (TrafficComps.IsValidIndex(i) && TrafficComps[i])
+		{
+			TrafficComps[i]->SetRelativeLocationAndRotation(FVector(P.X * 100.f, P.Y * 100.f, Z * 100.f), FQuat(FVector(0, 0, 1), Yaw));
+			TrafficComps[i]->SetRelativeScale3D(FVector(C.ScaleX, C.ScaleY, C.ScaleZ));
+		}
+	}
 }

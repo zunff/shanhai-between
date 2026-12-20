@@ -14,7 +14,7 @@ namespace ShanhaiUi
 	struct FLayout
 	{
 		float W = 1440.f, H = 900.f, S = 1.f, Ox = 0.f, Oy = 0.f;
-		FBox2D CardTruck, CardCanal, PauseResume, PauseMenu, ResultRetry, ResultMenu, ViewBtn, PauseBtn, InteractBtn;
+		FBox2D CardTruck, CardCanal, CardHighway, PauseResume, PauseMenu, ResultRetry, ResultMenu, ViewBtn, PauseBtn, InteractBtn;
 		FLayout(float InW, float InH);
 		FVector2D ToDesign(float X, float Y) const;
 	};

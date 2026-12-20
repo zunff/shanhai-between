@@ -41,6 +41,7 @@ namespace ShanhaiUi
 		Oy = (H - 900.f * S) * 0.5f;
 		CardTruck = FBox2D(FVector2D(84, 620), FVector2D(696, 842));
 		CardCanal = FBox2D(FVector2D(716, 620), FVector2D(1356, 842));
+		CardHighway = FBox2D(FVector2D(460, 638), FVector2D(672, 668));
 		ViewBtn = FBox2D(FVector2D(1220, 22), FVector2D(1340, 60));
 		PauseBtn = FBox2D(FVector2D(1348, 22), FVector2D(1408, 60));
 		InteractBtn = FBox2D(FVector2D(540, 592), FVector2D(900, 648));
@@ -214,6 +215,12 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			Text(L0 + 3, CardMeta[i], X + 30, Y + 170, 11.5f, Muted, FontRegular);
 			const FString Cta = bHover ? TEXT("启程  →") : TEXT("点击启程  →");
 			Text(L0 + 3, Cta, X + W - 30, Y + 166, 14.f, bHover ? Accent[i] : WithA(Cream, 0.62f), FontBold, 1.f);
+			if (i == 0)
+			{
+				// shortcut pill on the truck card: HaiShan Expressway alternative scene
+				Box(L0 + 4, X + W - 236, Y + 18, 212, 30, 15.f, SR(8, 15, 24, 0.90f), SR(94, 222, 194, 0.55f), 1.f);
+				Text(L0 + 5, TEXT("3 · 山海高速  →"), X + W - 130, Y + 25, 11.f, Teal, FontBold, 0.5f);
+			}
 		}
 
 		// footer
@@ -388,21 +395,74 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 		// ---- controls card (bottom-right)
 		{
-			const float KX = 1108.f, KY = 780.f, KW = 304.f, KH = 94.f;
+			const float KX = 1108.f, KW = 304.f;
+			const float KY = bCanal ? 780.f : 752.f;
+			const float KH = bCanal ? 94.f : 122.f;
 			Box(L0 + 1, KX, KY, KW, KH, 16.f, SR(8, 11, 17, 0.62f), SR(255, 255, 255, 0.08f), 1.f);
 			float X = KX + 16.f, Y = KY + 14.f;
 			X += Key(L0 + 2, TEXT("W"), X, Y) + 3.f; X += Key(L0 + 2, TEXT("A"), X, Y) + 3.f; X += Key(L0 + 2, TEXT("S"), X, Y) + 3.f; X += Key(L0 + 2, TEXT("D"), X, Y) + 8.f;
-			Text(L0 + 2, bCanal ? TEXT("进车 · 转舵 · 倒车") : TEXT("油门 · 转向 · 刹车"), X, Y + 3, 11.5f, Muted, FontRegular);
+			X += Text(L0 + 2, bCanal ? TEXT("进车 · 转舵 · 倒车") : TEXT("油门 · 转向 · 刹车"), X, Y + 3, 11.5f, Muted, FontRegular) + 12.f;
 			X = KX + 16.f; Y += 28.f;
 			X += Key(L0 + 2, bCanal ? TEXT("F") : TEXT("Space"), X, Y) + 6.f;
-			Text(L0 + 2, bCanal ? TEXT("定速巡航") : TEXT("手刹"), X, Y + 3, 11.5f, Muted, FontRegular);
-			X += (bCanal ? 64.f : 46.f) + 8.f;
+			X += Text(L0 + 2, bCanal ? TEXT("定速巡航") : TEXT("手刹"), X, Y + 3, 11.5f, Muted, FontRegular) + 12.f;
 			X += Key(L0 + 2, TEXT("E"), X, Y) + 6.f;
-			Text(L0 + 2, bCanal ? TEXT("系缆靠泊") : TEXT("靠台卸货"), X, Y + 3, 11.5f, Muted, FontRegular);
+			X += Text(L0 + 2, bCanal ? TEXT("系缆靠泊") : TEXT("靠台卸货"), X, Y + 3, 11.5f, Muted, FontRegular) + 12.f;
+			if (!bCanal)
+			{
+				X += Key(L0 + 2, TEXT("F"), X, Y) + 6.f;
+				Text(L0 + 2, TEXT("巡航"), X, Y + 3, 11.5f, Muted, FontRegular);
+			}
 			X = KX + 16.f; Y += 28.f;
-			X += Key(L0 + 2, TEXT("C"), X, Y) + 6.f; Text(L0 + 2, TEXT("视角"), X, Y + 3, 11.5f, Muted, FontRegular); X += 44.f;
-			X += Key(L0 + 2, TEXT("H"), X, Y) + 6.f; Text(L0 + 2, TEXT("鸣笛"), X, Y + 3, 11.5f, Muted, FontRegular); X += 44.f;
-			X += Key(L0 + 2, TEXT("Esc"), X, Y) + 6.f; Text(L0 + 2, TEXT("暂停"), X, Y + 3, 11.5f, Muted, FontRegular);
+			X += Key(L0 + 2, TEXT("C"), X, Y) + 6.f;
+			X += Text(L0 + 2, TEXT("视角"), X, Y + 3, 11.5f, Muted, FontRegular) + 14.f;
+			if (!bCanal)
+			{
+				X += Key(L0 + 2, TEXT("F4"), X, Y) + 6.f;
+				X += Text(L0 + 2, TEXT("驾驶座"), X, Y + 3, 11.5f, Muted, FontRegular) + 14.f;
+			}
+			X += Key(L0 + 2, TEXT("H"), X, Y) + 6.f;
+			X += Text(L0 + 2, TEXT("鸣笛"), X, Y + 3, 11.5f, Muted, FontRegular) + 14.f;
+			if (bCanal)
+			{
+				X += Key(L0 + 2, TEXT("Esc"), X, Y) + 6.f;
+				Text(L0 + 2, TEXT("暂停"), X, Y + 3, 11.5f, Muted, FontRegular);
+			}
+			if (!bCanal)
+			{
+				X = KX + 16.f; Y += 28.f;
+				X += Text(L0 + 2, TEXT("右键拖动 · 环视"), X, Y + 3, 11.5f, Muted, FontRegular) + 12.f;
+				X += Key(L0 + 2, TEXT("M"), X, Y) + 6.f;
+				X += Text(L0 + 2, TEXT("音量"), X, Y + 3, 11.5f, Muted, FontRegular) + 12.f;
+				X += Key(L0 + 2, TEXT("Esc"), X, Y) + 6.f;
+				Text(L0 + 2, TEXT("暂停"), X, Y + 3, 11.5f, Muted, FontRegular);
+			}
+		}
+
+		// ---- F4 seat / FOV adjustment panel (truck first-person cockpit)
+		if (U.bSeatMenu && U.State == EShanhaiState::Playing)
+		{
+			const float SPX = 924.f, SPY = 232.f, SPW = 456.f, SPH = 356.f;
+			Box(L0 + 6, SPX, SPY, SPW, SPH, 18.f, SR(8, 11, 17, 0.88f), SR(255, 255, 255, 0.12f), 1.f);
+			Box(L0 + 7, SPX + 20.f, SPY + 22.f, 4.f, 22.f, 2.f, Amber);
+			Text(L0 + 8, TEXT("驾驶座调节"), SPX + 34.f, SPY + 19.f, 18.f, Cream, FontBold);
+			Text(L0 + 8, TEXT("ETS2 式 · F4 关闭"), SPX + SPW - 22.f, SPY + 25.f, 10.5f, Muted, FontRegular, 1.f);
+			Box(L0 + 7, SPX + 20.f, SPY + 56.f, SPW - 40.f, 1.f, 0.f, SR(255, 255, 255, 0.10f));
+			for (int32 i = 0; i < 6; ++i)
+			{
+				const float RY = SPY + 70.f + i * 40.f;
+				const bool bSel = (U.SeatSel == i);
+				if (bSel)
+				{
+					Box(L0 + 7, SPX + 16.f, RY - 5.f, SPW - 32.f, 34.f, 9.f, SR(255, 158, 78, 0.15f), SR(255, 158, 78, 0.38f), 1.f);
+				}
+				FString Label = U.SeatRows[i], Value;
+				U.SeatRows[i].Split(TEXT("|"), &Label, &Value);
+				Text(L0 + 8, Label, SPX + 32.f, RY + 4.f, 12.5f, bSel ? Cream : WithA(Cream, 0.80f), bSel ? FontBold : FontRegular);
+				const FString VStr = bSel ? FString::Printf(TEXT("<  %s  >"), *Value) : Value;
+				Text(L0 + 8, VStr, SPX + SPW - 30.f, RY + 4.f, 12.5f, bSel ? Amber : WithA(Cream, 0.78f), bSel ? FontBold : FontRegular, 1.f);
+			}
+			Box(L0 + 7, SPX + 20.f, SPY + SPH - 50.f, SPW - 40.f, 1.f, 0.f, SR(255, 255, 255, 0.08f));
+			Text(L0 + 8, TEXT("W / S 选择    A / D 调整    R 恢复默认"), SPX + SPW * 0.5f, SPY + SPH - 34.f, 11.f, Muted, FontRegular, 0.5f);
 		}
 
 		// ---- interact prompt

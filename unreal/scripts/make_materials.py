@@ -305,5 +305,47 @@ def make_water():
     finish(mat)
     log("MATERIAL", name)
 
+def make_mirror_screen():
+    # Live rear-view mirror / e-mirror screen: unlit, samples the SceneCapture render target set by C++ MID.
+    name = "M_MirrorScreen"
+    full = DEST_MAT + "/" + name
+    if eal.does_asset_exist(full):
+        eal.delete_asset(full)
+    mat = at.create_asset(name, DEST_MAT, unreal.Material, unreal.MaterialFactoryNew())
+    mat.set_editor_property("two_sided", True)
+    mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    tex = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSampleParameter2D, -360, 0)
+    tex.set_editor_property("parameter_name", "MirrorTex")
+    try:
+        white = unreal.load_asset("/Engine/EngineResources/WhiteSquareTexture")
+        if white:
+            tex.set_editor_property("texture", white)
+    except Exception as e:
+        log("mirror default tex", e)
+    # unlit materials output EmissiveColor directly; lift the capture a little so shaded asphalt stays readable
+    mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -120, 0)
+    mel.connect_material_expressions(tex, "RGB", mul, "A")
+    mel.connect_material_expressions(const3(mat, (1.35, 1.35, 1.35), -300, 180), "", mul, "B")
+    mel.connect_material_property(mul, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    finish(mat)
+    log("MATERIAL", name)
+
+def make_vertex_paint():
+    # Lit PBR material whose base colour comes from vertex colours (traffic cars, gantries, highway props).
+    name = "M_VertexPaint"
+    full = DEST_MAT + "/" + name
+    if eal.does_asset_exist(full):
+        eal.delete_asset(full)
+    mat = at.create_asset(name, DEST_MAT, unreal.Material, unreal.MaterialFactoryNew())
+    mat.set_editor_property("two_sided", True)
+    vc = mel.create_material_expression(mat, unreal.MaterialExpressionVertexColor, -320, 0)
+    mel.connect_material_property(vc, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(const(mat, 0.42, -200, 140), "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(const(mat, 0.12, -200, 220), "", unreal.MaterialProperty.MP_METALLIC)
+    finish(mat)
+    log("MATERIAL", name)
+
+make_mirror_screen()
+make_vertex_paint()
 make_water()
 log("ALL MATERIALS DONE")

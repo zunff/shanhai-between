@@ -20,6 +20,11 @@ class USceneComponent;
 class UMaterialInterface;
 class UStaticMesh;
 class UPointLightComponent;
+class UTextureRenderTarget2D;
+class USceneCaptureComponent2D;
+class UMaterialInstanceDynamic;
+class UAudioComponent;
+class USoundBase;
 
 enum class EShanhaiMode : uint8 { Truck = 0, Canal = 1 };
 enum class EShanhaiState : uint8 { Menu, Playing, Paused, Result };
@@ -65,6 +70,10 @@ struct FShanhaiUi
 	TArray<FString> ResultStats;
 	int32 Money = 0;
 	float Time = 0.f;
+	bool bSeatMenu = false;
+	int32 SeatSel = 0;
+	FString SeatRows[6];
+	bool bHighway = false;
 };
 
 struct FPivotRig
@@ -127,6 +136,15 @@ struct FCanalSim
 	bool StageDone[4] = { false, false, false, false };
 };
 
+struct FTrafficCar
+{
+	float S = 80.f;
+	float Speed = 14.f;
+	float Lat = 1.85f;
+	bool bOncoming = false;
+	float ScaleX = 1.f, ScaleY = 1.f, ScaleZ = 1.f;
+};
+
 UCLASS()
 class SHANHAI_API AShanhaiGameMode : public AGameModeBase
 {
@@ -163,6 +181,19 @@ private:
 	void FinishRun();
 	void ReturnToMenu();
 
+	// ---------------------------------------------------------------- cockpit extras (truck first person)
+	void BuildTruckCockpitExtras();
+	void UpdateTruckMirrors();
+	void UpdateCockpitLook(float Dt, bool bCanLook);
+	void ToggleSeatMenu();
+	void AdjustSeat(int32 Sel, float Dir);
+	void ResetSeatSettings();
+	void LoadCockpitSettings();
+	void SaveCockpitSettings();
+	void CycleMasterVolume();
+	void InitAudio();
+	void UpdateAudio(float Dt);
+
 	// ---------------------------------------------------------------- stage helpers
 	UStaticMeshComponent* MakeMeshComp(const FString& Group, const FString& MeshPart, USceneComponent* Parent, const FTransform& Rel = FTransform::Identity, bool bShadow = true);
 	void AddGroupTo(const FString& Group, USceneComponent* Parent, TArray<UStaticMeshComponent*>* OutComps = nullptr, bool bShadow = true, const TArray<FString>& SkipParts = {});
@@ -174,6 +205,9 @@ private:
 	USceneComponent* AddPivotRig(const FString& Group, const FString& MeshPart, USceneComponent* Parent, const FVector& Hub);
 
 	// ---------------------------------------------------------------- truck world
+	void StartHighway();
+	void BuildTraffic();
+	void UpdateTraffic(float Dt);
 	void BuildTruckWorld();
 	void ResetTruckSim();
 	void TickTruck(float Dt, float Throttle, float Brake, float SteerAxis, bool bHandbrake);
@@ -231,6 +265,44 @@ private:
 	float HelmSmoothed = 0.f;
 	float RadarYaw = 0.f;
 	float ShipTime = 0.f;
+	bool bHighwayScene = false;
+	USceneComponent* TrafficRoot = nullptr;
+	TArray<FTrafficCar> TrafficCars;
+	TArray<UProceduralMeshComponent*> TrafficComps;
+
+	// ---------------------------------------------------------------- cockpit extras (live mirrors / look / seat / audio)
+	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> MirrorRT[2];
+	UPROPERTY() TObjectPtr<USceneCaptureComponent2D> MirrorCap[2];
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> MirrorMID[2];
+	UPROPERTY() TObjectPtr<UProceduralMeshComponent> MirrorPods;
+	UPROPERTY() TObjectPtr<USoundBase> SndEngine;
+	UPROPERTY() TObjectPtr<USoundBase> SndRoad;
+	UPROPERTY() TObjectPtr<USoundBase> SndAmb;
+	UPROPERTY() TObjectPtr<USoundBase> SndOar;
+	UPROPERTY() TObjectPtr<USoundBase> SndHorn;
+	UPROPERTY() TObjectPtr<USoundBase> SndChime;
+	UPROPERTY() TObjectPtr<USoundBase> SndClick;
+	UPROPERTY() TObjectPtr<UAudioComponent> AudEngine;
+	UPROPERTY() TObjectPtr<UAudioComponent> AudRoad;
+	UPROPERTY() TObjectPtr<UAudioComponent> AudAmb;
+	UPROPERTY() TObjectPtr<UAudioComponent> AudOar;
+	bool bCockpitBuilt = false;
+	bool bAudioBuilt = false;
+	float SeatFov = 80.f;
+	float SeatForward = 0.f;
+	float SeatHeight = 0.f;
+	float SeatLateral = 0.f;
+	float SeatPitch = -6.8f;
+	float SeatHorizon = 0.f;
+	bool bSeatMenu = false;
+	int32 SeatSel = 0;
+	float LookYaw = 0.f;
+	float LookPitch = 0.f;
+	bool bLookWasHeld = false;
+	FVector2D LookMousePrev = FVector2D::ZeroVector;
+	float MasterVolume = 0.7f;
+	float EngVolSm = 0.f, RoadVolSm = 0.f, AmbVolSm = 0.f, OarVolSm = 0.f;
+	bool bHornWasDown = false;
 
 	// ---------------------------------------------------------------- state
 	EShanhaiState State = EShanhaiState::Menu;
@@ -276,6 +348,7 @@ private:
 	bool bInThrottle = false, bInBrake = false, bInLeft = false, bInRight = false;
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
+	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false;
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;
 

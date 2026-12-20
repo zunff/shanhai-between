@@ -1,4 +1,4 @@
-﻿# 山海之间 · Unreal Engine 5.9 原生 PC 版 —— 一键运行脚本
+# 山海之间 · Unreal Engine 5.9 原生 PC 版 —— 一键运行脚本
 # 用法:
 #   .\run-ue.ps1                 # 默认 1440x900 窗口启动游戏
 #   .\run-ue.ps1 -ResX 1920 -ResY 1080
@@ -53,6 +53,12 @@ if ($NeedAssets) {
         if ($LASTEXITCODE -ne 0) { throw "资产准备失败：$sc（查看上方输出）" }
     }
     Write-Host '[assets] 资产准备完成。'
+}
+# 3b) 首次运行：导入合成音效（引擎/路噪/汽笛/水乡/摇橹/提示音，约 10 秒）
+if (-not (Test-Path (Join-Path $ContentAssets 'Audio\SW_Engine.uasset'))) {
+    $Cmd = Join-Path $UE 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+    Write-Host '[assets] 导入合成音效（约 10 秒）...'
+    & $Cmd $Proj '-run=pythonscript' "-script=$(Join-Path $UnrealDir 'scripts\import_audio.py')" -unattended -nosplash -nopause
 }
 
 # 4) 首次运行：若尚未编译游戏模块则自动编译（需要 VS2022 C++ 桌面工具链 + Windows SDK）

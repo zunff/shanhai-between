@@ -7,6 +7,12 @@
 #include "ShanhaiUI.h"
 
 #include "Camera/CameraActor.h"
+#include "Components/AudioComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Engine/TextureRenderTarget2D.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Sound/SoundBase.h"
 #include "Camera/CameraComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
@@ -65,10 +71,11 @@ void AShanhaiGameMode::BeginPlay()
 	OutDir = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../artifacts/ue"));
 	PC = GetWorld()->GetFirstPlayerController();
 	LoadProgress();
+	LoadCockpitSettings();
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 
 	InitEnvironmentActors();
@@ -87,6 +94,7 @@ void AShanhaiGameMode::BeginPlay()
 		GEngine->GameViewport->AddViewportWidgetContent(OverlayWidget.ToSharedRef(), 10);
 	}
 
+	InitAudio();
 	EnterMenu(EShanhaiMode::Truck);
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] BeginPlay done. Script=%s"), *AutoName);
 }
@@ -135,6 +143,7 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 		if (Mode == EShanhaiMode::Truck)
 		{
 			TickTruck(Dt, Th, Br, St, bHB);
+			UpdateTraffic(Dt);
 			UpdateTruckVisuals(Dt);
 			UpdateTruckCamera(Dt);
 			if (!bAuto && bInInteract && Truck.bCanInteract)
@@ -151,6 +160,17 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 			{
 				FinishRun();
 			}
+		}
+		if (!bAuto)
+		{
+			// horn: edge-triggered one-shot (air horn for the truck, a softer low toot for the boat)
+			const bool bHornNow = bInHorn;
+			if (bHornNow && !bHornWasDown && SndHorn)
+			{
+				if (Mode == EShanhaiMode::Truck) UGameplayStatics::PlaySound2D(this, SndHorn, 0.72f * MasterVolume, 1.0f);
+				else UGameplayStatics::PlaySound2D(this, SndHorn, 0.40f * MasterVolume, 0.62f);
+			}
+			bHornWasDown = bHornNow;
 		}
 	}
 	else if (State == EShanhaiState::Menu)
@@ -179,6 +199,7 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 		}
 	}
 
+	UpdateAudio(Dt);
 	RefreshUi(Dt);
 }
 
@@ -354,6 +375,7 @@ void AShanhaiGameMode::ClearStage()
 	BoatRoot = nullptr; BoatExtGroup = nullptr; BoatIntGroup = nullptr; BoatRadarPivot = nullptr; BoatFlagPivot = nullptr; BoatHelmPivot = nullptr; WhHelmPivot = nullptr;
 	CabLight = nullptr; WhLightA = nullptr; WhLightB = nullptr; WhLightC = nullptr;
 	TruckWheels.Reset(); TrailerWheels.Reset();
+	TrafficRoot = nullptr; TrafficCars.Reset(); TrafficComps.Reset();
 }
 
 USceneComponent* AShanhaiGameMode::MakeGroup(const FString& Name, USceneComponent* Parent, const FTransform& Rel)
@@ -497,7 +519,10 @@ void AShanhaiGameMode::EnterMenu(EShanhaiMode Backdrop)
 	Mode = Backdrop;
 	MenuHover = Backdrop;
 	View = EShanhaiView::Chase;
+	bSeatMenu = false;
+	bHighwayScene = false;
 	ClearStage();
+	if (MirrorPods) MirrorPods->SetVisibility(false, true);
 	bCamInit = false; MenuTime = 0.f;
 	if (Backdrop == EShanhaiMode::Truck)
 	{
@@ -522,9 +547,13 @@ void AShanhaiGameMode::StartMode(EShanhaiMode InMode)
 	View = EShanhaiView::Chase;
 	bCamInit = false;
 	PlayTime = 0.f; ShakeAmt = 0.f;
+	bSeatMenu = false;
 	ClearStage();
+	if (MirrorPods) MirrorPods->SetVisibility(false, true);
+	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.45f * MasterVolume, 1.0f);
 	if (InMode == EShanhaiMode::Truck)
 	{
+		bHighwayScene = false;
 		BuildTruckWorld();
 		ResetTruckSim();
 		ShowToast(TEXT("冷链专线 SH-0427 · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  约 1.4 km"), Amber, 3.6f);
@@ -594,6 +623,11 @@ void AShanhaiGameMode::CycleView()
 		if (BoatExtGroup) BoatExtGroup->SetVisibility(View != EShanhaiView::First, true);
 		if (BoatIntGroup) BoatIntGroup->SetVisibility(View == EShanhaiView::First, true);
 	}
+	if (bSeatMenu && (Mode != EShanhaiMode::Truck || View != EShanhaiView::First))
+	{
+		bSeatMenu = false;
+		SaveCockpitSettings();
+	}
 	const TCHAR* VName = (View == EShanhaiView::Chase) ? TEXT("第三人称 · 追尾") : (View == EShanhaiView::Close) ? (Mode == EShanhaiMode::Truck ? TEXT("第三人称 · 侧后近景") : TEXT("第三人称 · 高位全景")) : (Mode == EShanhaiMode::Truck ? TEXT("第一人称 · 驾驶室") : TEXT("第一人称 · 驾驶舱"));
 	ShowToast(VName, TEXT(""), Mode == EShanhaiMode::Truck ? Amber : Teal, 1.5f);
 }
@@ -605,13 +639,15 @@ void AShanhaiGameMode::FinishRun()
 		return;
 	}
 	State = EShanhaiState::Result;
+	bSeatMenu = false;
 	if (PC) PC->bShowMouseCursor = true;
+	if (SndChime) UGameplayStatics::PlaySound2D(this, SndChime, 0.85f * MasterVolume, 1.0f);
 	if (Mode == EShanhaiMode::Truck)
 	{
 		const int32 Hits = Truck.Hits;
 		Grade = (Hits == 0) ? FString(TEXT("S")) : (Hits <= 2 ? FString(TEXT("A")) : FString(TEXT("B")));
 		ResultTitle = (Hits == 0) ? FString(TEXT("丝滑抵达")) : (Hits <= 2 ? FString(TEXT("稳稳抵达")) : FString(TEXT("平安抵达")));
-		ResultSub = TEXT("冷链专线 SH-0427  ·  云岭配送中心 已签收");
+		ResultSub = bHighwayScene ? TEXT("山海高速 SH-EX  ·  云岭配送中心 已签收") : TEXT("冷链专线 SH-0427  ·  云岭配送中心 已签收");
 		Reward = 1680 + (Hits == 0 ? 420 : (Hits <= 2 ? 180 : 0));
 		Money += Reward;
 		TruckRuns++;
@@ -698,7 +734,7 @@ void AShanhaiGameMode::ReadInput()
 	MousePos = FVector2D(MX, MY);
 	bClick = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton);
 
-	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false;
+	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false;
 	EdgePressed(PC, EKeys::C, bPrevView, bC);
 	EdgePressed(PC, EKeys::Escape, bPrevEsc, bEsc);
 	EdgePressed(PC, EKeys::R, bPrevRetry, bR);
@@ -707,6 +743,7 @@ void AShanhaiGameMode::ReadInput()
 	EdgePressed(PC, EKeys::One, bPrevOne, bOne);
 	EdgePressed(PC, EKeys::Two, bPrevTwo, bTwo);
 	EdgePressed(PC, EKeys::M, bPrevMenu, bM);
+	EdgePressed(PC, EKeys::Three, bPrevThree, bThree);
 
 	if (State == EShanhaiState::Menu)
 	{
@@ -715,20 +752,54 @@ void AShanhaiGameMode::ReadInput()
 		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
 		if (L.CardTruck.IsInside(D)) MenuHover = EShanhaiMode::Truck;
 		else if (L.CardCanal.IsInside(D)) MenuHover = EShanhaiMode::Canal;
-		if (bClick && (L.CardTruck.IsInside(D) || L.CardCanal.IsInside(D)))
+		if (bClick && L.CardHighway.IsInside(D)) StartHighway();
+		else if (bClick && (L.CardTruck.IsInside(D) || L.CardCanal.IsInside(D)))
 		{
 			StartMode(MenuHover);
 		}
 		else if (bOne) StartMode(EShanhaiMode::Truck);
 		else if (bTwo) StartMode(EShanhaiMode::Canal);
+		else if (bThree) StartHighway();
 		else if (bEnter || bSpace) StartMode(MenuHover);
 		return;
 	}
 
 	if (State == EShanhaiState::Playing)
 	{
+		bool bF4 = false;
+		EdgePressed(PC, EKeys::F4, bPrevF4, bF4);
+		if (Mode == EShanhaiMode::Truck && View == EShanhaiView::First)
+		{
+			if (bF4)
+			{
+				ToggleSeatMenu();
+				bInThrottle = bInBrake = bInLeft = bInRight = bInHandbrake = bInCruise = bInInteract = bInHorn = false;
+				return;
+			}
+			if (bSeatMenu)
+			{
+				// F4 panel owns W/S/A/D (and arrows): select row / adjust value; the truck coasts meanwhile.
+				const bool bNowUp = PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up);
+				const bool bNowDown = PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down);
+				const bool bNowLeft = PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Left);
+				const bool bNowRight = PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Right);
+				const bool bUp = bNowUp && !bPrevNavUp, bDown = bNowDown && !bPrevNavDown;
+				const bool bLeft = bNowLeft && !bPrevNavLeft, bRight = bNowRight && !bPrevNavRight;
+				bPrevNavUp = bNowUp; bPrevNavDown = bNowDown; bPrevNavLeft = bNowLeft; bPrevNavRight = bNowRight;
+				if (bUp) { SeatSel = (SeatSel + 5) % 6; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.1f); }
+				if (bDown) { SeatSel = (SeatSel + 1) % 6; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.1f); }
+				if (bLeft) AdjustSeat(SeatSel, -1.f);
+				if (bRight) AdjustSeat(SeatSel, +1.f);
+				if (bR) ResetSeatSettings();
+				if (bEsc) { ToggleSeatMenu(); }
+				bInThrottle = bInBrake = bInLeft = bInRight = bInHandbrake = bInCruise = bInInteract = bInHorn = false;
+				return;
+			}
+			bPrevNavUp = bPrevNavDown = bPrevNavLeft = bPrevNavRight = false;
+		}
 		if (bC) CycleView();
 		if (bEsc) TogglePause();
+		if (bM) CycleMasterVolume();
 		return;
 	}
 
@@ -747,6 +818,7 @@ void AShanhaiGameMode::ReadInput()
 		else if (bEnter || bM || (bClick && L.ResultMenu.IsInside(D))) ReturnToMenu();
 		else if (bOne) StartMode(EShanhaiMode::Truck);
 		else if (bTwo) StartMode(EShanhaiMode::Canal);
+		else if (bThree) StartHighway();
 	}
 }
 
@@ -771,6 +843,17 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	const float FadeOut = (float)FMath::Clamp((ToastUntil - Now) / 0.45, 0.0, 1.0);
 	Ui.ToastAlpha = (Now < ToastUntil) ? FadeIn * FadeOut : 0.f;
 	Ui.bFirstPerson = (View == EShanhaiView::First);
+	Ui.bSeatMenu = bSeatMenu && State == EShanhaiState::Playing && Mode == EShanhaiMode::Truck && View == EShanhaiView::First;
+	Ui.SeatSel = SeatSel;
+	if (Ui.bSeatMenu)
+	{
+		Ui.SeatRows[0] = FString::Printf(TEXT("视野 FOV|%d°"), FMath::RoundToInt(SeatFov));
+		Ui.SeatRows[1] = FString::Printf(TEXT("座椅后移|%+.0f cm"), SeatForward);
+		Ui.SeatRows[2] = FString::Printf(TEXT("座椅升高|%+.0f cm"), SeatHeight);
+		Ui.SeatRows[3] = FString::Printf(TEXT("座椅左移|%+.0f cm"), SeatLateral);
+		Ui.SeatRows[4] = FString::Printf(TEXT("视线俯仰|%+.1f°"), SeatPitch);
+		Ui.SeatRows[5] = FString::Printf(TEXT("水平锁定|%d%%"), FMath::RoundToInt(SeatHorizon * 100.f));
+	}
 	Ui.ResultGrade = Grade; Ui.ResultTitle = ResultTitle; Ui.ResultSub = ResultSub; Ui.ResultStats = ResultStats;
 	Ui.bCanInteract = false; Ui.Stages.Reset(); Ui.StageDone.Reset();
 	Ui.Hint.Reset(); Ui.InteractText.Reset();
@@ -789,8 +872,9 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 
 	if (Mode == EShanhaiMode::Truck)
 	{
-		Ui.ModeTag = TEXT("公路篇  ·  第 01 程");
-		Ui.Title = TEXT("冷链专线 SH-0427");
+		Ui.bHighway = bHighwayScene;
+		Ui.ModeTag = bHighwayScene ? TEXT("高速篇  ·  山海高速 SH-EX") : TEXT("公路篇  ·  第 01 程");
+		Ui.Title = bHighwayScene ? TEXT("山海高速  ·  云岭方向") : TEXT("冷链专线 SH-0427");
 		Ui.StartLabel = TEXT("海港冷链仓");
 		Ui.EndLabel = TEXT("云岭配送中心");
 		const float Span = FMath::Max(1.f, Truck.DropS - Truck.StartS);
@@ -807,10 +891,20 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Ui.bCanInteract = Truck.bCanInteract;
 		Ui.InteractText = TEXT("按 E 靠台卸货  ·  结算运费");
 		Ui.ViewName = (View == EShanhaiView::Chase) ? TEXT("第三人称 · 追尾") : (View == EShanhaiView::Close) ? TEXT("第三人称 · 侧后近景") : TEXT("第一人称 · 驾驶室");
-		if (Truck.bCanInteract) Ui.Hint = TEXT("已停入卸货泊位 · 按 E 靠台卸货");
-		else if (Truck.S > Truck.DropS - 120.f) Ui.Hint = TEXT("即将抵达云岭配送中心 · 靠右驶入金色泊位");
-		else if (Truck.S > Truck.StartS + 220.f) Ui.Hint = TEXT("靠右行驶 · 留意前方慢车与对向车流");
-		else Ui.Hint = TEXT("沿山海干线前往云岭镇 · 不必赶时间");
+		if (bHighwayScene)
+		{
+			if (Truck.bCanInteract) Ui.Hint = TEXT("已停入云岭服务区泊位 · 按 E 靠台卸货");
+			else if (Truck.S > Truck.DropS - 160.f) Ui.Hint = TEXT("即将抵达云岭服务区 · 减速靠右驶入泊位");
+			else if (Truck.S > Truck.StartS + 160.f) Ui.Hint = TEXT("沿山海高速前往云岭 · 留意右侧慢车与对向车流");
+			else Ui.Hint = TEXT("山海高速 · 双向四车道 · 不必赶时间");
+		}
+		else
+		{
+			if (Truck.bCanInteract) Ui.Hint = TEXT("已停入卸货泊位 · 按 E 靠台卸货");
+			else if (Truck.S > Truck.DropS - 120.f) Ui.Hint = TEXT("即将抵达云岭配送中心 · 靠右驶入金色泊位");
+			else if (Truck.S > Truck.StartS + 220.f) Ui.Hint = TEXT("靠右行驶 · 留意前方慢车与对向车流");
+			else Ui.Hint = TEXT("沿山海干线前往云岭镇 · 不必赶时间");
+		}
 	}
 	else
 	{
@@ -870,4 +964,194 @@ void AShanhaiGameMode::SaveProgress()
 	const FString File = FPaths::ProjectSavedDir() / TEXT("shanhai_save.txt");
 	const FString Raw = FString::Printf(TEXT("%d\n%d\n%d\n%.2f\n%.2f\n"), Money, TruckRuns, CanalRuns, BestTruck, BestCanal);
 	FFileHelper::SaveStringToFile(Raw, *File);
+}
+
+// =====================================================================================================================
+//  COCKPIT SETTINGS (F4), MOUSE LOOK SETTINGS & PROCEDURAL AUDIO
+// =====================================================================================================================
+void AShanhaiGameMode::ToggleSeatMenu()
+{
+	bSeatMenu = !bSeatMenu;
+	if (bSeatMenu)
+	{
+		SeatSel = 0;
+	}
+	else
+	{
+		SaveCockpitSettings();
+	}
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.45f * MasterVolume, 1.f);
+}
+
+void AShanhaiGameMode::AdjustSeat(int32 Sel, float Dir)
+{
+	switch (Sel)
+	{
+	case 0: SeatFov = FMath::Clamp(SeatFov + Dir * 2.f, 50.f, 100.f); break;
+	case 1: SeatForward = FMath::Clamp(SeatForward + Dir * 2.f, -20.f, 10.f); break;
+	case 2: SeatHeight = FMath::Clamp(SeatHeight + Dir * 1.f, -12.f, 6.f); break;
+	case 3: SeatLateral = FMath::Clamp(SeatLateral + Dir * 1.f, -14.f, 14.f); break;
+	case 4: SeatPitch = FMath::Clamp(FMath::RoundToFloat((SeatPitch + Dir * 0.5f) * 2.f) * 0.5f, -12.f, 4.f); break;
+	case 5: SeatHorizon = FMath::Clamp(SeatHorizon + Dir * 0.1f, 0.f, 1.f); break;
+	default: break;
+	}
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.35f * MasterVolume, 0.9f + 0.25f * Dir);
+	SaveCockpitSettings();
+}
+
+void AShanhaiGameMode::ResetSeatSettings()
+{
+	SeatFov = 80.f; SeatForward = 0.f; SeatHeight = 0.f; SeatLateral = 0.f; SeatPitch = -6.8f; SeatHorizon = 0.f;
+	ShowToast(TEXT("驾驶座已恢复默认"), TEXT("FOV 80°  ·  座椅居中  ·  俯角 -6.8°"), Amber, 1.8f);
+	SaveCockpitSettings();
+}
+
+void AShanhaiGameMode::LoadCockpitSettings()
+{
+	const FString File = FPaths::ProjectSavedDir() / TEXT("shanhai_cockpit.txt");
+	FString Raw;
+	if (!FFileHelper::LoadFileToString(Raw, *File))
+	{
+		return;
+	}
+	TArray<FString> Lines;
+	Raw.ParseIntoArrayLines(Lines, true);
+	for (const FString& L : Lines)
+	{
+		FParse::Value(*L, TEXT("Fov="), SeatFov);
+		FParse::Value(*L, TEXT("Forward="), SeatForward);
+		FParse::Value(*L, TEXT("Height="), SeatHeight);
+		FParse::Value(*L, TEXT("Lateral="), SeatLateral);
+		FParse::Value(*L, TEXT("Pitch="), SeatPitch);
+		FParse::Value(*L, TEXT("Horizon="), SeatHorizon);
+		FParse::Value(*L, TEXT("Volume="), MasterVolume);
+	}
+	SeatFov = FMath::Clamp(SeatFov, 50.f, 100.f);
+	SeatForward = FMath::Clamp(SeatForward, -20.f, 10.f);
+	SeatHeight = FMath::Clamp(SeatHeight, -12.f, 6.f);
+	SeatLateral = FMath::Clamp(SeatLateral, -14.f, 14.f);
+	SeatPitch = FMath::Clamp(SeatPitch, -12.f, 4.f);
+	SeatHorizon = FMath::Clamp(SeatHorizon, 0.f, 1.f);
+	MasterVolume = FMath::Clamp(MasterVolume, 0.f, 1.f);
+}
+
+void AShanhaiGameMode::SaveCockpitSettings()
+{
+	const FString File = FPaths::ProjectSavedDir() / TEXT("shanhai_cockpit.txt");
+	FString Out = FString::Printf(TEXT("Fov=%.2f\nForward=%.2f\nHeight=%.2f\nLateral=%.2f\nPitch=%.2f\nHorizon=%.2f\nVolume=%.2f\n"),
+		SeatFov, SeatForward, SeatHeight, SeatLateral, SeatPitch, SeatHorizon, MasterVolume);
+	FFileHelper::SaveStringToFile(Out, *File);
+}
+
+void AShanhaiGameMode::CycleMasterVolume()
+{
+	// 0 -> 35 -> 70 -> 100 -> 0
+	if (MasterVolume < 0.05f) MasterVolume = 0.35f;
+	else if (MasterVolume < 0.5f) MasterVolume = 0.70f;
+	else if (MasterVolume < 0.85f) MasterVolume = 1.0f;
+	else MasterVolume = 0.f;
+	if (MasterVolume <= 0.001f)
+	{
+		ShowToast(TEXT("已静音"), TEXT("按 M 恢复音量"), Teal, 1.4f);
+	}
+	else
+	{
+		ShowToast(FString::Printf(TEXT("音量 %d%%"), FMath::RoundToInt(MasterVolume * 100.f)), TEXT("按 M 切换  ·  0 / 35 / 70 / 100%"), Teal, 1.4f);
+	}
+	SaveCockpitSettings();
+}
+
+void AShanhaiGameMode::InitAudio()
+{
+	if (bAudioBuilt)
+	{
+		return;
+	}
+	bAudioBuilt = true;
+	auto LoadSnd = [](const TCHAR* N) -> USoundBase*
+	{
+		return LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/Shanhai/Audio/%s.%s"), N, N));
+	};
+	SndEngine = LoadSnd(TEXT("SW_Engine"));
+	SndRoad = LoadSnd(TEXT("SW_Road"));
+	SndAmb = LoadSnd(TEXT("SW_Canal"));
+	SndOar = LoadSnd(TEXT("SW_Oar"));
+	SndHorn = LoadSnd(TEXT("SW_Horn"));
+	SndChime = LoadSnd(TEXT("SW_Chime"));
+	SndClick = LoadSnd(TEXT("SW_Click"));
+	if (!SndEngine && !SndAmb)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[Shanhai] Audio assets not found under /Game/Shanhai/Audio — run unreal/scripts/import_audio.py"));
+		return;
+	}
+	auto MakeLoop = [this](USoundBase* S, const TCHAR* N) -> UAudioComponent*
+	{
+		if (!S)
+		{
+			return nullptr;
+		}
+		UAudioComponent* AC = NewObject<UAudioComponent>(this, N);
+		AC->bAutoDestroy = false;
+		AC->bAllowSpatialization = false;
+		AC->SetSound(S);
+		AC->RegisterComponentWithWorld(GetWorld());
+		AC->SetVolumeMultiplier(0.001f);
+		AC->Play();
+		return AC;
+	};
+	AudEngine = MakeLoop(SndEngine, TEXT("AudEngine"));
+	AudRoad = MakeLoop(SndRoad, TEXT("AudRoad"));
+	AudAmb = MakeLoop(SndAmb, TEXT("AudCanal"));
+	AudOar = MakeLoop(SndOar, TEXT("AudOar"));
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Audio ready: engine=%d road=%d canal=%d oar=%d horn=%d chime=%d click=%d"),
+		SndEngine ? 1 : 0, SndRoad ? 1 : 0, SndAmb ? 1 : 0, SndOar ? 1 : 0, SndHorn ? 1 : 0, SndChime ? 1 : 0, SndClick ? 1 : 0);
+}
+
+void AShanhaiGameMode::UpdateAudio(float Dt)
+{
+	if (!bAudioBuilt)
+	{
+		return;
+	}
+	float Eng = 0.f, Road = 0.f, Amb = 0.f, Oar = 0.f, EngPitch = 1.f, RoadPitch = 1.f;
+	const bool bAuto = AutoScript != EAutoScript::None;
+	if (State == EShanhaiState::Menu)
+	{
+		if (MenuBackdrop == EShanhaiMode::Truck)
+		{
+			Eng = 0.15f; Road = 0.05f; EngPitch = 0.72f; RoadPitch = 0.85f;
+		}
+		else
+		{
+			Amb = 0.42f;
+		}
+	}
+	else if (State == EShanhaiState::Playing || State == EShanhaiState::Result)
+	{
+		const float Duck = (State == EShanhaiState::Result) ? 0.45f : 1.f;
+		if (Mode == EShanhaiMode::Truck)
+		{
+			const float Sp = FMath::Clamp(FMath::Abs(Truck.Speed) / 22.2f, 0.f, 1.f);
+			const float Th = bAuto ? FMath::Clamp(AutoThrottle, 0.f, 1.f) : (bInThrottle ? 1.f : 0.f);
+			Eng = (0.23f + 0.24f * Th + 0.12f * Sp) * Duck;
+			EngPitch = 0.70f + 0.66f * Sp + 0.10f * Th;
+			Road = (0.05f + 0.34f * Sp) * Duck;
+			RoadPitch = 0.82f + 0.36f * Sp;
+		}
+		else
+		{
+			const float Sp = FMath::Clamp(FMath::Abs(Canal.Speed) / 6.2f, 0.f, 1.f);
+			Amb = 0.46f * Duck;
+			Oar = (0.05f + 0.34f * Sp) * Duck;
+		}
+	}
+	// State == Paused: targets stay 0 -> everything fades out.
+	EngVolSm = FMath::FInterpTo(EngVolSm, Eng * MasterVolume, Dt, 3.2f);
+	RoadVolSm = FMath::FInterpTo(RoadVolSm, Road * MasterVolume, Dt, 3.2f);
+	AmbVolSm = FMath::FInterpTo(AmbVolSm, Amb * MasterVolume, Dt, 3.2f);
+	OarVolSm = FMath::FInterpTo(OarVolSm, Oar * MasterVolume, Dt, 3.2f);
+	if (AudEngine) { AudEngine->SetVolumeMultiplier(FMath::Max(EngVolSm, 0.0001f)); AudEngine->SetPitchMultiplier(FMath::Clamp(EngPitch, 0.55f, 1.85f)); }
+	if (AudRoad) { AudRoad->SetVolumeMultiplier(FMath::Max(RoadVolSm, 0.0001f)); AudRoad->SetPitchMultiplier(FMath::Clamp(RoadPitch, 0.7f, 1.35f)); }
+	if (AudAmb) AudAmb->SetVolumeMultiplier(FMath::Max(AmbVolSm, 0.0001f));
+	if (AudOar) AudOar->SetVolumeMultiplier(FMath::Max(OarVolSm, 0.0001f));
 }

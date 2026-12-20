@@ -42,9 +42,12 @@
 | `Space` | 手刹 | — |
 | `F` | 定速巡航（油门/刹车取消） | 定速巡航 |
 | `C` 或点右上角「视角」 | 追尾 → 侧后近景 → 第一人称驾驶室 | 追尾 → 高位全景（左后上方）→ 第一人称驾驶舱 |
+| 右键拖动（卡车第一人称） | 自由环视（松开自动回正） | — |
+| `F4`（卡车第一人称） | 驾驶座调节：FOV / 座椅前后·高低·左右 / 视线俯仰 / 水平锁定（`W S` 选择、`A D` 调整、`R` 恢复默认，自动保存） | — |
+| `3`（主菜单/结算页）或点卡车卡片「3 · 山海高速 →」 | 进入「山海高速」场景 | — |
 | `E` | 在金色泊位圈内停稳后靠台卸货、结算 | 在枫桥码头停稳后系缆靠泊、结算 |
 | `R` / `Enter` / `Esc` | 结算页再来一趟 / 回主菜单；游戏中暂停 | 同左 |
-| `1` / `2` / `M` | 菜单切换公路/运河 / 音量（UI 提示键位） | |
+| `1` / `2` / `M` | 菜单切换公路/运河 / 驾驶中切换音量 0–35–70–100%（暂停/结算页 M 回主菜单） | |
 | 鼠标 | 菜单点击卡片、按钮、HUD 按钮 | |
 
 - 两章各约 **0.6–1.5 km**、单程 1–3 分钟；无倒计时、无超时惩罚。擦碰护栏/石驳岸只扣车况/船体并减速提示，不会强制失败。
@@ -59,6 +62,9 @@
 - 驾驶「山海物流」深海蓝重卡 + 13 m 冷藏半挂，从 **海港冷链仓** 出发，沿 1.53 km 山海干线驶向 **云岭配送中心**，在金色泊位圈停稳后按 `E` 靠台卸货结算。
 - 车辆为 Blender 原生建模：牵引车 47 件套件、挂车 46 件套件、驾驶室内舱 36 个模块（仪表台、双联屏、中控、手机支架、后视镜、座椅、脚垫…）；含 `WHEEL_*`、`STEER_WHEEL` 标准节点，运行时驱动车轮滚动、前轮转向、方向盘随动、挂车铰接跟随，以及幅度收敛的车身俯仰/侧倾（最大约 ±1.0°/±1.3°，像空气悬架驾驶室）。
 - 公路为程序化生成：地形高度函数 + Catmull-Rom 路线 → 柏油带、路肩、标线、护栏、路缘立柱；两侧用 HISM 散布松/杉/香樟/枫/银杏/灌木/花/草/石。起终点是真实物流建筑 GLB：`ColdChainWarehouse` 与 `YunlingDepot`（月台、雨棚、卷帘门、招牌、灯杆、前场标线等）。
+- 第一人称细节：左右两颗**实时虚拟后视镜**（SceneCapture 实时渲染到相机空间镜面 pod，可见挂车侧面与后方车道，随 FOV 自动贴边）；按住右键拖动自由环视；`F4` 调座椅/FOV/水平锁定并保存到 `unreal/Saved/shanhai_cockpit.txt`。
+- **AI 车流**：山路 3 辆同向慢车 + 5 辆对向；山海高速 12 辆（内/外车道 + 对向）；顶点色低模轿车/厢式车，纯视觉（无碰撞/不参与物理）。
+- **音效**：程序化合成 WAV（引擎、路噪、汽笛、水乡环境、摇橹、结算提示、UI 点击）→ 导入 SoundWave；随速度/油门/模式动态调音量与音高；`H` 鸣笛、`M` 切音量。
 - 三个视角：追尾（越过车头看路）、侧后近景（欣赏车头/挂车涂装）、第一人称驾驶室（ETS2 式座舱机位：视线固定在驾驶座、贴近靠背，FOV 80°，公路约占画面三分之二；只保留方向盘、仪表盘、左侧 A 柱/车门与仪表台，隐藏了烘焙成静态假画的电子后视镜、过低的顶棚横梁/遮阳板、中控屏与风挡压条；座舱完全随车刚体运动，无人工头晃动/高频抖动，只有撞护栏时一瞬衰减的冲击；高速转向收窄变沉，以方向盘转角作为主要反馈；带座舱暖光补光）。
 - 实机截图：
 
@@ -69,6 +75,18 @@
 | 云岭配送中心靠台 | 结算 |
 |---|---|
 | ![靠台](docs/screenshots/06-truck-bay.png) | ![结算](docs/screenshots/07-truck-result.png) |
+
+### 03 山海高速 · SH-EX（同一对场站的高速替代路线）
+- 与山路冷链专线共用「海港冷链仓 → 云岭配送中心」两端与 13 m 冷藏半挂，但走一条约 1.4 km 的**双向四车道山海高速**（中央混凝土隔离带、快/慢车道虚线、路肩护栏、绿色门架路牌、双向路灯）；AI 车流 12 辆（同向快/慢车道 + 对向）。
+- 主菜单点卡车卡片上的「3 · 山海高速 →」或按 `3` 进入；`C` 切换追尾/侧后近景/第一人称（带实时后视镜与 F4 面板）；到云岭服务区泊位后按 `E` 靠台卸货结算。自动演示：`-ShanhaiScript=highway`（输出 `artifacts/ue/ue-hw-01…06.png`）。
+
+| 山海高速 · 追尾 | 山海高速 · 第一人称（实时后视镜） | 侧后近景（车流） |
+|---|---|---|
+| ![高速追尾](docs/screenshots/17-highway-chase.png) | ![高速驾驶室](docs/screenshots/18-highway-cockpit.png) | ![高速近景](docs/screenshots/19-highway-close.png) |
+
+| 山海高速 · 弯道车流 | 云岭服务区靠台 | 结算 |
+|---|---|---|
+| ![高速车流](docs/screenshots/20-highway-chase2.png) | ![高速靠台](docs/screenshots/21-highway-bay.png) | ![高速结算](docs/screenshots/22-highway-result.png) |
 
 ### 02 运河篇 · 枫桥号 · 午后航班
 - 登上「枫桥号」内河货船（船体 + 内舱共 154 个模块），从柳浪渡口出发，沿 0.64 km 江南运河穿过三座古桥，靠泊 **枫桥码头**：
@@ -148,7 +166,8 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 
 ## 资产来源与建模原则（先搜再建 · PCG/套件化）
 
-> 完整逐项清单见 [`docs/ASSET_SOURCES.md`](docs/ASSET_SOURCES.md)、[`assets/external/SOURCES.md`](assets/external/SOURCES.md)、[`docs/asset_catalog_scout.md`](docs/asset_catalog_scout.md)，以及每个资产目录的 `MANIFEST.md` / `tools/blender/*/REPORT.md` / `texture_sources.json`。
+> 完整逐项清单见 [`docs/ROADMAP_V2.md（上架迭代路线图/里程碑/工作日志，每 30 分钟续跑）
+  docs/ASSET_SOURCES.md`](docs/ASSET_SOURCES.md)、[`assets/external/SOURCES.md`](assets/external/SOURCES.md)、[`docs/asset_catalog_scout.md`](docs/asset_catalog_scout.md)，以及每个资产目录的 `MANIFEST.md` / `tools/blender/*/REPORT.md` / `texture_sources.json`。
 
 ### 1) 先搜开源，再自建
 - **模型候选**：Fab（Epic 官方商店，免费区；本机需要登录才能取，本会话只侦察未下载）、Poly Haven Models、ambientCG、Quaternius、Kenney 等；优先 CC0，其次 CC-BY（须署名），**禁用付费/无授权/来源不明素材**。`asset-scout` 已下载 **52 项 CC0 资产（242 文件 / 约 409 MB）** 到 `assets/external/`（不进 git）：Poly Haven 28 套 2K PBR 贴图、ambientCG 3 套、3 张 4K Pure Sky HDR、18 个 CC0 模型（码头、木箱、岩石苔藓、灯笼、灌木/蕨、盆栽、木桶、路灯等）。
@@ -178,6 +197,7 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 - **完整自动流程**（`.\run-ue.ps1 -Shots`，2026-12-20 23:50 最终版，含 ETS2 式第一人称与 toast 计时修复）：`ue-01`…`ue-16` 共 16 张 1440×900 实机截图（保存在 `artifacts/ue/`，并精选复制到 `docs/screenshots/`），两章均跑通菜单 → 驾驶 → 视角切换 → 靠台/靠泊 → 结算 → 返回菜单 → 另一章 → 退出。
 - DDC 已缓存时从启动到完成全部 16 张截图约 **1–1.5 分钟**（4 核 i3 / RTX 3050 Laptop；**打包版实测约 64 秒**完成 16 张；不含首次着色器编译）。首次加载新材质时会显示引擎 “Preparing Shaders”，需数分钟编译并缓存到 `unreal/DerivedDataCache`（已在 `.gitignore` 中；不随仓库分发）。
 - **打包版也已实机验证**：独立 `Shanhai.exe` 以 `-ShanhaiScript=shots` 跑完两章全部 16 张截图（输出在打包目录 `artifacts/ue/`），字体、HISM 植被材质、建筑/桥/车/船均正常；2026-12-21 重打包后再次跑通（第一人称已为 ETS2 式座舱机位，通济桥/虹桥提示稳定显示）；见下节。
+- 2026-12-21 凌晨（驾驶室扩展 + 音效 + 车流 + 山海高速）：`-ShanhaiScript=shots` 16 张（山路已含 AI 车流、第一人称含实时后视镜/F4/右键环视）、`-ShanhaiScript=highway` 6 张（`ue-hw-01…06`，已复制为 `docs/screenshots/17–22-highway-*.png`）、开发自检 `-ShanhaiScript=cockpit` 5 张（镜/环视/F4/宽 FOV）；打包 exe 复验见下节。
 - 自动演示中卡车用简单循线控制器（`ShanhaiAuto.cpp`，`UnwindRadians` 处理 ±π 航向翻转）真实驾驶约 10 秒后瞬移到靠台位拍摄靠台/结算镜头；运河段为拍摄三桥分别瞬移到各桥前再行驶过桥（过桥打点、靠泊判定由真实物理条件触发），因此截图中的里程/用时是镜头脚本时间，不是“全程连续驾驶 1.5 km”。
 
 ### 迭代中修掉的主要问题（留档）
@@ -203,19 +223,21 @@ RunUAT.bat BuildCookRun -project="<repo>\unreal\Shanhai.uproject" -noP4 -platfor
   -build -cook -stage -pak -archive -archivedirectory="<repo>\artifacts\package" -utf8output -unattended -nocompileeditor -skipbuildeditor -nodebuginfo
 ```
 
-- 本机实测：**首次完整打包 13 分 13 秒**（Build + Cook 3471 个包 + Stage 44.5 s + Archive；4 核 i3，含 SM5+SM6 两套着色器格式）；改代码后**增量打包约 3–6 分钟**（2026-12-20 改运河时 2 分 59 秒；2026-12-21 重链约 350 MB 的 `Shanhai.exe` + 增量 Cook + Stage/Archive 共 5 分 43 秒）。
-- 打包版验证：`artifacts\package\Windows\Shanhai.exe -windowed -ResX=1440 -ResY=900 -ShanhaiScript=shots` 正常启动并跑完菜单/公路/运河全部 16 张 1440×900 截图（约 64 秒，输出到 `artifacts\package\Windows\artifacts\ue\`）；界面中文字体（`Content/Fonts` 经 NonUFS 暂存进包）、HISM 植被材质（`fix_imports` / `fix_interchange_materials` 的结果已烘焙进 cooked 内容）、20 栋建筑/三桥/重卡/货船均正常显示。2026-12-21 00:01 重打包后又实跑了一遍全部 16 张（约 77 秒含启动），`05-truck-cab` 为新座舱机位、`14-canal-hongqiao` 可见「穿过虹桥」提示。
+- 本机实测：**首次完整打包 13 分 13 秒**（Build + Cook 3471 个包 + Stage 44.5 s + Archive；4 核 i3，含 SM5+SM6 两套着色器格式）；改代码后**增量打包约 3–6 分钟**（2026-12-20 改运河时 2 分 59 秒；2026-12-21 重链约 350 MB 的 `Shanhai.exe` + 增量 Cook + Stage/Archive 共 5 分 43 秒；加入音效/车流/高速后 01:03 增量打包 2 分 57 秒）。
+- 打包版验证：`artifacts\package\Windows\Shanhai.exe -windowed -ResX=1440 -ResY=900 -ShanhaiScript=shots` 正常启动并跑完菜单/公路/运河全部 16 张 1440×900 截图（约 64 秒，输出到 `artifacts\package\Windows\artifacts\ue\`）；界面中文字体（`Content/Fonts` 经 NonUFS 暂存进包）、HISM 植被材质（`fix_imports` / `fix_interchange_materials` 的结果已烘焙进 cooked 内容）、20 栋建筑/三桥/重卡/货船均正常显示。2026-12-21 00:01 重打包后又实跑了一遍全部 16 张（约 77 秒含启动）。2026-12-21 01:03 再次打包（驾驶室实时后视镜/F4/环视 + 音效 + 车流 + 山海高速，增量 2 分 57 秒），并用打包 exe 实跑 `-ShanhaiScript=highway` 6 张通过（`ue-hw-01…06`）。
 - 体积偏大原因：Development 配置 + 同时保留 SM5/SM6 着色器格式；若要分发可改 `-clientconfig=Shipping` 并收紧 `DefaultEngine.ini` 的 `-D3D12TargetedShaderFormats`，本次未做进一步瘦身。
 
 ---
 
 ## 已知问题与如实说明
 
-- **没有音效/音乐**：Web 原型有 WebAudio 合成引擎/水声/鸣笛；UE 版当前完全无声（`H` 鸣笛键位与 HUD 提示保留，未接声音）。这是与“引擎声和一段刚刚好的路”文案之间最大的缺口。
+- **音效为程序化合成、尚未人耳试听**：7 个 WAV（引擎/路噪/汽笛/水乡/摇橹/提示/点击）由 `tools/audio/make_audio.py` 合成并经 `import_audio.py` 导入；自动演练环境音频设备未获焦点，仅验证资源全部加载、无报错；听感/响度平衡需真机试听微调。没有音乐/电台。
 - **帧率未做正式基准**：自动演示能流畅跑完 16 个镜头（约 85 秒），但运河镇区资产较重：约 20 个建筑 GLB（≈1.28 M tris）+ 枫桥号（≈0.56 M）+ 三桥（≈0.18 M，但拆成约 700 个静态组件/绘制调用）+ 植被（≈0.84 M，HISM）+ 程序化地形/水面，合计约 2.9 M 三角面、约 1000 个静态组件。若在 3050/i3 上觉得卡，可删减 `ShanhaiCanal.cpp` 顶部 `GCanalBuildings[]` 的几栋建筑，或把三桥合并为少数组件（后续优化方向）。公路篇明显更轻。
 - **建筑/桥/植被细节**：三桥按独立子节点组装（未合并、无 LOD），廊桥/虹桥桥面以下无碰撞；树木按最小离路距离随机散布，未逐棵避让建筑/石阶。
-- **没有交通车流/其它动态船**：只有主角重卡与主角货船；运河里点缀的是静态乌篷船 GLB。公路没有同向/对向 AI 车辆。
-- **第一人称没有实时后视镜画面**：原内舱 GLB 的两块电子后视镜是烘焙的静态风景图（没有实用信息），第一人称已隐藏；本次未实现 SceneCapture 实时后视/侧视镜（ETS2 式实体镜面）。
+- **AI 车流仅视觉**：山路 8 辆、高速 12 辆低模车沿路线循环行驶（含对向），不参与碰撞/让行，可能穿过玩家车；运河仍只有静态乌篷船 GLB。
+- **后视镜为虚拟镜 pod**：左右两颗实时 SceneCapture 贴在相机空间（ETS2 也有 Virtual Mirrors 选项），不随右键环视变成车外实体镜面；原内饰两块烘焙静态图已隐藏。
+- **高速场景仍复用山路场站/地形**：山海高速与山路共用同一对物流场站与同一地形函数，约 1.4 km；靠台镜头会被雨棚部分遮挡（`ue-hw-05-bay` 构图待优化）。
+- **游戏层尚未成形**：目前仍是「选场景直接开」的 demo——没有车库、联运公司、合同市场、购车/升级/雇司机、成就与天气/时段系统；完整重构与里程碑见 [`docs/ROADMAP_V2.md`](docs/ROADMAP_V2.md)（每 30 分钟续跑推进）。
 - **碰撞是简化 2D 判定**：车辆/船沿路线投影，横向超出走廊（公路约 ±5.45 m、航道 ±2.7 m）即视为剐蹭/擦岸；建筑、桥、护栏、码头均无物理碰撞体，靠台/靠泊是「区域 + 低速」触发后按 `E` 结算（没有倒车对位物理）。
 - **桥梁净空按数据验算**：通济桥拱顶内弧 7.9 m、烟雨廊桥跨中底 ≈7.9 m（墩在 x=±6.6 m）、虹桥桥面底 ≈8.96 m；船水线以上约 6.5 m，自动行走路线保持在航道中间（|Lat|≤2.7 m 时船宽边缘约 5.7 m < 通航净宽），未给桥/船加碰撞体；玩家大幅偏航时仅受航道限制，不保证不与桥墩/桥身视觉相交。
 - **画面规格**：关闭 Lumen/VSM/Nanite（见「渲染与性能取舍」），反射只有天空高光+低粗糙度水材质；无平面反射/SSR；远山与部分远景是低细节地形/贴图；植被无风动；桥/建筑/车辆 GLB 未生成 LOD，单栋建筑 43k–107k 三角面，远景与密集镇区在低端硬件上可能偏重。地形与建筑接缝靠平均地面高度摆放，部分台基/前场边缘可能略埋或略悬；树木只有“离路最小距离”和无规则避让，偶有靠建筑过近。

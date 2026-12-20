@@ -41,9 +41,9 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		if (Mode == EShanhaiMode::Truck && bAutoDrive)
 		{
 			const FShanhaiRouteFrame F = TruckRoute.FrameAt(FMath::Min(Truck.S + 11.f, TruckRoute.Length - 4.f));
-			const float DesiredYaw = F.Yaw - (Truck.Lateral - 1.85f) * 0.050f;
+			const float DesiredYaw = F.Yaw - (Truck.Lateral - (bHighwayScene ? 2.35f : 1.85f)) * 0.050f;
 			AutoSteer = FMath::Clamp(FMath::UnwindRadians(DesiredYaw - Truck.Yaw) * 3.2f - Truck.Steer * 0.35f, -0.9f, 0.9f);
-			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((12.5f - Truck.Speed) * 0.45f, 0.f, 1.f);
+			AutoThrottle = bCompiling ? 0.f : FMath::Clamp(((bHighwayScene ? 21.0f : 12.5f) - Truck.Speed) * 0.45f, 0.f, 1.f);
 			AutoBrake = bCompiling ? 0.55f : 0.f;
 		}
 		else if (Mode == EShanhaiMode::Canal && bAutoDrive)
@@ -249,4 +249,141 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		}
 		++AutoStep;
 	}
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("cockpit"))
+	{
+		// dev helper: verify live mirrors, free-look yaw/pitch and the F4 seat panel in one short run
+		switch (AutoStep)
+		{
+		case 0:
+			StartMode(EShanhaiMode::Truck);
+			bAutoDrive = true;
+			AutoWait = 4.0f;
+			break;
+		case 1:
+			View = EShanhaiView::First;
+			bCamInit = false;
+			if (TruckExtGroup) TruckExtGroup->SetVisibility(false, true);
+			if (TrailerRoot) TrailerRoot->SetVisibility(true, true);
+			if (TruckIntGroup) TruckIntGroup->SetVisibility(true, true);
+			AutoWait = 2.6f;
+			break;
+		case 2:
+			TakeShot(TEXT("ue-ck-01-fp.png"));
+			AutoWait = 0.5f;
+			break;
+		case 3:
+			LookYaw = -0.95f; LookPitch = 0.10f; // look left
+			AutoWait = 0.7f;
+			break;
+		case 4:
+			TakeShot(TEXT("ue-ck-02-lookleft.png"));
+			AutoWait = 0.4f;
+			break;
+		case 5:
+			LookYaw = 1.05f; LookPitch = -0.04f; // look right
+			AutoWait = 0.7f;
+			break;
+		case 6:
+			TakeShot(TEXT("ue-ck-03-lookright.png"));
+			AutoWait = 0.4f;
+			break;
+		case 7:
+			LookYaw = 0.f; LookPitch = 0.f; bSeatMenu = true; SeatSel = 2;
+			AutoWait = 0.9f;
+			break;
+		case 8:
+			TakeShot(TEXT("ue-ck-04-f4menu.png"));
+			AutoWait = 0.4f;
+			break;
+		case 9:
+			bSeatMenu = false; SeatFov = 94.f; SeatPitch = -9.5f; SeatForward = -8.f;
+			AutoWait = 1.1f;
+			break;
+		case 10:
+			TakeShot(TEXT("ue-ck-05-wide.png"));
+			AutoWait = 0.4f;
+			break;
+		case 11:
+			SeatFov = 80.f; SeatPitch = -6.8f; SeatForward = 0.f;
+			AutoWait = 0.8f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("highway"))
+	{
+		// dev helper: run the HaiShan Expressway scene and grab showcase shots
+		switch (AutoStep)
+		{
+		case 0:
+			StartHighway();
+			bAutoDrive = true;
+			AutoWait = 12.0f;
+			break;
+		case 1:
+			TakeShot(TEXT("ue-hw-01-chase.png"));
+			AutoWait = 1.6f;
+			break;
+		case 2:
+			View = EShanhaiView::First; bCamInit = false;
+			if (TruckExtGroup) TruckExtGroup->SetVisibility(false, true);
+			if (TrailerRoot) TrailerRoot->SetVisibility(true, true);
+			if (TruckIntGroup) TruckIntGroup->SetVisibility(true, true);
+			AutoWait = 2.4f;
+			break;
+		case 3:
+			TakeShot(TEXT("ue-hw-02-cockpit.png"));
+			AutoWait = 0.6f;
+			break;
+		case 4:
+			View = EShanhaiView::Close; bCamInit = false;
+			AutoWait = 1.8f;
+			break;
+		case 5:
+			TakeShot(TEXT("ue-hw-03-close.png"));
+			AutoWait = 0.6f;
+			break;
+		case 6:
+			View = EShanhaiView::Chase; bCamInit = false;
+			AutoWait = 1.2f;
+			break;
+		case 7:
+			TakeShot(TEXT("ue-hw-04-chase2.png"));
+			AutoWait = 0.5f;
+			break;
+		case 8:
+			bAutoDrive = false; AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			{
+				const FShanhaiRouteFrame F = TruckRoute.FrameAt(Truck.DropS);
+				Truck.Pos = F.Pos + F.Right * 3.0f;
+				Truck.Yaw = F.Yaw; Truck.TrailerYaw = F.Yaw;
+				Truck.S = Truck.DropS; Truck.Lateral = 3.0f; Truck.Speed = 0.f;
+			}
+			TruckToBay();
+			bCamInit = false;
+			AutoWait = 1.9f;
+			break;
+		case 9:
+			TakeShot(TEXT("ue-hw-05-bay.png"));
+			AutoWait = 0.6f;
+			break;
+		case 10:
+			FinishRun();
+			AutoWait = 1.25f;
+			break;
+		case 11:
+			TakeShot(TEXT("ue-hw-06-result.png"));
+			AutoWait = 0.8f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
 }
