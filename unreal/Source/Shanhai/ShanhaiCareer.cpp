@@ -161,6 +161,7 @@ namespace ShanhaiCareer
 			C.HighwayRuns = ReadInt(O, TEXT("highwayRuns"), 0);
 			C.CanalRuns = ReadInt(O, TEXT("canalRuns"), 0);
 			C.CleanRuns = ReadInt(O, TEXT("cleanRuns"), 0);
+			C.CleanStreak = ReadInt(O, TEXT("cleanStreak"), 0);
 			C.TotalHits = ReadInt(O, TEXT("totalHits"), 0);
 			C.TotalKm = (float)ReadNum(O, TEXT("totalKm"), 0.0);
 			C.BestTruck = (float)ReadNum(O, TEXT("bestTruck"), 0.0);
@@ -202,6 +203,7 @@ namespace ShanhaiCareer
 		O->SetNumberField(TEXT("highwayRuns"), C.HighwayRuns);
 		O->SetNumberField(TEXT("canalRuns"), C.CanalRuns);
 		O->SetNumberField(TEXT("cleanRuns"), C.CleanRuns);
+		O->SetNumberField(TEXT("cleanStreak"), C.CleanStreak);
 		O->SetNumberField(TEXT("totalHits"), C.TotalHits);
 		O->SetNumberField(TEXT("totalKm"), C.TotalKm);
 		O->SetNumberField(TEXT("bestTruck"), C.BestTruck);
@@ -238,7 +240,11 @@ namespace ShanhaiCareer
 		Out.TimeBonus = Out.bTimeMet ? D->TimeBonus : 0;
 		// M3.2 eco-driving: keep at least 78% fuel in the tank on a truck run for a flat smooth-driving bonus.
 		Out.EcoBonus = (!bCanal && FuelLeft >= 0.78f) ? 120 : 0;
-		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus + Out.TimeBonus + Out.EcoBonus;
+		// M3.2 clean streak: every consecutive clean arrival is worth +40, capped at 5 in a row (+200); any hit resets it.
+		C.CleanStreak = (Hits == 0) ? (C.CleanStreak + 1) : 0;
+		Out.CleanStreak = C.CleanStreak;
+		Out.StreakBonus = FMath::Min(C.CleanStreak, 5) * 40;
+		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus + Out.TimeBonus + Out.EcoBonus + Out.StreakBonus;
 
 		C.Money += Out.Reward + Out.DriverIncome;
 		if (bCanal) { C.CanalRuns++; if (Elapsed >= 20.f) C.BestCanal = (C.BestCanal <= 0.f) ? Elapsed : FMath::Min(C.BestCanal, Elapsed); }

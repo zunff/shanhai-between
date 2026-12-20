@@ -50,6 +50,7 @@ struct FShanhaiCareer
 	int32 HighwayRuns = 0;
 	int32 CanalRuns = 0;
 	int32 CleanRuns = 0;
+	int32 CleanStreak = 0; // M3.2 consecutive clean arrivals (resets on any hit)
 	int32 TotalHits = 0;
 	float TotalKm = 0.f;
 	float BestTruck = 0.f;
@@ -93,6 +94,8 @@ namespace ShanhaiCareer
 		int32 TimeBonus = 0;    // early-delivery bonus for timed contracts
 		bool bTimeMet = false;
 		int32 EcoBonus = 0;      // M3.2 smooth-driving bonus: finish a truck run with >= 78% fuel left
+		int32 StreakBonus = 0;   // M3.2 clean-streak bonus: +40 per consecutive clean run (max 5)
+		int32 CleanStreak = 0;
 		float XPBefore = 0.f;
 		float XPAfter = 0.f;
 		int32 LevelBefore = 1;
