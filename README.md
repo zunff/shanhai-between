@@ -124,7 +124,8 @@ unreal/
 assets/cc0_used/                实际用于项目材质的 9 套 CC0 贴图（18 张 JPG，约 60 MB，CC0 可再分发），供 make_materials.py 离线重建材质
 docs/screenshots/               最终实机截图 16 张（1440×900；artifacts/ue 为运行时输出，不进 git）
   art_src/                      生成的招牌/水面法线与签名源文件
-run-ue.ps1                      一键运行脚本
+run-ue.ps1                      一键运行脚本（自动查 UE、复制字体、首次导入资产/编译、启动）
+package.ps1                     Windows 打包脚本（BuildCookRun → artifacts\package\Windows\Shanhai.exe）
 public/models/                  Blender 产出的 GLB 与预览（truck / ship / vegetation / architecture / bridges / logistics / sampan）
 tools/blender/                  各资产的 Blender 生成脚本、校验脚本、REPORT 与来源记录（可复现）
 tools/asset-scout/              外部 CC0 资产检索/下载工具与清单
@@ -175,7 +176,8 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 ## 实机验收记录
 
 - **完整自动流程**（`.\run-ue.ps1 -Shots`，2026-12-20 最终版）：`ue-01`…`ue-16` 共 16 张 1440×900 实机截图（保存在 `artifacts/ue/`，并精选复制到 `docs/screenshots/`），两章均跑通菜单 → 驾驶 → 视角切换 → 靠台/靠泊 → 结算 → 返回菜单 → 另一章 → 退出。
-- 第二次运行在 DDC 已缓存后从启动到完成全部 16 张截图约 **85 秒**（4 核 i3 / RTX 3050 Laptop；不含首次着色器编译）。首次加载新材质时会显示引擎 “Preparing Shaders”，需数分钟编译并缓存到 `unreal/DerivedDataCache`（已在 `.gitignore` 中；不随仓库分发）。
+- DDC 已缓存时从启动到完成全部 16 张截图约 **1–1.5 分钟**（4 核 i3 / RTX 3050 Laptop；**打包版实测约 64 秒**完成 16 张；不含首次着色器编译）。首次加载新材质时会显示引擎 “Preparing Shaders”，需数分钟编译并缓存到 `unreal/DerivedDataCache`（已在 `.gitignore` 中；不随仓库分发）。
+- **打包版也已实机验证**：独立 `Shanhai.exe` 以 `-ShanhaiScript=shots` 跑完两章全部 16 张截图（输出在打包目录 `artifacts/ue/`），字体、HISM 植被材质、建筑/桥/车/船均正常；见下节。
 - 自动演示中卡车用简单循线控制器（`ShanhaiAuto.cpp`，`UnwindRadians` 处理 ±π 航向翻转）真实驾驶约 10 秒后瞬移到靠台位拍摄靠台/结算镜头；运河段为拍摄三桥分别瞬移到各桥前再行驶过桥（过桥打点、靠泊判定由真实物理条件触发），因此截图中的里程/用时是镜头脚本时间，不是“全程连续驾驶 1.5 km”。
 
 ### 迭代中修掉的主要问题（留档）
@@ -186,6 +188,22 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 5. **画面惨白/过曝**：雾密度 0.02 过大 + 自动曝光上限过低；调为 0.0036 / 合适 EV 范围、增加暖光与天空光后恢复层次。
 6. **建筑示例缺瓦面**：`architecture-kit` 终检发现 `roof_patch` 漏乘基准矩阵，修复后重导 7 个示例；UE 侧用 `reimport_arch_ex.py` 重导 + `fix_imports.py` 关闭 Nanite。
 7. **运河“高位全景”相机穿进烟雨廊桥石墩**：原机位在船右前方 9.5 m，恰好落进桥墩；改为左后上方（9.8 m 后 / 8.8 m 左 / 6 m 高）回看船尾舱楼与前方桥梁，并顺延首次运河截图等待，避开引擎 “Preparing Mesh Cards” 调试叠字。
+
+---
+
+## 打包（独立可执行版）
+
+- **已实际产出并验证 Windows 独立包**：`artifacts\package\Windows\Shanhai.exe`（Win64 Development，约 1.04 GB，含 Paks 约 530 MB、主程序 350 MB、引擎运行库与字体）。直接运行 `Shanhai.exe -windowed -ResX=1440 -ResY=900` 即可，不需要安装 UE 或打开编辑器。该目录被 `.gitignore` 忽略（1 GB 不进 git）；在任意机器上可用 `.\package.ps1` 重新生成（需要本机 UE 5.9）。
+- 打包命令（`package.ps1` 内部）：
+
+```powershell
+RunUAT.bat BuildCookRun -project="<repo>\unreal\Shanhai.uproject" -noP4 -platform=Win64 -clientconfig=Development `
+  -build -cook -stage -pak -archive -archivedirectory="<repo>\artifacts\package" -utf8output -unattended -nocompileeditor -skipbuildeditor -nodebuginfo
+```
+
+- 本机实测：**首次完整打包 13 分 13 秒**（Build + Cook 3471 个包 + Stage 44.5 s + Archive；4 核 i3，含 SM5+SM6 两套着色器格式）；改代码后**增量打包 2 分 59 秒**（Build 84 s + 增量 Cook + Stage 40 s）。
+- 打包版验证：`artifacts\package\Windows\Shanhai.exe -windowed -ResX=1440 -ResY=900 -ShanhaiScript=shots` 正常启动并跑完菜单/公路/运河全部 16 张 1440×900 截图（约 64 秒，输出到 `artifacts\package\Windows\artifacts\ue\`）；界面中文字体（`Content/Fonts` 经 NonUFS 暂存进包）、HISM 植被材质（`fix_imports` / `fix_interchange_materials` 的结果已烘焙进 cooked 内容）、20 栋建筑/三桥/重卡/货船均正常显示。
+- 体积偏大原因：Development 配置 + 同时保留 SM5/SM6 着色器格式；若要分发可改 `-clientconfig=Shipping` 并收紧 `DefaultEngine.ini` 的 `-D3D12TargetedShaderFormats`，本次未做进一步瘦身。
 
 ---
 
@@ -200,7 +218,7 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 - **画面规格**：关闭 Lumen/VSM/Nanite（见「渲染与性能取舍」），反射只有天空高光+低粗糙度水材质；无平面反射/SSR；远山与部分远景是低细节地形/贴图；植被无风动；桥/建筑/车辆 GLB 未生成 LOD，单栋建筑 43k–107k 三角面，远景与密集镇区在低端硬件上可能偏重。地形与建筑接缝靠平均地面高度摆放，部分台基/前场边缘可能略埋或略悬；树木只有“离路最小距离”和无规则避让，偶有靠建筑过近。
 - **字体**：依赖本机 Windows 中文字体，未改为开源字体；不随仓库分发。若在无这些字体的系统（如精简版 Windows）运行，界面文字可能缺失。
 - **新机器依赖一次引擎内容修正**：`/InterchangeAssets/gltf/M_Default` 与 `M_ClearCoat` 的 HISM usage flag 被本机修改过（`fix_interchange_materials.py`）。换机/重装引擎后需重新运行该脚本，否则 HISM 植被（树/草/花）会回退成灰色默认材质（不影响建筑/桥/车/船）。该修改只写在本机引擎安装目录，不在仓库中；打包产物则会带上已修正的烘焙结果。
-- **打包**：见下节（如实记录本次是否产出独立可执行包）。
+- **打包**：已产出 Development 独立包（1.04 GB，见上节）；未做 Shipping/安装器/图标/签名/发布页；`artifacts/` 不入 git，克隆后需 `.\package.ps1` 自行打包。
 - **UE 安装与许可**：本会话中已按用户要求安装 UE 5.9.0（Epic Games Launcher 已登录）并代用户接受 EULA；UE 引擎本体和 DDC、编译中间产物均不在仓库内。
 - **Web 原型**：`src/` 等仍可 `pnpm dev` 运行，但不再修复其已知问题（第一人称黑块、建模粗糙、船尾穿模），仅作设计参考与对照。
 - **资金/存档**：存档在 `unreal/Saved/shanhai_save.txt`，不在仓库；首次运行从默认资金开始；自动演示会累计资金与趟数（本次截图中的金额来自多轮自动演示累积，不是初始值）。
