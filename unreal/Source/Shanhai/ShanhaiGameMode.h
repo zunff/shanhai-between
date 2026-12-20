@@ -102,6 +102,7 @@ struct FShanhaiUi
 	FString WeatherName;
 	TArray<FString> MapNotes; // per-contract completion notes for the route map (5)
 	FString MapSub;
+	FString LastRewardNote; // M3.2: per-run reward breakdown shown on the result page
 };
 
 struct FPivotRig

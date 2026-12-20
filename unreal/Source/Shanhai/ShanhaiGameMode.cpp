@@ -933,6 +933,16 @@ void AShanhaiGameMode::FinishRun()
 		const float RunCond = bCanalRun ? Canal.Hull : Truck.Condition;
 		const bool bHw = bHighwayScene && !bCanalRun;
 		const ShanhaiCareer::FRunOutcome Out = ShanhaiCareer::ApplyRun(Career, Career.ActiveContract, bCanalRun, bHw, RunHits, RunElapsed, RunFuel, RunCond);
+		// M3.2: human-readable breakdown for the result page (base + clean + garage + weather + time; drivers shown separately).
+		{
+			FString Note = FString::Printf(TEXT("本程 ¥%d = %d 基础 + %d 洁净"), Out.Reward, Out.BaseReward, Out.CleanBonus);
+			if (Out.GarageBonus > 0) Note += FString::Printf(TEXT(" + %d 车库"), Out.GarageBonus);
+			if (Out.WeatherBonus > 0) Note += FString::Printf(TEXT(" + %d 天气"), Out.WeatherBonus);
+			if (Out.TimeBonus > 0) Note += FString::Printf(TEXT(" + %d 时效"), Out.TimeBonus);
+			if (Out.DriverIncome > 0) Note += FString::Printf(TEXT("  ·  司机 +%d"), Out.DriverIncome);
+			if (!Out.bTimeMet && Out.TimeBonus == 0 && (Career.ActiveContract == TEXT("hw_express") || Career.ActiveContract == TEXT("hw_night"))) Note += TEXT("  ·  超时未获时效奖");
+			Ui.LastRewardNote = Note;
+		}
 		Reward = Out.Reward;
 		Money = Career.Money;
 		TruckRuns = Career.TruckRuns; CanalRuns = Career.CanalRuns;
@@ -1210,7 +1220,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	if (State == EShanhaiState::Result)
 	{
 		Ui.Money = Reward;
-		Ui.ResultReward = FString::Printf(TEXT("营运资金已更新  ·  累计 ¥%s  ·  已完成 %d 趟"), *FText::AsNumber(Money).ToString(), Mode == EShanhaiMode::Truck ? TruckRuns : CanalRuns);
+		Ui.ResultReward = FString::Printf(TEXT("%s  ·  累计 ¥%s  ·  已完成 %d 趟"), *Ui.LastRewardNote, *FText::AsNumber(Money).ToString(), Mode == EShanhaiMode::Truck ? TruckRuns : CanalRuns);
 		return;
 	}
 	Ui.Money = Money;
