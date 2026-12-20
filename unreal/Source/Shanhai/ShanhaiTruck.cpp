@@ -87,6 +87,7 @@ void AShanhaiGameMode::BuildTruckWorld()
 	if (bCoastalScene)
 	{
 		BuildCoastalSea();
+		BuildCoastalLandmarks();
 	}
 
 	// ---------------------------------------------------------------- hero truck
@@ -383,7 +384,8 @@ void AShanhaiGameMode::ScatterTruckTrees()
 			TruckRoute.Nearest(FVector2D(X, Y), S, Lat);
 			if (FMath::Abs(Lat) < MinLat) continue;
 			if (bHighwayScene && FMath::Abs(Lat) < MinLat + 6.2f) continue; // 4-lane expressway + shoulders
-			if (bCoastalScene && Lat < -7.f && Lat > -130.f) continue; // M2.2: keep the sea-side open so the ocean is visible from the road
+			if (bCoastalScene && Lat < -7.f && Lat > -130.f) continue; // M2.2: open inland meadow view on the uphill side
+			if (bCoastalScene && Lat > -2.f && Lat < 24.f) continue; // M2.2: keep the cliff edge / shore corridor clear so the sea & landmarks stay visible (and close camera stays out of foliage)
 			if (S < 64.f && Lat > 0.f && Lat < 56.f && Y > 44.f) continue;           // start warehouse yard
 			if (FMath::Abs(S - Truck.DropS) < 55.f && Lat > 0.f && Lat < 52.f) continue; // destination yard
 			OutP = FVector2D(X, Y); OutLat = Lat;
@@ -1126,4 +1128,107 @@ void AShanhaiGameMode::BuildCoastalSea()
 		}
 	}
 	Buf.Build(Proc, 0, MatWater);
+}
+
+// M2.2b: landmark set for the coastal road — a red/white striped lighthouse on a sea rock plus a moored fishing boat.
+void AShanhaiGameMode::BuildCoastalLandmarks()
+{
+	UMaterialInterface* MatVP = ShanhaiAssets::LoadMaterial(TEXT("M_VertexPaint"));
+	UMaterialInterface* MatGold = ShanhaiAssets::LoadMaterial(TEXT("M_Gold"));
+	if (!MatVP)
+	{
+		return;
+	}
+	UProceduralMeshComponent* Fur = MakeProc(TEXT("CoastLandmarks"));
+	UProceduralMeshComponent* Lamp = MakeProc(TEXT("CoastLamps"));
+	FShanhaiMeshBuf B, Glow;
+	const float L = TruckRoute.Length;
+	const float SL = FMath::Clamp(182.f, 120.f, L - 150.f);
+	const float SB = FMath::Clamp(246.f, 160.f, L - 110.f);
+	auto BoxW = [&](const FVector& CenterCm, const FVector& HalfCm, const FLinearColor& Col, const FQuat& Q = FQuat::Identity)
+	{
+		B.AddBox(FTransform(Q, CenterCm), HalfCm, Col, 2.f);
+	};
+	const FLinearColor Rock(0.24f, 0.22f, 0.20f), RockDark(0.16f, 0.15f, 0.14f), White(0.82f, 0.80f, 0.74f), Red(0.58f, 0.09f, 0.07f), Dark(0.05f, 0.05f, 0.05f);
+	const FLinearColor Wood(0.17f, 0.11f, 0.065f), WoodDark(0.09f, 0.06f, 0.04f), Cream(0.72f, 0.66f, 0.54f), Blue(0.08f, 0.16f, 0.26f), Warm(1.0f, 0.84f, 0.52f);
+
+	// ---------------- lighthouse on an islet ~36 m seaward of the road
+	{
+		const FShanhaiRouteFrame F = TruckRoute.FrameAt(SL);
+		const FVector2D P = F.Pos + F.Right * (36.f);
+		const float X = P.X * 100.f, Y = P.Y * 100.f, S = 100.f; // cm per metre
+		// rock base rising out of the sea (water at -578 cm)
+		BoxW(FVector(X, Y, -300.f), FVector(430.f, 390.f, 430.f), Rock);
+		BoxW(FVector(X + 250.f, Y - 180.f, -480.f), FVector(260.f, 240.f, 260.f), RockDark);
+		BoxW(FVector(X - 290.f, Y + 140.f, -500.f), FVector(210.f, 230.f, 210.f), RockDark, FQuat(FVector(0, 0, 1), 0.5f));
+		// ripples of foam rocks
+		BoxW(FVector(X - 520.f, Y - 120.f, -555.f), FVector(140.f, 110.f, 60.f), RockDark, FQuat(FVector(0, 0, 1), 0.9f));
+		BoxW(FVector(X + 470.f, Y + 260.f, -548.f), FVector(130.f, 160.f, 55.f), Rock, FQuat(FVector(0, 0, 1), 0.3f));
+		// tower: white / red bands, tapering
+		const float BZ = 130.f; // rock top ~ +130 cm
+		BoxW(FVector(X, Y, BZ + 190.f), FVector(165.f, 165.f, 200.f), White);
+		BoxW(FVector(X, Y, BZ + 500.f), FVector(146.f, 146.f, 130.f), Red);
+		BoxW(FVector(X, Y, BZ + 730.f), FVector(130.f, 130.f, 110.f), White);
+		BoxW(FVector(X, Y, BZ + 905.f), FVector(116.f, 116.f, 75.f), Red);
+		BoxW(FVector(X, Y, BZ + 1010.f), FVector(178.f, 178.f, 20.f), Dark);          // gallery deck
+		BoxW(FVector(X - 150.f, Y, BZ + 1080.f), FVector(14.f, 14.f, 60.f), Dark);
+		BoxW(FVector(X + 150.f, Y, BZ + 1080.f), FVector(14.f, 14.f, 60.f), Dark);
+		BoxW(FVector(X, Y, BZ + 1145.f), FVector(106.f, 106.f, 16.f), Dark);          // lantern roof rim
+		BoxW(FVector(X, Y, BZ + 1215.f), FVector(64.f, 64.f, 26.f), Red);             // cap
+		// glowing lantern room
+		Glow.AddBox(FTransform(FRotator::ZeroRotator, FVector(X, Y, BZ + 1090.f)), FVector(86.f, 86.f, 62.f), Warm, 1.f);
+		// small keeper's shed on the rock
+		BoxW(FVector(X - 265.f, Y + 190.f, BZ + 95.f), FVector(130.f, 105.f, 95.f), Cream);
+		BoxW(FVector(X - 265.f, Y + 190.f, BZ + 205.f), FVector(150.f, 125.f, 18.f), Red);
+		BoxW(FVector(X - 265.f, Y + 85.f, BZ + 70.f), FVector(34.f, 8.f, 60.f), Dark);
+	}
+
+	// ---------------- fishing boat moored ~24 m seaward, slightly further along
+	{
+		const FShanhaiRouteFrame F = TruckRoute.FrameAt(SB);
+		const FVector2D P = F.Pos + F.Right * (25.f);
+		const float Yaw = F.Yaw + 0.55f;
+		const FQuat Q(FVector(0, 0, 1), Yaw);
+		const FVector Fwd(-FMath::Sin(Yaw), FMath::Cos(Yaw), 0.f);
+		const FVector Base(P.X * 100.f, P.Y * 100.f, 0.f);
+		auto BoatBox = [&](float Along, float Side, float Z, float HX, float HY, float HZ, const FLinearColor& Col)
+		{
+			const FVector C = Base + Fwd * Along + FVector(Side, 0.f, 0.f) + FVector(0, 0, Z);
+			BoxW(C, FVector(HX, HY, HZ), Col, Q);
+		};
+		// hull: layered planks (floats with waterline ~ -578 cm)
+		BoatBox(0.f, 0.f, -548.f, 118.f, 300.f, 44.f, Wood);
+		BoatBox(0.f, 0.f, -508.f, 136.f, 324.f, 16.f, Red);
+		BoatBox(0.f, 0.f, -520.f, 124.f, 286.f, 8.f, WoodDark);
+		BoatBox(255.f, 0.f, -505.f, 92.f, 62.f, 26.f, Wood);           // bow deck
+		BoatBox(-270.f, 0.f, -500.f, 100.f, 42.f, 28.f, WoodDark);     // stern
+		// wheelhouse + roof
+		BoatBox(-70.f, 0.f, -450.f, 92.f, 100.f, 82.f, Cream);
+		BoatBox(-70.f, 0.f, -420.f, 98.f, 104.f, 18.f, Blue);
+		BoatBox(-70.f, 0.f, -358.f, 112.f, 118.f, 10.f, Blue);
+		BoatBox(-70.f, 0.f, -462.f, 80.f, 6.f, 26.f, Dark);            // front window strip
+		// mast, boom, rigging, stern lamp
+		BoatBox(70.f, 0.f, -330.f, 10.f, 10.f, 200.f, WoodDark);
+		BoatBox(70.f, 0.f, -220.f, 8.f, 150.f, 8.f, WoodDark);
+		BoatBox(-70.f, 0.f, -245.f, 5.f, 5.f, 110.f, Dark);
+		BoatBox(-255.f, 0.f, -420.f, 12.f, 12.f, 75.f, Dark);
+		Glow.AddBox(FTransform(Q, Base + Fwd * (-255.f) + FVector(0, 0, -335.f)), FVector(16.f, 16.f, 16.f), FLinearColor(1.0f, 0.62f, 0.28f), 1.f);
+		// fishing net piles + buoys on deck
+		BoatBox(140.f, 26.f, -498.f, 46.f, 52.f, 22.f, FLinearColor(0.23f, 0.30f, 0.20f));
+		BoatBox(150.f, -40.f, -498.f, 20.f, 20.f, 20.f, Red);
+		BoatBox(60.f, 48.f, -498.f, 18.f, 18.f, 18.f, Warm);
+	}
+
+	Fur->SetCastShadow(true);
+	B.Build(Fur, 0, MatVP);
+	if (Glow.NumVerts() > 0 && MatGold)
+	{
+		Lamp->SetCastShadow(false);
+		Glow.bNoShadow = true;
+		Glow.Build(Lamp, 0, MatGold);
+	}
+	else
+	{
+		Lamp->DestroyComponent();
+	}
 }

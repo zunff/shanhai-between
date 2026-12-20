@@ -242,6 +242,7 @@ private:
 	void StartHighway();
 	void StartCoast();
 	void BuildCoastalSea();
+	void BuildCoastalLandmarks();
 	void BuildTraffic();
 	void UpdateTraffic(float Dt);
 	void BuildTruckWorld();
