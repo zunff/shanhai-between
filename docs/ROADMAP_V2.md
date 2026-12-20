@@ -103,10 +103,14 @@
 
 ## 6. 工作日志
 
+### 2026-12-21 03:17（续跑第 12 轮 · 目标轮 11）
+- 交付验证轮：03:15 重打包（164 秒）把节能驾驶奖金并入 exe；打包 exe 实跑 `-ShanhaiScript=garage` 通过：14 张、结算 `reward=3186 (... eco=120)`、`lv=3`、音频 7/7、无 Fatal/Assertion。打包版现与 `main`（`9cc1433`）完全对齐。
+- 下一步：M2.3 城市街区/枢纽场景；易碎/温控；跨海桥/渔港；运河小木船；M4 基准/拆分；M5 发布。
+
 ### 2026-12-21 03:12（续跑第 11 轮 · 目标轮 10）
 - M3.2 节能驾驶：`Out.EcoBonus`（非运河且 `Fuel >= 78%` → +¥120）；结算日志加 `eco=`；结算页明细追加「+ 120 节能」；`docs/screenshots/27b-invested-result.png` 刷新。
 - 验证：`-ShanhaiScript=garage` 通过：10 gr + 3 lg + 1 map，结算 `reward=3186 base=2100 clean=480 garage=206 weather=0 time=280 eco=120 drivers=780`，`xpGain=228`、`lv=5`、`ach=8/8`、0 Fatal/Assertion。
-- 打包版仍为 03:07 版（含限时合同/天气溢价/结算明细；**不含** 03:12 节能奖金），下次重打包随 M2.3 一并更新。
+- 打包版：03:15 重打包完成（164 秒）；打包 exe 实跑 `-ShanhaiScript=garage`：10 gr + 3 lg + 1 map，结算 `reward=3186 base=2100 clean=480 garage=206 weather=0 time=280 eco=120 drivers=780`、`lv=3`、音频 7/7、`Fatal/Assertion=0` —— **节能奖金（eco=120）已进包，exe 与源码 `9cc1433` 对齐**。
 - 下一步：M2.3 城市街区/枢纽场景；易碎/温控货损；跨海桥/渔港；运河小木船；M4 基准/拆分；M5 发布。
 
 ### 2026-12-21 03:08（续跑第 10 轮 · 定时唤醒）
