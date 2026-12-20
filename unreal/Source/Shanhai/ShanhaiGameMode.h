@@ -28,7 +28,7 @@ class UAudioComponent;
 class USoundBase;
 
 enum class EShanhaiMode : uint8 { Truck = 0, Canal = 1 };
-enum class EShanhaiState : uint8 { Menu, Playing, Paused, Result };
+enum class EShanhaiState : uint8 { Menu, Garage, Playing, Paused, Result };
 enum class EShanhaiView : uint8 { Chase, Close, First };
 enum class EAutoScript : uint8 { None, Shots, Test };
 
@@ -75,6 +75,18 @@ struct FShanhaiUi
 	int32 SeatSel = 0;
 	FString SeatRows[6];
 	bool bHighway = false;
+	// garage hub / contract board (M1.2 / M1.3)
+	int32 GarageSel = 0;
+	bool GarageCanGo = true;
+	TArray<FString> ContractRows; // Title|Cargo · lane|Origin → Dest|¥reward|locked(0/1)|meta
+	FString CompanyName;
+	int32 CompanyLevel = 1;
+	float CompanyXp = 0.f;
+	float CompanyXpNeed = 600.f;
+	int32 CompanyAch = 0, CompanyAchTotal = 8;
+	int32 CompanyFleet = 1, CompanyGarages = 1, CompanyDrivers = 0;
+	FString CompanyStats;
+	FString CompanyFleetLine;
 };
 
 struct FPivotRig
@@ -176,6 +188,8 @@ private:
 	void EnterMenu(EShanhaiMode Backdrop);
 	void StartMode(EShanhaiMode InMode);
 	void RestartMode();
+	void EnterGarage();
+	void StartContract(const FString& Id);
 	void TogglePause();
 	void ToggleView();
 	void CycleView();
@@ -350,7 +364,8 @@ private:
 	bool bInThrottle = false, bInBrake = false, bInLeft = false, bInRight = false;
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
-	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false;
+	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevGarageUp = false, bPrevGarageDown = false;
+	int32 GarageSel = 0;
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;
 

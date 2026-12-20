@@ -386,4 +386,74 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		++AutoStep;
 	}
 
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("garage"))
+	{
+		// M1.2/M1.3 showcase: garage hub -> select contract -> locked hw_night toast -> start hw_express -> settle -> back to garage
+		switch (AutoStep)
+		{
+		case 0:
+			EnterGarage();
+			AutoWait = 1.8f;
+			break;
+		case 1:
+			TakeShot(TEXT("ue-gr-01-garage.png"));
+			AutoWait = 0.7f;
+			break;
+		case 2:
+			GarageSel = 1;
+			AutoWait = 0.8f;
+			break;
+		case 3:
+			TakeShot(TEXT("ue-gr-02-garage-sel.png"));
+			AutoWait = 0.6f;
+			break;
+		case 4:
+			GarageSel = 3;
+			AutoWait = 0.4f;
+			break;
+		case 5:
+			StartContract(TEXT("hw_night")); // locked at Lv.1 -> toast
+			AutoWait = 1.3f;
+			break;
+		case 6:
+			TakeShot(TEXT("ue-gr-03-locked.png"));
+			AutoWait = 0.6f;
+			break;
+		case 7:
+			StartContract(TEXT("hw_express"));
+			bAutoDrive = true;
+			AutoWait = 3.2f;
+			break;
+		case 8:
+			TakeShot(TEXT("ue-gr-04-contract-drive.png"));
+			bAutoDrive = false; AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			AutoWait = 0.7f;
+			break;
+		case 9:
+			FinishRun();
+			AutoWait = 1.5f;
+			break;
+		case 10:
+			TakeShot(TEXT("ue-gr-05-result.png"));
+			AutoWait = 0.7f;
+			break;
+		case 11:
+			EnterGarage();
+			AutoWait = 1.8f;
+			break;
+		case 12:
+			GarageSel = 0;
+			AutoWait = 0.7f;
+			break;
+		case 13:
+			TakeShot(TEXT("ue-gr-06-garage-after.png"));
+			AutoWait = 0.6f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
 }

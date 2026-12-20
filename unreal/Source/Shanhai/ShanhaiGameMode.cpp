@@ -78,7 +78,7 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 
 	InitEnvironmentActors();
@@ -176,7 +176,7 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 			bHornWasDown = bHornNow;
 		}
 	}
-	else if (State == EShanhaiState::Menu)
+	else if (State == EShanhaiState::Menu || State == EShanhaiState::Garage)
 	{
 		// Menu hero camera: slow rear-right three-quarter orbit along the road train, sunset ahead,
 		// the rig kept to the right of the frame so the hero copy sits over forest & sky.
@@ -578,8 +578,41 @@ void AShanhaiGameMode::RestartMode()
 {
 	if (State == EShanhaiState::Result || State == EShanhaiState::Paused)
 	{
-		StartMode(Mode);
+		const FString Id = Career.ActiveContract.IsEmpty() ? (Mode == EShanhaiMode::Canal ? TEXT("canal_tea") : TEXT("mtn_cold")) : Career.ActiveContract;
+		StartContract(Id);
 	}
+}
+
+// M1.2: garage hub — hero truck backdrop + company/contract board overlay.
+void AShanhaiGameMode::EnterGarage()
+{
+	EnterMenu(EShanhaiMode::Truck);
+	State = EShanhaiState::Garage;
+	GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, ShanhaiCareer::Contracts().Num() - 1));
+	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.42f * MasterVolume, 1.0f);
+}
+
+// M1.3: launch a contract from the board (or restart the active one). Contract id survives into FinishRun settlement.
+void AShanhaiGameMode::StartContract(const FString& Id)
+{
+	const FShanhaiContractDef* D = ShanhaiCareer::FindContract(Id);
+	if (!D)
+	{
+		StartMode(EShanhaiMode::Truck);
+		return;
+	}
+	if (Career.Level < D->MinLevel)
+	{
+		ShowToast(TEXT("合同未解锁"), FString::Printf(TEXT("%s 需要联运等级 Lv.%d"), *D->Title, D->MinLevel), Amber, 2.4f);
+		if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.78f);
+		return;
+	}
+	if (D->bCanal) StartMode(EShanhaiMode::Canal);
+	else if (D->bHighway) StartHighway();
+	else StartMode(EShanhaiMode::Truck);
+	Career.ActiveContract = Id;
+	ShowToast(TEXT("已接单 · ") + D->Title, FString::Printf(TEXT("%s  ·  %s → %s  ·  洁净抵达 +¥%d"), *D->Cargo, *D->Origin, *D->Dest, D->CleanBonus), D->bCanal ? Teal : Amber, 3.6f);
+	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
 }
 
 void AShanhaiGameMode::TogglePause()
@@ -762,7 +795,7 @@ void AShanhaiGameMode::ReadInput()
 	MousePos = FVector2D(MX, MY);
 	bClick = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton);
 
-	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false;
+	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false;
 	EdgePressed(PC, EKeys::C, bPrevView, bC);
 	EdgePressed(PC, EKeys::Escape, bPrevEsc, bEsc);
 	EdgePressed(PC, EKeys::R, bPrevRetry, bR);
@@ -772,6 +805,8 @@ void AShanhaiGameMode::ReadInput()
 	EdgePressed(PC, EKeys::Two, bPrevTwo, bTwo);
 	EdgePressed(PC, EKeys::M, bPrevMenu, bM);
 	EdgePressed(PC, EKeys::Three, bPrevThree, bThree);
+	EdgePressed(PC, EKeys::Four, bPrevFour, bFour);
+	EdgePressed(PC, EKeys::G, bPrevG, bG);
 
 	if (State == EShanhaiState::Menu)
 	{
@@ -780,7 +815,9 @@ void AShanhaiGameMode::ReadInput()
 		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
 		if (L.CardTruck.IsInside(D)) MenuHover = EShanhaiMode::Truck;
 		else if (L.CardCanal.IsInside(D)) MenuHover = EShanhaiMode::Canal;
-		if (bClick && L.CardHighway.IsInside(D)) StartHighway();
+		if (bClick && L.MenuGarage.IsInside(D)) EnterGarage();
+		else if (bG) EnterGarage();
+		else if (bClick && L.CardHighway.IsInside(D)) StartHighway();
 		else if (bClick && (L.CardTruck.IsInside(D) || L.CardCanal.IsInside(D)))
 		{
 			StartMode(MenuHover);
@@ -789,6 +826,33 @@ void AShanhaiGameMode::ReadInput()
 		else if (bTwo) StartMode(EShanhaiMode::Canal);
 		else if (bThree) StartHighway();
 		else if (bEnter || bSpace) StartMode(MenuHover);
+		return;
+	}
+
+	if (State == EShanhaiState::Garage)
+	{
+		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
+		const ShanhaiUi::FLayout L((float)VX, (float)VY);
+		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
+		const TArray<FShanhaiContractDef>& Cs = ShanhaiCareer::Contracts();
+		const int32 N = Cs.Num();
+		const int32 PrevSel = GarageSel;
+		const bool bNowUp = PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up);
+		const bool bNowDown = PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down);
+		if (bNowUp && !bPrevGarageUp && N > 0) GarageSel = (GarageSel + N - 1) % N;
+		if (bNowDown && !bPrevGarageDown && N > 0) GarageSel = (GarageSel + 1) % N;
+		bPrevGarageUp = bNowUp; bPrevGarageDown = bNowDown;
+		if (bOne) GarageSel = 0; else if (bTwo) GarageSel = 1; else if (bThree) GarageSel = 2; else if (bFour) GarageSel = 3;
+		GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, N - 1));
+		for (int32 i = 0; i < N && i < 4; ++i) { if (bClick && L.ContractRow[i].IsInside(D)) GarageSel = i; }
+		if (GarageSel != PrevSel && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.12f);
+		if (bEsc) { EnterMenu(EShanhaiMode::Truck); if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.32f * MasterVolume, 0.9f); return; }
+		if (bClick && L.GarageBack.IsInside(D)) { EnterMenu(EShanhaiMode::Truck); return; }
+		if (Cs.IsValidIndex(GarageSel) && (bEnter || bSpace || (bClick && L.GarageGo.IsInside(D)) || (bClick && L.ContractRow[GarageSel].IsInside(D) && (PC->IsInputKeyDown(EKeys::LeftShift) || PC->IsInputKeyDown(EKeys::RightShift)))))
+		{
+			if (Career.Level < Cs[GarageSel].MinLevel) StartContract(Cs[GarageSel].Id); // shows the locked toast
+			else StartContract(Cs[GarageSel].Id);
+		}
 		return;
 	}
 
@@ -843,10 +907,10 @@ void AShanhaiGameMode::ReadInput()
 	else if (State == EShanhaiState::Result)
 	{
 		if (bR || (bClick && L.ResultRetry.IsInside(D))) RestartMode();
-		else if (bEnter || bM || (bClick && L.ResultMenu.IsInside(D))) ReturnToMenu();
-		else if (bOne) StartMode(EShanhaiMode::Truck);
-		else if (bTwo) StartMode(EShanhaiMode::Canal);
-		else if (bThree) StartHighway();
+		else if (bEnter || bM || (bClick && L.ResultMenu.IsInside(D))) EnterGarage();
+		else if (bOne) StartContract(TEXT("mtn_cold"));
+		else if (bTwo) StartContract(TEXT("canal_tea"));
+		else if (bThree) StartContract(TEXT("hw_express"));
 	}
 }
 
@@ -895,6 +959,25 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.Money = Money;
 	if (State == EShanhaiState::Menu)
 	{
+		return;
+	}
+	if (State == EShanhaiState::Garage)
+	{
+		Ui.CompanyName = Career.CompanyName;
+		Ui.CompanyLevel = Career.Level; Ui.CompanyXp = Career.XP; Ui.CompanyXpNeed = Career.XPForNextLevel();
+		Ui.CompanyAch = Career.Achievements.Num(); Ui.CompanyAchTotal = ShanhaiCareer::Achievements().Num();
+		Ui.CompanyFleet = Career.Trucks.Num(); Ui.CompanyGarages = Career.Garages.Num(); Ui.CompanyDrivers = Career.Drivers.Num();
+		Ui.CompanyStats = FString::Printf(TEXT("已完成 %d 趟  ·  总里程 %.1f km  ·  洁净 %d 次  ·  高速 %d 趟"), Career.TruckRuns + Career.CanalRuns, Career.TotalKm, Career.CleanRuns, Career.HighwayRuns);
+		Ui.CompanyFleetLine = FString::Printf(TEXT("%s  ·  %s%s"), Career.Trucks.Num() > 0 ? *Career.Trucks[0] : TEXT("暂无车辆"), Career.Garages.Num() > 0 ? *Career.Garages[0] : TEXT("暂无车库"), Career.Drivers.Num() > 0 ? TEXT("  ·  司机已就位") : TEXT("  ·  暂未雇佣司机"));
+		Ui.GarageSel = FMath::Clamp(GarageSel, 0, 3);
+		Ui.ContractRows.Reset();
+		for (const FShanhaiContractDef& D : ShanhaiCareer::Contracts())
+		{
+			const bool bLocked = Career.Level < D.MinLevel;
+			const bool bDone = Career.CompletedContracts.Contains(D.Id);
+			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s  ·  %s|%s  →  %s|¥%d|%d|%s"), *D.Title, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : TEXT("山路")), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, bDone ? TEXT("已完成 · 可再次接单") : (bLocked ? TEXT("需联运等级 Lv.2 解锁") : TEXT("洁净抵达另含零磕碰奖励"))));
+		}
+		Ui.GarageCanGo = Ui.ContractRows.IsValidIndex(Ui.GarageSel) && Ui.ContractRows[Ui.GarageSel].Contains(TEXT("|0|"));
 		return;
 	}
 
@@ -1143,7 +1226,7 @@ void AShanhaiGameMode::UpdateAudio(float Dt)
 	}
 	float Eng = 0.f, Road = 0.f, Amb = 0.f, Oar = 0.f, EngPitch = 1.f, RoadPitch = 1.f;
 	const bool bAuto = AutoScript != EAutoScript::None;
-	if (State == EShanhaiState::Menu)
+	if (State == EShanhaiState::Menu || State == EShanhaiState::Garage)
 	{
 		if (MenuBackdrop == EShanhaiMode::Truck)
 		{

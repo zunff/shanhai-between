@@ -49,6 +49,10 @@ namespace ShanhaiUi
 		PauseMenu = FBox2D(FVector2D(728, 546), FVector2D(962, 598));
 		ResultRetry = FBox2D(FVector2D(440, 696), FVector2D(702, 748));
 		ResultMenu = FBox2D(FVector2D(720, 696), FVector2D(1000, 748));
+		MenuGarage = FBox2D(FVector2D(1124, 82), FVector2D(1356, 120));
+		GarageGo = FBox2D(FVector2D(1120, 690), FVector2D(1360, 744));
+		GarageBack = FBox2D(FVector2D(620, 690), FVector2D(860, 744));
+		for (int32 i = 0; i < 4; ++i) ContractRow[i] = FBox2D(FVector2D(620, 300 + i * 88), FVector2D(1360, 300 + i * 88 + 78));
 	}
 
 	FVector2D FLayout::ToDesign(float X, float Y) const
@@ -223,11 +227,107 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			}
 		}
 
+		// garage hub entry (M1.2): button on the truck card corner / key G
+		Box(L0 + 4, 1124, 82, 232, 38, 19.f, SR(8, 14, 22, 0.86f), SR(94, 222, 194, 0.55f), 1.2f);
+		Text(L0 + 5, TEXT("G · 进入联运车库  →"), 1240, 93, 12.f, Teal, FontBold, 0.5f);
 		// footer
 		Text(L0 + 3, TEXT("W A S D  驾驶"), 86, 878, 10.5f, WithA(Cream, 0.62f), FontBold);
 		Text(L0 + 3, TEXT("   ·   E  交互   ·   C  切换视角   ·   H  鸣笛   ·   Esc  暂停"), 196, 878, 10.5f, WithA(Cream, 0.62f), FontRegular);
 		Text(L0 + 3, TEXT("P R O L O G U E   B U I L D   0 . 2 . 0   ·   U N R E A L   E N G I N E   5 . 9"), 1356, 878, 9.f, WithA(Cream, 0.48f), FontRegular, 1.f);
 		return L0 + 4;
+	}
+
+	// =====================================================================================
+	//  GARAGE HUB + CONTRACT BOARD (M1.2 / M1.3)
+	// =====================================================================================
+	if (U.State == EShanhaiState::Garage)
+	{
+		Box(L0 + 8, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.52f));
+		// ---------------- left: company hub card
+		Box(L0 + 9, 64, 96, 516, 650, 24.f, SR(9, 13, 20, 0.91f), SR(255, 255, 255, 0.10f), 1.2f);
+		Box(L0 + 10, 64, 96, 516, 3, 0.f, WithA(Amber, 0.9f));
+		Text(L0 + 10, TEXT("S H A N H A I   L O G I S T I C S   ·   H U B"), 90, 124, 9.5f, WithA(Amber, 0.9f), FontBold);
+		Text(L0 + 10, U.CompanyName, 90, 144, 40.f, Cream, FontDisplay);
+		Text(L0 + 10, TEXT("联运车库 · 调度台"), 90, 208, 12.5f, Muted, FontRegular);
+		// money / level cards
+		Box(L0 + 10, 90, 244, 220, 82, 14.f, SR(13, 18, 27, 0.9f), WithA(Amber, 0.26f), 1.f);
+		Text(L0 + 11, TEXT("营 运 资 金"), 106, 258, 9.5f, Muted, FontBold);
+		Text(L0 + 11, FString::Printf(TEXT("¥ %s"), *FText::AsNumber(U.Money).ToString()), 106, 275, 28.f, Amber, FontNumeric);
+		Box(L0 + 10, 326, 244, 236, 82, 14.f, SR(13, 18, 27, 0.9f), WithA(Teal, 0.26f), 1.f);
+		Text(L0 + 11, TEXT("联 运 等 级"), 342, 258, 9.5f, Muted, FontBold);
+		Text(L0 + 11, FString::Printf(TEXT("Lv.%d"), U.CompanyLevel), 342, 274, 28.f, Teal, FontNumeric);
+		Text(L0 + 11, FString::Printf(TEXT("XP %.0f / %.0f"), U.CompanyXp, U.CompanyXpNeed), 438, 289, 10.5f, WithA(Cream, 0.7f), FontRegular);
+		// XP bar
+		Box(L0 + 10, 90, 338, 472, 6, 3.f, SR(255, 255, 255, 0.08f));
+		{
+			const float XPF = FMath::Clamp(U.CompanyXp / FMath::Max(1.f, U.CompanyXpNeed), 0.f, 1.f);
+			if (XPF > 0.01f) Box(L0 + 11, 90, 338, 472.f * XPF, 6, 3.f, WithA(Teal, 0.92f));
+		}
+		// stat chips
+		Text(L0 + 10, TEXT("车 队"), 90, 372, 9.5f, Muted, FontBold);
+		Text(L0 + 10, FString::Printf(TEXT("%d 辆"), U.CompanyFleet), 90, 388, 20.f, Cream, FontBold);
+		Text(L0 + 10, TEXT("车 库"), 228, 372, 9.5f, Muted, FontBold);
+		Text(L0 + 10, FString::Printf(TEXT("%d 座"), U.CompanyGarages), 228, 388, 20.f, Cream, FontBold);
+		Text(L0 + 10, TEXT("司 机"), 366, 372, 9.5f, Muted, FontBold);
+		Text(L0 + 10, FString::Printf(TEXT("%d 名"), U.CompanyDrivers), 366, 388, 20.f, Cream, FontBold);
+		Text(L0 + 10, TEXT("成 就"), 498, 372, 9.5f, Muted, FontBold);
+		Text(L0 + 10, FString::Printf(TEXT("%d/%d"), U.CompanyAch, U.CompanyAchTotal), 498, 388, 20.f, Cream, FontBold);
+		Box(L0 + 10, 90, 432, 472, 1, 0.f, SR(255, 255, 255, 0.08f));
+		Text(L0 + 10, TEXT("经 营 纪 要"), 90, 450, 9.5f, Muted, FontBold);
+		Text(L0 + 10, U.CompanyStats, 90, 472, 12.f, WithA(Cream, 0.86f), FontRegular);
+		Text(L0 + 10, U.CompanyFleetLine, 90, 500, 11.f, WithA(Cream, 0.58f), FontRegular);
+		// selected contract summary
+		Box(L0 + 10, 90, 552, 472, 164, 14.f, SR(12, 18, 26, 0.88f), SR(255, 255, 255, 0.10f), 1.f);
+		Text(L0 + 11, TEXT("本 程 合 同"), 108, 568, 9.5f, Muted, FontBold);
+		{
+			TArray<FString> SP;
+			if (U.ContractRows.IsValidIndex(U.GarageSel)) U.ContractRows[U.GarageSel].ParseIntoArray(SP, TEXT("|"), false);
+			if (SP.Num() >= 6)
+			{
+				const bool bLockSel = SP[4] == TEXT("1");
+				Text(L0 + 11, SP[0], 108, 590, 24.f, bLockSel ? WithA(Cream, 0.45f) : Cream, FontDisplay);
+				Text(L0 + 11, SP[1], 108, 630, 12.f, Muted, FontRegular);
+				Text(L0 + 11, SP[2], 108, 656, 12.5f, WithA(Cream, 0.82f), FontRegular);
+				Text(L0 + 11, bLockSel ? TEXT("达到联运等级 Lv.2 后解锁") : FString::Printf(TEXT("基础 ¥%s  +  洁净奖励"), *SP[3].RightChop(1)), 108, 686, 12.f, bLockSel ? WithA(Cream, 0.42f) : WithA(Amber, 0.92f), FontBold);
+			}
+		}
+		// ---------------- right: contract board
+		Text(L0 + 9, TEXT("联 运 合 同 市 场   ·   C O N T R A C T   B O A R D"), 620, 108, 10.f, WithA(Amber, 0.9f), FontBold);
+		Text(L0 + 9, TEXT("今日可接合同"), 620, 130, 34.f, Cream, FontDisplay);
+		Text(L0 + 9, TEXT("选一份合同启程 · 洁净抵达拿全额零磕碰奖励 · 累计 XP 解锁更高等级合同"), 620, 184, 12.f, Muted, FontRegular);
+		for (int32 i = 0; i < U.ContractRows.Num() && i < 4; ++i)
+		{
+			TArray<FString> P;
+			U.ContractRows[i].ParseIntoArray(P, TEXT("|"), false);
+			if (P.Num() < 6) continue;
+			const bool bSel = (U.GarageSel == i);
+			const bool bLocked = P[4] == TEXT("1");
+			const float RY = 216.f + i * 104.f;
+			Box(L0 + 10, 620, RY, 740, 90, 18.f, bSel ? SR(26, 22, 16, 0.95f) : SR(10, 14, 21, 0.88f), bSel ? WithA(Amber, 0.95f) : SR(255, 255, 255, 0.10f), bSel ? 1.8f : 1.f);
+			if (bSel) Box(L0 + 11, 620, RY + 18, 4, 54, 2.f, Amber);
+			const FLinearColor TC = bLocked ? WithA(Cream, 0.38f) : (bSel ? Cream : WithA(Cream, 0.9f));
+			Text(L0 + 11, P[0], 650, RY + 15, 20.f, TC, FontBold);
+			Text(L0 + 11, P[1], 650, RY + 52, 11.5f, bLocked ? WithA(Cream, 0.32f) : Muted, FontRegular);
+			Text(L0 + 11, P[2], 942, RY + 17, 12.5f, bLocked ? WithA(Cream, 0.35f) : WithA(Cream, 0.80f), FontRegular);
+			Text(L0 + 11, P[5], 942, RY + 52, 10.5f, bLocked ? WithA(Cream, 0.32f) : WithA(Teal, 0.82f), FontRegular);
+			if (bLocked)
+			{
+				Box(L0 + 11, 1262, RY + 30, 78, 30, 15.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.14f), 1.f);
+				Text(L0 + 12, TEXT("未解锁"), 1301, RY + 38, 10.5f, WithA(Cream, 0.5f), FontBold, 0.5f);
+			}
+			else
+			{
+				Text(L0 + 11, P[3], 1328, RY + 28, 23.f, bSel ? Amber : WithA(Cream, 0.86f), FontNumeric, 1.f);
+			}
+		}
+		// bottom buttons
+		Box(L0 + 10, 620, 690, 240, 54, 27.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
+		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 707, 14.f, Cream, FontBold, 0.5f);
+		Box(L0 + 10, 1120, 690, 240, 54, 27.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
+		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 707, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
+		Text(L0 + 10, TEXT("W / S 选择合同   ·   1 – 4 直选   ·   Enter 接单出发   ·   Esc 返回主菜单"), 720, 780, 11.f, WithA(Cream, 0.56f), FontRegular, 0.5f);
+		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励  ·  每次完成累计 XP 与成就  ·  车库/购车/雇司机即将开放"), 720, 806, 10.5f, WithA(Cream, 0.40f), FontRegular, 0.5f);
+		return L0 + 14;
 	}
 
 	// =====================================================================================
@@ -540,8 +640,8 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Box(L0 + 12, 440, 696, 262, 52, 26.f, Accent);
 		Text(L0 + 13, TEXT("再来一趟  ·  R"), 571, 712, 15.5f, Ink, FontBold, 0.5f);
 		Box(L0 + 12, 720, 696, 280, 52, 26.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
-		Text(L0 + 13, TEXT("回到主菜单  ·  Enter"), 860, 712, 15.5f, Cream, FontBold, 0.5f);
-		Text(L0 + 12, TEXT("按 1 / 2 可直接切换另一种旅程"), 720, 770, 10.5f, WithA(Cream, 0.45f), FontRegular, 0.5f);
+		Text(L0 + 13, TEXT("回到车库  ·  Enter"), 860, 712, 15.5f, Cream, FontBold, 0.5f);
+		Text(L0 + 12, TEXT("按 1 / 2 / 3 直选其他合同  ·  R 按当前合同再来一趟"), 720, 770, 10.5f, WithA(Cream, 0.45f), FontRegular, 0.5f);
 		return L0 + 14;
 	}
 
