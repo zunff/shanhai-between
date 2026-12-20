@@ -28,7 +28,7 @@ namespace
 	constexpr float CanalQuayHalf = 8.5f;     // 水面半宽（驳岸线 lat = ±8.5）
 	constexpr float CanalWalkOuter = 13.5f;   // 步道外沿
 	constexpr float CanalFieldOuter = 100.f;  // 田地 / 草地外沿（铺到远处，避免广角镜头看到地面断边）
-	constexpr float CanalExtend = 30.f;       // 水面 / 驳岸在航线首尾外的延伸
+	constexpr float CanalExtend = 70.f;       // 水面 / 驳岸在航线首尾外的延伸（码头之外仍向前延伸，尽头用树屏封口）
 	constexpr float CanalLateralLimit = 2.7f; // 船体中心横向限制（船宽半幅 ≈ 3m）
 
 	// 三桥、码头：建桥 / ResetCanalSim / Scatter 共用同一组常量。
@@ -390,6 +390,35 @@ void AShanhaiGameMode::BuildCanalBase()
 			CanalOffsetLine(CanalRoute, S0, S1, 8.f, FMath::Max(Sign * 17.0f, Sign * CanalFieldOuter), LB);
 			BField.AddStrip(LA, LB, 198.3f, 4.5f, FLinearColor(1.f, 1.f, 1.f));
 		}
+
+		// 航线首尾用草地横向封口：码头之外的水道在远处汇入一片草坡，再被树屏挡住，避免看到水面/地面的硬断边。
+		for (int32 EndIdx = 0; EndIdx < 2; ++EndIdx)
+		{
+			const float EA = (EndIdx == 0) ? S1 - 16.f : S0;
+			const float EB = (EndIdx == 0) ? S1 : S0 + 16.f;
+			const float EndLats[5] = { -17.f, -8.5f, 0.f, 8.5f, 17.f };
+			for (int32 i = 0; i < 4; ++i)
+			{
+				const FVector2D P00 = CanalPtEx(CanalRoute, EA, EndLats[i]);
+				const FVector2D P10 = CanalPtEx(CanalRoute, EB, EndLats[i]);
+				const FVector2D P11 = CanalPtEx(CanalRoute, EB, EndLats[i + 1]);
+				const FVector2D P01 = CanalPtEx(CanalRoute, EA, EndLats[i + 1]);
+				BGrass.AddQuad(
+					FVector(P00.X * 100.f, P00.Y * 100.f, 199.5f), FVector(P10.X * 100.f, P10.Y * 100.f, 199.5f),
+					FVector(P11.X * 100.f, P11.Y * 100.f, 199.5f), FVector(P01.X * 100.f, P01.Y * 100.f, 199.5f),
+					FVector2D(P00.X / 3.f, P00.Y / 3.f), FVector2D(P10.X / 3.f, P10.Y / 3.f),
+					FVector2D(P11.X / 3.f, P11.Y / 3.f), FVector2D(P01.X / 3.f, P01.Y / 3.f));
+			}
+		}
+		// 远端封口石墙：面朝来船方向，盖住"水面 → 草坡"的 2m 高差（只在码头之后、约 80m 外可见）。
+		{
+			const FVector2D FA = CanalPtEx(CanalRoute, S1 - 16.f, 8.5f);
+			const FVector2D FB = CanalPtEx(CanalRoute, S1 - 16.f, -8.5f);
+			BWall.AddQuad(
+				FVector(FA.X * 100.f, FA.Y * 100.f, 0.f), FVector(FB.X * 100.f, FB.Y * 100.f, 0.f),
+				FVector(FB.X * 100.f, FB.Y * 100.f, 199.5f), FVector(FA.X * 100.f, FA.Y * 100.f, 199.5f),
+				FVector2D(0.f, 0.f), FVector2D(7.f, 0.f), FVector2D(7.f, 0.83f), FVector2D(0.f, 0.83f));
+		}
 		UProceduralMeshComponent* Proc = MakeProc(TEXT("CanalBanks"));
 		BWall.Build(Proc, 0, MatWall);
 		BWalk.Build(Proc, 1, MatWalk);
@@ -668,6 +697,25 @@ void AShanhaiGameMode::ScatterCanalGreenery()
 	ScatterTrees(TEXT("CanalHism_Bamboo"), TEXT("veg/bamboo"), 22, 15.0f, 26.0f, 1.6f, 4.5f, 0.82f, 1.06f, 199.f);
 	ScatterTrees(TEXT("CanalHism_Pine"), TEXT("veg/pine"), 20, 28.0f, 44.0f, 2.0f, 7.5f, 0.82f, 1.06f, 198.3f);
 	ScatterTrees(TEXT("CanalHism_Fir"), TEXT("veg/fir"), 14, 30.0f, 44.0f, 2.0f, 7.5f, 0.86f, 1.06f, 198.3f);
+
+	// ---- far-end tree screen: closes the vista beyond the dock and masks the world edge ----
+	{
+		UInstancedStaticMeshComponent* EndPine = MakeHism(TEXT("CanalHism_EndPine"), TEXT("veg/pine"), TEXT(""), true);
+		UInstancedStaticMeshComponent* EndFir = MakeHism(TEXT("CanalHism_EndFir"), TEXT("veg/fir"), TEXT(""), true);
+		UInstancedStaticMeshComponent* EndCamphor = MakeHism(TEXT("CanalHism_EndCamphor"), TEXT("veg/camphor"), TEXT(""), true);
+		const float EndS = L + CanalExtend;
+		for (int32 i = 0; i < 18; ++i)
+		{
+			UInstancedStaticMeshComponent* H = (i % 3 == 0) ? EndPine : ((i % 3 == 1) ? EndFir : EndCamphor);
+			if (!H) continue;
+			const float Lat = -35.f + 70.f * (float)i / 17.f + (Rnd.FRand() - 0.5f) * 3.f;
+			const float S = EndS - 6.f - Rnd.FRand() * 6.f;
+			const FShanhaiRouteFrame F = CanalFrameEx(CanalRoute, S);
+			const FVector2D P = F.Pos + F.Right * Lat;
+			H->AddInstance(FTransform(FQuat(FVector(0, 0, 1), Rnd.FRand() * 2.f * PI),
+				FVector(P.X * 100.f, P.Y * 100.f, 198.8f), FVector(0.92f + Rnd.FRand() * 0.22f)), false);
+		}
+	}
 
 	// ---- small ground cover on the grass strip / field edge ---------------------------------
 	auto ScatterSmall = [&](const TCHAR* HismName, const TCHAR* Group, int32 Count, float MinAbsLat, float MaxAbsLat,
@@ -948,13 +996,15 @@ void AShanhaiGameMode::TickCanal(float Dt, float Throttle, float Brake, float St
 		C.LateralVel = FMath::FInterpTo(C.LateralVel, LatSpeed, Dt, 4.f);
 	}
 
-	// ---- three bridges: crossing S >= StageS[i] counts as passing under the i-th bridge ----
+	// ---- three bridges: passing the i-th bridge ----
+	// 提前 5m 判定：此时船头（中心前 11.3m）已越过桥轴约 6m、船身正穿过桥洞；同时保证
+	// 自动脚本在 StageS-13 处起步、2.8s 后截图时 toast 已经亮起（原 S>=StageS 会在截图同一帧才触发）。
 	for (int32 i = 0; i < 3; ++i)
 	{
-		if (!C.StageDone[i] && C.S >= C.StageS[i] && FMath::Abs(Lat) < 3.2f)
+		if (!C.StageDone[i] && C.S >= C.StageS[i] - 5.f && FMath::Abs(Lat) < 3.2f)
 		{
 			C.StageDone[i] = true;
-			ShowToast(FString(CanalBridgeMain[i]), FString(CanalBridgeSub[i]), CanalTeal, 2.6f);
+			ShowToast(FString(CanalBridgeMain[i]), FString(CanalBridgeSub[i]), CanalTeal, 3.0f);
 		}
 	}
 
