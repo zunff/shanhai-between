@@ -103,10 +103,14 @@
 
 ## 6. 工作日志
 
+### 2026-12-21 03:55（续跑第 19 轮 · 目标轮 17）
+- 交付验证轮：03:53 重打包（139 秒）并入连洁纪录/BestStreak；打包 exe 实跑 `-ShanhaiScript=garage` 通过：14 张、结算 `3306 streak=120 (3/3)` → `3346 streak=160 (4/4)`、`lv=3→4`、音频 7/7、0 Fatal/Assertion；打包版与 `main`（`7eb4045`）对齐。
+- 下一步：M2.3 城市街区/枢纽场景；易碎/温控；跨海桥/渔港；运河小木船；M4 基准/拆分；M5 发布。
+
 ### 2026-12-21 03:50（续跑第 18 轮 · 目标轮 16）
 - 连洁纪录：`BestStreak` 存档字段；Ledger 新增「连洁纪录」行；`DebugSummary` 加 `streak=cur/best`；Ledger 截图 `28-ledger-achievements.png` 刷新（右侧 8 成就 + 下方司机名册保持，左栏 10 行统计）。
 - 验证：`-ShanhaiScript=garage` 通过：14 张；加载旧档 `streak=2/0` → 结算 `reward=3306 … streak=120`（3 连，最佳 3）→ `reward=3346 … streak=160`（4 连，最佳 4），连洁纪录随结算更新；`lv=6`、`ach=8/8`、0 Fatal/Assertion。
-- 打包版仍为 03:40 版（不含 03:50 连洁纪录行/BestStreak），下次重打包并入。
+- 打包版：03:53 重打包完成（139 秒）；打包 exe 实跑 `-ShanhaiScript=garage`：10 gr + 3 lg + 1 map，加载 `streak=2/0` → 两次结算 `reward=3306 … streak=120`、`reward=3346 … streak=160`，日志 `streak=3/3`、`streak=4/4`（连洁纪录行与最佳连洁进包生效）、`lv=3→4`、音频 7/7、`Fatal/Assertion=0`；**exe 与源码 `7eb4045` 对齐**。
 - 下一步：M2.3 城市街区/枢纽场景；易碎/温控；跨海桥/渔港；运河小木船；M4 基准/拆分；M5 发布。
 
 ### 2026-12-21 03:41（续跑第 17 轮 · 目标轮 15）
