@@ -51,6 +51,7 @@ struct FShanhaiCareer
 	int32 CanalRuns = 0;
 	int32 CleanRuns = 0;
 	int32 CleanStreak = 0; // M3.2 consecutive clean arrivals (resets on any hit)
+	int32 BestStreak = 0;  // best clean streak ever achieved
 	int32 TotalHits = 0;
 	float TotalKm = 0.f;
 	float BestTruck = 0.f;

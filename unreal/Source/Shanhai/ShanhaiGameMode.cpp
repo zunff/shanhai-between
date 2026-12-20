@@ -1320,6 +1320,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Row(TEXT("完成趟数"), FString::Printf(TEXT("%d 趟（重卡 %d  ·  运河 %d）"), Career.TruckRuns + Career.CanalRuns, Career.TruckRuns, Career.CanalRuns));
 		Row(TEXT("总里程"), FString::Printf(TEXT("%.1f km"), Career.TotalKm));
 		Row(TEXT("洁净抵达"), FString::Printf(TEXT("%d 次  ·  累计剐蹭 %d"), Career.CleanRuns, Career.TotalHits));
+		Row(TEXT("连洁纪录"), FString::Printf(TEXT("当前 %d 连  ·  最佳 %d 连（每连 +¥40，5 连封顶）"), Career.CleanStreak, Career.BestStreak));
 				Row(TEXT("最佳用时"), FString::Printf(TEXT("重卡 %s  ·  运河 %s"), Career.BestTruck > 0.f ? *FString::Printf(TEXT("%.1f s"), Career.BestTruck) : TEXT("—"), Career.BestCanal > 0.f ? *FString::Printf(TEXT("%.1f s"), Career.BestCanal) : TEXT("—")));
 		Row(TEXT("升级进度"), FString::Printf(TEXT("动力 Lv.%d  ·  油箱 Lv.%d  ·  舒适 Lv.%d"), Career.UpPower, Career.UpTank, Career.UpComfort));
 		Row(TEXT("合同完成"), FString::Printf(TEXT("%d 单  ·  高速 %d 趟"), Career.CompletedContracts.Num(), Career.HighwayRuns));

@@ -162,6 +162,7 @@ namespace ShanhaiCareer
 			C.CanalRuns = ReadInt(O, TEXT("canalRuns"), 0);
 			C.CleanRuns = ReadInt(O, TEXT("cleanRuns"), 0);
 			C.CleanStreak = ReadInt(O, TEXT("cleanStreak"), 0);
+			C.BestStreak = ReadInt(O, TEXT("bestStreak"), 0);
 			C.TotalHits = ReadInt(O, TEXT("totalHits"), 0);
 			C.TotalKm = (float)ReadNum(O, TEXT("totalKm"), 0.0);
 			C.BestTruck = (float)ReadNum(O, TEXT("bestTruck"), 0.0);
@@ -204,6 +205,7 @@ namespace ShanhaiCareer
 		O->SetNumberField(TEXT("canalRuns"), C.CanalRuns);
 		O->SetNumberField(TEXT("cleanRuns"), C.CleanRuns);
 		O->SetNumberField(TEXT("cleanStreak"), C.CleanStreak);
+		O->SetNumberField(TEXT("bestStreak"), C.BestStreak);
 		O->SetNumberField(TEXT("totalHits"), C.TotalHits);
 		O->SetNumberField(TEXT("totalKm"), C.TotalKm);
 		O->SetNumberField(TEXT("bestTruck"), C.BestTruck);
@@ -244,6 +246,7 @@ namespace ShanhaiCareer
 		C.CleanStreak = (Hits == 0) ? (C.CleanStreak + 1) : 0;
 		Out.CleanStreak = C.CleanStreak;
 		Out.StreakBonus = FMath::Min(C.CleanStreak, 5) * 40;
+		C.BestStreak = FMath::Max(C.BestStreak, C.CleanStreak);
 		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus + Out.TimeBonus + Out.EcoBonus + Out.StreakBonus;
 
 		C.Money += Out.Reward + Out.DriverIncome;
@@ -309,8 +312,8 @@ namespace ShanhaiCareer
 
 	FString DebugSummary(const FShanhaiCareer& C)
 	{
-		return FString::Printf(TEXT("company=%s money=%d lv=%d xp=%.0f/%.0f trucks=%d garages=%d drivers=%d runs=%d(truck %d/hw %d/canal %d) clean=%d ach=%d/%d km=%.1f"),
+		return FString::Printf(TEXT("company=%s money=%d lv=%d xp=%.0f/%.0f trucks=%d garages=%d drivers=%d runs=%d(truck %d/hw %d/canal %d) clean=%d streak=%d/%d ach=%d/%d km=%.1f"),
 			*C.CompanyName, C.Money, C.Level, C.XP, C.XPForNextLevel(), C.Trucks.Num(), C.Garages.Num(), C.Drivers.Num(),
-			C.TruckRuns + C.CanalRuns, C.TruckRuns, C.HighwayRuns, C.CanalRuns, C.CleanRuns, C.Achievements.Num(), Achievements().Num(), C.TotalKm);
+			C.TruckRuns + C.CanalRuns, C.TruckRuns, C.HighwayRuns, C.CanalRuns, C.CleanRuns, C.CleanStreak, C.BestStreak, C.Achievements.Num(), Achievements().Num(), C.TotalKm);
 	}
 }
