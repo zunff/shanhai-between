@@ -63,6 +63,12 @@ namespace ShanhaiCareer
 			Add(TEXT("canal_tea"), TEXT("水乡茶货 · 枫桥号"), TEXT("明前茶与瓷罐"), TEXT("柳浪渡口"), TEXT("枫桥码头"), true, false, 0.66f, 1280, 360, 0, 1, TEXT("Dusk"));
 			Add(TEXT("hw_night"), TEXT("夜路建材 · 高速夜航"), TEXT("钢构件与防水卷材"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, true, 1.4f, 2500, 520, 150, 2, TEXT("Night"));
 			Add(TEXT("coast_run"), TEXT("海岸专线 · 海风鲜运"), TEXT("冰鲜海货 8.6 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, false, 0.95f, 1900, 400, 90, 1, TEXT("Dusk"));
+			// M3.2 timed contracts: express parcels & night construction must arrive within the time limit for a bonus.
+			for (FShanhaiContractDef& D : List)
+			{
+				if (D.Id == TEXT("hw_express")) { D.TimeLimit = 90.f; D.TimeBonus = 280; }
+				else if (D.Id == TEXT("hw_night")) { D.TimeLimit = 80.f; D.TimeBonus = 320; }
+			}
 		}
 		return List;
 	}
@@ -227,7 +233,10 @@ namespace ShanhaiCareer
 		Out.GarageBonus = (C.Garages.Num() >= 2) ? FMath::RoundToInt(0.08f * (float)(Out.BaseReward + Out.CleanBonus)) : 0;
 		// M3.2 risk premium: dispatching in rain or at night pays +10% base freight.
 		Out.WeatherBonus = (C.Weather == 2 || C.Weather == 3) ? FMath::RoundToInt(0.10f * (float)Out.BaseReward) : 0;
-		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus;
+		// M3.2 timed dispatch: early delivery within the limit pays a flat bonus.
+		Out.bTimeMet = D && D->TimeLimit > 0.f && Elapsed <= D->TimeLimit;
+		Out.TimeBonus = Out.bTimeMet ? D->TimeBonus : 0;
+		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus + Out.TimeBonus;
 
 		C.Money += Out.Reward + Out.DriverIncome;
 		if (bCanal) { C.CanalRuns++; if (Elapsed >= 20.f) C.BestCanal = (C.BestCanal <= 0.f) ? Elapsed : FMath::Min(C.BestCanal, Elapsed); }

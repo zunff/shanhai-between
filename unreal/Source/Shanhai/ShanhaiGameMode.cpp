@@ -943,8 +943,8 @@ void AShanhaiGameMode::FinishRun()
 			ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *Out.NewAchievements[0]), FString::Printf(TEXT("山海联运 · 已解锁 %d / %d"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num()), Amber, 3.2f);
 		}
 		ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
-		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d | %s"),
-			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.WeatherBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d time=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d | %s"),
+			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.WeatherBonus, Out.TimeBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
 			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), *ShanhaiCareer::DebugSummary(Career));
 	}
 	SaveProgress();
@@ -1234,7 +1234,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		{
 			const bool bLocked = Career.Level < D.MinLevel;
 			const bool bDone = Career.CompletedContracts.Contains(D.Id);
-			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s  ·  %s|%s  →  %s|¥%d|%d|%s"), *D.Title, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : (D.bCoast ? TEXT("海岸") : TEXT("山路"))), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, bDone ? TEXT("已完成 · 可再次接单") : (bLocked ? TEXT("需联运等级 Lv.2 解锁") : TEXT("洁净抵达另含零磕碰奖励"))));
+			FString MetaStr = bLocked ? FString(TEXT("需联运等级 Lv.2 解锁")) : (D.TimeLimit > 0.f ? FString::Printf(TEXT("限时 %d 秒 · 提前送达 +¥%d%s"), (int32)D.TimeLimit, D.TimeBonus, bDone ? TEXT(" · 已完成") : TEXT("")) : (bDone ? FString(TEXT("已完成 · 可再次接单")) : FString(TEXT("洁净抵达另含零磕碰奖励"))));
+			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s  ·  %s|%s  →  %s|¥%d|%d|%s"), *D.Title, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : (D.bCoast ? TEXT("海岸") : TEXT("山路"))), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, *MetaStr));
 		}
 		Ui.GarageCanGo = Ui.ContractRows.IsValidIndex(Ui.GarageSel) && Ui.ContractRows[Ui.GarageSel].Contains(TEXT("|0|"));
 		// M1.4 investment cards

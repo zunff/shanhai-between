@@ -20,6 +20,8 @@ struct FShanhaiContractDef
 	int32 CleanBonus = 420;
 	int32 FuelCost = 120;
 	int32 MinLevel = 1; // unlock by company level
+	float TimeLimit = 0.f; // M3.2 timed contract: arrive within this many seconds for TimeBonus
+	int32 TimeBonus = 0;
 	FString Weather;    // 预留: Clear / Dusk / Rain / Night
 };
 
@@ -88,6 +90,8 @@ namespace ShanhaiCareer
 		int32 CleanBonus = 0;
 		int32 GarageBonus = 0; // +8% when the second garage (云岭山麓车场) is owned
 		int32 WeatherBonus = 0; // +10% base reward when dispatched in rain / night (risk premium)
+		int32 TimeBonus = 0;    // early-delivery bonus for timed contracts
+		bool bTimeMet = false;
 		float XPBefore = 0.f;
 		float XPAfter = 0.f;
 		int32 LevelBefore = 1;
