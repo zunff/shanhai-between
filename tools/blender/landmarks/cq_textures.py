@@ -71,8 +71,8 @@ def curtain_wall():
             arr[y0:y0 + py, x0:x0 + px] = pane
             # lit windows (emission map)
             lit = rng.random()
-            if lit < 0.30:
-                warm = rng.random() < 0.72
+            if lit < 0.19:
+                warm = rng.random() < 0.84
                 if warm:
                     e = np.array([255, 178, 92], np.float32) * (0.55 + 0.65 * rng.random())
                 else:
@@ -93,8 +93,8 @@ def curtain_wall():
         arr[y0:y0 + band_h, :, :] = np.array([shade, shade + 3, shade + 6], np.float32)
         arr[y0 + band_h:y0 + band_h + 3, :, :] *= 0.42
         # thin warm light band on some floors in the emission map
-        if r in (1, 4, 7):
-            emit[y0 + 2:y0 + 7, :, :] = np.array([255, 190, 120], np.float32) * 0.85
+        if r in (2, 7):
+            emit[y0 + 2:y0 + 7, :, :] = np.array([255, 176, 96], np.float32) * 0.72
     # vertical mullions
     for c in range(cols):
         x0 = c * px

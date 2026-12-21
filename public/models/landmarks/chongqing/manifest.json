@@ -23,5 +23,30 @@
   ],
   "review": "docs/landmark_refs/chongqing/cq_hongyadong_review.md",
   "compare": "docs/landmark_refs/chongqing/cq_hongyadong_compare.png"
+ },
+ {
+  "file": "cq_raffles.glb",
+  "title": "来福士 / 朝天门（帆形玻璃塔群 + 水晶连廊）",
+  "bbox_m": [
+   112.0,
+   92.08,
+   222.35
+  ],
+  "tris": 132612,
+  "bytes": 7078384,
+  "sources": [
+   "程序化帆形/透镜平面玻璃塔 ×4 + 副塔 ×2（Loft 体量）+ 自生成幕墙 PBR glass_base.jpg / 夜間自发光 glass_emit.jpg（1024²，cq_textures.py）",
+   "程序化水晶连廊（玻璃胶囊体 + 白色肋框 + 暖色内透）",
+   "mint.gg CC0: modern-shopping-mall（artifacts/m4_pool/mint/）、shopping-mall-building（artifacts/ue/asset_research/bld/）、modern-office-skyscraper、glass-skyscraper-tower",
+   "Megascans 扫描 P_Boat（public/models/scanned/）作江面游船",
+   "项目 CC0 植被 camphor / ginkgo、mint park-bench；程序化广场/栏杆/灯杆/码头/招牌"
+  ],
+  "previews": [
+   "previews/cq_raffles_front.png",
+   "previews/cq_raffles_f34.png",
+   "previews/cq_raffles_night.png"
+  ],
+  "review": "docs/landmark_refs/chongqing/cq_raffles_review.md",
+  "compare": "docs/landmark_refs/chongqing/cq_raffles_compare.png"
  }
 ]
