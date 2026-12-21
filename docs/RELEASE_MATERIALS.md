@@ -1,7 +1,7 @@
 # 发布素材与第三方资产许可盘点 / Release Materials & License Inventory
 
 > **项目**：《山海之间 / Shanhai Between》 · **整理**：2026-12-21 最终同步版
-> **事实基线**：`main` 收尾 **`8299a57`**（含 `96e6f43` 去运河化、`b0941fa` 文档、**14:10 Shipping 候选包**；本文件同步后以新 commit 为准）。已产出两套包：**Shipping 候选发行包** `artifacts/package_shipping/Windows`（134 s 构建；**39 文件 / 789.5 MB**；实跑 `shots` 8 / `cargo` 9 / `garage` 14 与存档闭环通过；31 张实跑图存 `artifacts/ue/shipping-run-shots/`，不入 `docs/screenshots`）与 **Development 便携包** `artifacts/package/Windows`（13:44；**55 文件 / 1001.1 MB**；打包版 2×1080p 基线取自该包）。`docs/screenshots/` 仍为 **66 张新字体重拍图**（01–65 + 27b；全部 1440×900、来自 Development/手动，不是 Shipping 包截图）。
+> **事实基线**：`main` 收尾 **`1e87640`**（源码 `00bf872`：首次启动引导 + 设置面板；本文件同步后以新 commit 为准）。最终双包（均源 `00bf872`）：**Development 便携包** `artifacts/package/Windows`（14:56；**54 文件 / 1001.1 MB** = Engine 26 + Shanhai 19 + 根 4 + Licenses 5；实跑 `onboard` 2/`settings` 3/`cargo` 9/`shots` 8；运行后生成 `Engine/Saved/Config/Windows/Manifest.ini` 变 55 文件，交付前清 `Engine/Saved/`）与 **Shipping 候选发行包** `artifacts/package_shipping/Windows`（14:59；**39 文件 / 789.5 MB**；同上 4 脚本实跑通过）。`docs/screenshots` **71 张**（01–70 + 27b，全部 1440×900 新字体；新增 66–70 引导/设置；01–08 14:47 重拍）。
 > **口径**：主推 **4 个卡车场景**（山路/高速/海岸/城市）+ **6 份合同**；**运河为保留支线、暂停迭代**，`09–16` 仅作历史留存，不用于商店主打；自动演示已去运河化（`shots` 仅卡车山路 8 张、`cruise` 仅卡车、`bench` highway/city 6 组合）。
 > **配套**：[`STORE_PAGE.md`](STORE_PAGE.md)、[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md)、[`QA_CHECKLIST.md`](QA_CHECKLIST.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`FONT_PLAN.md`](FONT_PLAN.md)、[`PERF_BENCH.md`](PERF_BENCH.md)。
 > 本轮只改文档（6 个文件），未重拍/生成/修改图片或源码；以下为目录与图片实测快照。
@@ -12,27 +12,27 @@
 
 | 维度 | 现状 | 结论 |
 |---|---|---|
-| 实机截图 | **`docs/screenshots` 共 66 张 PNG**（01–65 编号 + 额外 27b，无 23a），全部 **1440×900**，全部为新 OFL 字体重拍；git 跟踪 | 数量口径更新为 **66 张**（不再是 44/50）；**已在 12:50 全部换新字体并补 64/65**；`09–16` 为运河保留支线历史图，不作商店主打；商店仍缺 **1920×1080（16:9）** 正式重拍 |
-| 发行包（M5.1） | **Shipping 候选包** `artifacts/package_shipping/Windows`：**39 文件 / 789.5 MB**（134 s 构建；较 Development 减重约 212 MB）；实跑 1440×900 `shots` 8 / 77 s、`cargo` 9 / 53 s、`garage` 14 / 47 s 与存档闭环通过；31 张实跑图在 `artifacts/ue/shipping-run-shots/`；Shipping 关闭日志、存档 `%LOCALAPPDATA%\Shanhai\Saved\`；**未跑 bench**；无安装器/签名/图标 | 商店截图仍为 Development/手动的 66 张 1440×900；可在 Shipping 候选包上重拍 **1920×1080 16:9** 精选（注意 Shipping 未跑 bench、无安装器），当前无任何 Shipping 包图入库 |
+| 实机截图 | **`docs/screenshots` 共 71 张 PNG**（01–70 编号 + 额外 27b，无 23a），全部 **1440×900**，全部为新 OFL 字体；git 跟踪 | 数量口径 **71 张**（不再是 44/50/66）；新增 `66-onboarding.png`、`67-menu-after-onboarding.png`、`68-settings-menu.png`、`69-settings-quality-low.png`、`70-settings-volume-100.png`（14:29–14:38）；`01–08` 14:47 重拍（01/08 菜单右上含「O · 设置（画质/音量）」胶囊）；`09–16` 为运河保留支线历史图；商店仍缺 **1920×1080（16:9）** 正式重拍 |
+| 发行包（M5.1） | **最终双包（均源 `00bf872`）**：Development `artifacts/package/Windows` **54 文件 / 1001.1 MB**（14:56，110 s）；Shipping 候选 `artifacts/package_shipping/Windows` **39 文件 / 789.5 MB**（14:59，96 s）；两包均含字体 8 / `Licenses/Fonts` 5 / `NOTICES.txt` 11,971 B 含 OFL / 无旧字体；实跑 1440×900 `onboard` 2、`settings` 3、`cargo` 9、`shots` 8 通过；实跑图移存 `artifacts/ue/package-run-shots2/`（Dev 22 张）与 `shipping-run-shots2/`（Shipping 22 张），不入库；Shipping 无日志、存档 `%LOCALAPPDATA%\Shanhai\Saved\`；**Shipping 未跑 bench** | 商店截图仍为 1440×900 的 71 张；可在 Shipping 14:59 候选包上重拍 **1920×1080 16:9** 精选（含引导/设置？引导出现时截图需全新档；`66`/`67` 可作新档演示）；当前无 Shipping 包图入库 |
 | 截图可用性 | 城市 11 张（44–54）、货损 9 张（55–63）、巡航/暂停 2 张（64–65）为新增；山路/高速/海岸/车库/天气/地图全套为新字体版 | 已足以支撑「4 大卡车场景 + 货损 + 经营」的 8 张精选；`21` 雨棚遮挡仍在；`24-garage-locked.png` 实际是「夜路建材已接单」驾驶画面（非锁定态）；`26` 仍是满级 +「司机已满员」Toast；`01` 等为 ¥20 万+ 累计测试档 |
 | 封面 / Logo / 胶囊 / 预告片 | **仍完全没有**：无 Logo（矢量/透明 PNG）、无 key art、无任何胶囊/库素材、无预告片/Press Kit；游戏内标题为 Slate 用霞鹜文楷实时绘制 | **当前最大发布物料缺口**；与上一轮相同 |
-| 运行时字体许可 | **已解决（DEF-06）**：运行时 UI 全量换为 SIL OFL 1.1 的 Noto Sans SC Regular/Bold + 霞鹜文楷 Regular（3 TTF 46,999,992 B；`unreal/ThirdParty/Fonts/` 8 文件 47,034,570 B）；两包（Development 13:44 包 55 文件 / 1001.1 MB 与 Shipping 候选包 14:10 39 文件 / 789.5 MB）均 `Content/Fonts` 8 文件（3 TTF + 5 文本）、`Licenses/Fonts` 5 文件、`NOTICES.txt` 11,971 B 含 FreeType + OFL、整包无旧版权字体 | 不再列为 P0/P1 风险；旧包目录已删除（13:44 收尾，DEF-20 已解决），任何历史备份含旧字体均**禁止分发**；离线贴图/招牌烘焙仍用本机系统字体栅格化（仅出位图、不随包分发字体） |
+| 运行时字体许可 | **已解决（DEF-06）**：运行时 UI 全量换为 SIL OFL 1.1 的 Noto Sans SC Regular/Bold + 霞鹜文楷 Regular（3 TTF 46,999,992 B；`unreal/ThirdParty/Fonts/` 8 文件 47,034,570 B）；两包（Development 13:44 包 54 文件 / 1001.1 MB 与 Shipping 候选包 14:10 39 文件 / 789.5 MB）均 `Content/Fonts` 8 文件（3 TTF + 5 文本）、`Licenses/Fonts` 5 文件、`NOTICES.txt` 11,971 B 含 FreeType + OFL、整包无旧版权字体 | 不再列为 P0/P1 风险；旧包目录已删除（13:44 收尾，DEF-20 已解决），任何历史备份含旧字体均**禁止分发**；离线贴图/招牌烘焙仍用本机系统字体栅格化（仅出位图、不随包分发字体） |
 | 第三方模型/贴图/音频 | 同上一轮：已检查的外部贴图/模型/HDRI 全部 **CC0 1.0** 或项目原创；Fab 候选未下载/未使用；未发现来源不明素材；7 个原创程序化 WAV（未人耳试听） | 来源链健康；仍缺统一 `THIRD_PARTY_NOTICES` / 游戏内 Credits；原始外部下载不在工作树（依赖 manifest 校验记录） |
 | 音频 | 7 个原创合成 WAV（`assets/audio`，1.25 MiB）；无音乐/电台；**未人耳试听** | 无版权问题；听感待调 |
 
 ---
 
-## 一、已有截图分类与逐张盘点（66 张 · 全部 1440×900 · 新字体版）
+## 一、已有截图分类与逐张盘点（71 张 · 全部 1440×900 · 新字体版）
 
 ### 1.1 目录事实与生成口径
 
-- `docs/screenshots` = **66** 个 PNG（git 跟踪）：编号 01–65 + 额外 `27b`（无 23a）。全部 **1440×900**；全部于 2026-12-21 12:27–12:48 以 **OFL 新字体**重拍/新增（01–63 来自自动脚本，共 64 张；64/65 为真机手动按键截图，裁切至 1440×900）。
+- `docs/screenshots` = **71** 个 PNG（git 跟踪）：编号 01–70 + 额外 `27b`（无 23a）。全部 **1440×900**。`01–65` 于 12:27–12:48 以 **OFL 新字体**重拍/新增（01–63 自动脚本 64 张；64/65 真机手动）；**`66–70` 于 14:29–14:38 新增**（`onboard` 2 张 + `settings` 3 张，开发版 1440×900 实跑）；**`01–08` 于 14:47 重拍**（`shots`，菜单新增「O · 设置」胶囊）。
 - **自动脚本现产出**（`ShanhaiAuto.cpp` 收尾版）：
   - `shots` → **8 张** `ue-01…08`（仅卡车山路：菜单→起步→追尾→近景→驾驶室→靠台→结算→回菜单；原运河段已删除）；
   - `highway` 6、`weather` 6、`coast` 6、`garage` 14（10 gr + 3 lg + 1 map）、`city` 11（`ue-ct-00…10`）、`cargo` 9（`ue-cg-00…08`）；
-  - `cruise` 巡航自检（**仅卡车**，不写档，无截图）；`cockpit` 5（开发辅助）；`bench` 仅 highway/city × 3 档 = 6 任务（无截图）。
+  - `cruise` 巡航自检（**仅卡车**，不写档，无截图）；`cockpit` 5（开发辅助）；**`onboard` 2（全新档：`ue-ob-00-onboarding` → `ue-ob-01-menu`）；`settings` 3（`ue-st-00-menu-settings`、`ue-st-01-quality-low`、`ue-st-02-volume-100`）**；`bench` 仅 highway/city × 3 档 = 6 任务（无截图）；除 `onboard` 外自动脚本内存抑制引导。
 - **`09–16`（运河 8 张）**：新字体版历史图，内容为保留支线（枫桥号/三桥/运河结算）；**`shots` 已不再生成**，仅留档；商店/预告片不主打。
-- **Shipping 候选包实跑图（不入库）**：`artifacts/ue/shipping-run-shots/` = 31 张（`shots` 8、`cargo` 9、`garage` 14），均 1440×900、新字体；与 `docs/screenshots` 非同一批，**未替换现有 66 张**；抽查 `ue-05-truck-cab.png` 字体/HUD/后视镜/货损提示正常。
+- **最终双包实跑图（不入库）**：`artifacts/ue/package-run-shots2/`（Dev 14:56，22 张：onboard 2 + settings 3 + cargo 9 + shots 8）与 `shipping-run-shots2/`（Shipping 14:59，22 张）；与 `docs/screenshots` 非同一批，**未替换现有 71 张**；历史 `shipping-run-shots/` 31 张（14:10 首版）仅留档。
 - **累计测试档提示**：多数截图来自历史累计档（如 ¥210,680 / Lv.7 / 96 趟、¥232,881、¥236,897）。对外使用前建议用干净演示档重拍（见 §二），或避免让这些数值出现在首屏。
 
 ### 1.2 分组逐张清单
@@ -41,8 +41,8 @@
 
 | 文件 | 画面内容 | 可用性 |
 |---|---|---|
-| `01-menu.png` | 主菜单全屏：标题「山海之间」、双模式卡（卡运重卡 / 运河船舶模拟器）、右上资金 ¥210,680、车库入口、页脚 **`PROLOGUE BUILD 0.9.0 · UNREAL ENGINE 5.9`**（新字体） | **备选**：版本号已正确、字体新；但资金为累计测试档、仍含运河卡片；重拍演示档后可用 |
-| `08-menu-again.png` | 自动演示回菜单后的第二张菜单画面 | 留档 / 备选（与 01 重复） |
+| `01-menu.png` | 主菜单全屏（14:47 重拍）：标题「山海之间」、双模式卡、右上资金 ¥210,680、**「G · 进入联运车库 →」与「O · 设置（画质/音量）」双胶囊**、页脚 `PROLOGUE BUILD 0.9.0 · UNREAL ENGINE 5.9` | **备选**：版本/设置入口已新；资金仍为累计测试档；重拍演示档更佳（或改用新档 `67`） |
+| `08-menu-again.png` | 自动演示回菜单后的第二张菜单画面（14:47 重拍，含「O · 设置」胶囊） | 留档 / 备选（与 01 重复） |
 
 #### B. 山路冷链（6 张：02–07，新字体版）
 
@@ -158,7 +158,18 @@
 | 文件 | 画面内容 | 可用性 |
 |---|---|---|
 | `64-cruise-hud.png` | 山路真机按 `F`：HUD 速度表上方「自动巡航」徽标、52 km/h、Toast「自动巡航 已开启 / 保持约 50 km/h · W 油门 / S 刹车 / Space 手刹或再按 F 取消」、三行状态卡（鲜货 100% 完好） | **推荐**（DEF-01 修复与巡航功能的直接证据；也可作功能补充图） |
-| `65-pause.png` | 暂停页：新字体「休息一下 / 路还长，风景不会跑。/ 计时已暂停 · 碰撞、车况与货物保持原样」、继续旅程/回到主菜单按钮 | 备选（暂停 UI/新字体展示；不宜占精选主位） |
+| `65-pause.png` | 暂停页：新字体「休息一下 / 路还长，风景不会跑。/ 计时已暂停 · 碰撞、车况与货物保持原样」、继续旅程/回到主菜单按钮（暂停页亦支持 `O` 设置） | 备选（暂停 UI/新字体展示；不宜占精选主位） |
+
+#### M. 首次启动引导与设置面板（5 张：66–70；`onboard` / `settings`，14:29–14:38，开发版 1440×900）
+
+| 文件 | 画面内容 | 可用性 |
+|---|---|---|
+| `66-onboarding.png` | **首次启动欢迎引导**（全新档 ¥17,156，`onboard`）：菜单遮罩上「WELCOME ABOARD · 山海联运 / 欢迎加入山海联运 / 四步上手 · 不赶时间，只要把货稳稳送到。」4 步卡片：① 进车库 · 接合同；② 上路 · 驾驶与巡航；③ 结算 · 稳就是赚；④ 经营 · 把车队做大；底部橙色「开始联运 · Enter」+ 小字「G 直接进车库也可 · 之后可在菜单按 O 打开设置（画质/音量）」 | **推荐补充**（首次上手/新玩家引导；新档干净档；可作商店功能图或更新日志主图） |
+| `67-menu-after-onboarding.png` | 关闭引导后的**新档干净主菜单**（¥17,156、Lv.1 未显示；右上「G · 进入联运车库 →」「O · 设置（画质/音量）」双胶囊；双模式卡、页脚 `PROLOGUE BUILD 0.9.0`） | **推荐**（当前最干净的新档主菜单；可替 `01` 作商店/功能图；仍含运河卡，按降权口径只作菜单展示） |
+| `68-settings-menu.png` | **设置面板**（`settings`）：标题「SETTINGS · PREFERENCES / 设置」；4 行：画质预设（低/中/高，默认「高」高亮）、主音量 70%（音量条）、驾驶座视角（只读：F4 面板可调 FOV/座椅前后/高低/左右/俯仰，仅卡车第一人称）、键位（只读：重绑定暂未支持，当前键位见 README 操作表）；底部「返回 · Esc」与操作提示 | **推荐补充**（设置/画质/音量功能证据；新档干净；可作商店功能图） |
+| `69-settings-quality-low.png` | 设置面板 · 画质切换为**低**（低胶囊高亮、中/高高亮取消；音量仍 70%；`ApplyPreset(2)` 实时生效并写 `quality:2`） | 推荐备选（画质三档实时生效证据；与 68/70 组图使用） |
+| `70-settings-volume-100.png` | 设置面板 · 主音量调到 **100%**（音量条满、数字 100%、画质仍低；写 `volume:100`） | 推荐备选（音量滑条 0–100% 证据；与 68/69 组图使用） |
+
 
 ### 1.3 逐张结论
 
@@ -198,14 +209,14 @@
 | `54-city-map.png` / `43-route-map.png` | 6 节点可点选地图、P2 徽标 | 功能补充/第 9 张；54 有悬停高亮更生动 |
 | `49-city-river.png` / `47-city-close.png` / `46-city-street.png` | 城市江景 / 路口近景 / 街景 | 城市备选；可按需要替换 3 或 4 |
 | `33-weather-overcast.png` / `34-weather-night.png` | 天气差异（阴雨/夜晚高速） | 天气主题补充；34 偏暗 |
-| `01-menu.png` | 主菜单 | 重拍演示档后可用（当前 ¥210,680 累计值；版本已是 0.9.0） |
+| `01-menu.png` | 主菜单（¥210,680 累计档；已含 O 设置胶囊） | 重拍演示档后可用；**新档干净菜单首选 `67-menu-after-onboarding.png`（¥17,156，无引导遮罩）** |
 | `23-garage-hub.png`、`27b-invested-result.png` | 车库/投资/结算明细 | 重拍演示档后更佳；高累计值不建议首屏 |
 | `21`、`24`、`26`、`09–16` | — | **不用于商店**（原因见 §1.2） |
 
 ### 2.3 正式重拍规格与注意事项
 
-- **分辨率**：目标 **1920×1080（16:9）** 或更高；现有 66 张全部是 1440×900（16:10），商店正式图仍建议重拍。可在 `Shanhai.exe -windowed -ResX=1920 -ResY=1080` 下执行；`PERF_BENCH.md` 已验证 1920×1080 视口未被 clamp。
-- **构建**：**Shipping 候选包（39 文件 / 789.5 MB）已产出并实跑 1440×900 正常，可优先在其上重拍**（Shipping 关闭日志、存档在 `%LOCALAPPDATA%\Shanhai\Saved\`、未跑 bench）；当前 66 张为 Development 包/真机手动，不要在旧图上裁切/拉伸；最终 Shipping 包若再重打则其上重拍。
+- **分辨率**：目标 **1920×1080（16:9）** 或更高；现有 71 张全部是 1440×900（16:10），商店正式图仍建议重拍。可在 `Shanhai.exe -windowed -ResX=1920 -ResY=1080` 下执行；`PERF_BENCH.md` 已验证 1920×1080 视口未被 clamp。
+- **构建**：**Shipping 14:59 最终候选包（39 文件 / 789.5 MB，源 `00bf872`）已产出并实跑 `onboard`/`settings`/`cargo`/`shots` 正常，可优先在其上重拍**（Shipping 关闭日志、存档在 `%LOCALAPPDATA%\Shanhai\Saved\`、未跑 bench；引导/设置截图需全新档）；当前 71 张为 Development/真机手动 1440×900，不要在旧图上裁切/拉伸；最终 Shipping 包若再重打则其上重拍。
 - **演示存档**：准备两个干净演示档——早期档（Lv.1–3、¥17k–40k、1 座车库、0–1 名司机）用于 03/17/38/39/40/45/48/50/55/60/63；中期档（Lv.4–5、2 座车库、2 辆车、2–3 名司机）用于 23/27b/28/53/54。避免 ¥20 万+ / Lv.7 / 90+ 趟的累计测试值。
 - **时效与货损**：结算图保留 5 行统计与逐项明细（含 `− N 货损` 与连洁项）；避免 00:03 这类脚本瞬移用时；`cargo` 干净档的 2260/3060/1975/2092 是真实脚本驱动时长，可参考但对外最好用演示档重跑。
 - **画面干净**：无调试叠字、Preparing Shaders、鼠标指针、重复 Toast；`24` 证明 `garage` 脚本在高等级档下不会再拍到锁定态——锁定态需 Lv.1 新档手工/专门脚本补拍。
@@ -235,13 +246,13 @@
 | 库 Logo Library Logo | Steam 库 | 1280×720 透明底 PNG | ⬜ 无 |
 | 页面背景 Page Background | Steam 商店页 | 1438×810 | ⬜ 无 |
 | 社区图标 / 头像 | Steam 社区、社媒 | 184×184（另备 512×512 源图） | ⬜ 无 |
-| 截图 Screenshots | Steam / itch | ≥5 张；推荐 **1920×1080**（16:9） | 🟡 **66 张 1440×900 新字体重拍**（含 4 大场景 + 货损 + 经营）；**无 1920×1080**；`21/24/26/09–16` 不可作主图；Shipping 候选包已可作重拍载体（另有 31 张 1440×900 实跑图未入库） |
+| 截图 Screenshots | Steam / itch | ≥5 张；推荐 **1920×1080**（16:9） | 🟡 **71 张 1440×900 新字体**（含 4 大场景 + 货损 + 经营 + **引导 66 / 干净新档菜单 67 / 设置 68–70**）；**无 1920×1080**；`21/24/26/09–16` 不可作主图；Shipping 14:59 候选包已可作重拍载体（另 22 张 1440×900 实跑图未入库） |
 | 预告片 Trailer | Steam / itch / YouTube | 1920×1080（最低 1280×720），H.264 MP4，30/60 fps；建议 30–90 秒 | ⬜ 无 |
 | itch 封面 Cover | itch.io | 常见 630×500（或更大同比例） | ⬜ 无 |
 | Press Kit | 媒体/创作者 | Logo、key art 1920×1080、8 张 1920×1080 截图、预告片、事实清单、联系方式 | ⬜ 无 |
 | 动图 / 短视频切片 | 社媒/商店 | 15–30 s；展示「F 巡航」「HUD 点视角/暂停」「城市夜街」「过路口」「货损告警」「靠台」等 3–5 秒钩子 | ⬜ 无 |
 
-> **最低「Coming Soon 页」素材集**：Logo + 主胶囊 1232×706 + 5 张 1920×1080 截图 + 一句话/短/长描述 + 标签 + 系统需求。当前**文案草稿已更新（`STORE_PAGE.md`）**，66 张 16:10 实机图可作底稿；Logo/胶囊/16:9 重拍/预告片仍缺。
+> **最低「Coming Soon 页」素材集**：Logo + 主胶囊 1232×706 + 5 张 1920×1080 截图 + 一句话/短/长描述 + 标签 + 系统需求。当前**文案草稿已更新（`STORE_PAGE.md`）**，71 张 16:10 实机图可作底稿；Logo/胶囊/16:9 重拍/预告片仍缺。
 
 ### 3.3 预告片建议（未开始）
 
@@ -269,7 +280,7 @@
 | 正文 / 粗体 / 数字 | **Noto Sans SC Regular**（10,540,644 B）、**Noto Sans SC Bold**（10,530,408 B） | **SIL OFL 1.1**（Reserved Font Name 'Source'） | `unreal/ThirdParty/Fonts/NotoSansSC-*.ttf` + `NotoSansSC-OFL.txt`；`FONT_PLAN.md` §0/§10 |
 | 标题 / Display | **霞鹜文楷 LXGW WenKai Regular** v1.530（25,928,940 B） | **SIL OFL 1.1**（Reserved Font Names） | `LXGWWenKai-Regular.ttf` + `LXGWWenKai-OFL.txt` |
 | 汇总 | 3 TTF = 46,999,992 B（44.82 MiB）；连同 `OFL.txt`/`README.md`/`SHA256SUMS.txt` 共 8 文件 = 47,034,570 B（比旧 4 系统字体 58,113,428 B 少 11.1 MB） | OFL 允许随商业软件捆绑、原样再分发；不可单独出售字体；不得用保留名发布修改版；本项目未修改、未改名、未子集化 | `unreal/ThirdParty/Fonts/`（入库 8 文件）；`docs/FONT_PLAN.md`；`SHA256SUMS.txt` |
-| 打包进包 | 两包均：`Shanhai/Content/Fonts/` = 3 TTF + `OFL.txt`/`NotoSansSC-OFL.txt`/`LXGWWenKai-OFL.txt`/`README.md`/`SHA256SUMS.txt`（8 文件 47,034,570 B）；顶层 `Licenses/Fonts/` 5 文件（3 份 OFL + README + SHA256SUMS）；`NOTICES.txt` 11,971 B（FreeType 声明保留 + 两套 OFL 全文追加，`SIL OPEN FONT LICENSE` 多次出现） | 合规留档 | **Development 13:44 包（55 文件 / 1001.1 MB）与 Shipping 候选包（39 文件 / 789.5 MB）均实测通过**：`Content/Fonts` 8 文件；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B；`Manifest_NonUFSFiles_Win64.txt` 8 条 Fonts 记录；整包路径无 `msyh/simkai/simhei/YaHei/SimHei`；`Manifest_UFSFiles` 无 `Shanhai/.../UI/Fonts` 或旧中文字体（仅引擎自带 `Engine/Content/EngineFonts/Faces/*.ufont` 7 条 Roboto/Droid，与旧中文字体无关）；`SHA256SUMS` 与包内三 TTF 对应 |
+| 打包进包 | 两包均：`Shanhai/Content/Fonts/` = 3 TTF + `OFL.txt`/`NotoSansSC-OFL.txt`/`LXGWWenKai-OFL.txt`/`README.md`/`SHA256SUMS.txt`（8 文件 47,034,570 B）；顶层 `Licenses/Fonts/` 5 文件（3 份 OFL + README + SHA256SUMS）；`NOTICES.txt` 11,971 B（FreeType 声明保留 + 两套 OFL 全文追加，`SIL OPEN FONT LICENSE` 多次出现） | 合规留档 | **Development 13:44 包（54 文件 / 1001.1 MB）与 Shipping 候选包（39 文件 / 789.5 MB）均实测通过**：`Content/Fonts` 8 文件；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B；`Manifest_NonUFSFiles_Win64.txt` 8 条 Fonts 记录；整包路径无 `msyh/simkai/simhei/YaHei/SimHei`；`Manifest_UFSFiles` 无 `Shanhai/.../UI/Fonts` 或旧中文字体（仅引擎自带 `Engine/Content/EngineFonts/Faces/*.ufont` 7 条 Roboto/Droid，与旧中文字体无关）；`SHA256SUMS` 与包内三 TTF 对应 |
 | 旧字体清理 | 本机 `unreal/Content/Fonts/` 旧 4 版权字体已备份至 ignored `artifacts/ue/old-fonts-backup/` 并清除；旧原型 UFont `Content/Shanhai/UI/Fonts/{YaHei,YaHeiBold,SimHei}.uasset` 已备份并删除；`run-ue.ps1`/`package.ps1` 白名单清理 + 守卫 | — | `FONT_PLAN.md` §10；当前 `unreal/Content/Fonts` = 8 OFL 文件 |
 | 旧包 | `artifacts/package_old_0353/` 等旧包目录已于 13:44 收尾删除（DEF-20 已解决） | 如他处留存历史备份，含版权字体，**禁止分发** | 实测目录不存在 |
 | 构建期栅格化 | `make_materials.py`、`gen_art_assets.py`、`make_city_signs.py` 仍用本机系统字体把文字烘焙进位图（PNG/GLB 贴图）；产出为像素，**不再分发字体文件** | 不随包分发字体；是否需迁 OFL 由法务/后续决定 | README 字体章节；FONT_PLAN §5 R12 |
@@ -290,11 +301,11 @@
 | 项目 | 状态 | 说明 / 建议 |
 |---|---|---|
 | 运行时中文字体再分发 | ✅ 已解决 | OFL 1.1，许可随包（`Licenses/Fonts` 5 文件 + `NOTICES.txt` + `Content/Fonts` 8 文件）；旧字体不在新包。法务可做最终确认但不再是 P0。 |
-| 旧包目录（`package_old_*`） | ✅ 已清理 | 旧包目录已删除；当前两包：Development 13:44（55 文件 / 1001.1 MB）与 **Shipping 候选包 14:10（39 文件 / 789.5 MB）**；如他处有历史备份，含旧系统字体，禁止分发。 |
+| 旧包目录（`package_old_*`） | ✅ 已清理 | 旧包目录已删除；当前两包：Development 14:56（54 文件 / 1001.1 MB）与 **Shipping 候选包 14:59（39 文件 / 789.5 MB）**，均源 `00bf872`；如他处有历史备份，含旧系统字体，禁止分发。 |
 | 离线烘焙用系统字体 | 需法务确认（低风险） | 仅生成位图，不随包分发字体文件；若要求全链路开源可迁 OFL 后再重烘。 |
 | 原始外部下载无法本轮复核 | 流程改进 | `assets/external/` 仅 manifest + SOURCES；下载时校验 0 问题；建议发布归档附 manifest 与 SHA 校验。 |
 | 统一 NOTICES/Credits | ⬜ 待补 | 当前 `NOTICES.txt` 已含 FreeType + OFL；仍缺 CC0 致谢清单、项目/引擎/音频声明与游戏内 Credits；建议新建 `THIRD_PARTY_NOTICES.md` 并打包。 |
-| 引擎第三方声明 | 🟡 Shipping 候选包已产出，待最终复核 | Shipping 候选包已随包带 `NOTICES.txt`（FreeType + OFL，11,971 B）与 `Licenses/Fonts` 5 文件；仍需核对引擎/插件完整第三方声明、Epic 归属与最终 Credits。 |
+| 引擎第三方声明 | 🟡 最终双包已产出，待最终复核 | 两包均随带 `NOTICES.txt`（FreeType + OFL，11,971 B）与 `Licenses/Fonts` 5 文件；仍需核对引擎/插件完整第三方声明、Epic 归属与最终 Credits。 |
 | 商标 / 名称检索 | ⚠️ 待做 | 「山海之间 / Shanhai Between」「山海城 / 山海物流 / 云岭」为原创；未做商标近似检索；场景桥名/地名为通用文化名称。 |
 | 平台 AI/程序化内容披露 | ⬜ 待填 | 资产大量由脚本/AI 辅助生成并经 Blender/Pillow 管线产出；按 Steam 等平台最新规则如实申报。 |
 | 音频原创性 | ✅ | 7 个 WAV 由 `make_audio.py` 确定性合成、无第三方采样；未人耳试听（质量项，非许可项）。 |
@@ -302,7 +313,7 @@
 ### 4.5 许可行动清单（发布前）
 
 1. **P1 · 统一声明**：新建 `THIRD_PARTY_NOTICES.md` / 游戏内 Credits：Poly Haven、ambientCG（CC0 致谢）、Noto Sans SC / 霞鹜文楷（OFL 1.1 + 许可位置）、UE/Epic、FreeType、音频原创、旧 Web 原型说明；与 `Licenses/Fonts`、`NOTICES.txt` 一并随包。
-2. **P1 · 旧包隔离**：旧包目录已删除；发布说明只认两包：Development 13:44（55 文件 / 1001.1 MB）与 **Shipping 候选发行包 14:10（39 文件 / 789.5 MB）**；切勿使用任何历史旧包备份。
+2. **P1 · 旧包隔离**：旧包目录已删除；发布说明只认两包：Development 13:44（54 文件 / 1001.1 MB）与 **Shipping 候选发行包 14:10（39 文件 / 789.5 MB）**；切勿使用任何历史旧包备份。
 3. **P1 · 引擎/平台**：在 Shipping 候选包上核对引擎 notices；完成平台内容调查与 AI 披露；上线 EULA/隐私政策。
 4. **P2 · 流程**：任何新增素材（模型/贴图/音乐/字体/音效）先登记许可（CC0 优先；CC-BY 必须署名；禁用来源不明）；打包前跑字体白名单与 SHA 校验、旧字体扫描（0 命中）与许可清单核对。
 5. **P2 · 离线脚本**：如需全链路 OFL，再迁移 `make_materials.py` / `gen_art_assets.py` / `make_city_signs.py` 的栅格化字体并重烘贴图（需重导/重拍）。
@@ -311,10 +322,10 @@
 
 ## 五、交付与后续动作（给 lead）
 
-- **本轮更新**：**Shipping 候选包已产出并实跑通过**（39 文件 / 789.5 MB；`shots` 8/77 s、`cargo` 9/53 s、`garage` 14/47 s + 存档闭环；31 张实跑图在 `artifacts/ue/shipping-run-shots/`）；截图仍为 **66 张 1440×900 新字体版**（未入库 Shipping 实跑图）；精选仍为「4 大卡车场景 + 货损 + 经营」8 张；字体许可两包均验证；封面/Logo/胶囊/预告片仍为最大物料缺口。
+- **本轮更新**：**首次启动引导 + 设置面板（`00bf872`）截图 5 张新增（66–70），`01–08` 重拍，总 71 张**；**14:56 Dev（54 文件 / 1001.1 MB）与 14:59 Shipping（39 文件 / 789.5 MB）**双包重打包并实跑 `onboard`/`settings`/`cargo`/`shots` 通过；精选仍为 8 张（编号不变，可用 01–65 旧编号图；`67` 可作新档菜单替代，`66`/`68–70` 可作功能补充）；封面/Logo/胶囊/预告片仍为最大物料缺口。
 - **必做动作**：
-  1. 以 **1920×1080（16:9）在 Shipping 候选包上**重拍 8 张精选与 Press Kit 截图（演示档，避免 ¥20 万+/Lv.7/90+ 趟；不含运河与 `21/24/26`；Shipping 存档在 `%LOCALAPPDATA%\Shanhai\Saved\`，测后清测试档；Shipping 尚未跑 bench）。
+  1. 以 **1920×1080（16:9）在 Shipping 14:59 候选包上**重拍 8 张精选与 Press Kit 截图（演示档，避免 ¥20 万+/Lv.7/90+ 趟；不含运河与 `21/24/26`；可加拍引导 66 / 设置 68–70 作为功能图；Shipping 存档在 `%LOCALAPPDATA%\Shanhai\Saved\`，测后清测试档；Shipping 尚未跑 bench）。
   2. 制作 Logo（矢量 + 透明 PNG）、主胶囊 1232×706 与其余胶囊/库素材；规划 30–45 s 预告片（不含运河段落）。
   3. 补 `THIRD_PARTY_NOTICES`/Credits、EULA、隐私政策；在 Shipping 候选包上核对引擎 notices；旧包目录已删，勿用历史备份。
   4. 安装器/图标/启动画面/代码签名待做；两包 exe 版本资源修正（5.9.0 → 0.9.0，DEF-19）；Shipping 候选包补跑 bench 与干净机验证；每次实跑后清理 `artifacts/`（Shipping 还需清 `%LOCALAPPDATA%\Shanhai\Saved\` 测试档）。
-  5. README/ROADMAP/PERF_BENCH 已由 `8299a57` 同步 13:44 重打包、Development 打包版 2× 基线、Shipping 候选包、`package.ps1 -Out` 与运河降权；`ASSET_SOURCES.md` 不变，本轮 5 个 release 文档同批同步。
+  5. README/ROADMAP/PERF_BENCH 已由 `1e87640`（源码 `00bf872`）同步引导/设置、14:56 Dev（54 文件）+ 14:59 Shipping（39 文件）重打包、71 张截图、`package.ps1 -Out` 与运河降权；`ASSET_SOURCES.md` 不变，本轮 5 个 release 文档同批同步。
