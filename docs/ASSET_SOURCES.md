@@ -38,13 +38,16 @@
 |---|---|---|---|
 | Jiangnan Ancient Water Town Kit、Asian Canal Environment、Wooden Boat、Semi Truck 等 Top20 | Fab（fab.com） | Fab 各资产自带许可（免费区多为 CC-BY/自定义） | 已登记在 `docs/asset_catalog_scout.md`；本次未取用，全部由自建 Blender 套件替代；付费推荐项（如 Jiangnan Ancient Water Town Kit $34.99）**未购买、未使用** |
 
-## 4. 字体 / 音效 / 其它
+## 4. 字体 / 音效 / 其它（2026-12-21 13:xx 更新：OFL 字体已进运行时并随包；音频已实装）
 
 | 名称 | 来源 | 许可 | 用途 | 状态 |
 |---|---|---|---|---|
-| Microsoft YaHei（msyh.ttc / msyhbd.ttc）、KaiTi（simkai.ttf）、SimHei（simhei.ttf） | 本机 Windows 字体目录 | 系统字体许可，**不随仓库/交付包分发字体文件** | UE 界面字体、招牌/涂装/匾额文字栅格化（Blender/Pillow 烘焙成贴图） | 运行时由 `run-ue.ps1` 从本机 `Windows\Fonts` 复制到 `unreal/Content/Fonts/`；不入 git |
-| Impact / Arial（系统字体） | 本机 Windows | 系统许可 | `unreal/art_src/sign_*.png` 招牌英文副标题栅格化 | 仅烘焙为 PNG，不携带字体 |
-| 音效 / 音乐 | — | — | UE 版当前**无音频**（Web 原型为 WebAudio 合成，未移植） | 未实现 / 待补 |
+| **Noto Sans SC Regular / Bold**（`NotoSansSC-Regular.ttf` 10,540,644 B、`NotoSansSC-Bold.ttf` 10,530,408 B） | Google Fonts / Adobe（`google/fonts` 仓库 `ofl/notosanssc`，静态 TTF v2.004-H2） | **SIL Open Font License 1.1**（Reserved Font Name 'Source'）；原样打包、未修改/未改名/未子集化 | **运行时 UI**：正文、粗体、数字（Slate `FontRegular/FontBold/FontNumeric`） | **IN_USE（已随仓库与包分发）**：`unreal/ThirdParty/Fonts/` 入库；`run-ue.ps1`/`package.ps1` 白名单同步进 `unreal/Content/Fonts/`；详见 `docs/FONT_PLAN.md` §10 |
+| **霞鹜文楷 LXGW WenKai Regular**（`LXGWWenKai-Regular.ttf` 25,928,940 B，v1.530） | LXGW（https://github.com/lxgw/LxgwWenKai），基于 Klee One | **SIL Open Font License 1.1**（Reserved Font Names）；原样打包、未修改 | **运行时 UI**：标题/品牌字（Slate `FontDisplay`：主菜单「山海之间」、合同名、结算/暂停大字等） | **IN_USE（已随仓库与包分发）**：`unreal/ThirdParty/Fonts/`；OFL 原文 `LXGWWenKai-OFL.txt` |
+| OFL 许可与说明文件（`OFL.txt`、`NotoSansSC-OFL.txt`、`LXGWWenKai-OFL.txt`、`README.md`、`SHA256SUMS.txt`） | 上游 OFL 原文 + 项目撰写 | — | 字体许可留档与校验 | **随仓库/包分发**：`unreal/ThirdParty/Fonts/` 8 文件共 47,034,570 B；新包 `Shanhai/Content/Fonts/` 8 文件、顶层 `Licenses/Fonts/` 5 文件（3 份 OFL + README + SHA256SUMS）、`NOTICES.txt`（11,971 B）追加 OFL 全文并保留 FreeType 声明 |
+| ~~Microsoft YaHei（msyh.ttc / msyhbd.ttc）、KaiTi（simkai.ttf）、SimHei（simhei.ttf）~~（**已从运行时清除**） | 本机 Windows 字体目录 | 系统字体许可，**不随仓库/交付包分发** | 旧运行时 UI（已替换）；旧本机备份在 ignored `artifacts/ue/old-fonts-backup/`；旧包 `artifacts/package_old_0353/` **含旧字体，禁止分发** | **REMOVED（运行时/新包 0 个）**：新包路径与 `Manifest_UFS/NonUFS` 无 msyh/simkai/simhei/YaHei/SimHei（`Manifest_UFS` 仅引擎自带 Roboto/Droid `.ufont` 7 条）；旧原型 UFont `Content/Shanhai/UI/Fonts/{YaHei,YaHeiBold,SimHei}` 已备份删除；脚本白名单清理 + 守卫 |
+| Impact / Arial（系统字体，仅构建期） | 本机 Windows | 系统许可（仅栅格化为像素，**不携带/不分发字体文件**） | 离线脚本把招牌英文副标题烘焙进 `unreal/art_src/sign_*.png` 与城市招牌图集 `unreal/art_src/city_signs.png`（`make_city_signs.py`） | 仅烘焙为 PNG，不随包分发字体；如法务要求全链路开源可后续迁 OFL 重烘 |
+| 音效（7 个 WAV） | **项目原创**：`tools/audio/make_audio.py`（纯 Python + numpy，确定性种子程序化合成，无第三方采样/音频库素材） | 项目原创（无第三方许可/署名义务） | 引擎 `engine_loop`、路噪 `road_loop`、汽笛 `horn`、水乡环境 `canal_ambience`、摇橹 `oar_loop`、结算/靠泊提示 `chime`、UI 点击 `ui_click` | **IN_USE**：`assets/audio/` 7 文件 1.25 MiB（git 跟踪）；经 `unreal/scripts/import_audio.py` 导入 `/Game/Shanhai/Audio`；无音乐/电台；**尚未人耳试听调校**（自动仅验证 7/7 加载） |
 
 ## 5. 自建 Blender / 脚本资产（项目原创，登记出处）
 
@@ -59,8 +62,8 @@
 | 江南水乡建筑（60 件 `ARCH_*` 套件 + 7 示例） | `tools/blender/architecture/`（`arch_kit.py`、`arch_parts.py`、`arch_props.py`、`assemble_house.py`、`build_architecture.py`、`make_textures.py`） | `architecture/kit/*.glb`、`architecture/examples/{House_A..D,TeaHouse,Pagoda,DockGate}.glb`、`previews/` | 7 示例由套件规则拼装；终版修复瓦面后重导（House_A 49.6k tris … Pagoda 107.4k）；`architecture/MANIFEST.md`、`tools/blender/architecture/REPORT.md` |
 | 运河三桥（30 件 `BR_*` 套件 + 3 桥） | `tools/blender/bridges/` | `bridges/kit/`、`bridges/{TongjiBridge,YanyuBridge,Hongqiao}.glb`、`previews/` | 通济桥（石拱，41k tris）、烟雨廊桥（廊屋，74k）、虹桥（红钢拱，67k）；净空与靠台点见 `bridges/MANIFEST.md` |
 | 物流园（30 件 `LOG_*` 套件 + 4 组装） | `tools/blender/logistics/` | `logistics/kit/`、`logistics/{ColdChainWarehouse,YunlingDepot,GantryCrane,Containers}.glb`、`previews/` | 冷链仓 52×26 m、云岭配送中心 38×22 m；`logistics/MANIFEST.md` |
-| 程序材质 / 水面法线 / 招牌 | `unreal/scripts/gen_art_assets.py`、`unreal/scripts/make_materials.py`、`tools/blender/*/make_textures.py` | `unreal/art_src/*.png`、`/Game/Shanhai/Materials/*` | 22 个 UE 材质；车/船/建筑贴图由各 Blender 管线生成 |
-| 程序地形 / 公路 / 运河水面与驳岸 / 步道 / 石栏 / 散布 | C++：`unreal/Source/Shanhai/{ShanhaiTruck,ShanhaiCanal,ShanhaiMesh}.cpp` | 运行时生成 | 见 README「资产来源与建模原则」 |
+| 程序材质 / 水面法线 / 招牌 / 城市招牌图集 | `unreal/scripts/gen_art_assets.py`、`unreal/scripts/make_materials.py`、`unreal/art_src/make_city_signs.py`、`tools/blender/*/make_textures.py` | `unreal/art_src/{sign_coldchain,sign_yunling,water_normal,city_signs}.png`、`/Game/Shanhai/Materials/*` | **24 个 UE 材质**（含 M2.3 新增 `M_CitySigns`、`M_CityGlow`）；`city_signs.png` 为 4096×2560、44 格 CJK 招牌图集（项目原创）；车/船/建筑贴图由各 Blender 管线生成；离线烘焙脚本使用本机系统字体生成位图，不分发字体文件（运行时字体见 §4） |
+| 程序地形 / 公路 / 运河水面与驳岸 / 步道 / 石栏 / 散布 / **山海城街区** | C++：`unreal/Source/Shanhai/{ShanhaiTruck,ShanhaiCanal,ShanhaiMesh,ShanhaiCity}.cpp`（`ShanhaiCity.cpp` 约 2000 行、零新 GLB） | 运行时生成 | 见 README「资产来源与建模原则」「山海城」；城市 35 地块、牌楼、市民广场、58 m 山海中心大厦、信号灯路口、滨江大道、城配月台、49 路灯、77 行道树、16 城市车流等均为程序化生成（项目原创） |
 
 ## 6. 引擎与运行时
 
@@ -68,6 +71,9 @@
 |---|---|---|
 | Unreal Engine 5.9.0 | Epic Games，按 EULA 使用；本会话代用户接受 EULA 并安装 | 引擎本体、Interchange 插件、DDC、编译产物不在仓库中 |
 | Interchange 基础材质 `M_Default` / `M_ClearCoat`（`/InterchangeAssets/gltf/`） | 引擎自带 | 本机用 `fix_interchange_materials.py` 给二者补 `used_with_instanced_static_meshes`（供 HISM 植被）；非仓库内容，新机器需重跑 |
+| 引擎自带字体（`Engine/Content/EngineFonts/Faces/*.ufont`：Roboto/DroidSans 等 7 个） | 引擎自带 | 仅引擎 UFS 清单出现，与本项目 UI 中文字体无关；新包无旧项目中文字体 |
+| 运行时加载插件/模块 | 引擎自带/Epic EULA | `Shanhai.uproject` 启用 ProceduralMeshComponent（运行时）与 PythonScriptPlugin / EditorScriptingUtilities（仅 Editor，不进发行包）；`Shanhai.Build.cs` 依赖 Core/CoreUObject/Engine/InputCore/EnhancedInput/Slate/SlateCore/ApplicationCore/RenderCore/ProceduralMeshComponent/Json/JsonUtilities |
+| 打包许可留档（2026-12-21 13:09 包实测） | 项目维护 + 上游 OFL 原文 | `Shanhai/Content/Fonts/` 3 TTF + 5 文本；顶层 `Licenses/Fonts/` 5 文件；`NOTICES.txt` 11,971 B 保留 FreeType 声明并追加两套 OFL 全文；旧包 `artifacts/package_old_0353/` 含旧版权字体，**禁止分发** |
 
 ## 7. 旧 Web 原型（冻结参考）
 
