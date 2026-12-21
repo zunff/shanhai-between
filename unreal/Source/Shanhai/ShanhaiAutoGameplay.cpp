@@ -938,7 +938,7 @@ void AShanhaiGameMode::UpdateAutoGameplay(float Dt)
 		}
 		case 2:
 			UpdateMultiStopHud();
-			GcCheck(Ui.HudStops.Num() == 3 && Ui.HudStopNext == 0 && Ui.bHudStopReady && Ui.HudStopAction.Contains(TEXT("装货")), TEXT("HUD stop ① in circle+slow -> ready, action = E 装货"), FString::Printf(TEXT("ready=%d action=%s"), Ui.bHudStopReady ? 1 : 0, *Ui.HudStopAction));
+			GcCheck(Ui.HudStops.Num() == 3 && Ui.HudStopNext == 0 && Ui.bHudStopReady && Ui.HudStopAction.Contains(TEXT("取货")), TEXT("HUD stop ① in circle+slow -> ready, action = E 取货"), FString::Printf(TEXT("ready=%d action=%s"), Ui.bHudStopReady ? 1 : 0, *Ui.HudStopAction));
 			TakeShot(TEXT("ue-gc-multistop-01-stop1-ready.png")); AutoWait = 0.6f; AutoStep = 3; break;
 		case 3:
 		{

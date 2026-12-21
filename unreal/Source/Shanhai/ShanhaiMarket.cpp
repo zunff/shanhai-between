@@ -41,10 +41,22 @@ namespace
 				{ TEXT("xa_huiminjie"), TEXT("回民街") }, { TEXT("xa_dayanta"), TEXT("大雁塔") },
 				{ TEXT("xa_datangu"), TEXT("大唐不夜城") }, { TEXT("xa_linTong"), TEXT("临潼·兵马俑") },
 				{ TEXT("cd_warehouse"), TEXT("蓉城配送中心") }, { TEXT("cd_ranch"), TEXT("蓉城火锅仓") },
-				{ TEXT("cd_chunxi"), TEXT("春熙路") }, { TEXT("cd_kuanzhai"), TEXT("宽窄巷子") },
-				{ TEXT("cd_jinli"), TEXT("锦里") }, { TEXT("cd_jiuyanqiao"), TEXT("九眼桥") },
+				{ TEXT("cd_chunxi"), TEXT("春熙路 · 太古里") }, { TEXT("cd_kuanzhai"), TEXT("宽窄巷子") },
+				{ TEXT("cd_jinli"), TEXT("锦里 · 武侯祠") }, { TEXT("cd_jiuyanqiao"), TEXT("九眼桥") },
 				{ TEXT("cd_tianfu"), TEXT("天府广场") }, { TEXT("cd_panda"), TEXT("熊猫基地") },
 				{ TEXT("cd_caotang"), TEXT("杜甫草堂") }, { TEXT("cd_global"), TEXT("环球中心") },
+				// Chengdu XL-A expansion (26.9 km / 32 stops, city-chengdu): 22 new cd_* stops
+				{ TEXT("cd_panda_visitor"), TEXT("熊猫基地游客中心") }, { TEXT("cd_panda_bamboo"), TEXT("熊猫竹韵文创") },
+				{ TEXT("cd_taikooli"), TEXT("太古里") }, { TEXT("cd_ifs"), TEXT("春熙路 IFS") },
+				{ TEXT("cd_chunxi_food"), TEXT("春熙路小吃街") }, { TEXT("cd_taikoo"), TEXT("大慈寺 · 太古里北") },
+				{ TEXT("cd_hotpot"), TEXT("老码头火锅") }, { TEXT("cd_tianfu_square"), TEXT("天府广场 · 盐市口") },
+				{ TEXT("cd_renminpark"), TEXT("人民公园") }, { TEXT("cd_teahouse"), TEXT("鹤鸣茶社") },
+				{ TEXT("cd_shaocheng"), TEXT("少城片区") }, { TEXT("cd_kuanzhai_lane"), TEXT("宽窄巷子 · 窄巷") },
+				{ TEXT("cd_xichun"), TEXT("西村大院") }, { TEXT("cd_wuhouci"), TEXT("武侯祠") },
+				{ TEXT("cd_jinli_street"), TEXT("锦里古街") }, { TEXT("cd_hejiangting"), TEXT("合江亭") },
+				{ TEXT("cd_jiuyanqiao_bar"), TEXT("九眼桥酒吧街") }, { TEXT("cd_jingjiang"), TEXT("锦江绿道") },
+				{ TEXT("cd_dufu_cottage"), TEXT("杜甫草堂 · 茅屋") }, { TEXT("cd_huanhuaxi"), TEXT("浣花溪公园") },
+				{ TEXT("cd_gaoxin"), TEXT("高新南区") }, { TEXT("cd_global_mall"), TEXT("环球中心") },
 				{ TEXT("cor_chengyu_sa"), TEXT("大足服务区") }, { TEXT("cor_yushan_sa"), TEXT("渝北服务区") },
 				{ TEXT("cor_yushan_lintong"), TEXT("临潼服务区") }
 			};
@@ -111,12 +123,30 @@ namespace
 		{
 			Cq = { TEXT("cq_warehouse"), TEXT("cq_jiefangbei"), TEXT("cq_ciqikou"), TEXT("cq_hongyadong"), TEXT("cq_libazi"), TEXT("cq_chaotianmen"), TEXT("cq_guanyinqiao"), TEXT("cq_ranch"), TEXT("cq_nanbinlu") };
 			Xa = { TEXT("xa_yongningmen"), TEXT("xa_zhonglou"), TEXT("xa_gulou"), TEXT("xa_huiminjie"), TEXT("xa_dayanta"), TEXT("xa_datangu"), TEXT("xa_warehouse") };
-			Cd = { TEXT("cd_panda"), TEXT("cd_caotang"), TEXT("cd_ranch"), TEXT("cd_kuanzhai"), TEXT("cd_jinli"), TEXT("cd_anshun"), TEXT("cd_jiuyanqiao"), TEXT("cd_chunxi"), TEXT("cd_tianfu"), TEXT("cd_warehouse") };
+			// Chengdu XL-A (city-chengdu, 26.89 km): all 32 stops in ascending S (old 10 ids kept, 22 new appended in S order)
+			Cd = { TEXT("cd_panda"), TEXT("cd_panda_visitor"), TEXT("cd_panda_bamboo"), TEXT("cd_ranch"), TEXT("cd_taikooli"), TEXT("cd_ifs"), TEXT("cd_chunxi"), TEXT("cd_chunxi_food"), TEXT("cd_taikoo"), TEXT("cd_hotpot"), TEXT("cd_tianfu_square"), TEXT("cd_tianfu"), TEXT("cd_renminpark"), TEXT("cd_teahouse"), TEXT("cd_shaocheng"), TEXT("cd_kuanzhai"), TEXT("cd_kuanzhai_lane"), TEXT("cd_xichun"), TEXT("cd_wuhouci"), TEXT("cd_jinli"), TEXT("cd_jinli_street"), TEXT("cd_hejiangting"), TEXT("cd_jiuyanqiao"), TEXT("cd_anshun"), TEXT("cd_jiuyanqiao_bar"), TEXT("cd_jingjiang"), TEXT("cd_dufu_cottage"), TEXT("cd_caotang"), TEXT("cd_huanhuaxi"), TEXT("cd_gaoxin"), TEXT("cd_global_mall"), TEXT("cd_warehouse") };
 		}
 		if (City == TEXT("chongqing")) return Cq;
 		if (City == TEXT("xian")) return Xa;
 		if (City == TEXT("chengdu")) return Cd;
 		static TArray<FString> Empty;
+		return Empty;
+	}
+
+	// S (metres along the city drive route) of every POI, parallel to CityPoiOrder — used for realistic time limits.
+	const TArray<float>& CityPoiS(const FString& City)
+	{
+		static TArray<float> Cq, Xa, Cd;
+		if (Cq.Num() == 0)
+		{
+			Cq = { 46.f, 232.f, 420.f, 560.f, 762.f, 1012.f, 1132.f, 1300.f, 1590.f };
+			Xa = { 104.f, 396.f, 464.f, 588.f, 870.f, 988.f, 1146.f };
+			Cd = { 151.8f, 1047.9f, 1303.2f, 3717.4f, 4012.5f, 4298.6f, 4594.2f, 4872.5f, 5167.3f, 5462.7f, 7754.4f, 8137.5f, 8415.8f, 8693.1f, 11305.5f, 11679.7f, 11888.4f, 12244.2f, 14901.7f, 15214.8f, 15501.8f, 18479.1f, 18617.9f, 18748.6f, 18940.1f, 19200.6f, 22065.9f, 22291.9f, 22543.9f, 25296.2f, 25826.3f, 26774.8f };
+		}
+		if (City == TEXT("chongqing")) return Cq;
+		if (City == TEXT("xian")) return Xa;
+		if (City == TEXT("chengdu")) return Cd;
+		static TArray<float> Empty;
 		return Empty;
 	}
 
@@ -191,6 +221,7 @@ namespace
 		// 3) route + stops
 		FString FromCity, ToCity;
 		float Km = 0.f;
+		float SpanM = -1.f; // real POI-to-POI route span (city offers) for realistic time limits
 		int32 Urgency = 0;
 		const float UrgMul[3] = { 1.0f, 1.15f, 1.30f };
 		int32 ShiftRoll = R.Range(100);
@@ -228,6 +259,7 @@ namespace
 		{
 			FromCity = City; ToCity = City;
 			const TArray<FString>& Order = CityPoiOrder(City);
+			const TArray<float>& SArr = CityPoiS(City);
 			const int32 N = FMath::Max(3, Order.Num());
 			const int32 StopRoll = R.Range(100);
 			if (StopRoll < 22)
@@ -246,6 +278,7 @@ namespace
 				D.Stops.Add(MakeStop(Order[A], TEXT("pickup"), 1, P.Name));
 				D.Stops.Add(MakeStop(Order[B], TEXT("dropoff"), 1, P.Name));
 				Km = 4.8f + 0.1f * (float)R.Range(29);
+				if (SArr.IsValidIndex(B) && SArr.IsValidIndex(A)) SpanM = SArr[B] - SArr[A];
 			}
 			else
 			{
@@ -263,6 +296,7 @@ namespace
 				D.Stops.Add(MakeStop(Order[Idx[1]], TEXT("transfer"), 3, P.Name));
 				D.Stops.Add(MakeStop(Order[Idx[2]], TEXT("dropoff"), 1, P.Name));
 				Km = 5.6f + 0.1f * (float)R.Range(25);
+				if (SArr.IsValidIndex(Idx[2]) && SArr.IsValidIndex(Idx[0])) SpanM = SArr[Idx[2]] - SArr[Idx[0]];
 			}
 			const int32 URoll = R.Range(100);
 			if (LevelSnap >= 3) Urgency = URoll < 56 ? 0 : (URoll < 86 ? 1 : 2);
@@ -292,10 +326,11 @@ namespace
 		const bool bTimed = Urgency >= 1 || Shift == TEXT("night") || R.Range(100) < 15;
 		if (bTimed)
 		{
-			// metres / (m/s) * slack (+ flat margin): a 5 km city run gets ~11 min, a 20 km corridor run ~39 min
+			// City time limits follow the REAL POI-to-POI route span (Chongqing/Xi'an are compressed ~1.2-1.8 km streets,
+			// Chengdu XL-A is 26.9 km), corridor limits follow the declared corridor km (18.5-21.9 km).
 			D.TimeLimit = City == TEXT("corridor")
 				? (float)FMath::RoundToInt(D.DistanceKm * 1000.f / 16.f * 1.85f + 70.f)
-				: (float)FMath::RoundToInt(D.DistanceKm * 1000.f / 12.5f * 1.55f + 25.f + (float)R.Range(15));
+				: (float)FMath::Max(45, FMath::RoundToInt((SpanM > 0.f ? SpanM : D.DistanceKm * 1000.f) / 12.5f * 1.55f + 25.f + (float)R.Range(15)));
 			D.TimeBonus = Round10(FMath::RoundToInt((float)Base * 0.15f));
 		}
 		D.BonusReward = 0;
@@ -502,7 +537,7 @@ namespace ShanhaiMarket
 				D.TimeLimit = TimeLimit; D.TimeBonus = TimeBonus;
 				D.Shift = Shift; D.Weather = FString(Shift) == TEXT("night") ? TEXT("Night") : TEXT("Dusk");
 				D.Urgency = 0.f; D.bFeatured = true;
-				D.bLongHaul = Km >= 15.f;
+				D.bLongHaul = FString(City) == TEXT("corridor"); // long-haul = inter-city corridor only (city contracts never count)
 				D.BonusReward = Round10(FMath::RoundToInt((float)Base * 0.08f)); // signature bonus
 				D.FuelCost = 120;
 				D.DistanceKm = Km;
@@ -540,16 +575,16 @@ namespace ShanhaiMarket
 			// ---------------- 成都 4 ----------------
 			Add(TEXT("feat_cd_panda"), TEXT("熊猫基地 · 文创早班"), TEXT("chengdu"), TEXT(""), TEXT(""),
 				{ { TEXT("cd_panda"), TEXT("pickup"), 1 }, { TEXT("cd_kuanzhai"), TEXT("dropoff"), 1 } },
-				TEXT("熊猫文创"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 3.5f, 1, 6.4f, 1850, 460, 0.f, 0, TEXT("morning"));
+				TEXT("熊猫文创"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 3.5f, 1, 11.5f, 2250, 560, 0.f, 0, TEXT("morning"));
 			Add(TEXT("feat_cd_hotpot"), TEXT("宽窄巷子 · 蓉城火锅冷链"), TEXT("chengdu"), TEXT(""), TEXT(""),
 				{ { TEXT("cd_ranch"), TEXT("pickup"), 1 }, { TEXT("cd_kuanzhai"), TEXT("transfer"), 3 }, { TEXT("cd_jinli"), TEXT("dropoff"), 1 } },
-				TEXT("火锅食材"), EShanhaiCargoType::FragileColdChain, 0.35f, 0.85f, 16.0f, 8.2f, 3, 8.8f, 3100, 760, 1116.f, 520, TEXT("night"));
+				TEXT("火锅食材"), EShanhaiCargoType::FragileColdChain, 0.35f, 0.85f, 16.0f, 8.2f, 3, 11.5f, 3600, 860, 1451.f, 560, TEXT("night"));
 			Add(TEXT("feat_cd_global"), TEXT("环球中心 · 电子集配"), TEXT("chengdu"), TEXT(""), TEXT(""),
-				{ { TEXT("cd_jiuyanqiao"), TEXT("pickup"), 1 }, { TEXT("cd_chunxi"), TEXT("transfer"), 3 }, { TEXT("cd_warehouse"), TEXT("dropoff"), 1 } },
-				TEXT("电子模组"), EShanhaiCargoType::Electronics, 0.90f, 0.0f, 0.0f, 6.4f, 4, 9.6f, 3400, 800, 1215.f, 460, TEXT("dusk"));
+				{ { TEXT("cd_ifs"), TEXT("pickup"), 1 }, { TEXT("cd_tianfu_square"), TEXT("transfer"), 3 }, { TEXT("cd_global_mall"), TEXT("dropoff"), 1 } },
+				TEXT("电子模组"), EShanhaiCargoType::Electronics, 0.90f, 0.0f, 0.0f, 6.4f, 4, 21.5f, 4200, 980, 2694.f, 560, TEXT("dusk"));
 			Add(TEXT("feat_cd_caotang"), TEXT("草堂 · 川茶雅集"), TEXT("chengdu"), TEXT(""), TEXT(""),
-				{ { TEXT("cd_caotang"), TEXT("pickup"), 1 }, { TEXT("cd_anshun"), TEXT("transfer"), 3 }, { TEXT("cd_tianfu"), TEXT("dropoff"), 1 } },
-				TEXT("川茶"), EShanhaiCargoType::TeaLeaf, 0.95f, 0.30f, 17.0f, 4.8f, 2, 8.2f, 2400, 580, 1042.f, 400, TEXT("morning"));
+				{ { TEXT("cd_kuanzhai"), TEXT("pickup"), 1 }, { TEXT("cd_jinli"), TEXT("transfer"), 3 }, { TEXT("cd_caotang"), TEXT("dropoff"), 1 } },
+				TEXT("川茶"), EShanhaiCargoType::TeaLeaf, 0.95f, 0.30f, 17.0f, 4.8f, 2, 10.6f, 2900, 700, 1341.f, 460, TEXT("morning"));
 			// ---------------- 城际走廊 2 ----------------
 			Add(TEXT("feat_cor_chengyu"), TEXT("成渝冷链 · 双城直达"), TEXT("corridor"), TEXT("chengdu"), TEXT("chongqing"),
 				{ { TEXT("cd_ranch"), TEXT("pickup"), 1 }, { TEXT("cor_chengyu_sa"), TEXT("transfer"), 3 }, { TEXT("cq_warehouse"), TEXT("dropoff"), 1 } },
