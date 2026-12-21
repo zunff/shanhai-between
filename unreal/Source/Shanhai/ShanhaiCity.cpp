@@ -8,6 +8,7 @@
 #include "ShanhaiGameMode.h"
 #include "ShanhaiAssets.h"
 #include "ShanhaiMesh.h"
+#include "ShanhaiVehicles.h"
 #include "ShanhaiCitySigns.generated.inl"
 
 #include "Components/InstancedStaticMeshComponent.h"
@@ -124,6 +125,26 @@ namespace
 		TArray<FLinearColor> LightCols;
 		TArray<float> LightPower;
 		TArray<float> LightRadii;
+
+		// M3.2 real CC0 PBR vehicles (mint.gg): kerb-side parked cars, the city bus at the stop and the cold-chain
+		// delivery van at the hub dock are collected here and spawned as StaticMeshComponents in BuildCityDistrict.
+		struct FVehPlace { FString Key; FTransform Xf; };
+		TArray<FVehPlace> Vehicles;
+		void AddVehicle(const TCHAR* Key, float S, float Lat, float RoadZ, float ExtraYaw)
+		{
+			const ShanhaiVehicles::FSpec* Sp = ShanhaiVehicles::FindSpec(Key);
+			if (!Sp) { return; }
+			const FShanhaiRouteFrame F = Fr(S);
+			const FVector2D P = F.Pos + F.Right * Lat;
+			const FVector Sc = ShanhaiVehicles::ScaleFor(*Sp);
+			const float Drop = ShanhaiVehicles::BottomDropM(*Sp, Sc);
+			FVehPlace V;
+			V.Key = Key;
+			// bottom of the tyres on the road surface (+5 mm contact margin); nose along the lane (ExtraYaw = PI for the left kerb)
+			V.Xf = FTransform(FQuat(FVector(0, 0, 1), F.Yaw + ExtraYaw + Sp->YawOff),
+				FVector(P.X * 100.f, P.Y * 100.f, (RoadZ + Drop + 0.005f) * 100.f), Sc);
+			Vehicles.Add(V);
+		}
 
 		FCityGeo() : Rnd(20261221) {}
 
@@ -500,31 +521,9 @@ namespace
 			Box(Paint, 52.8f, 14.0f, 2.0f, 0.08f, 0.6f, 0.8f, FLinearColor(0.72f, 0.70f, 0.64f), 1.f);   // fridge locker
 		}
 
-		// a company delivery truck parked at the dock apron (2-axle box truck, navy cab + cream box + orange stripe)
-		{
-			const float St = 37.4f, Lt = 12.0f;
-			const FLinearColor Cab(0.07f, 0.15f, 0.26f), Cargo(0.82f, 0.80f, 0.74f), Stripe(1.0f, 0.36f, 0.09f), Dark(0.03f, 0.03f, 0.035f);
-			Box(Paint, St - 0.4f, Lt, 2.16f, 2.5f, 1.20f, 1.25f, Cargo, 2.f);
-			Box(Paint, St - 0.4f, Lt, 1.60f, 2.51f, 1.215f, 0.22f, Stripe);
-			Box(Paint, St - 0.4f, Lt, 2.56f, 2.51f, 1.215f, 0.14f, FLinearColor(0.11f, 0.14f, 0.18f));
-			Box(Paint, St + 2.85f, Lt, 1.92f, 0.95f, 1.15f, 1.02f, Cab);
-			Box(Paint, St + 2.85f, Lt, 0.86f, 0.98f, 1.18f, 0.32f, Cab);
-			Box(Paint, St + 3.72f, Lt, 2.92f, 0.86f, 1.05f, 0.09f, Stripe);
-			GlowFront(St + 3.82f, Lt - 0.86f, Lt + 0.86f, 2.08f, 2.60f, G_GlassB, false);
-			Box(Glow, St + 2.85f, Lt + 1.16f, 2.32f, 0.44f, 0.02f, 0.26f, G_Glass);
-			Box(Glow, St + 2.85f, Lt - 1.16f, 2.32f, 0.44f, 0.02f, 0.26f, G_Glass);
-			Box(Glow, St + 3.84f, Lt - 0.82f, 1.10f, 0.05f, 0.20f, 0.10f, G_Head);
-			Box(Glow, St + 3.84f, Lt + 0.82f, 1.10f, 0.05f, 0.20f, 0.10f, G_Head);
-			Box(Paint, St + 3.86f, Lt, 0.62f, 0.08f, 1.18f, 0.16f, Dark);
-			for (int32 k = -1; k <= 1; k += 2)
-			{
-				for (int32 w = 0; w < 3; ++w)
-				{
-					const float Sw = w == 0 ? St + 3.0f : (w == 1 ? St - 1.7f : St - 2.4f);
-					Box(Paint, Sw, Lt + k * 1.02f, 0.48f, 0.48f, 0.16f, 0.48f, Dark);
-				}
-			}
-		}
+		// M3.2: a company cold-chain delivery van parked on the dock apron (real CC0 PBR refrigerated-delivery-van,
+		// 5.8 m x 2.2 m x 2.95 m, nose towards the yard exit +S). Replaces the old code-drawn navy/cream box truck.
+		AddVehicle(TEXT("veh/refrigerated-delivery-van"), 37.6f, 12.0f, 0.177f, 0.f);
 		// hub lamps (two warm lights on the apron)
 		AddLampLight(20.f, 12.6f, 5.6f, FLinearColor(1.0f, 0.72f, 0.42f), 190.f, 1300.f);
 		AddLampLight(42.f, 12.6f, 5.6f, FLinearColor(1.0f, 0.72f, 0.42f), 190.f, 1300.f);
@@ -1664,97 +1663,37 @@ namespace
 			}
 		}
 
-		// ---------------- parked cars (kerb-side parking lanes at lat ±7.55)
+		// ---------------- parked cars (kerb-side parking lanes at lat ±7.50): real CC0 PBR vehicles in the same slots
+		// as the old box cars. Right kerb noses +S with the adjacent lane, left kerb noses -S; every model keeps its real
+		// proportions (sedans/hatchbacks/SUVs/MPVs/taxi/vans) so the street reads as a mixed urban fleet.
 		{
-			auto Car = [&](float Sc, float Lat, bool bFlip, bool bVan, const FLinearColor& Body, bool bTaxi)
-			{
-				const FShanhaiRouteFrame F = Fr(Sc);
-				const float Yaw = F.Yaw + (bFlip ? PI : 0.f);
-				const FQuat Q(FVector(0, 0, 1), Yaw);
-				const float Dir = bFlip ? -1.f : 1.f;
-				auto CB = [&](FShanhaiMeshBuf& B, float Along, float Across, float Z, float HA, float HC, float HZ, const FLinearColor& Col)
-				{
-					const FVector2D P = F.Pos + F.Tangent * (Along * Dir) + F.Right * (Lat + Across * Dir);
-					B.AddBox(FTransform(Q, FVector(P.X * 100.f, P.Y * 100.f, Z * 100.f)), FVector(HC * 100.f, HA * 100.f, HZ * 100.f), Col, 1.6f);
-				};
-				const FLinearColor Glass(0.026f, 0.040f, 0.058f), Dark(0.022f, 0.022f, 0.025f), Tail(0.32f, 0.035f, 0.03f), LHead(0.62f, 0.58f, 0.46f);
-				if (bVan)
-				{
-					CB(Paint, 0.f, 0.f, 1.02f, 2.2f, 0.92f, 0.60f, Body);
-					CB(Paint, 1.95f, 0.f, 0.62f, 0.42f, 0.88f, 0.22f, Body);
-					CB(Paint, 0.10f, 0.f, 1.64f, 1.9f, 0.88f, 0.05f, Body * 1.12f);
-					CB(Glow, 1.42f, 0.f, 1.40f, 0.06f, 0.76f, 0.20f, Glass);
-					CB(Glow, -1.35f, 0.f, 1.38f, 0.05f, 0.72f, 0.18f, Glass);
-					CB(Glow, 0.15f, 0.925f, 1.42f, 1.15f, 0.018f, 0.17f, Glass);
-					CB(Glow, 0.15f, -0.925f, 1.42f, 1.15f, 0.018f, 0.17f, Glass);
-					CB(Paint, 2.38f, 0.f, 0.52f, 0.06f, 0.88f, 0.14f, Dark);
-					CB(Paint, -2.28f, 0.f, 0.54f, 0.06f, 0.88f, 0.14f, Dark);
-					CB(Paint, 2.34f, 0.60f, 0.86f, 0.03f, 0.17f, 0.07f, LHead); CB(Paint, 2.34f, -0.60f, 0.86f, 0.03f, 0.17f, 0.07f, LHead);
-					CB(Paint, -2.26f, 0.58f, 0.88f, 0.03f, 0.16f, 0.07f, Tail); CB(Paint, -2.26f, -0.58f, 0.88f, 0.03f, 0.16f, 0.07f, Tail);
-					for (int32 sx = -1; sx <= 1; sx += 2) for (int32 sz = -1; sz <= 1; sz += 2)
-						CB(Paint, sz * 1.38f, sx * 0.86f, 0.32f, 0.33f, 0.12f, 0.32f, Dark);
-				}
-				else
-				{
-					CB(Paint, 0.f, 0.f, 0.58f, 2.14f, 0.86f, 0.24f, Body);
-					CB(Glow, 0.f, 0.f, 1.02f, 1.06f, 0.74f, 0.23f, Glass);
-					CB(Paint, 0.f, 0.f, 1.30f, 0.96f, 0.72f, 0.055f, Body * 1.08f);
-					CB(Paint, 2.16f, 0.f, 0.42f, 0.06f, 0.84f, 0.10f, Dark);
-					CB(Paint, -2.16f, 0.f, 0.42f, 0.06f, 0.84f, 0.10f, Dark);
-					CB(Paint, 2.14f, 0.60f, 0.64f, 0.03f, 0.17f, 0.06f, LHead); CB(Paint, 2.14f, -0.60f, 0.64f, 0.03f, 0.17f, 0.06f, LHead);
-					CB(Paint, -2.14f, 0.58f, 0.66f, 0.03f, 0.16f, 0.06f, Tail); CB(Paint, -2.14f, -0.58f, 0.66f, 0.03f, 0.16f, 0.06f, Tail);
-					for (int32 sx = -1; sx <= 1; sx += 2) for (int32 sz = -1; sz <= 1; sz += 2)
-						CB(Paint, sz * 1.36f, sx * 0.85f, 0.31f, 0.32f, 0.11f, 0.31f, Dark);
-					if (bTaxi) { CB(Glow, -0.10f, 0.f, 1.405f, 0.22f, 0.26f, 0.075f, FLinearColor(1.0f, 0.72f, 0.18f)); }
-				}
-			};
-			const FLinearColor Pal[8] = { FLinearColor(0.78f, 0.78f, 0.76f), FLinearColor(0.50f, 0.52f, 0.55f), FLinearColor(0.10f, 0.14f, 0.24f), FLinearColor(0.45f, 0.07f, 0.05f),
-				FLinearColor(0.035f, 0.04f, 0.05f), FLinearColor(0.06f, 0.22f, 0.24f), FLinearColor(0.78f, 0.58f, 0.10f), FLinearColor(0.08f, 0.20f, 0.11f) };
-			struct FPC { float S; int32 Col; int32 Kind; };   // kind 0 sedan, 1 van, 2 taxi
-			static const FPC RP[] = { {124,0,0},{141,1,1},{161,2,0},{179,6,2},{197,3,0},{268,4,0},{318,7,1},{337,0,0},{373,4,0},{405,6,0},{470,1,1},{504,5,0},{520,6,2},{556,2,0},{578,3,0},{612,0,1},{634,5,0},{670,4,0},{690,0,0},{706,7,1},{738,5,0},{770,4,0} };
-			static const FPC LP[] = { {52,2,0},{82,5,0},{118,5,0},{152,3,0},{168,0,1},{200,6,0},{232,6,2},{264,0,0},{296,5,0},{328,7,1},{346,3,0},{376,4,0},{402,0,0},{470,5,0},{486,2,0},{518,3,0},{534,0,1} };
-			for (int32 i = 0; i < UE_ARRAY_COUNT(RP); ++i) Car(RP[i].S, 7.52f, false, RP[i].Kind == 1, Pal[RP[i].Col], RP[i].Kind == 2);
-			for (int32 i = 0; i < UE_ARRAY_COUNT(LP); ++i) Car(LP[i].S, -7.52f, true, LP[i].Kind == 1, Pal[LP[i].Col], LP[i].Kind == 2);
+			struct FPC { float S; const TCHAR* Key; };
+			static const FPC RP[] = {
+				{ 124.f, TEXT("veh/blue-sedan-car") },       { 141.f, TEXT("veh/white-delivery-van") },    { 161.f, TEXT("veh/silver-sedan-car") },
+				{ 179.f, TEXT("veh/white-taxi-sedan") },     { 197.f, TEXT("veh/black-crossover-suv") },   { 268.f, TEXT("veh/red-sedan-car") },
+				{ 318.f, TEXT("veh/yellow-minivan") },       { 337.f, TEXT("veh/white-crossover-suv") },   { 373.f, TEXT("veh/yellow-sedan-car") },
+				{ 405.f, TEXT("veh/teal-sedan-car") },       { 470.f, TEXT("veh/compact-cargo-van") },     { 504.f, TEXT("veh/blue-hatchback-car") },
+				{ 520.f, TEXT("veh/white-taxi-sedan") },     { 556.f, TEXT("veh/blue-suv") },              { 578.f, TEXT("veh/gray-crossover-suv") },
+				{ 612.f, TEXT("veh/teal-compact-hatchback") }, { 634.f, TEXT("veh/minivan") },             { 670.f, TEXT("veh/yellow-electric-hatchback") },
+				{ 690.f, TEXT("veh/compact-cargo-van") },    { 706.f, TEXT("veh/refrigerated-delivery-van") }, { 738.f, TEXT("veh/yellow-electric-hatchback") },
+				{ 770.f, TEXT("veh/black-crossover-suv") } };
+			static const FPC LP[] = {
+				{ 52.f, TEXT("veh/teal-sedan-car") },        { 82.f, TEXT("veh/yellow-sedan-car") },      { 118.f, TEXT("veh/white-crossover-suv") },
+				{ 152.f, TEXT("veh/red-sedan-car") },        { 168.f, TEXT("veh/white-delivery-van") },   { 200.f, TEXT("veh/blue-hatchback-car") },
+				{ 232.f, TEXT("veh/white-taxi-sedan") },     { 264.f, TEXT("veh/silver-sedan-car") },     { 296.f, TEXT("veh/blue-suv") },
+				{ 328.f, TEXT("veh/minivan") },              { 346.f, TEXT("veh/yellow-minivan") },       { 376.f, TEXT("veh/black-crossover-suv") },
+				{ 402.f, TEXT("veh/teal-compact-hatchback") }, { 470.f, TEXT("veh/gray-crossover-suv") }, { 486.f, TEXT("veh/yellow-electric-hatchback") },
+				{ 518.f, TEXT("veh/teal-sedan-car") },       { 534.f, TEXT("veh/compact-cargo-van") } };
+			for (int32 i = 0; i < UE_ARRAY_COUNT(RP); ++i) AddVehicle(RP[i].Key, RP[i].S, 7.50f, 0.f, 0.f);
+			for (int32 i = 0; i < UE_ARRAY_COUNT(LP); ++i) AddVehicle(LP[i].Key, LP[i].S, -7.50f, 0.f, PI);
 		}
 
 		// ---------------- city bus at the stop (S≈297, lat 7.22) + shelter + 公交站 sign
 		{
 			const float SB = 297.f, LB = 7.22f;
-			const FLinearColor BusCream(0.86f, 0.83f, 0.72f), BusTeal(0.045f, 0.30f, 0.31f), BusDark(0.03f, 0.035f, 0.04f), Glass(0.03f, 0.045f, 0.06f);
-			auto BB = [&](FShanhaiMeshBuf& B, float Along, float Across, float Z, float HA, float HC, float HZ, const FLinearColor& Col)
-			{
-				Box(B, SB + Along, LB + Across, Z, HA, HC, HZ, Col, 2.f);
-			};
-			BB(Paint, 0.f, 0.f, 2.15f, 5.25f, 1.24f, 1.18f, BusTeal);          // main body z 0.97..3.33
-			BB(Paint, 0.f, 0.f, 1.10f, 5.27f, 1.255f, 0.36f, BusCream);        // lower skirt
-			BB(Paint, 0.f, 0.f, 3.36f, 5.15f, 1.16f, 0.10f, BusCream);         // roof
-			BB(Paint, 0.4f, 0.f, 3.52f, 1.9f, 0.85f, 0.12f, FLinearColor(0.55f, 0.56f, 0.55f)); // roof AC
-			BB(Paint, 0.f, 0.f, 3.22f, 5.2f, 1.27f, 0.055f, FLinearColor(0.86f, 0.50f, 0.12f)); // orange waist stripe
-			// window band (glowing warm interior panes on both sides)
-			for (int32 k = 0; k < 5; ++k)
-			{
-				const float Al = -4.05f + k * 1.75f;
-				const float T = (k == 2) ? 0.1f : ((k * 37) % 10) / 10.f;
-				const FLinearColor GC = T < 0.3f ? G_CoolA * 0.8f : (T < 0.7f ? G_WarmB * 0.9f : G_GlassB);
-				BB(Glow, Al, 1.25f, 2.42f, 0.72f, 0.03f, 0.44f, GC);
-				BB(Glow, Al, -1.25f, 2.42f, 0.72f, 0.03f, 0.44f, GC);
-			}
-			// windscreen + destination board + lights
-			BB(Glow, 5.27f, 0.f, 2.52f, 0.035f, 1.08f, 0.58f, G_Glass);
-			BB(Glow, 5.24f, 0.f, 3.16f, 0.04f, 0.85f, 0.10f, FLinearColor(1.0f, 0.60f, 0.14f));
-			BB(Glow, -5.27f, 0.f, 2.55f, 0.035f, 1.02f, 0.50f, G_Glass);
-			for (int32 sx = -1; sx <= 1; sx += 2)
-			{
-				BB(Paint, 5.24f, sx * 0.82f, 0.88f, 0.05f, 0.20f, 0.10f, BusDark);
-				BB(Glow, 5.27f, sx * 0.82f, 0.92f, 0.03f, 0.16f, 0.07f, G_Head);
-				BB(Glow, -5.27f, sx * 0.82f, 0.96f, 0.03f, 0.16f, 0.08f, G_Tail);
-				for (int32 w = 0; w < 2; ++w) BB(Paint, w == 0 ? 3.35f : -3.05f, sx * 1.02f, 0.50f, 0.50f, 0.16f, 0.50f, BusDark);
-			}
-			BB(Paint, 5.36f, 0.f, 0.62f, 0.07f, 1.20f, 0.16f, BusDark);
-			BB(Paint, -5.36f, 0.f, 0.64f, 0.07f, 1.20f, 0.16f, BusDark);
-			// door seams
-			BB(Paint, 1.55f, 1.25f, 1.95f, 0.05f, 0.02f, 0.90f, BusDark);
-			BB(Paint, -1.4f, 1.25f, 1.95f, 0.05f, 0.02f, 0.90f, BusDark);
+			// M3.2: real CC0 city bus (blue-city-bus, 10.5 m x 2.5 m x 3.15 m) at the kerb-side stop; the old
+			// code-drawn box bus (and its painted-on window glow) is gone - the shelter, sign and lamps stay.
+			AddVehicle(TEXT("veh/blue-city-bus"), SB, LB, 0.f, 0.f);
 
 			// bus stop shelter on the sidewalk (S 290..302, lat 10.8..12.4)
 			Box(Conc, 296.f, 11.8f, 0.176f, 6.4f, 1.15f, 0.01f, FLinearColor::White, 2.f);
@@ -2083,6 +2022,22 @@ void AShanhaiGameMode::BuildCityDistrict()
 	AddTrees(TEXT("CityGinkgo"), TEXT("veg/ginkgo"), G.TreeGinkgo);
 	AddTrees(TEXT("CityMaple"), TEXT("veg/maple"), G.TreeMaple);
 	AddTrees(TEXT("CityWillow"), TEXT("veg/willow"), G.TreeWillow);
+
+	// M3.2 real PBR vehicles: kerb-side parked cars + city bus at the stop + cold-chain delivery van at the dock
+	int32 VehCount = 0;
+	for (const FCityGeo::FVehPlace& V : G.Vehicles)
+	{
+		UStaticMeshComponent* C = MakeMeshComp(V.Key, TEXT(""), StageRoot, V.Xf, /*bShadow*/true);
+		if (C)
+		{
+			++VehCount;
+			const FVector Loc = V.Xf.GetLocation();
+			const FRotator Rot = V.Xf.Rotator();
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][CityVeh] %-34s pos=(%.1f,%.1f,%.1f) yaw=%.1f scale=(%.2f,%.2f,%.2f)"), *V.Key, Loc.X, Loc.Y, Loc.Z, Rot.Yaw, V.Xf.GetScale3D().X, V.Xf.GetScale3D().Y, V.Xf.GetScale3D().Z);
+		}
+		else { UE_LOG(LogTemp, Warning, TEXT("[Shanhai][City] vehicle mesh missing for %s"), *V.Key); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City vehicles: spawned=%d/%d (parked cars + city bus + dock van, real CC0 PBR meshes)"), VehCount, G.Vehicles.Num());
 
 	for (int32 i = 0; i < G.ExtraLights.Num(); ++i)
 	{

@@ -1132,6 +1132,66 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		++AutoStep;
 	}
 
+	// ============================== M3.2 VEHICLE SHOWCASE ==============================
+	// -ShanhaiScript=veh : read-only showcase of the real CC0 PBR fleet (city scene, never calls FinishRun -> never writes the save).
+	// 4 new screenshots: dock delivery van at the hub apron, city bus + taxi at the bus stop, kerb-side parked row, night bus-stop street.
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("veh"))
+	{
+		auto VehTo = [&](float S, float Lat, float Speed)
+		{
+			const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
+			Truck.Pos = F.Pos + F.Right * Lat;
+			Truck.Yaw = F.Yaw; Truck.TrailerYaw = F.Yaw;
+			Truck.S = S; Truck.Lateral = Lat; Truck.Speed = Speed; Truck.Steer = 0.f;
+			Truck.Shake = 0.f; Truck.BodyRoll = 0.f; Truck.BodyPitch = 0.f;
+			AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			bCamInit = false;
+		};
+		switch (AutoStep)
+		{
+		case 0:
+			StartContract(TEXT("city_run"));
+			bAutoDrive = false; bAutoFullThrottle = false; bAutoScriptedBrake = false;
+			VehTo(23.f, 2.2f, 0.f); // start hub: 山海城中心仓 dock apron (refrigerated delivery van at S 37.6, lat 12.0) ahead-right
+			AutoWait = 2.6f;
+			break;
+		case 1:
+			TakeShot(TEXT("ue-veh-00-dock-van.png"));
+			AutoWait = 0.7f;
+			break;
+		case 2:
+			VehTo(283.f, 1.6f, 0.f); // just before the bus stop (S 286..306): blue city bus at S 297 kerb + taxi / parked cars around
+			AutoWait = 1.7f;
+			break;
+		case 3:
+			TakeShot(TEXT("ue-veh-01-city-bus.png"));
+			AutoWait = 0.7f;
+			break;
+		case 4:
+			VehTo(146.f, 2.6f, 0.f); // kerb-side parked row: silver sedan/taxi/SUV right (161/179/197), red sedan + delivery van left (152/168)
+			AutoWait = 1.7f;
+			break;
+		case 5:
+			TakeShot(TEXT("ue-veh-02-parked-row.png"));
+			AutoWait = 0.7f;
+			break;
+		case 6:
+			Career.Weather = 3; ApplyMood(EShanhaiMode::Truck); // night: lamps on, bus stop + taxi + parked cars with real paint/glass
+			VehTo(283.f, 1.6f, 0.f);
+			AutoWait = 2.1f;
+			break;
+		case 7:
+			TakeShot(TEXT("ue-veh-03-night-bus.png"));
+			AutoWait = 0.7f;
+			break;
+		default:
+			Career.Weather = 0;
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
 	// ============================== M4.1 BENCH (TRUCK SCENES ONLY) ==============================
 	// -ShanhaiScript=bench : highway/city x 3 presets (High/Medium/Low) x BenchRepeats = 6 tasks per repeat,
 	// BenchSampleSeconds sample after a 2.5 s warm-up. 2026-12-21: canal removed (retained side route, paused) — it is

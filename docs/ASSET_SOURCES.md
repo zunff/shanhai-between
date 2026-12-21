@@ -32,6 +32,38 @@
 |---|---|---|---|---|
 | modular_wooden_pier、wooden_crate_01/02、rock_moss_set、Lantern_01、shrub_03、fern_02、chinese_stool/tea_table/cabinet、barrel、street_lamp 等 18 个 | Poly Haven | CC0 | `asset-scout` 下载到 `assets/external/models/`；最终场景全部使用自建 Blender 套件（风格/尺度统一），这些作为码头/道具备选 | DOWNLOADED（备选，未导入） |
 
+## 2b. Mint（mint.gg）CC0 车辆模型（21 个 · IN_USE，2026-12-21 19:40 新增；M3.2 体验升级）
+
+> 来源：**mint.gg** 免费 3D 模型库（`https://mint.gg/free-3d-models/<slug>`；下载直链 `https://mint.gg/free-3d-models/download/<slug>.glb`）。模型页标注 **CC0 1.0 Universal**（可商用、可修改、无需署名）。**下载日期 2026-12-21**，21 个 GLB 原始文件未改、随仓库入库 `public/models/vehicles/<slug>.glb`（合计 38,987,712 B ≈ 37.2 MiB），由 `import_assets.py` 导入 `/Game/Shanhai/veh/<slug>/`。逐车清单/用途另见 [`public/models/vehicles/SOURCES.md`](../public/models/vehicles/SOURCES.md)。
+
+| # | slug（本地 `public/models/vehicles/<slug>.glb`） | 车型 | 目标尺寸 长×宽×高 (m) | 游戏内用途 / 状态 |
+|---|---|---|---|---|
+| 1 | `blue-sedan-car` | 轿车 | 4.58×1.80×1.44 | 高速对向内快 / 山路同向首车 / 海岸对向 / 城市同向 / 城市路边停车×2 · **IN_USE** |
+| 2 | `silver-sedan-car` | 轿车 | 4.62×1.82×1.46 | 山路对向 / 城市同向 / 城市路边停车×2 · **IN_USE** |
+| 3 | `teal-sedan-car` | 轿车 | 4.60×1.82×1.45 | 高速同向内快 / 海岸同向 / 城市路边停车×3 · **IN_USE** |
+| 4 | `red-sedan-car` | 轿车 | 4.55×1.80×1.44 | 高速同向内快 / 山路同向+对向 / 海岸对向 / 城市对向 / 城市路边停车×2 · **IN_USE** |
+| 5 | `yellow-sedan-car` | 轿车 | 4.60×1.82×1.46 | 城市路边停车×2 · **IN_USE** |
+| 6 | `blue-hatchback-car` | 两厢 | 4.12×1.78×1.52 | 高速对向内快 / 海岸对向 / 城市路边停车×2 · **IN_USE** |
+| 7 | `teal-compact-hatchback` | 两厢 | 4.05×1.76×1.50 | 山路对向 / 城市路边停车×2 · **IN_USE** |
+| 8 | `yellow-electric-hatchback` | 两厢（电动） | 4.15×1.80×1.54 | 海岸同向 / 城市同向 / 城市路边停车×3 · **IN_USE** |
+| 9 | `white-crossover-suv` | SUV | 4.62×1.88×1.66 | 高速对向内快 / 海岸同向 / 城市路边停车×2 · **IN_USE** |
+| 10 | `gray-crossover-suv` | SUV | 4.65×1.88×1.68 | 高速同向内快 / 山路同向 / 城市对向 / 城市路边停车×2 · **IN_USE** |
+| 11 | `black-crossover-suv` | SUV | 4.60×1.88×1.64 | 城市路边停车×3 · **IN_USE** |
+| 12 | `blue-suv` | SUV | 4.68×1.90×1.74 | 山路对向 / 城市路边停车×2 · **IN_USE** |
+| 13 | `minivan` | MPV | 4.88×1.86×1.72 | 高速对向外慢 / 海岸对向 / 城市路边停车×2 · **IN_USE** |
+| 14 | `yellow-minivan` | MPV | 4.90×1.86×1.74 | 高速同向外慢 / 城市路边停车×2 · **IN_USE** |
+| 15 | `white-taxi-sedan` | 出租车 | 4.62×1.80×1.58 | 海岸对向 / 城市同向首车+对向 / 城市路边停车×3 · **IN_USE** |
+| 16 | `white-delivery-van` | 厢式货车 | 5.35×1.96×2.28 | 高速同向外慢（traffic 自检让行前车）/ 山路同向 / 海岸对向 / 城市路边停车×2 · **IN_USE** |
+| 17 | `refrigerated-delivery-van` | 冷藏配送车 | 5.80×2.20×2.95 | 山海城中心仓月台静态配送车 / 城市路边停车×2 · **IN_USE** |
+| 18 | `compact-cargo-van` | 厢式货车 | 5.35×2.05×2.42 | 高速对向外慢 / 山路对向 / 城市对向 / 城市路边停车×3 · **IN_USE** |
+| 19 | `blue-city-bus` | 城市公交 | 10.50×2.50×3.15 | 山海城公交站（S≈297）静态公交 · **IN_USE** |
+| 20 | `red-city-bus` | 城市公交 | 10.40×2.50×3.12 | 高速对向外慢车道行驶（i=11） · **IN_USE** |
+| 21 | `passenger-minibus` | 小巴 | 6.60×2.08×2.68 | 高速同向外慢车道行驶（i=5） · **IN_USE** |
+
+- **用途**：替换全部代码绘制的方盒车——AI 车流 36 辆（高速 12 / 山路 8 / 海岸 8 / 城市 8）+ 山海城静态 41 个（39 路边平行停车 + 站台公交 + 月台冷藏配送车）；共 77 个实例，全场景开投影。车型表/缩放/落地/朝向见 `unreal/Source/Shanhai/ShanhaiVehicles.h` 与 `ShanhaiTruck.cpp` / `ShanhaiCity.cpp`。
+- **修改**：未改模型（仅重命名+导入；游戏内按真实长宽高做实例级缩放，不改 GLB 数据）。候选 `japanese-kei-car` 下载核验后因比例异常未采用、已移除（不在清单/入库）。
+- **许可核验**：mint.gg 模型页声明 CC0 1.0（无需署名；本项目仍在此与 SOURCES.md 登记出处）；2026-12-21 下载 HTTP 200、文件头 `glTF` 校验通过。
+
 ## 3. Fab 免费区候选（需登录；未下载、未使用）
 
 | 候选 | 来源 | 许可 | 说明 |

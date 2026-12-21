@@ -4,6 +4,7 @@
 #include "ShanhaiGameMode.h"
 #include "ShanhaiAssets.h"
 #include "ShanhaiMesh.h"
+#include "ShanhaiVehicles.h"
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -1088,28 +1089,41 @@ void AShanhaiGameMode::StartHighway()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-//  AI traffic: low-poly vertex-painted cars driving along the active TruckRoute.
-//  Mountain road: 3 same-direction cars ahead + 5 oncoming in the opposite lane.
+//  AI traffic (M3.1 behaviour, M3.2 visuals): the same seeded 12-car / 8-car layouts drive along the active TruckRoute,
+//  now drawn with real CC0 PBR vehicle models (mint.gg, imported under /Game/Shanhai/veh; see ShanhaiVehicles.h and
+//  public/models/vehicles/SOURCES.md) instead of the old code-drawn two-box cars.
+//  Only the visual representation changed: every FTrafficCar keeps its exact seeded S / Speed / Lat, the RNG draw order
+//  is preserved, and bYield / bEvade / Base* / Cur* logic in UpdateTraffic is untouched.
+//  Mountain/coast: 3 same-direction cars ahead + 5 oncoming in the opposite lane.
 //  Expressway: 6 cars on our carriageway (inner fast / outer slow lanes) + 6 oncoming on the other carriageway.
+//  City: urban mix (taxis, sedans, hatchbacks, SUV, cargo van) around the boulevard traffic.
 // ---------------------------------------------------------------------------------------------------------------------
 void AShanhaiGameMode::BuildTraffic()
 {
 	TrafficRoot = MakeGroup(TEXT("TrafficRoot"), StageRoot);
 	TrafficCars.Reset();
 	TrafficComps.Reset();
-	UMaterialInterface* MatVP = ShanhaiAssets::LoadMaterial(TEXT("M_VertexPaint"));
-	if (!MatVP)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("[Shanhai] M_VertexPaint missing — traffic skipped"));
-		return;
-	}
-	FRandomStream Rnd(447721);
-	const FLinearColor Pal[8] = {
-		FLinearColor(0.70f, 0.71f, 0.70f), FLinearColor(0.40f, 0.42f, 0.45f), FLinearColor(0.06f, 0.10f, 0.23f), FLinearColor(0.40f, 0.055f, 0.045f),
-		FLinearColor(0.028f, 0.032f, 0.038f), FLinearColor(0.045f, 0.19f, 0.20f), FLinearColor(0.55f, 0.40f, 0.07f), FLinearColor(0.06f, 0.16f, 0.09f) };
-	const FLinearColor Glass(0.030f, 0.045f, 0.062f), Dark(0.018f, 0.018f, 0.020f), Tail(0.80f, 0.045f, 0.025f), Head(0.95f, 0.88f, 0.68f);
+	FRandomStream Rnd(447721); // same seed as M3.1 -> identical speeds / gaps / self-test dynamics
 	const float StartS = 22.f;
 	const int32 N = bHighwayScene ? 12 : 8;
+	// Fleet assignment (21 imported models in total; the city-only models - blue-city-bus, red-city-bus, refrigerated
+	// delivery van, black crossover SUV, yellow sedan, compact cargo van - also appear in ShanhaiCity.cpp's static set).
+	// Highway: even = inner fast lane (+2.35), odd = outer slow lane (+6.2); oncoming mirrored to -2.35 / -6.2.
+	static const TCHAR* HwKeys[12] = {
+		TEXT("veh/teal-sedan-car"), TEXT("veh/white-delivery-van"), TEXT("veh/red-sedan-car"), TEXT("veh/yellow-minivan"),
+		TEXT("veh/gray-crossover-suv"), TEXT("veh/passenger-minibus"), TEXT("veh/blue-sedan-car"), TEXT("veh/compact-cargo-van"),
+		TEXT("veh/white-crossover-suv"), TEXT("veh/minivan"), TEXT("veh/blue-hatchback-car"), TEXT("veh/red-city-bus") };
+	// Other roads: index 0-2 same direction, 3-7 oncoming. Mountain = cold-chain trunk road, coast = seaside run, city = urban.
+	static const TCHAR* MtnKeys[8] = {
+		TEXT("veh/blue-sedan-car"), TEXT("veh/gray-crossover-suv"), TEXT("veh/white-delivery-van"), TEXT("veh/red-sedan-car"),
+		TEXT("veh/silver-sedan-car"), TEXT("veh/teal-compact-hatchback"), TEXT("veh/blue-suv"), TEXT("veh/compact-cargo-van") };
+	static const TCHAR* CoastKeys[8] = {
+		TEXT("veh/teal-sedan-car"), TEXT("veh/yellow-electric-hatchback"), TEXT("veh/white-crossover-suv"), TEXT("veh/blue-hatchback-car"),
+		TEXT("veh/white-taxi-sedan"), TEXT("veh/minivan"), TEXT("veh/red-sedan-car"), TEXT("veh/white-delivery-van") };
+	static const TCHAR* CityKeys[8] = {
+		TEXT("veh/white-taxi-sedan"), TEXT("veh/silver-sedan-car"), TEXT("veh/yellow-electric-hatchback"), TEXT("veh/blue-sedan-car"),
+		TEXT("veh/gray-crossover-suv"), TEXT("veh/red-sedan-car"), TEXT("veh/white-taxi-sedan"), TEXT("veh/compact-cargo-van") };
+	const TCHAR* const* Keys = bHighwayScene ? HwKeys : (bCityScene ? CityKeys : (bCoastalScene ? CoastKeys : MtnKeys));
 	for (int32 i = 0; i < N; ++i)
 	{
 		FTrafficCar C;
@@ -1130,58 +1144,37 @@ void AShanhaiGameMode::BuildTraffic()
 			if (bOn) { C.Speed = 12.5f + Rnd.FRand() * 4.5f; C.S = StartS + 95.f + (i - 3) * 62.f; }
 			else { C.Speed = 13.5f + Rnd.FRand() * 2.2f; C.S = StartS + 62.f + i * 46.f; }
 		}
-		const FLinearColor Body = Pal[Rnd.RandRange(0, 7)];
-		const bool bVan = Rnd.FRand() < 0.28f;
-		FShanhaiMeshBuf Buf;
-		auto B = [&Buf](float X, float Y, float Z, float HX, float HY, float HZ, const FLinearColor& Col)
+		// Keep the old build's RNG consumption exactly (body colour 0..7, van flag, 3 box-scale jitters) so every car
+		// keeps the same seeded speed and gap that the traffic self-test was tuned against.
+		Rnd.RandRange(0, 7);
+		Rnd.FRand();
+		Rnd.FRand(); Rnd.FRand(); Rnd.FRand();
+
+		const ShanhaiVehicles::FSpec* Spec = ShanhaiVehicles::FindSpec(FString(Keys[i]));
+		if (!Spec)
 		{
-			Buf.AddBox(FTransform(FRotator::ZeroRotator, FVector(X, Y, Z)), FVector(HX, HY, HZ), Col, 1.f);
-		};
-		if (bVan)
-		{
-			B(0, 0, 60, 89, 222, 30, Body);           // lower body
-			B(0, -18, 112, 82, 150, 26, Glass);       // greenhouse
-			B(0, -18, 140, 80, 148, 5, Body);         // roof
-			B(0, 218, 42, 86, 8, 11, Dark);           // front bumper
-			B(0, -220, 42, 86, 8, 11, Dark);
-			B(0, 196, 72, 74, 18, 10, Body);          // short bonnet
-			for (int32 sx = -1; sx <= 1; sx += 2)
-			{
-				B(sx * 86.f, 135.f, 31.f, 11.f, 32.f, 31.f, Dark);
-				B(sx * 86.f, -135.f, 31.f, 11.f, 32.f, 31.f, Dark);
-				B(sx * 58.f, 228.f, 60.f, 15.f, 3.f, 6.f, Head);
-				B(sx * 58.f, -228.f, 62.f, 15.f, 3.f, 6.f, Tail);
-			}
+			Spec = &ShanhaiVehicles::Catalog()[0];
 		}
-		else
-		{
-			B(0, 0, 56, 86, 214, 24, Body);           // lower body
-			B(0, -8, 102, 74, 106, 24, Glass);        // greenhouse
-			B(0, -8, 130, 72, 96, 5, Body);           // roof
-			B(0, 212, 42, 84, 8, 10, Dark);
-			B(0, -214, 42, 84, 8, 10, Dark);
-			for (int32 sx = -1; sx <= 1; sx += 2)
-			{
-				B(sx * 86.f, 135.f, 31.f, 11.f, 32.f, 31.f, Dark);
-				B(sx * 86.f, -135.f, 31.f, 11.f, 32.f, 31.f, Dark);
-				B(sx * 56.f, 221.f, 62.f, 16.f, 3.f, 6.f, Head);
-				B(sx * 56.f, -221.f, 62.f, 16.f, 3.f, 6.f, Tail);
-			}
-		}
-		C.ScaleX = 0.96f + Rnd.FRand() * 0.09f;
-		C.ScaleY = (bVan ? 0.98f : 0.94f) + Rnd.FRand() * 0.10f;
-		C.ScaleZ = (bVan ? 1.12f : 0.93f) + Rnd.FRand() * 0.10f;
+		const FVector Scale = ShanhaiVehicles::ScaleFor(*Spec);
+		C.VehKey = Spec->Key;
+		C.VehYawOff = Spec->YawOff;
+		C.ScaleX = Scale.X; C.ScaleY = Scale.Y; C.ScaleZ = Scale.Z;
+		C.VehBottom = ShanhaiVehicles::BottomDropM(*Spec, Scale);
 		// M3.1: remember the base lane/speed; Cur* are what UpdateTraffic actually drives with
 		C.BaseSpeed = C.Speed; C.CurSpeed = C.Speed; C.TargetSpeed = C.Speed;
 		C.BaseLat = C.Lat; C.CurLat = C.Lat; C.LatTarget = C.Lat;
-		UProceduralMeshComponent* Proc = MakeProc(FString::Printf(TEXT("TrafficCar_%02d"), i), TrafficRoot);
-		Buf.Build(Proc, 0, MatVP);
-		Proc->SetCastShadow(false); // M4.2: low-poly traffic shadows are barely readable and cost 8-12 extra CSM draws
+		// Real PBR vehicle: movable, no collision, cast shadow (M3.2: real cars need contact shadows; 12 cars / 8 cars only)
+		UStaticMeshComponent* Comp = MakeMeshComp(C.VehKey, TEXT(""), TrafficRoot, FTransform::Identity, /*bShadow*/true);
+		if (!Comp)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[Shanhai][Traffic] vehicle mesh missing for %s (car %d) - traffic car skipped"), *C.VehKey, i);
+			continue;
+		}
 		TrafficCars.Add(C);
-		TrafficComps.Add(Proc);
+		TrafficComps.Add(Comp);
 		if (bAutoTrafficTest)
 		{
-			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] spawn car=%d oncoming=%d s=%.1f lat=%.2f speed=%.2f scale=%.2f/%.2f/%.2f"), i, C.bOncoming ? 1 : 0, C.S, C.Lat, C.Speed, C.ScaleX, C.ScaleY, C.ScaleZ);
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] spawn car=%d oncoming=%d s=%.1f lat=%.2f speed=%.2f model=%s size=%.2fx%.2fx%.2fm scale=%.2f/%.2f/%.2f"), i, C.bOncoming ? 1 : 0, C.S, C.Lat, C.Speed, *C.VehKey, Spec->Wid, Spec->Len, Spec->Hgt, C.ScaleX, C.ScaleY, C.ScaleZ);
 		}
 	}
 	TrafficCheckTicks = 0; TrafficOverlapsPlayer = 0; TrafficOverlapsCarCar = 0; TrafficOverlapsOncoming = 0;
@@ -1204,8 +1197,11 @@ void AShanhaiGameMode::UpdateTraffic(float Dt)
 		FTrafficCar& C = TrafficCars[i];
 		const FShanhaiRouteFrame F = TruckRoute.FrameAt(C.S);
 		const FVector2D P = F.Pos + F.Right * C.CurLat;
-		const float Z = TerrainHeight(P.X, P.Y) + 0.245f;
-		const float Yaw = F.Yaw + (C.bOncoming ? PI : 0.f);
+		// Road surface: the mountain / highway / coast road ribbon sits 0.245 m above TerrainHeight; the flat city
+		// boulevard is at Z = 0 (TerrainHeight returns 0 there and no +0.245 lift applies). Pivot = road + model tyre drop.
+		const float RoadZ = bCityScene ? 0.f : (TerrainHeight(P.X, P.Y) + 0.245f);
+		const float Z = RoadZ + C.VehBottom + 0.005f; // +5 mm contact margin so the tyres sit on, not in, the asphalt
+		const float Yaw = F.Yaw + (C.bOncoming ? PI : 0.f) + C.VehYawOff;
 		if (TrafficComps.IsValidIndex(i) && TrafficComps[i])
 		{
 			TrafficComps[i]->SetRelativeLocationAndRotation(FVector(P.X * 100.f, P.Y * 100.f, Z * 100.f), FQuat(FVector(0, 0, 1), Yaw));

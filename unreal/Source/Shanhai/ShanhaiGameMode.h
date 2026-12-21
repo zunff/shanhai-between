@@ -214,6 +214,10 @@ struct FTrafficCar
 	float LatTarget = 1.85f;  // per-frame desired lateral offset (lane return / road-side yield offset / oncoming evade)
 	bool bYield = false;      // same-direction car making room for the player (ahead of the truck)
 	bool bEvade = false;      // oncoming car swerving outward for the player in its lane
+	// ---- M3.2 real PBR vehicle mesh (replaces the old code-drawn two-box car; geometry placement only, AI untouched) ----
+	FString VehKey;           // imported model group key, e.g. "veh/blue-sedan-car"
+	float VehYawOff = 0.f;    // model facing correction (route yaw + this points the nose along travel)
+	float VehBottom = 0.f;    // metres from the component pivot down to the tyre contact patch
 };
 
 UCLASS()
@@ -369,7 +373,7 @@ private:
 	int32 MapHover = -1;        // M2.3 route map: hovered contract (mouse-driven; auto script can set it for a shot)
 	USceneComponent* TrafficRoot = nullptr;
 	TArray<FTrafficCar> TrafficCars;
-	TArray<UProceduralMeshComponent*> TrafficComps;
+	TArray<UStaticMeshComponent*> TrafficComps; // M3.2: one imported PBR StaticMesh component per traffic car
 
 	// ---------------------------------------------------------------- cockpit extras (live mirrors / look / seat / audio)
 	UPROPERTY() TObjectPtr<UTextureRenderTarget2D> MirrorRT[2];

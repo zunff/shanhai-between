@@ -1557,5 +1557,68 @@
   "/Game/Shanhai/logi/YunlingDepot/YunlingDepot/StaticMeshes/Yunling_ShellWallsRoofParapet.Yunling_ShellWallsRoofParapet",
   "/Game/Shanhai/logi/YunlingDepot/YunlingDepot/StaticMeshes/Yunling_SideDetailsDoorsPipes.Yunling_SideDetailsDoorsPipes",
   "/Game/Shanhai/logi/YunlingDepot/YunlingDepot/StaticMeshes/Yunling_SignFascia.Yunling_SignFascia"
+ ],
+ "veh/black-crossover-suv": [
+  "/Game/Shanhai/veh/black_crossover_suv/black-crossover-suv/StaticMeshes/black_crossover_suv.black_crossover_suv"
+ ],
+ "veh/blue-city-bus": [
+  "/Game/Shanhai/veh/blue_city_bus/blue-city-bus/StaticMeshes/blue_city_bus.blue_city_bus"
+ ],
+ "veh/blue-hatchback-car": [
+  "/Game/Shanhai/veh/blue_hatchback_car/blue-hatchback-car/StaticMeshes/blue_hatchback_car.blue_hatchback_car"
+ ],
+ "veh/blue-sedan-car": [
+  "/Game/Shanhai/veh/blue_sedan_car/blue-sedan-car/StaticMeshes/blue_sedan_car.blue_sedan_car"
+ ],
+ "veh/blue-suv": [
+  "/Game/Shanhai/veh/blue_suv/blue-suv/StaticMeshes/blue_suv.blue_suv"
+ ],
+ "veh/compact-cargo-van": [
+  "/Game/Shanhai/veh/compact_cargo_van/compact-cargo-van/StaticMeshes/compact_cargo_van.compact_cargo_van"
+ ],
+ "veh/gray-crossover-suv": [
+  "/Game/Shanhai/veh/gray_crossover_suv/gray-crossover-suv/StaticMeshes/gray_crossover_suv.gray_crossover_suv"
+ ],
+ "veh/minivan": [
+  "/Game/Shanhai/veh/minivan/minivan/StaticMeshes/minivan.minivan"
+ ],
+ "veh/passenger-minibus": [
+  "/Game/Shanhai/veh/passenger_minibus/passenger-minibus/StaticMeshes/passenger_minibus.passenger_minibus"
+ ],
+ "veh/red-city-bus": [
+  "/Game/Shanhai/veh/red_city_bus/red-city-bus/StaticMeshes/red_city_bus.red_city_bus"
+ ],
+ "veh/red-sedan-car": [
+  "/Game/Shanhai/veh/red_sedan_car/red-sedan-car/StaticMeshes/red_sedan_car.red_sedan_car"
+ ],
+ "veh/refrigerated-delivery-van": [
+  "/Game/Shanhai/veh/refrigerated_delivery_van/refrigerated-delivery-van/StaticMeshes/refrigerated_delivery_van.refrigerated_delivery_van"
+ ],
+ "veh/silver-sedan-car": [
+  "/Game/Shanhai/veh/silver_sedan_car/silver-sedan-car/StaticMeshes/silver_sedan_car.silver_sedan_car"
+ ],
+ "veh/teal-compact-hatchback": [
+  "/Game/Shanhai/veh/teal_compact_hatchback/teal-compact-hatchback/StaticMeshes/teal_compact_hatchback.teal_compact_hatchback"
+ ],
+ "veh/teal-sedan-car": [
+  "/Game/Shanhai/veh/teal_sedan_car/teal-sedan-car/StaticMeshes/teal_sedan_car.teal_sedan_car"
+ ],
+ "veh/white-crossover-suv": [
+  "/Game/Shanhai/veh/white_crossover_suv/white-crossover-suv/StaticMeshes/white_crossover_suv.white_crossover_suv"
+ ],
+ "veh/white-delivery-van": [
+  "/Game/Shanhai/veh/white_delivery_van/white-delivery-van/StaticMeshes/white_delivery_van.white_delivery_van"
+ ],
+ "veh/white-taxi-sedan": [
+  "/Game/Shanhai/veh/white_taxi_sedan/white-taxi-sedan/StaticMeshes/white_taxi_sedan.white_taxi_sedan"
+ ],
+ "veh/yellow-electric-hatchback": [
+  "/Game/Shanhai/veh/yellow_electric_hatchback/yellow-electric-hatchback/StaticMeshes/yellow_electric_hatchback.yellow_electric_hatchback"
+ ],
+ "veh/yellow-minivan": [
+  "/Game/Shanhai/veh/yellow_minivan/yellow-minivan/StaticMeshes/yellow_minivan.yellow_minivan"
+ ],
+ "veh/yellow-sedan-car": [
+  "/Game/Shanhai/veh/yellow_sedan_car/yellow-sedan-car/StaticMeshes/yellow_sedan_car.yellow_sedan_car"
  ]
 }
