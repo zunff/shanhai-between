@@ -134,7 +134,7 @@ namespace
 	}
 
 	// ---------------- dynamic offer generator ----------------
-	FMarketOffer MakeDynamic(uint32 Seed, int32 DateKey, int32 Refresh, int32 Slot, int32 LevelSnap, int32 ChurnIdx)
+	FMarketOffer MakeDynamic(uint32 Seed, int32 DateKey, int32 Refresh, int32 Slot, int32 LevelSnap, int32 ChurnIdx, int32 ForceCity = -1)
 	{
 		FRng R(Seed);
 		FMarketOffer O;
@@ -148,13 +148,20 @@ namespace
 		static const int32 CityW[4] = { 34, 25, 25, 16 };
 		int32 TotalW = 0;
 		for (int32 i = 0; i < 4; ++i) { if (i == 3 && LevelSnap < 3) continue; TotalW += CityW[i]; }
-		int32 Roll = R.Range(TotalW);
 		int32 CityIdx = 0;
-		for (int32 i = 0; i < 4; ++i)
+		if (ForceCity >= 0 && ForceCity < 4 && !(ForceCity == 3 && LevelSnap < 3))
 		{
-			if (i == 3 && LevelSnap < 3) continue;
-			if (Roll < CityW[i]) { CityIdx = i; break; }
-			Roll -= CityW[i];
+			CityIdx = ForceCity;
+		}
+		else
+		{
+			int32 Roll = R.Range(TotalW);
+			for (int32 i = 0; i < 4; ++i)
+			{
+				if (i == 3 && LevelSnap < 3) continue;
+				if (Roll < CityW[i]) { CityIdx = i; break; }
+				Roll -= CityW[i];
+			}
 		}
 		FString City = CityIds[CityIdx];
 		D.CityId = City;
@@ -273,9 +280,10 @@ namespace
 		const bool bTimed = Urgency >= 1 || Shift == TEXT("night") || R.Range(100) < 15;
 		if (bTimed)
 		{
+			// metres / (m/s) * slack (+ flat margin): a 5 km city run gets ~11 min, a 20 km corridor run ~39 min
 			D.TimeLimit = City == TEXT("corridor")
-				? (float)FMath::RoundToInt(D.DistanceKm / 16.f * 1.9f + 70.f)
-				: (float)FMath::RoundToInt(D.DistanceKm / 12.5f * 1.7f + 35.f + (float)R.Range(15));
+				? (float)FMath::RoundToInt(D.DistanceKm * 1000.f / 16.f * 1.85f + 70.f)
+				: (float)FMath::RoundToInt(D.DistanceKm * 1000.f / 12.5f * 1.55f + 25.f + (float)R.Range(15));
 			D.TimeBonus = Round10(FMath::RoundToInt((float)Base * 0.15f));
 		}
 		D.BonusReward = 0;
@@ -327,7 +335,7 @@ namespace
 			D.WeightT = FMath::RoundToFloat((P->BaseWeight - 0.8f) * 10.f) / 10.f;
 			D.Urgency = 1.f; D.Shift = TEXT("morning"); D.Weather = TEXT("Dusk");
 			D.MinLevel = 1;
-			D.TimeLimit = (float)FMath::RoundToInt(D.DistanceKm / 12.5f * 1.7f + 45.f);
+			D.TimeLimit = (float)FMath::RoundToInt(D.DistanceKm * 1000.f / 12.5f * 1.7f + 45.f);
 			D.BonusReward = -1; // sentinel -> 35% of base, filled below
 		}
 		else if (Index == 1)
@@ -378,7 +386,7 @@ namespace
 			D.WeightT = FMath::FloorToFloat((P->BaseWeight + 0.5f) * 10.f) / 10.f;
 			D.Urgency = 1.f; D.Shift = TEXT("night"); D.Weather = TEXT("Night");
 			D.MinLevel = 2;
-			D.TimeLimit = (float)FMath::RoundToInt(D.DistanceKm / 16.f * 1.9f + 80.f);
+			D.TimeLimit = (float)FMath::RoundToInt(D.DistanceKm * 1000.f / 16.f * 1.9f + 80.f);
 			D.BonusReward = -1; // sentinel -> 40% of base
 		}
 
@@ -553,13 +561,20 @@ namespace ShanhaiMarket
 	{
 		TArray<FMarketOffer> Out;
 		TSet<FString> Keys;
+		// Balanced, deterministically shuffled city bag -> every 16-offer batch has a guaranteed city mix:
+		//   Lv1-2: chongqing 6 / xian 5 / chengdu 5;  Lv3+: chongqing 5 / xian 4 / chengdu 4 / corridor 3.
+		TArray<int32> Bag;
+		if (LevelSnapshot >= 3) { for (int32 i = 0; i < 5; ++i) Bag.Add(0); for (int32 i = 0; i < 4; ++i) { Bag.Add(1); Bag.Add(2); } for (int32 i = 0; i < 3; ++i) Bag.Add(3); }
+		else { for (int32 i = 0; i < 6; ++i) Bag.Add(0); for (int32 i = 0; i < 5; ++i) { Bag.Add(1); Bag.Add(2); } }
+		FRng Shuffle(BaseSeedOf(C, DateKey, Refresh) ^ 0xA5A5A5A5u);
+		for (int32 i = Bag.Num() - 1; i > 0; --i) { const int32 j = Shuffle.Range(i + 1); Bag.Swap(i, j); }
 		for (int32 Slot = 0; Slot < 16; ++Slot)
 		{
 			const uint32 Seed0 = OfferSeedOf(C, DateKey, Refresh, Slot);
 			FMarketOffer O;
 			for (int32 Try = 0; Try < 16; ++Try)
 			{
-				O = MakeDynamic(ShanhaiCareer::MixSeed(Seed0, 0x51u + (uint32)Try * 17u), DateKey, Refresh, Slot, LevelSnapshot, 0);
+				O = MakeDynamic(ShanhaiCareer::MixSeed(Seed0, 0x51u + (uint32)Try * 17u), DateKey, Refresh, Slot, LevelSnapshot, 0, Bag.IsValidIndex(Slot) ? Bag[Slot] : -1);
 				const FString Key = DedupeKey(O.Def);
 				if (!Keys.Contains(Key)) { Keys.Add(Key); break; }
 			}

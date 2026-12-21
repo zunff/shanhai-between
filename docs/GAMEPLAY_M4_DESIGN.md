@@ -87,7 +87,7 @@
 | `feat_cor_chengyu` | 成渝冷链 · 双城直达 | corridor | 取 `cq_ranch` → 卸 `cd_warehouse` | ColdChain 成渝鲜货 | 10.5 | 4 | 20.0 | 5200+1200 | 1150s/+700 | night |
 | `feat_cor_yushan` | 渝陕文脉 · 长安文物回运 | corridor | 取 `cq_chaotianmen` → 转 `xa_linTong` → 卸 `xa_yongningmen` | Ceramic 文物箱 | 6.8 | 6 | 24.0 | 6800+1500 | 1400s/+900 | dusk |
 
-（`feat_xa_bingmayong` 归 `corridor` 城市类别用于长途判定，但两端都在西安 → 城市 mastery 记 `xian`；`feat_cor_chengyu` 记 `chongqing`+`chengdu` 各半；探索度不计。限时秒数为按 12.5 m/s（城）/16 m/s（走廊）×1.7–1.9 余量估算的整秒值（如 7.5 km → 955 s）；`TimeLimit` 为 0 的为不限时单。**所有特色单 `BonusReward = round(BaseReward × 0.08)`（招牌奖励）**；实际数值以 `ShanhaiMarket.cpp` 的 `FeaturedContracts()` 为唯一数据源，`market` 脚本断言其不变量。）
+（`feat_xa_bingmayong` 归 `corridor` 城市类别用于长途判定，但两端都在西安 → 城市 mastery 记 `xian`；`feat_cor_chengyu` 记 `chongqing`+`chengdu` 各半；探索度不计。城市分布：重庆 5 / 西安 3（+ 兵马俑 corridor→西安 1）/ 成都 4 / 走廊 3。限时秒数为按 12.5 m/s（城）/16 m/s（走廊）×1.7–1.9 余量估算的整秒值（如 7.5 km → 955 s）；`TimeLimit` 为 0 的为不限时单。**所有特色单 `BonusReward = round(BaseReward × 0.08)`（招牌奖励）**；实际数值以 `ShanhaiMarket.cpp` 的 `FeaturedContracts()` 为唯一数据源，`market` 脚本断言其不变量。）
 
 ---
 
@@ -99,12 +99,12 @@
 - 种子：`BaseSeed = Mix(MarketSalt, DateKey, MarketRefresh)`（纯整数 32-bit xorshift，跨平台可复现，不依赖系统随机）。
 - **16 条** offers，slot 0..15；每条：`OfferSeed = Mix(BaseSeed, slot * 0x9E3779B1)`。
 - 每条 offer 生成步骤：
-  1. **城市**：按权重抽 `{chongqing 34%, xian 25%, chengdu 25%, corridor 16%}`；`corridor` 仅当 `Career.Level >= 3` 才出现（低等级时重抽到城市）；已到访城市 +8% 权重；`corridor` 的 `FromCity/ToCity` 随机成渝/渝陕。
+  1. **城市**：平衡「城市袋」由 seed 洗牌分配 —— Lv1–2：重庆 6 / 西安 5 / 成都 5；Lv3+：重庆 5 / 西安 4 / 成都 4 / 走廊 3（每批 16 条城市分布稳定且可复现；`corridor` 仅 Lv≥3 出现）；`corridor` 的 `FromCity/ToCity` 随机成渝/渝陕。
   2. **货类**：12 类按等级门槛抽：`General/Fragile/ColdChain` Lv1；`FragileColdChain/TeaLeaf/FreshFlower/Furniture` Lv2；`Ceramic/Electronics/Seafood` Lv3；`HighValue` Lv4；`Pharma` Lv5。权重：General 1.4 / Fragile 1.2 / ColdChain 1.1 / 其余 0.8–1.0。参数取该货类固定 profile（Fragility/TempSensitivity/SafeSpeed 同 M3.5 表，见 `ShanhaiMarket.cpp` `CargoProfile()`）。
   3. **路线/站数**：`roll = Rng%100` → 1 站 22%（仅城市，短途 `dropoff` 直达）｜2 站 48%（`pickup→dropoff`）｜3 站 30%（`pickup→transfer→dropoff`；corridor 固定 2–3 站）。POI 从该城 POI 池不重复抽（起点用主仓 70% 或地标 30%）。
   4. **距离**：城市 `4.6 + Rng%46 * 0.1` km（4.6–9.1）；走廊 `18.5 + Rng%35 * 0.1` km（18.5–21.9）。
   5. **紧急度**：`r=Rng%100` → 0 普通 62% / 1 加急 28% / 2 特急 10%（Lv≥3 时特急权重 +6%）。
-  6. **班次**：`morning 22% / dusk 42% / night 36%`；`night` → `Weather="Night"`；加急/特急必带限时。
+  6. **班次**：`morning 22% / dusk 42% / night 36%`；`night` → `Weather="Night"`；加急/特急必带限时。限时 = 城市 `round(km×1000/12.5×1.55 + 25~40 s)`、走廊 `round(km×1000/16×1.85 + 70 s)`（5 km ≈ 11 分钟；20 km ≈ 39 分钟）；`TimeBonus = round(Base×0.15)`。
   7. **奖励**（§2.4）；**等级门槛**：`MinLevel = clamp(max(1, CargoMinLv, 1 + floor(DistanceKm/6)), 1, 10)` 再取整；走廊 ≥3。
   8. **Id**：`dyn_<DateKey>_<Refresh>_<slot>`（替换单 = `dynr_<DateKey>_<Refresh>_<churn>`）。
 - **去重**：同批 16 条 `Id` 唯一；`(CityId, CargoType, 首末 POI)` 三元组唯一（重复则换 POI/货类重抽，最多 24 次）；与每日 3 单不重复使用同一「路线+货类」组合。
@@ -128,12 +128,13 @@
 ### 2.3 每日挑战（按日期 seed，3 单固定组合）
 
 - `DailyOffers(DateKey)`（**只用日期**，同一天所有玩家相同）：
-  1. `daily_<date>_0` **全城急件 · <城市>**：城市 = `DateKey % 3`（0 重庆 / 1 西安 / 2 成都）；货类 `Fragile` 或 `Pharma`（按日期奇偶）；2 站；加急；**限时**（按距离：`dist/ (12.5 m/s) * 1.6 + 25s`）；额外奖励 `+35%`（`BonusReward = round(Base*0.35)`）；Lv.1。
+  1. `daily_<date>_0` **全城急件 · <城市>**：城市 = `DateKey % 3`（0 重庆 / 1 西安 / 2 成都）；货类 `Fragile`（偶数日）或 `FreshFlower`（奇数日）；2 站；加急；**限时**（`km×1000/12.5×1.7 + 45 s`）；额外奖励 `+35%`（`BonusReward = round(Base*0.35)`）；Lv.1。
   2. `daily_<date>_1` **高值专送 · <城市地标>**：城市 = `(DateKey+1) % 3`；`HighValue`（偶数日）或 `Ceramic`（奇数日）；3 站（含中转）；Lv.2；额外 `+30%`。
-  3. `daily_<date>_2` **跨城长途 · <成渝/渝陕>**：走廊（按日期选），2 站；`ColdChain`/`Seafood`；`LongHaul`；限时 `dist/13*2 + 60s`；额外 `+40%`；`MinLevel = 2`。
+  3. `daily_<date>_2` **跨城长途 · <成渝/渝陕>**：走廊（偶数日成渝 / 奇数日渝陕），2 站；`ColdChain`/`Seafood`；`LongHaul`；限时 `km×1000/16×1.9 + 80 s`；额外 `+40%`；`MinLevel = 2`。
 - 三条每日单的 `BaseReward/CleanBonus` 与动态市场同公式，`BonusReward` 额外 +30–40%；`Id` 以 `daily_` 开头，`bDaily=true`。
 - **进度**：`DailyDone` = `"id|stars"`（仅当前 `DailyDay`）；完成任意一单 → 记入；完成全部 3 单 → 当日全清：
   - `DailyAllDone++`；`DailyLastCompleteDay` 若 = 昨天 → `DailyStreak++`，否则 `DailyStreak=1`；`DailyBestStreak = max`。
+  - **每日单额外奖励（`BonusReward` 的 35/30/40%）每天每单只发一次**（`CompleteDaily.bWasNew` 才计入 `Out.DailyBonus`）；同日重跑该单只付基础+洁净+多站等。
   - 全清奖励：`DailyClearBonus = 1200 + 300 * min(DailyStreak, 5)`（加入当次结算的 `Out.DailyClearBonus`），`Reputation +20`，`XP +300`，toast「每日挑战全清 · 连签 N 天」。
   - 新的一天：`DailyDone` 清空、`DailyDay=DateKey`；若 `DailyLastCompleteDay < 昨天` → `DailyStreak=0`（断签）。
 - 入口：菜单/合同板每日挑战 tab；显示日期、3 单、完成勾选、连签天数、全清奖励、倒计时到次日 00:00（本地时间）。
@@ -431,5 +432,6 @@ namespace ShanhaiCareer {
 
 ## 12. 变更记录
 
+- **2026-12-22 02:50 · P1 实跑修正**：市场城市袋（保证每批 16 条的城市分布：Lv1–2 6/5/5，Lv3+ 5/4/4/3）；限时公式单位修正（km→m；5 km 城单 ≈11 分钟、20 km 走廊 ≈39 分钟）；每日单额外奖励仅当日首次完成发放（重跑不再重复发 bonus）；倒计时显示 `H:MM:SS`。
 - **2026-12-22 02:10 · 用户新指令「只做卡车，删掉船/运河」**：Career 数据层移除 `canal_tea` 合同、`RouteCanal` 路线组、`corridor` 以外无运河路线、`canal_clean` 成就；`ApplyRun` 的 `bCanal` 参数保留仅为旧调用点兼容（内部忽略，全部按卡车单结算）；`LegacyContracts()` = 23 单（6/6/6/5）；成就 23（旧 11 + 新 12）。GameMode/UI/Auto 里遗留的船/运河场景与文案由 world-core/lead 的「去船」清理一并删除，本文件的新页面/脚本不带任何运河文案。
 - **P1 数据层落地**：`ShanhaiCareer.*` v4（存档/经营/Notify*/23 成就）+ `ShanhaiMarket.*` + `ShanhaiExplore.*` + 本设计文档；`market`/`explore`/`career`/`multistop` 自检与 UI 接线见 `docs/GAMEPLAY_M4_ACCEPTANCE.md`（实跑结果另附）。

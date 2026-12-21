@@ -851,8 +851,8 @@ namespace ShanhaiCareer
 			for (const FContractStopDef& S : D->Stops) W += FMath::Clamp(S.RewardWeight, 0, 3);
 			Out.StopBonus = FMath::RoundToInt(0.03f * (float)Out.BaseReward * (float)W);
 		}
-		Out.SpecialBonus = D ? FMath::Max(0, D->BonusReward) : 0;
-		Out.DailyBonus = (D && D->bDaily) ? Out.SpecialBonus : 0;
+		Out.SpecialBonus = (D && !D->bDaily) ? FMath::Max(0, D->BonusReward) : 0;
+		Out.DailyBonus = 0;
 		Out.LongHaulBonus = (D && D->bLongHaul) ? FMath::RoundToInt(0.10f * (float)Out.BaseReward) : 0;
 		Out.bDaily = D && D->bDaily;
 
@@ -866,6 +866,9 @@ namespace ShanhaiCareer
 			Out.bDailyAllDone = DR.bAllDoneNow;
 			Out.DailyStreak = DR.Streak;
 			Out.DailyDoneCount = DR.DoneCount;
+			// the daily extra bonus is paid once per day per offer (replays pay base + clean only)
+			Out.DailyBonus = DR.bWasNew ? FMath::Max(0, D->BonusReward) : 0;
+			Out.SpecialBonus = Out.DailyBonus;
 		}
 		else
 		{

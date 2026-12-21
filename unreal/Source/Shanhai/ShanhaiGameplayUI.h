@@ -102,6 +102,11 @@ namespace ShanhaiGameplayUi
 		const int32 S = FMath::Max(0, FMath::RoundToInt(Seconds));
 		return FString::Printf(TEXT("%d:%02d"), S / 60, S % 60);
 	}
+	inline FString Hms(float Seconds)
+	{
+		const int32 S = FMath::Max(0, FMath::RoundToInt(Seconds));
+		return FString::Printf(TEXT("%d:%02d:%02d"), S / 3600, (S % 3600) / 60, S % 60);
+	}
 	inline FString Money(int32 V)
 	{
 		return FText::AsNumber(FMath::Max(0, V)).ToString();

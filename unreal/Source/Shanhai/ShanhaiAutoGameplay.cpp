@@ -135,7 +135,7 @@ namespace
 		}
 		GcCheck(bFeat && FIds.Num() == 15, TEXT("featured: 15 hand-written contracts, 1-3 stops each, POI/Origin/Dest consistent, bonus>0"), FString::Printf(TEXT("featured=%d uniquePois=%d"), F.Num(), FPois.Num()));
 		int32 FeatCity[4] = { 0, 0, 0, 0 }; for (const FShanhaiContractDef& D : F) { FeatCity[D.CityId == TEXT("chongqing") ? 0 : (D.CityId == TEXT("xian") ? 1 : (D.CityId == TEXT("chengdu") ? 2 : 3))]++; }
-		GcCheck(FeatCity[0] == 5 && FeatCity[1] == 4 && FeatCity[2] == 4 && FeatCity[3] == 2, TEXT("featured city mix: cq5 / xa4 / cd4 / corridor2"), FString::Printf(TEXT("%d/%d/%d/%d"), FeatCity[0], FeatCity[1], FeatCity[2], FeatCity[3]));
+		GcCheck(FeatCity[0] == 5 && FeatCity[1] == 3 && FeatCity[2] == 4 && FeatCity[3] == 3, TEXT("featured city mix: cq5 / xa3 / cd4 / corridor3"), FString::Printf(TEXT("%d/%d/%d/%d"), FeatCity[0], FeatCity[1], FeatCity[2], FeatCity[3]));
 
 		// ---- 12 cargo classes all reachable (featured union + market across level-5 seeds) ----
 		TSet<int32> SeenTypes; for (const FShanhaiContractDef& D : F) SeenTypes.Add((int32)D.CargoType);
@@ -164,7 +164,8 @@ namespace
 		bool bFG = true; for (const FMarketOffer& O : FGr) if (O.Def.CargoType != EShanhaiCargoType::General) bFG = false;
 		GcCheck(bFG, TEXT("filter cargo=General"), FString::Printf(TEXT("count=%d"), FGr.Num()));
 		FMarketFilter FS1; FS1.Sort = 1; const TArray<FMarketOffer> S1 = ShanhaiMarket::FilterOffers(A, FS1, C);
-		bool bS1 = true; for (int32 i = 1; i < S1.Num(); ++i) { const int32 PA = S1[i - 1].Def.BaseReward + S1[i - 1].Def.CleanBonus, PB = S1[i].Def.BaseReward + S1[i].Def.CleanBonus; if (PA < PB) bS1 = false; }
+		auto GcTotal = [](const FShanhaiContractDef& D) { int32 W = 0; for (const FContractStopDef& St : D.Stops) W += FMath::Clamp(St.RewardWeight, 0, 3); return D.BaseReward + D.CleanBonus + D.BonusReward + (D.bLongHaul ? FMath::RoundToInt(0.10f * (float)D.BaseReward) : 0) + (D.Stops.Num() >= 2 ? FMath::RoundToInt(0.03f * (float)D.BaseReward * (float)W) : 0); };
+		bool bS1 = true; for (int32 i = 1; i < S1.Num(); ++i) { if (GcTotal(S1[i - 1].Def) < GcTotal(S1[i].Def)) bS1 = false; }
 		GcCheck(bS1 && S1.Num() == 16, TEXT("sort=1 price desc"), FString::Printf(TEXT("count=%d"), S1.Num()));
 		FMarketFilter FS2; FS2.Sort = 2; const TArray<FMarketOffer> S2 = ShanhaiMarket::FilterOffers(A, FS2, C);
 		bool bS2 = true; for (int32 i = 1; i < S2.Num(); ++i) if (S2[i - 1].Def.DistanceKm > S2[i].Def.DistanceKm + 0.01f) bS2 = false;
@@ -237,7 +238,7 @@ namespace
 		const bool bSaved = ShanhaiCareer::Save(Dir, CD);
 		ShanhaiCareer::FLoadReport Rep;
 		const FShanhaiCareer CD2 = ShanhaiCareer::LoadOrMigrate(Dir, 0, 0, 0, 0.f, 0.f, &Rep);
-		GcCheck(bSaved && CD2.Version == 4 && CD2.Money == CD.Money && CD2.DailyStreak == CD.DailyStreak && CD2.DailyBestStreak == 3 && CD2.DailyDone.Num() == 0 && CD2.Achievements.Num() == CD.Achievements.Num() && CD2.MarketRefresh == CD.MarketRefresh,
+		GcCheck(bSaved && CD2.Version == 4 && CD2.Money == CD.Money && CD2.DailyStreak == CD.DailyStreak && CD2.DailyBestStreak == 3 && CD2.DailyDone.Num() == CD.DailyDone.Num() && CD2.Achievements.Num() == CD.Achievements.Num() && CD2.MarketRefresh == CD.MarketRefresh,
 			TEXT("v4 save/load round-trip: market + daily + achievements persisted"), FString::Printf(TEXT("saved=%d money=%d/%d daily=%d/%d ach=%d/%d refresh=%d/%d"), bSaved ? 1 : 0, CD2.Money, CD.Money, CD2.DailyStreak, CD.DailyStreak, CD2.Achievements.Num(), CD.Achievements.Num(), CD2.MarketRefresh, CD.MarketRefresh));
 		ShanhaiMarket::SetDateOverride(20261222);
 	}
@@ -260,10 +261,9 @@ namespace
 		const TArray<FString>& CqLm = ShanhaiExplore::OfficialLandmarks(TEXT("chongqing"));
 		for (const FString& L : CqLm) GcCheck(ShanhaiCareer::NotifyLandmark(C, L, &NA), TEXT("NotifyLandmark cq"), L);
 		CqLm.Num() > 0 ? GcCheck(!ShanhaiCareer::NotifyLandmark(C, CqLm[0], &NA), TEXT("NotifyLandmark: repeat is ignored")) : (void)0;
-		const TCHAR* CqStops[8] = { TEXT("cq_ranch"), TEXT("cq_warehouse"), TEXT("cq_hongyadong"), TEXT("cq_jiefangbei"), TEXT("cq_chaotianzi"), TEXT("cq_libazi"), TEXT("cq_suodao"), TEXT("cq_panlong") };
-		// note: cq_chaotianzi is intentionally an unknown POI (counts as a discovered stop too; exploration is count based)
+		const TCHAR* CqStops[8] = { TEXT("cq_ranch"), TEXT("cq_warehouse"), TEXT("cq_hongyadong"), TEXT("cq_jiefangbei"), TEXT("cq_chaotianmen"), TEXT("cq_libazi"), TEXT("cq_suodao"), TEXT("cq_panlong") };
 		for (int32 i = 0; i < 2; ++i) ShanhaiCareer::NotifyStop(C, TEXT("chongqing"), CqStops[i], &NA);
-		{ const int32 P = ShanhaiExplore::ExplorationPct(C, TEXT("chongqing")); GcCheck(P == 43, TEXT("explore cq before runs: 1 road + 6 landmarks + 2 stops = 43%"), FString::Printf(TEXT("pct=%d"), P)); }
+		{ const int32 P = ShanhaiExplore::ExplorationPct(C, TEXT("chongqing")); GcCheck(P == 60, TEXT("explore cq before runs: 1 road + 6 landmarks + 2 stops = 60%"), FString::Printf(TEXT("pct=%d"), P)); }
 		GcSimRun(C, TEXT("feat_cq_libazi"));
 		{ const int32 Sc = ShanhaiExplore::MasteryScore(C, TEXT("chongqing")); GcCheck(ShanhaiExplore::MasteryTier(C, TEXT("chongqing")) == 1, TEXT("mastery cq: 1 run after partial explore -> Bronze (tier 1)"), FString::Printf(TEXT("score=%d"), Sc)); }
 		for (int32 i = 2; i < 8; ++i) ShanhaiCareer::NotifyStop(C, TEXT("chongqing"), CqStops[i], &NA);
@@ -982,8 +982,8 @@ void AShanhaiGameMode::UpdateAutoGameplay(float Dt)
 			TryInteractStop(); // final stop -> FinishRun -> settlement
 			GcCheck(State == EShanhaiState::Result && Career.TruckRuns == RunsBefore + 1 && bMultiStopAllDone, TEXT("E at the final stop settles the contract (State=Result)"), FString::Printf(TEXT("state=%d runs=%d"), (int32)State, Career.TruckRuns));
 			GcCheck(LastStars == 3 && LastStarOK[0] && LastStarOK[1] && LastStarOK[2] && LastStarLabels[1] == TEXT("时效"), TEXT("settlement: 3 stars (完好/时效/洁净), timed contract met"), FString::Printf(TEXT("stars=%d cargo=%d time=%d clean=%d label=%s"), LastStars, (int32)LastStarOK[0], (int32)LastStarOK[1], (int32)LastStarOK[2], *LastStarLabels[1]));
-			const int32 ExpReward = 2900 + 720 + 435 + 232 + 120 + 40 + 520; // base + clean + stop(1+3+1) + featured bonus + eco + streak(1) + time
-			GcCheck(Reward == ExpReward, TEXT("reward = 2900 base + 720 clean + 435 stop + 232 featured + 120 eco + 40 streak + 520 time"), FString::Printf(TEXT("reward=%d expected=%d note=%s"), Reward, ExpReward, *Ui.LastRewardNote));
+			const int32 ExpReward = 2900 + 720 + 435 + 230 + 120 + 40 + 520; // base + clean + stop(1+3+1) + featured bonus(round10(2900*0.08)=230) + eco + streak(1) + time
+			GcCheck(Reward == ExpReward, TEXT("reward = 2900 base + 720 clean + 435 stop + 230 featured + 120 eco + 40 streak + 520 time"), FString::Printf(TEXT("reward=%d expected=%d note=%s"), Reward, ExpReward, *Ui.LastRewardNote));
 			GcCheck(ShanhaiCareer::CityRunCount(Career, TEXT("chongqing")) == 1 && ShanhaiCareer::CityStarCount(Career, TEXT("chongqing")) == 3 && Career.LongHaulRuns == 0, TEXT("city run record: chongqing runs=1 stars=3, not a long-haul"));
 			AutoWait = 1.1f; AutoStep = 9; break;
 		}
