@@ -113,6 +113,58 @@ def curtain_wall():
     save(em, 'glass_emit.jpg', 88)
 
 
+# --------------------------------------------------------------------------- warm golden night emission for Raffles
+def warm_emit():
+    """Overwrite glass_emit.jpg with a warm orange/red/gold facade glow (whole curtain wall lit, bright
+    horizontal floor bands + hot windows) -- the Raffles night signature seen in the reference photos."""
+    W = 1024
+    cols, rows = 14, 10
+    px, py = W // cols, W // rows
+    rng = random.Random(20261223)
+    arr = np.zeros((W, W, 3), np.float32)
+    pal = [(255, 104, 38), (246, 82, 28), (255, 122, 46), (232, 74, 27), (252, 96, 34)]
+    for r in range(rows):
+        tint = np.array(pal[r % len(pal)], np.float32)
+        fb = 0.62 + 0.30 * math.sin(r * 1.85 + 0.6)
+        x0, y0 = 0, r * py
+        # full-floor warm wash with vertical gradient (brighter near the top of each floor)
+        gy = np.linspace(1.08, 0.78, py)[:, None, None]
+        arr[y0:y0 + py, :, :] = (tint[None, None, :] * fb * 0.80) * gy
+        # glowing spandrel band at each floor line (reads as the bright horizontal banding)
+        bcol = np.array([255, 142, 62], np.float32) * (0.82 + 0.22 * math.sin(r * 2.3))
+        arr[y0:y0 + 11, :, :] = bcol[None, None, :]
+        arr[y0 + 11:y0 + 15, :, :] = np.array([120, 34, 12], np.float32)
+        for c in range(cols):
+            xa = c * px
+            # panel-level variation inside the warm wash
+            v = rng.random()
+            fac = 0.55 + 0.65 * rng.random()
+            if v < 0.12:
+                fac *= 0.34
+            elif v > 0.90:
+                fac *= 1.30
+            arr[y0 + 15:y0 + py - 6, xa + 5:xa + px - 4, :] *= fac
+            # hot yellow-amber windows
+            if rng.random() < 0.24:
+                wy = (255, 196, 112) if rng.random() < 0.7 else (255, 222, 160)
+                arr[y0 + 20:y0 + py - 9, xa + 9:xa + px - 8, :] = np.array(wy, np.float32) * (0.80 + 0.25 * rng.random())
+                # darker blind stripe at the top of some hot windows
+                if rng.random() < 0.4:
+                    arr[y0 + 20:y0 + 32, xa + 9:xa + px - 8, :] *= 0.55
+    # vertical mullions (dark) + golden structural fins every 4th
+    for c in range(cols):
+        xa = c * px
+        arr[:, xa:xa + 3, :] *= 0.12
+        if c % 4 == 0:
+            arr[:, xa + 3:xa + 8, :] = np.array([255, 152, 72], np.float32) * 0.82
+    # subtle scan/window mullion mid-floor
+    for r in range(rows):
+        yy = r * py + py // 2
+        arr[yy:yy + 2, :, :] *= 0.45
+    im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+    save(im, 'glass_emit.jpg', 90)
+
+
 # --------------------------------------------------------------------------- clock face
 def clock_face():
     S = 512
@@ -459,6 +511,7 @@ def road_tex(name, kind):
 
 def main():
     curtain_wall()
+    warm_emit()
     clock_face()
     jfb_inscription()
     sign_liziba()

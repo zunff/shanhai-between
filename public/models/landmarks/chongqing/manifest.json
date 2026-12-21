@@ -30,10 +30,10 @@
   "bbox_m": [
    112.0,
    92.08,
-   222.35
+   222.85
   ],
-  "tris": 132612,
-  "bytes": 7078384,
+  "tris": 133952,
+  "bytes": 7219808,
   "sources": [
    "程序化帆形/透镜平面玻璃塔 ×4 + 副塔 ×2（Loft 体量）+ 自生成幕墙 PBR glass_base.jpg / 夜間自发光 glass_emit.jpg（1024²，cq_textures.py）",
    "程序化水晶连廊（玻璃胶囊体 + 白色肋框 + 暖色内透）",
@@ -48,5 +48,30 @@
   ],
   "review": "docs/landmark_refs/chongqing/cq_raffles_review.md",
   "compare": "docs/landmark_refs/chongqing/cq_raffles_compare.png"
+ },
+ {
+  "file": "cq_jiefangbei.glb",
+  "title": "解放碑 / 观音桥商圈（人民解放纪念碑 + 步行广场）",
+  "bbox_m": [
+   98.0,
+   77.0,
+   78.3
+  ],
+  "tris": 166003,
+  "bytes": 11623420,
+  "sources": [
+   "程序化八角石质纪念碑（三段碑座 + 收分碑身 + 钟楼段 + 顶冠）+ stone_ashlar / stone_block_warm PBR",
+   "自生成 clock_face.png（512² 罗马数字钟面）、jfb_inscription.png（竖排金色「人民解放纪念碑」）",
+   "mint.gg CC0: glass-office-building、modern-office-building、modern-office-skyscraper、hong-kong-apartment-tower、shopping-mall-building",
+   "mint.gg CC0: concrete-cube-planter、park-bench；项目 CC0 植被 camphor / ginkgo",
+   "程序化广场铺装/花坛/球形灯柱/霓虹 LED 大屏/招牌（billboard_jfb_1/2/3.png、sign_jiefangbei.png）"
+  ],
+  "previews": [
+   "previews/cq_jiefangbei_front.png",
+   "previews/cq_jiefangbei_f34.png",
+   "previews/cq_jiefangbei_night.png"
+  ],
+  "review": "docs/landmark_refs/chongqing/cq_jiefangbei_review.md",
+  "compare": "docs/landmark_refs/chongqing/cq_jiefangbei_compare.png"
  }
 ]

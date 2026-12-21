@@ -13,7 +13,7 @@ K.reset()
 k = K.kit_mats()
 rng = random.Random(20261222)
 
-glass = K.pbr('CQ_RafflesCurtain', base='glass_base.jpg', rough=0.13, metal=0.50, emit='glass_emit.jpg', emit_strength=1.75)
+glass = K.pbr('CQ_RafflesCurtain', base='glass_base.jpg', rough=0.13, metal=0.50, emit='glass_emit.jpg', emit_strength=1.65)
 white = k['white_gloss']
 concrete = k['concrete']
 stone = k['stone_warm']
@@ -35,15 +35,15 @@ def lens_ring(cx, cy, zf, H, ax0, by0, n=40, peak=3.0, u_scale=1.0):
     for j in range(n):
         th = 2 * math.pi * j / n
         ct, st = math.cos(th), math.sin(th)
-        ax = ax0 * (1 - 0.43 * zf)
-        by = by0 * (1 - 0.36 * zf)
+        ax = ax0 * (1 - 0.54 * zf)
+        by = by0 * (1 - 0.46 * zf)
         px = math.copysign(abs(ct) ** 1.32, ct)
         py = st
         # sail crest: top rises toward the two pointed ends
         z = (H - peak) * zf + (zf ** 9) * peak * (0.35 + 0.65 * abs(ct) ** 1.6)
         # subtle twist / lean
-        x = cx + 1.5 * math.sin(math.pi * zf) + ax * px * u_scale
-        y = cy + by * py * (0.90 + 0.10 * abs(ct)) * u_scale
+        x = cx + 2.6 * math.sin(math.pi * zf) + ax * px * u_scale
+        y = cy - 1.2 * math.sin(math.pi * zf) + by * py * (0.90 + 0.10 * abs(ct)) * u_scale
         ring.append((x, y, z))
     return ring
 
@@ -90,20 +90,20 @@ def tower(name, cx, cy, H, ax0, by0, n=40, rings=15, u_repeat=2.0, peak=3.0, ban
         pts = []
         for s in range(2, 15):
             t = s / 14.0
-            ax = ax0 * (1 - 0.43 * t)
-            pts.append((cx + 1.5 * math.sin(math.pi * t) + sgn * ax * 1.012, cy, (H - peak) * t + (t ** 9) * peak * 0.98))
+            ax = ax0 * (1 - 0.54 * t)
+            pts.append((cx + 2.6 * math.sin(math.pi * t) + sgn * ax * 1.012, cy - 1.2 * math.sin(math.pi * t), (H - peak) * t + (t ** 9) * peak * 0.98))
         K.tube(name + '_fin%d' % sgn, pts, 0.46, white, sides=6)
     # warm vertical accent light strip on the front face (subtle, night)
     return secs
 
 
 # four main sail towers along the waterfront + two shorter rear towers
-tower('T1', -36.0, 2.0, 219.0, 12.0, 8.2)     # top ~222
-tower('T2', -12.2, 1.0, 209.0, 12.2, 8.4)     # ~212
-tower('T3', 12.2, 1.0, 213.0, 12.2, 8.4)      # ~216
-tower('T4', 36.0, 2.0, 205.0, 12.0, 8.2)      # ~208
-tower('T5', -23.0, 23.5, 161.0, 9.6, 7.0, n=36, rings=13, u_repeat=1.7, peak=2.5)
-tower('T6', 23.0, 23.5, 167.0, 9.6, 7.0, n=36, rings=13, u_repeat=1.7, peak=2.5)
+tower('T1', -36.0, 2.0, 219.0, 12.4, 8.4)     # top ~222
+tower('T2', -12.2, 1.0, 207.0, 12.6, 8.6)     # ~210
+tower('T3', 12.2, 1.0, 215.0, 12.6, 8.6)      # ~218
+tower('T4', 36.0, 2.0, 205.0, 12.4, 8.4)      # ~208
+tower('T5', -23.0, 23.5, 160.0, 10.0, 7.2, n=36, rings=13, u_repeat=1.7, peak=2.5)
+tower('T6', 23.0, 23.5, 166.0, 10.0, 7.2, n=36, rings=13, u_repeat=1.7, peak=2.5)
 
 # =========================================================================== 2. Crystal skybridge (glass, 96 m, spanning all 4 main towers)
 def capsule_ring(x, yc, zc, ry, rz, n=28, power=0.58):
@@ -116,13 +116,14 @@ def capsule_ring(x, yc, zc, ry, rz, n=28, power=0.58):
 
 
 BR_X0, BR_X1 = -48.5, 48.5
-BR_RY, BR_RZ = 7.4, 6.9
+BR_RY, BR_RZ = 6.7, 5.5
 def bridge_zc(x):
-    return 193.4 + 3.6 * math.cos(math.pi * x / (2 * 48.5))
+    return 195.0 + 3.2 * math.cos(math.pi * x / (2 * 48.5))
 
 
 def bridge_ring(x, scale=1.0):
-    return capsule_ring(x, 2.0, bridge_zc(x), BR_RY * scale, BR_RZ * scale, n=28)
+    end_taper = 1.0 - 0.24 * (max(0.0, abs(x) - 34.0) / 14.5) ** 1.7
+    return capsule_ring(x, 2.0, bridge_zc(x), BR_RY * scale * end_taper, BR_RZ * scale * end_taper, n=28)
 
 
 br_secs = []
@@ -145,9 +146,9 @@ for x in (BR_X0, BR_X1):
     K.loft('SkyRim%d' % int(x), [r1, r2], white, u_repeat=1.0, v_coords=[0.0, 1.0], smooth=True)
 # warm interior light strips along both sides + roof ridge + belly
 for sgn in (-1, 1):
-    K.box('SkyGlowSide%d' % sgn, 0, 2.0 + sgn * (BR_RY + 0.12), 193.8, 95.0, 0.16, 1.2, warm, uvm=1)
-K.box('SkyGlowTop', 0, 2.0, 200.85, 94.0, 0.70, 0.16, warm_soft, uvm=1)
-K.box('SkyGlowBelly', 0, 2.0, 186.7, 92.0, 0.9, 0.16, warm, uvm=1)
+    K.tube('SkyGlowSide%d' % sgn, [(x, 2.0 + sgn * (BR_RY + 0.12), bridge_zc(x) - 0.4) for x in (-47.5 + i * 3.2 for i in range(30))], 0.20, warm, sides=6)
+K.tube('SkyGlowTop', [(x, 2.0, bridge_zc(x) + BR_RZ + 0.12) for x in (-47.5 + i * 3.2 for i in range(30))], 0.22, warm_soft, sides=6)
+K.tube('SkyGlowBelly', [(x, 2.0, bridge_zc(x) - BR_RZ - 0.10) for x in (-46.0 + i * 3.2 for i in range(29))], 0.20, warm, sides=6)
 
 # =========================================================================== 3. podium (mint.gg CC0 malls) + plaza + quay
 K.place_mm(MALL, 0.0, 4.0 + 40.0 / 2, 0.0, width=46.0, depth=40.0, height=24.0, name='PodiumCentre')
@@ -205,7 +206,7 @@ for i in range(3):
     K.lantern_string('JettyLantern%d' % i, (-1.6, -44.6 + i * 2.4, 2.2), (1.6, -44.6 + i * 2.4, 2.2), 3, size=0.20, sag=0.25, rng=rng, mat=K.emat('CQ_LanternRed', (1.0, 0.07, 0.015), 2.4, 0.4))
 
 # small rooftop crown lights on the towers (red aviation lights)
-for (x, y, z) in [(-36, 2, 222.2), (-12.2, 1, 212.2), (12.2, 1, 216.2), (36, 2, 208.2), (-23, 23.5, 163.8), (23, 23.5, 169.8)]:
+for (x, y, z) in [(-36, 2, 222.7), (-12.2, 1, 210.7), (12.2, 1, 218.7), (36, 2, 208.7), (-23, 23.5, 162.8), (23, 23.5, 168.8)]:
     K.cyl('AvLight_%d_%d' % (int(x), int(z)), (x, y, z - 1.2), (x, y, z), 0.16, 0.12, K.emat('CQ_AviationRed', (1.0, 0.05, 0.02), 6.0), sides=6)
 
 # =========================================================================== 4. export
