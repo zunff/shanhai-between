@@ -1,62 +1,126 @@
-// M4 world recipe — 西安 (Xi'an)
-// One city recipe. Edit freely (districts / theme bands / landmarks / stops / river bands); the generator and
-// streamer are data-driven. See docs/WORLD_CORE_NOTES.md §5 (schema + how to grow a city to XL-A).
+// M4 world recipe — 西安 (Xi'an) — XL-A
+//
+// 24.8 km 环城八区干道 (portal 1450,6000 → 曲江长安物流园): 入城现代段 → 永宁门城墙/护城河 → 钟鼓楼 →
+// 回民街 → 书院门/碑林 → 大雁塔/大唐不夜城 → 曲江池/芙蓉园 → 曲江中心仓。全程一条 Roads[0] 连续样条
+// (138 控制点, Catmull-Rom 最小曲率半径 ≈180 m, 两圈逆时针大回环; 与渝陕走廊保持 >220 m 间距)。
+// 只改本文件即可调街区/密度/主题带/地标/停靠/河带; 生成器/流式/断言见 docs/WORLD_CORE_NOTES.md §1b/§4。
+// 详细设计(地标 S/Lat、新增 POI、统计)：docs/CITY_XIAN_M4.md。
 inline FShanhaiCityRecipe ShanhaiBuildRecipeXian()
 {
 	using namespace ShanhaiRecipes;
 	FShanhaiCityRecipe C;
 	C.Id = TEXT("xian"); C.Name = TEXT("西安"); C.EnName = TEXT("XI'AN"); C.Badge = TEXT("陕");
-	C.Tagline = TEXT("十三朝古都 · 城墙与钟楼"); C.Province = TEXT("关中平原 · 渭水之南");
-	C.HeroLine = TEXT("穿过永宁门，在钟鼓楼与回民街的灯火里驶向大雁塔。");
-	C.PlayKm = TEXT("约 1.2 km 入城段");
+	C.Tagline = TEXT("十三朝古都 · 城墙与钟鼓楼"); C.Province = TEXT("关中平原 · 渭水之南");
+	C.HeroLine = TEXT("穿过永宁门，在钟鼓楼与回民街的灯火里绕行大雁塔，驶向曲江长安物流园。");
+	C.PlayKm = TEXT("约 24.8 km · 八区环城");
 	C.MapPos = FVector2D(0.66f, 0.24f);
 	C.Seed = 20261223; C.DefaultWeather = 0; C.SignSet = 1; C.bExitDirection = false; C.SpawnS = 24.f;
-	C.DropStopId = TEXT("xa_warehouse"); C.StartStopId = TEXT("xa_yongningmen"); C.HubStopId = TEXT("xa_warehouse");
+	C.DropStopId = TEXT("xa_warehouse"); C.StartStopId = TEXT("xa_gaoxinlu"); C.HubStopId = TEXT("xa_warehouse");
 	C.Accent = FLinearColor(0.96f, 0.78f, 0.42f);
 	{
-		FShanhaiRoadSpline R = MkRoad(TEXT("xa_changan_ave"), TEXT("长安大道 · 永宁门入城"), {
-			{1450,6000},{1452,6070},{1440,6140},{1400,6210},{1330,6260},{1240,6290},{1140,6310},{1030,6330},{920,6350},{800,6370},
-			{690,6390},{590,6410},{500,6430},{420,6450} });
+		FShanhaiRoadSpline R = MkRoad(TEXT("xa_changan_ave"), TEXT("长安大道 · 环城八区"), {
+			{1450,6000},{1463.2,6179.3},{1515.2,6351},{1625.4,6491.4},{1784,6574.4},{1960,6610.7},{2139.6,6621.7},
+			{2319.6,6620.5},{2499.5,6614.1},{2679.3,6606.9},{2859.3,6601.5},{3178.8,6580.2},{3357,6554.7},{3536.6,6546.1},
+			{3714.8,6569.7},{3885.1,6627.3},{4045.3,6709.1},{4197.9,6804.4},{4343.5,6910.2},{4475.9,7031.9},{4583.6,7175.7},
+			{4655.8,7340.1},{4692.4,7516.1},{4706.4,7695.5},{4717.1,7875.2},{4739.3,8053.8},{4770.4,8231.1},{4794.4,8409.4},
+			{4796.7,8589.2},{4773.3,8767.6},{4731,8942.5},{4679.1,9114.8},{4621,9285.2},{4551.4,9451.1},{4460.5,9606.2},
+			{4341.1,9740.4},{4194.4,9844},{4029.5,9915.6},{3856.2,9964},{3680.3,10002.4},{3504.6,10041.5},{3329.2,10082},
+			{3152.4,10115.3},{2973.2,10131},{2793.3,10125.9},{2614.5,10105.8},{2436.2,10081},{2257.7,10057.5},{2079.6,10031.7},
+			{1903.8,9993.6},{1734.7,9932.2},{1580.2,9840.6},{1447.9,9719},{1339.9,9575.2},{1251.6,9418.5},{1174.8,9255.7},
+			{1104.2,9090.1},{1040.3,8921.9},{989.1,8749.4},{957.4,8572.3},{947.5,8392.7},{954.2,8212.9},{966.5,8033.3},
+			{974.4,7853.5},{975.7,7673.5},{978,7493.5},{992.4,7314.2},{1029.1,7138.1},{1094.1,6970.5},{1186.9,6816.5},
+			{1301.5,6677.8},{1430.4,6552.3},{1568,6436.3},{1712,6328.4},{1863.5,6231.2},{2024.1,6150.2},{2194.1,6091.5},
+			{2370.7,6057.3},{2550.1,6044.1},{2730.1,6042.9},{2910.1,6042.6},{3089.9,6035.2},{3269.4,6021.1},{3448.9,6008.5},
+			{3628.9,6007.7},{3807.7,6026.8},{3982.4,6069.6},{4150.1,6134.8},{4310,6217.2},{4463.3,6311.5},{4610.9,6414.5},
+			{4752,6526.3},{4882.9,6649.6},{4998.3,6787.6},{5092.3,6940.9},{5161.3,7107},{5206.8,7281},{5234.6,7458.8},
+			{5253.6,7637.8},{5272.4,7816.8},{5295.7,7995.3},{5321.4,8173.5},{5342.6,8352.2},{5351.8,8531.9},{5343.6,8711.6},
+			{5317,8889.6},{5274.9,9064.5},{5222,9236.6},{5162.2,9406.3},{5096.1,9573.8},{5021.4,9737.5},{4933.4,9894.4},
+			{4827.7,10040},{4702.1,10168.7},{4557.9,10276.1},{4399.5,10361.2},{4232,10427},{4059.8,10479.3},{3885.6,10524.5},
+			{3710.8,10567.5},{3535.7,10609.3},{3359.7,10647},{3182,10675.4},{3002.7,10689.9},{2822.7,10688.7},{2643.4,10673.5},
+			{2465.1,10648.8},{2287.5,10619.5},{2110.2,10588.5},{1933.4,10555},{1757.9,10514.8},{1585.8,10462.4},{1420.1,10392.4},
+			{1265,10301.3},{1124.7,10188.7},{1001.7,10057.5},{895.3,9912.4},{818,9785.3}
+		});
 		R.Theme = TEXT("tang"); R.HalfWidth = 8.6f; R.Sidewalk = 5.2f; R.Lanes = 4; R.SpeedLimit = 40.f;
-		R.BuildDensity = 0.93f; R.BuildMinH = 8.f; R.BuildMaxH = 23.f; R.Setback = 14.1f; R.SkylineDensity = 0.38f;
-		R.LampSpacing = 28.f; R.TreeSpacing = 16.f; R.PedDensity = 0.8f; R.VehDensity = 0.45f;
+		R.BuildDensity = 0.38f; R.BuildMinH = 8.f; R.BuildMaxH = 20.f; R.Setback = 14.1f; R.SkylineDensity = 0.25f;
+		R.LampSpacing = 28.f; R.TreeSpacing = 16.f; R.PedDensity = 0.6f; R.VehDensity = 0.32f;
 		C.Roads.Add(R);
 	}
-	C.RiverS0 = 0.f; C.RiverS1 = 1240.f; C.RiverLat = -50.f; C.RiverWidth = 14.f;
-	C.Crossings = { 300.f, 690.f };
+	// 护城河：永宁门段左岸两段 (避开 340 m 城墙/城楼 GLB 的口岸); 曲江池·芙蓉湖：左岸 90 m 宽水景带。
+	C.Rivers = {
+		MkRiver(3020f, 4880f, -58f, 16f),
+		MkRiver(5380f, 6090f, -58f, 16f),
+		MkRiver(20950f, 22750f, -70f, 90f)
+	};
+	C.Crossings = { 800f, 2100f, 4200f, 5700f, 7250f, 8150f, 9750f, 12300f, 13550f, 15250f, 16600f, 17900f, 19550f, 20450f, 22000f, 23200f };
+	// 夜市长带：回民街 (右 550 m + 左 200 m 扫描老街) 与书院门 (右 400 m 扫描老街)；大雁塔/大唐不夜城用 tang 唐灯带。
 	C.ThemeBands = {
-		MkBand(+1, 556.f, 726.f, TEXT("old")),
-		MkBand(+1, 930.f, 1040.f, TEXT("old")),
-		MkBand(+1, 700.f, 860.f, TEXT("modern")),
-		MkBand(-1, 700.f, 860.f, TEXT("modern")),
+		MkBand(+1, 11350f, 11900f, TEXT("old")),
+		MkBand(-1, 11500f, 11700f, TEXT("old")),
+		MkBand(+1, 14400f, 14800f, TEXT("old")),
+		MkBand(-1, 17650f, 18500f, TEXT("tang")),
+		MkBand(+1, 18300f, 18950f, TEXT("tang"))
 	};
+	// 8 街区：S 区间连续覆盖 [0, 24768]；每区 3.0–3.2 km (一区一 zone)。参数: Theme, BuildDensity, Setback, MinH, MaxH, Skyline, LotGap, Ped, Veh。
 	C.Districts = {
-		MkDistrict(TEXT("xa_gate"), TEXT("永宁门 · 城墙"), 0.f, 310.f, FLinearColor(0.94f, 0.72f, 0.40f), TEXT("灰砖城墙与护城河 · 入城第一眼")),
-		MkDistrict(TEXT("xa_bell"), TEXT("钟鼓楼 · 回民街"), 310.f, 700.f, FLinearColor(1.0f, 0.52f, 0.28f), TEXT("晨钟暮鼓 · 青石老街与红灯笼")),
-		MkDistrict(TEXT("xa_dayan"), TEXT("大雁塔 · 曲江"), 700.f, 1240.f, FLinearColor(0.98f, 0.84f, 0.52f), TEXT("唐风塔影 · 不夜城灯火")),
+		MkDistrictT(TEXT("xa_gaoxin"), TEXT("高新 · 入城现代段"), 0f, 3000f, FLinearColor(0.44f, 0.72f, 0.94f), TEXT("入城现代段：玻璃塔楼与高新园区，从渝陕高速口驶入长安城。"), TEXT("modern"), 0.095f, 15.2f, 14.0f, 48.0f, 0.48f, 8.0f, 0.55f, 0.45f),
+		MkDistrictT(TEXT("xa_yongning"), TEXT("城墙 · 永宁门"), 3000f, 6100f, FLinearColor(0.94f, 0.72f, 0.40f), TEXT("灰砖城墙、永宁门城楼与护城河，环城慢行的第一眼。"), TEXT("tang"), 0.130f, 14.6f, 8.0f, 18.0f, 0.16f, 8.0f, 0.65f, 0.35f),
+		MkDistrictT(TEXT("xa_zhonglou"), TEXT("钟楼 · 鼓楼"), 6100f, 9200f, FLinearColor(1.0f, 0.62f, 0.30f), TEXT("晨钟暮鼓：钟楼、鼓楼与环岛夜色，古城中轴。"), TEXT("tang"), 0.095f, 14.1f, 9.0f, 20.0f, 0.22f, 8.0f, 0.80f, 0.35f),
+		MkDistrictT(TEXT("xa_huimin"), TEXT("回民街 · 钟鼓楼夜市"), 9200f, 12400f, FLinearColor(1.0f, 0.50f, 0.28f), TEXT("回民街扫描老街与夜市长带：肉夹馍、泡馍与红灯笼。"), TEXT("tang"), 0.028f, 14.0f, 8.0f, 17.0f, 0.08f, 3.0f, 0.85f, 0.22f),
+		MkDistrictT(TEXT("xa_shuyuan"), TEXT("书院门 · 碑林"), 12400f, 15600f, FLinearColor(0.92f, 0.68f, 0.38f), TEXT("书院门与碑林：笔墨纸砚、青石古街，文物易碎专运段。"), TEXT("tang"), 0.045f, 14.0f, 8.0f, 18.0f, 0.16f, 4.0f, 0.70f, 0.30f),
+		MkDistrictT(TEXT("xa_dayanta"), TEXT("大雁塔 · 大唐不夜城"), 15600f, 18800f, FLinearColor(1.0f, 0.80f, 0.46f), TEXT("大雁塔与大唐不夜城：塔影、唐灯与夜游停靠。"), TEXT("modern"), 0.085f, 15.0f, 10.0f, 32.0f, 0.32f, 8.0f, 0.80f, 0.30f),
+		MkDistrictT(TEXT("xa_qujiang"), TEXT("曲江池 · 大唐芙蓉园"), 18800f, 21800f, FLinearColor(0.56f, 0.82f, 0.72f), TEXT("曲江池与大唐芙蓉园：芙蓉湖景与园林水岸。"), TEXT("mixed"), 0.085f, 15.0f, 10.0f, 30.0f, 0.26f, 8.0f, 0.65f, 0.30f),
+		MkDistrictT(TEXT("xa_qujiang_hub"), TEXT("曲江 · 出城段/中心仓"), 21800f, 24768f, FLinearColor(0.96f, 0.78f, 0.42f), TEXT("曲江出城段与长安物流园：中心仓终点，装车返程。"), TEXT("modern"), 0.085f, 15.0f, 10.0f, 30.0f, 0.26f, 8.0f, 0.45f, 0.35f)
 	};
+	// 5 个城内真实地标 (GLB: public/models/landmarks/xian/<slug>.glb; 缺件自动跳过并计入 missing)。
+	// Gap = 沿街让位半宽; Lat 按各 GLB 实际 bbox 留足前广场: 城墙 340x150 -> 右 +90/Gap170; 钟楼 127 -> 右 +80/Gap64;
+	// 鼓楼 144 -> 右 +86/Gap73; 回民街 ~120x28 -> 右 +31/Gap62; 大雁塔 124x104 -> 左 -68/Gap63 (约为右缘/广场贴人行道)。
 	C.Landmarks = {
-		MkLm(TEXT("xa_yongningmen"), TEXT("西安城墙 · 永宁门"), TEXT("xian"), 150.f, -40.f, 0.f, 24.f),
-		MkLm(TEXT("xa_zhonglou"), TEXT("钟楼"), TEXT("xian"), 392.f, -35.f, 0.f, 15.f),
-		MkLm(TEXT("xa_gulou"), TEXT("鼓楼"), TEXT("xian"), 462.f, 37.f, 0.f, 15.f),
-		MkLm(TEXT("xa_huiminjie"), TEXT("回民街"), TEXT("xian"), 646.f, 31.f, 0.f, 13.f),
-		MkLm(TEXT("xa_dayanta"), TEXT("大雁塔"), TEXT("xian"), 870.f, -46.f, 0.f, 20.f),
-		MkLm(TEXT("xa_datangu"), TEXT("大唐不夜城"), TEXT("xian"), 985.f, 43.f, 0.f, 16.f),
-		// 兵马俑（临潼）is hosted by the 渝陕 corridor at 临潼服务区 — S = -1 means "not placed by the city generator".
-		MkLm(TEXT("xa_bingmayong"), TEXT("兵马俑（临潼）"), TEXT("xian"), -1.f, 0.f, 0.f, 0.f),
+		MkLm(TEXT("xa_yongningmen"), TEXT("西安城墙 · 永宁门"), TEXT("xian"), 5200f, 90f, 0.f, 170f),
+		MkLm(TEXT("xa_zhonglou"), TEXT("钟楼"), TEXT("xian"), 7900f, 80f, 0.f, 64f),
+		MkLm(TEXT("xa_gulou"), TEXT("鼓楼"), TEXT("xian"), 8500f, 86f, 0.f, 73f),
+		MkLm(TEXT("xa_huiminjie"), TEXT("回民街 · 钟鼓楼夜市"), TEXT("xian"), 11650f, 31f, 0.f, 62f),
+		MkLm(TEXT("xa_dayanta"), TEXT("大雁塔"), TEXT("xian"), 18350f, -68f, 0.f, 63f)
 	};
+	// 大型前广场地标距中心线 68–90 m：发现半径 = |Lat| + 28 m (默认 60 m 行车路过够不到)；小地标仍为 60 m。
+	for (FShanhaiLandmarkDef& L : C.Landmarks) { L.DiscoverRadius = FMath::Max(60.f, FMath::Abs(L.Lat) + 28.f); }
+	// xa_bingmayong (兵马俑) 归渝陕走廊临潼服务区 (ShanhaiCorridors.inl, S=3700)，不在城内登记；xa_linTong 仅保留走廊宿主 id。
+	// 32 个停靠点：保留全部 8 个旧 id + 24 个新 id (全部右侧 Lat>0)；xa_warehouse = 城市模式终点/中心仓。
 	C.Stops = {
-		MkStop(TEXT("xa_yongningmen"), TEXT("永宁门"), TEXT("delivery"), 104.f, 11.5f, TEXT("xa_gate"), TEXT("xa_yongningmen")),
-		MkStop(TEXT("xa_zhonglou"), TEXT("钟楼"), TEXT("pickup"), 396.f, 11.5f, TEXT("xa_bell"), TEXT("xa_zhonglou")),
-		MkStop(TEXT("xa_gulou"), TEXT("鼓楼"), TEXT("delivery"), 464.f, 11.5f, TEXT("xa_bell"), TEXT("xa_gulou")),
-		MkStop(TEXT("xa_huiminjie"), TEXT("回民街"), TEXT("pickup"), 588.f, 11.5f, TEXT("xa_bell"), TEXT("xa_huiminjie")),
-		MkStop(TEXT("xa_dayanta"), TEXT("大雁塔"), TEXT("delivery"), 870.f, 11.5f, TEXT("xa_dayan"), TEXT("xa_dayanta")),
-		MkStop(TEXT("xa_datangu"), TEXT("大唐不夜城"), TEXT("pickup"), 988.f, 11.5f, TEXT("xa_dayan"), TEXT("xa_datangu")),
-		MkStop(TEXT("xa_warehouse"), TEXT("长安物流园"), TEXT("depot"), 1146.f, 12.2f, TEXT("xa_dayan"), TEXT(""), 22.f),
-		MkStop(TEXT("xa_linTong"), TEXT("临潼 · 兵马俑"), TEXT("landmark"), 3708.f, 12.0f, TEXT("xa_dayan"), TEXT("xa_bingmayong"), 20.f),
+		MkStop(TEXT("xa_gaoxinlu"), TEXT("高新路 · 科技园"), TEXT("pickup"), 430f, 11.5f, TEXT("xa_gaoxin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_kejilu"), TEXT("科技路 · 软件园"), TEXT("delivery"), 1180f, 11.5f, TEXT("xa_gaoxin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_jinyelu"), TEXT("锦业路 · 金融中心"), TEXT("pickup"), 1980f, 11.5f, TEXT("xa_gaoxin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_gaoxinqu"), TEXT("高新 · 创业街区"), TEXT("service"), 2740f, 11.5f, TEXT("xa_gaoxin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_yongningmen"), TEXT("永宁门 · 城墙"), TEXT("delivery"), 5010f, 11.5f, TEXT("xa_yongning"), TEXT("xa_yongningmen"), 20f),
+		MkStop(TEXT("xa_nanmen"), TEXT("南门 · 环城公园"), TEXT("pickup"), 5520f, 11.5f, TEXT("xa_yongning"), TEXT(""), 18f),
+		MkStop(TEXT("xa_changlemen"), TEXT("长乐门 · 东门"), TEXT("delivery"), 5880f, 11.5f, TEXT("xa_yongning"), TEXT(""), 18f),
+		MkStop(TEXT("xa_hepingmen"), TEXT("和平门 · 顺城巷"), TEXT("pickup"), 6350f, 11.5f, TEXT("xa_zhonglou"), TEXT(""), 18f),
+		MkStop(TEXT("xa_zhonglou"), TEXT("钟楼"), TEXT("pickup"), 7885f, 11.5f, TEXT("xa_zhonglou"), TEXT("xa_zhonglou"), 20f),
+		MkStop(TEXT("xa_gulou"), TEXT("鼓楼"), TEXT("delivery"), 8480f, 11.5f, TEXT("xa_zhonglou"), TEXT("xa_gulou"), 20f),
+		MkStop(TEXT("xa_beiyuanmen"), TEXT("北院门 · 回坊牌楼"), TEXT("pickup"), 8850f, 11.5f, TEXT("xa_zhonglou"), TEXT(""), 18f),
+		MkStop(TEXT("xa_hanguangmen"), TEXT("含光门 · 城墙遗址"), TEXT("delivery"), 9120f, 11.5f, TEXT("xa_zhonglou"), TEXT(""), 18f),
+		MkStop(TEXT("xa_sajinqiao"), TEXT("洒金桥 · 美食街"), TEXT("pickup"), 9450f, 11.5f, TEXT("xa_huimin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_yuxiangmen"), TEXT("玉祥门 · 城墙西"), TEXT("delivery"), 9950f, 11.5f, TEXT("xa_huimin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_dapiyuan"), TEXT("大皮院 · 回坊"), TEXT("pickup"), 10550f, 11.5f, TEXT("xa_huimin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_qiaozi"), TEXT("桥梓口 · 回坊西"), TEXT("delivery"), 11050f, 11.5f, TEXT("xa_huimin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_huiminjie"), TEXT("回民街 · 钟鼓楼夜市"), TEXT("pickup"), 11660f, 11.5f, TEXT("xa_huimin"), TEXT("xa_huiminjie"), 20f),
+		MkStop(TEXT("xa_defuxiang"), TEXT("德福巷 · 咖啡街"), TEXT("delivery"), 12100f, 11.5f, TEXT("xa_huimin"), TEXT(""), 18f),
+		MkStop(TEXT("xa_xiaoyanta"), TEXT("小雁塔 · 西安博物院"), TEXT("landmark"), 13000f, 11.5f, TEXT("xa_shuyuan"), TEXT(""), 18f),
+		MkStop(TEXT("xa_shuyuanmen"), TEXT("书院门 · 古文化街"), TEXT("pickup"), 14680f, 11.5f, TEXT("xa_shuyuan"), TEXT(""), 18f),
+		MkStop(TEXT("xa_beilin"), TEXT("西安碑林博物馆"), TEXT("delivery"), 15050f, 11.5f, TEXT("xa_shuyuan"), TEXT(""), 18f),
+		MkStop(TEXT("xa_wenchangmen"), TEXT("文昌门 · 城墙南"), TEXT("pickup"), 15400f, 11.5f, TEXT("xa_shuyuan"), TEXT(""), 18f),
+		MkStop(TEXT("xa_shaanxi_museum"), TEXT("陕西历史博物馆"), TEXT("pickup"), 17000f, 11.5f, TEXT("xa_dayanta"), TEXT(""), 18f),
+		MkStop(TEXT("xa_daciensi"), TEXT("大慈恩寺"), TEXT("delivery"), 17450f, 11.5f, TEXT("xa_dayanta"), TEXT(""), 18f),
+		MkStop(TEXT("xa_dayanta"), TEXT("大雁塔 · 北广场"), TEXT("delivery"), 18330f, 11.5f, TEXT("xa_dayanta"), TEXT("xa_dayanta"), 20f),
+		MkStop(TEXT("xa_datangu"), TEXT("大唐不夜城"), TEXT("pickup"), 18720f, 11.5f, TEXT("xa_dayanta"), TEXT(""), 18f),
+		MkStop(TEXT("xa_dayanwest"), TEXT("大雁塔西 · 音乐喷泉"), TEXT("delivery"), 19100f, 11.5f, TEXT("xa_qujiang"), TEXT(""), 18f),
+		MkStop(TEXT("xa_qujiangchi"), TEXT("曲江池遗址公园"), TEXT("pickup"), 20850f, 11.5f, TEXT("xa_qujiang"), TEXT(""), 18f),
+		MkStop(TEXT("xa_datangfurongyuan"), TEXT("大唐芙蓉园"), TEXT("landmark"), 21450f, 11.5f, TEXT("xa_qujiang"), TEXT(""), 18f),
+		MkStop(TEXT("xa_qujiang"), TEXT("曲江新区 · 创意谷"), TEXT("delivery"), 22150f, 11.5f, TEXT("xa_qujiang_hub"), TEXT(""), 18f),
+		MkStop(TEXT("xa_warehouse"), TEXT("长安物流园"), TEXT("depot"), 24670f, 12.2f, TEXT("xa_qujiang_hub"), TEXT(""), 22f),
+		MkStop(TEXT("xa_linTong"), TEXT("临潼 · 兵马俑"), TEXT("landmark"), 3708f, 11.5f, TEXT(""), TEXT("xa_bingmayong"), 20f)
 	};
-	C.LocalCargo = { TEXT("兵马俑文创"), TEXT("腊汁肉夹馍"), TEXT("凉皮"), TEXT("文物复刻"), TEXT("泾阳茯茶") };
+	C.LocalCargo = { TEXT("兵马俑文创"), TEXT("腊汁肉夹馍"), TEXT("凉皮"), TEXT("文物复刻"), TEXT("泾阳茯茶"), TEXT("临潼石榴") };
 	C.Mechanics = { TEXT("古城墙环线"), TEXT("文物易碎专运"), TEXT("文旅夜游线") };
-	C.Blurb = TEXT("古都西安：城墙内限速慢行、文物易碎专运、钟鼓楼与大唐不夜城夜游多停靠。");
+	C.Blurb = TEXT("古都西安 24.8 km 环城八区：永宁门城墙与护城河、钟鼓楼、回民街与书院门扫描老街、大雁塔·大唐不夜城、曲江池与长安物流园。城墙内 40 km/h 慢行；文物易碎专运、文旅夜游多停靠。");
 	return C;
 }
