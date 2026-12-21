@@ -3,7 +3,7 @@
 > 文件：`unreal/Source/Shanhai/ShanhaiCityRecipe_Xian.inl`（唯一改动的源码；本文件为设计/数据表）
 > 结构：**8 街区 / 24.77 km 连续样条 / 138 控制点 / 32 停靠点（31 城内 + 1 走廊宿主）/ 5 个城内真实地标 / 16 个路口 / 3 段河带**。
 > 目标：`[World][Assert] city=xian ... => PASS (XL-A)`（roadKm≥20、districts≥6、buildings 250–650、landmarks placed≥5、stops 25–40）。
-> 数据模型/生成器见 `docs/WORLD_CORE_NOTES.md` §1b/§4。**轮次**：`2d9271b` 首版（354 栋）→ `33f01b8` 字面量修复 → `91caf33` 观感轮（565 栋 / 地标贴路缘 / 回民街落位修正）。
+> 数据模型/生成器见 `docs/WORLD_CORE_NOTES.md` §1b/§4。**轮次**：`2d9271b` 首版（354 栋）→ `33f01b8` 字面量修复 → `91caf33` 观感轮（565 栋 / 地标贴路缘）→ `5f6a55a` 采纳 front-edge `xa_huiminjie`（Lat +15.5）→ 实测 **PASS（556 栋 / 147 扫描 / 98 塔 / 5 地标）**。
 
 ## 1. 路线（`C.Roads[0]` = `xa_changan_ave` "长安大道 · 环城八区"）
 
@@ -44,10 +44,10 @@
 | `xa_yongningmen` | 西安城墙 · 永宁门 | 5200 | **+89** | 0 | 170 | 1.0 | 340×150×35.9 | 右侧（外圈）沿街 340 m 城墙 + 城楼/瓮城/护城河；+Y 正面（城楼/前广场）朝路，前缘距中线 14.0 m（贴人行道外缘）；让位 ±170 m。别名 `xa_citywall`。 |
 | `xa_zhonglou` | 钟楼 | 7900 | **+74** | 0 | 68 | 1.0 | 125×125×36.4 | 右侧；含半径 62.5 m 环岛铺地，环岛缘距中线 11.5 m（压人行道 2.3 m，不占 8.6 m 车道）；让位 ±68 m。别名 `xa_bell_drum_tower`。 |
 | `xa_gulou` | 鼓楼 | 8500 | **+82** | 0 | 76 | 1.0 | 146×146×36.6 | 右侧；环岛缘距中线 9.0 m（仅压人行道 4.8 m，不占车道）；让位 ±76 m。别名 `xa_drum_tower`/`xa_drumtower`。 |
-| `xa_huiminjie` | 回民街 · 钟鼓楼夜市 | 11650 | **+70** | 0 | 46 | 1.0 | **36 宽 × 112 深 × 12.3** | 右侧；**牌坊在 +Y 端**，街段沿 −Y 向街区纵深伸入 112 m；Lat +70 → 牌坊端距中线 14.0 m（贴人行道外缘），街段体块 Lat 14–126、S 11632–11668，**不跨路/不压人行道**；Gap ±46 m 防邻塔撞入街段。 |
+| `xa_huiminjie` | 回民街 · 钟鼓楼夜市 | 11650 | **+15.5** | 0 | 46 | 1.0 | **36 宽 × 98 深 × 12.3**（front-edge 原点） | 右侧；**原点 = 回民街牌坊前缘**，几何沿 −Y 向街区纵深伸 98 m；Lat +15.5 → 原点距中线 15.5 m（人行道外缘 +1.7 m），街段体块 Lat 15.5–113.5、S 11632–11668，**不跨路/不压人行道**；Gap ±46 m 防邻塔撞入街段。 |
 | `xa_dayanta` | 大雁塔 | 18350 | **−62** | 0 | 65 | 1.0 | 124×104×66.0 | 左侧（内圈）；前广场（104 m 深的一半 52 m）朝路，前缘距中线 10.0 m（压人行道 3.8 m，不占车道）；让位 ±65 m。别名 `xa_giant_pagoda`。 |
 
-- **回民街落位修正（重要）**：`xa_huiminjie.glb` 并非「沿路 110 m」，实际 **X=36 宽、Y 深=112 m**（回民街牌坊在 +Y 端，街段向 −Y 纵深）：首版 `Lat=+31` 时体块从 Lat −25 横跨整条车道 → 机位被压进街段几何（`ue-wc-xian-08` 全黑绿）。改为 `Lat=+70 / Gap=46` 后，牌坊立在右侧人行道外、街段向右后方纵深展开，不占任何车道/人行道，机位在地标前看到完整牌坊+街段。
+- **回民街落位修正（重要）**：`xa_huiminjie.glb` 并非「沿路 110 m」：首版（居中原点）实际 **X=36 宽、Y 深=112 m**（牌坊在 +Y 端），首版 `Lat=+31` 时体块从 Lat −25 横跨整条车道 → 机位被压进街段几何（`ue-wc-xian-08` 全黑绿）。landmark-xian 第 2 轮改为 **front-edge 原点、裁短至 98 m**（原点=牌坊前缘，几何沿 −Y 延伸）；inl 按新规范 **`Lat=+15.5 / Gap=46 / Yaw=0`** → 牌坊立在右侧人行道外缘，98 m 街段向右后方纵深展开，不占任何车道/人行道；机位改到地标前 ~86 m 后，08 图完整拍到「回民街」牌坊 + 街段 + 左侧扫描老街。
 - **发现半径**：`MkLm` 默认 `DiscoverRadius=60` 对 62–89 m 外的前广场地标够不到，inl 里统一 `L.DiscoverRadius = max(60, |Lat|+28)` → yongningmen 117 / zhonglou 102 / gulou 110 / huiminjie 98 / dayanta 90 m（`ComposeWorldRoute` 用 `M.Radius = L.DiscoverRadius`）。
 - 地标让位无重叠：yongningmen(5200)↔zhonglou(7900) 2.7 km；zhonglou↔gulou 600 m（Gap 68+76=144 < 600）；huiminjie 11650 距两端 > 1.8 km；dayanta 18350 距其它 > 5 km；与路口/停靠无冲突。
 - `xa_datangu`（大唐不夜城）**未**登记为地标（无 GLB；lead 决策：城内 5 地标）；夜游氛围由 `+1 18300–18950 tang` 唐灯带 + `xa_datangu` 停靠点承担。
@@ -116,17 +116,17 @@
 
 Python 复刻 `FShanhaiWorldGen::BuildCityLots`（含 `FRandomStream`、`DressMint`/`PlaceScanned` RNG、路口/地标让位、河带左侧禁建；首版 P1 旧 inl 校验 scanned=29 精确吻合；round-1 预测 357 vs 实测 354 = −0.8%）：
 
-| 区 | 预测建筑 (round 2) | 扫描 | 塔楼/预算 | round-1 实测 |
-|---|---|---|---|---|
-| xa_gaoxin | 59 | 0 | 25/25 | 37 |
-| xa_yongning | 56 | 0 | 7/7 | 32 |
-| xa_zhonglou | 70 | 0 | 10/10 | 43 |
-| xa_huimin | 116 | 88 | 4/4 | 83 (65) |
-| xa_shuyuan | 102 | 58 | 8/8 | 64 (38) |
-| xa_dayanta | 63 | 0 | 17/17 | 42 |
-| xa_qujiang | 47 | 0 | 14/14 | 27 |
-| xa_qujiang_hub | 55 | 0 | 13/13 | 26 |
-| **合计** | **568** | **146** | **98** | **354 / 103 / 87** |
+| 区 | 预测建筑 (round 2) | 扫描 | 塔楼/预算 | round-1 实测 | **round-2 实测** | 区构建 ms |
+|---|---|---|---|---|---|---|
+| xa_gaoxin | 59 | 0 | 25/25 | 37 | **61** | 280 |
+| xa_yongning | 56 | 0 | 7/7 | 32 | **56** | 607 |
+| xa_zhonglou | 70 | 0 | 10/10 | 43 | **70** | 1108 |
+| xa_huimin | 116 | 88 | 4/4 | 83 (65) | **117 (88)** | 699 |
+| xa_shuyuan | 102 | 58 | 8/8 | 64 (38) | **101 (59)** | 248 |
+| xa_dayanta | 63 | 0 | 17/17 | 42 | **63** | 409 |
+| xa_qujiang | 47 | 0 | 14/14 | 27 | **47** | 181 |
+| xa_qujiang_hub | 55 | 0 | 13/13 | 26 | **41** | 154 |
+| **合计** | **568** | **146** | **98** | **354 / 103 / 87** | **556 / 147 / 98** | **max 1108** |
 
 ### 实跑记录
 
@@ -137,24 +137,31 @@ Python 复刻 `FShanhaiWorldGen::BuildCityLots`（含 `FRandomStream`、`DressMi
 - 13 机位全拍 `artifacts/ue/ue-wc-xian-01-xa_gaoxin.png` … `13-xa_qujiang_hub.png`；区构建 ms 223/632/892/504/271/565/292/200。
 - 观感 QA：`08-xa_huiminjie` 黑绿（huiminjie 落位错，见 §3）；`03-xa_yongningmen` 两侧偏空 → round 2 修正。
 
-**Round 2**（`91caf33`，观感轮；`artifacts/ue/cc-xian.log` 重新实跑）：
+**Round 2**（`5f6a55a` + front-edge `xa_huiminjie` GLB 导入 + world-core `d6ff7e8` 水/机位，05:58:25，`artifacts/ue/cx-xian2.log`）：
 ```
-<待回填：round-2 [World][Assert] 整行>
+[World][Assert] city=xian roadKm=24.77 districts=8 buildings=556 scanned=147 towers=98 landmarks=5 (GLB placed=5 missing=0, need 5) stops=32/32 people=3092 vehicles=589 lights=275 zonesBuilt=8 maxBuildMs=1108 | targets: road>=20km districts>=6 buildings 250-650 landmarks>=5 stops 25-40 => PASS (XL-A)
 ```
-- 机位（world-core `S − max(36, |Lat|+16)`）：`xa_yongningmen@5095`、`xa_zhonglou@7810`、`xa_gulou@8402`、`xa_huiminjie@11564`、`xa_dayanta@18272` + 8 区核心 `110/3110/6210/9310/12510/15710/18910/21910`（13 枪）。
-- 截图：`artifacts/ue/ue-wc-xian-01-xa_gaoxin.png` … `13-xa_qujiang_hub.png`（自检：08 不再黑、huiminjie 牌坊/街段入画；core 区街墙变密）。
+- 0 Fatal / 0 Assertion failed / 0 Ensure / 0 Save failed；13 机位：`xa_gaoxin@1500, xa_yongning@4550, xa_yongningmen@5095, xa_zhonglou@7650, xa_zhonglou@7810, xa_gulou@8402, xa_huimin@10800, xa_huiminjie@11564, xa_shuyuan@14000, xa_dayanta@17200, xa_dayanta@18272, xa_qujiang@20300, xa_qujiang_hub@23284`。
+- 截图：`artifacts/ue/ue-wc-xian-01-xa_gaoxin.png` … `13-xa_qujiang_hub.png`（1440×900，全部 2.1–2.35 MB）。
+- 自检：**`08-xa_huiminjie` 已修复**（右侧回民街牌坊「回民街」匾 + 红柱绿瓦 + 98 m 街段完整入画，左侧扫描老街/咖啡招牌/树列，无黑屏）；`03-xa_yongningmen` 城墙+永宁门城楼在右侧（城楼在右上角，被 HUD 按钮略挡）、左侧唐风街楼/高楼/树列；`04-xa_zhonglou` 钟楼在右上、鼓楼在前方中上，右侧地标让位+环岛铺地开阔、左侧树列；`01-xa_gaoxin` 右侧近景现代公寓/左侧楼群与远处塔楼；`10-xa_dayanta`（区核心 17200）现代街墙/牛肉火锅竖招。
+- **已知画面遗留**：`11-xa_dayanta`（地标机位 18272）大雁塔在左 62 m、前方仅 78 m → 横向 ~38.5° 超出画面左缘（只露台基/红柱/唐灯）；`04-xa_zhonglou` 钟楼贴右上角。已请 world-core 把地标机位公式由 `S−max(36,|Lat|+16)` 改为 `S−max(45,|Lat|*2+20)`（→ yongningmen 5002 / zhonglou 7732 / gulou 8316 / huiminjie 11599 / dayanta 18206），若其重建后重跑则回填；否则列为 known issue。
+- 区构建 ms：280/607/1108/699/248/409/181/154（1108 = 钟鼓楼区，含 2 个地标 GLB 首次加载；非断言门槛）。
 
 ## 8. 机位/断言对齐（给 world-core / lead）
 
-- world-core `e4911b2` 起 `BuildCityTourSpots` 按 recipe 自动生成机位；`91caf33` 轮后公式：每区核心 `D.S0 + min(110, 0.30×区长)`（8 个：`xa_gaoxin@110, xa_yongning@3110, xa_zhonglou@6210, xa_huimin@9310, xa_shuyuan@12510, xa_dayanta@15710, xa_qujiang@18910, xa_qujiang_hub@21910`）+ 每个已导入 GLB 的地标 `L.S − max(36, |Lat|+16)`（`xa_yongningmen@5095, xa_zhonglou@7810, xa_gulou@8402, xa_huiminjie@11564, xa_dayanta@18272`），按 S 升序单向前进、每 zone 只 build 一次（`bStatsCounted` 去重）→ 8 区 Stats 完整。
+- world-core `e4911b2` 起 `BuildCityTourSpots` 按 recipe 自动生成机位；round-2 实际（`d6ff7e8`）：**8 个街区中点**一枪（`xa_gaoxin@1500, xa_yongning@4550, xa_zhonglou@7650, xa_huimin@10800, xa_shuyuan@14000, xa_dayanta@17200, xa_qujiang@20300, xa_qujiang_hub@23284`）+ 每个已导入 GLB 的地标 `L.S − max(36, |Lat|+16)`（`xa_yongningmen@5095, xa_zhonglou@7810, xa_gulou@8402, xa_huiminjie@11564, xa_dayanta@18272`）+ 去重，按 S 升序单向前进、每 zone 只 build 一次（`bStatsCounted` 去重）→ 8 区 Stats 完整（实测 `zonesBuilt=8`）。
+- **已建议 world-core 把地标 approach 改为 `max(45, |Lat|*2+20)`**（远 Lat 地标更靠前入画）：`xa_yongningmen@5002, xa_zhonglou@7732, xa_gulou@8316, xa_huiminjie@11599, xa_dayanta@18206`；若采纳，重跑后回填新截图/机位。
 - **`-ShanhaiScript=world` 只进 `xian` 的 yongningmen+dayanta 两个点（部分采样）→ 其 xian 行不能作城市验收；以 `-ShanhaiScript=xian` 为准**（world-core 在 world 断言行旁加注）。
-- hero S 列表（如需手填）：`110, 3110, 5095, 6210, 7810, 8402, 9310, 11564, 12510, 15710, 18272, 18910, 21910`。
+- hero S 列表（round-2 实测，13 枪）：`1500, 4550, 5095, 7650, 7810, 8402, 10800, 11564, 14000, 17200, 18272, 20300, 23284`。
 
 ## 9. 已知问题 / 待办
 
-- **maxBuildMs 偏高**：round-1 892 ms（钟鼓楼区，首次加载 2 个地标 GLB+贴图）；round-2 建筑翻倍后预计更高（待实测）。非断言门槛；热重进会更快。
-- `xa_huiminjie.glb` 为单 mesh 36 宽×112 深（非「沿路 110 m」）；已按实际 bbox 落位（Lat +70 / Gap 46 / Yaw 0）。若后续 landmark-xian 换 112 m 沿路版需同步改 `Lat/Gap/Yaw`。
+- **`11-xa_dayanta` 机位**：现公式下大雁塔（左 62 m）在 78 m 前方横向 ~38.5° 出画（只露台基/红柱）；已请 world-core 改 approach 为 `max(45, |Lat|*2+20)`（dayanta@18206, yongningmen@5002 …），若重建重跑后回填；否则为 known issue。`04-xa_zhonglou` 钟楼贴右上角（HUD 按钮略挡）同理。
+- **maxBuildMs 偏高**：round-1 892 ms → round-2 **1108 ms**（钟鼓楼区：70 栋 + 2 个地标 GLB+贴图首次加载；次高 699/607 ms）。非断言门槛；热重进会更快。街墙加密（354→556 栋）带来的代价。
+- `xa_huiminjie.glb` 最终版（`7c640d4`）为 **front-edge 原点、36 宽×98 深**（回民街牌坊前缘为原点，街段向 −Y 98 m）；inl `Lat +15.5 / Gap 46 / Yaw 0` 已按此。若再造/换 GLB 需同步。
 - 钟鼓楼第 2 轮 GLB 实测 bbox：钟楼 125×125×36.4、鼓楼 146×146×36.6；当前 Lat 按此收紧（74/82）。
 - `world` 脚本 xian 断言覆盖不全（部分采样），非本 inl 问题。
 - 城墙 GLB 自带 ~340×150 m 深褐地坪（俯视显大片土色），且 340 m 长墙在同一机位只能看到一段；属 GLB 内容/world-core 地面填充范畴（inl 已保证不占车道、对侧留街楼）。
 - 河带左侧禁建（world-core e4911b2）已计入：D2 左岸为护城河+草岸（无街楼），仅城墙对侧 4880–5380 缺口段有唐风街楼；D7/D8 曲江湖左岸无街楼。
+- `xa_bingmayong`（兵马俑，116×82×18.46、front-edge 原点）已到货并由 world-core 导入；归渝陕走廊临潼（`ShanhaiCorridors.inl`），不在城市 inl 登记。
+- `xa_datangu`（大唐不夜城）无 GLB，未登记（lead 决策）；夜游氛围由唐灯带 + 停靠点承担。
