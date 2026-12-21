@@ -1,7 +1,7 @@
 # 人工验收测试清单 / QA Checklist
 
 > **版本**：0.9.0 Release Candidate（**未发布**）· 文档最终同步 2026-12-21 13:xx
-> **被测基线**：`main` 收尾 **`1e87640`**（源码 `00bf872`：首次启动引导 + 设置面板；本文件同步后以新 commit 为准）。两套最终重打包（均源 `00bf872`）：**Development 便携包** `artifacts/package/Windows/Shanhai.exe`（14:56，110 s；**54 文件 / 1001.1 MB** = Engine 26 + Shanhai 19 + 根 4 + Licenses 5；实跑 `onboard` 2/19 s、`settings` 3/22 s、`cargo` 9/55 s、`shots` 8/37 s；实跑生成 `Engine/Saved/Config/Windows/Manifest.ini` 变 55 文件，交付前清 `Engine/Saved/`）与 **Shipping 候选发行包** `artifacts/package_shipping/Windows/Shanhai.exe`（14:59，96 s；**39 文件 / 789.5 MB**；实跑 `onboard` 2/20 s、`settings` 3/20 s、`cargo` 9/53 s、`shots` 8/35 s；存档写 `%LOCALAPPDATA%\Shanhai\Saved\`；无日志属正常）。两包均含 `Licenses/Fonts`、`NOTICES.txt`（11,971 B 含 OFL）、无旧字体，均无 `artifacts/`/`Saved/`。`docs/screenshots` **71 张**（01–70 + 27b，含 66–70 引导/设置）。
+> **被测基线**：`main` 收尾 **`6e4151a`**（源码 `d3ae70a`：M3.1 AI 车流行为 v1；含 `00bf872` 引导/设置；本文件同步后以新 commit 为准）。最终双包（均源 `d3ae70a`，1440×900）：**Development 便携包** `artifacts/package/Windows/Shanhai.exe`（**16:37 重打包**，105 s；**54 文件 / 1,049,788,395 B = 1001.2 MB** = Engine 26 + Shanhai 19 + 根 4 + Licenses 5；实跑 `traffic` 4/61 s **PASS**、`onboard` 2/19 s、`settings` 3/22 s、删档后 `cargo` 9/55 s、`shots` 8/37 s、`cruise` 22 s；运行后生成 `Engine/Saved/Config/Windows/Manifest.ini` 变 55 文件，交付前清 `Engine/Saved/`）与 **Shipping 候选发行包** `artifacts/package_shipping/Windows/Shanhai.exe`（**16:39 重打包**，99 s；**39 文件 / 827,867,300 B = 789.5 MB**；实跑 `traffic` 4/62 s **PASS**、`onboard` 2/17 s、`settings` 3/23 s、删档后 `cargo` 9/53 s、`shots` 8/35 s；存档 `%LOCALAPPDATA%\Shanhai\Saved\`：`onboarding:1, quality:0, volume:70`；cargo+shots 后 `money=28843 lv=2 truckRuns=5`；无日志属正常）。两包均含 `Licenses/Fonts`、`NOTICES.txt`（11,971 B 含 OFL）、无旧字体，无 `artifacts/`/`Saved/`。`docs/screenshots` **75 张**（01–70 + 27b + 新增 71–74 车流自检；56 张 canonical 16:19 重拍）。
 > **验证机**：Intel Core i3-14100F（4 核/8 线程）/ 16 GB / NVIDIA RTX 3050 Laptop 6 GB / Windows 11 企业版；打包版无需 UE。
 > **本轮口径**：主推 **4 个卡车场景**（山路/高速/海岸/城市）+ **6 份合同** + 货损。**运河「枫桥号」为保留支线、暂停迭代，非本轮验收范围**（清单中以「保留支线 · 非验收」标注，仅做冒烟/知情确认）。`shots`/`cruise`/`bench` 已去运河化。
 > **配套**：[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`PERF_BENCH.md`](PERF_BENCH.md)、[`DESIGN_M3_CARGO.md`](DESIGN_M3_CARGO.md)、[`FONT_PLAN.md`](FONT_PLAN.md)、[`STORE_PAGE.md`](STORE_PAGE.md)。
@@ -15,7 +15,7 @@
 每条 `结果` 填 `P` 通过 / `F` 失败 / `B` 阻塞 + 现象/证据（截图、日志行、复现步骤）。先记事实再判定；与预期或源码/文档不符者记入 `R.1 缺陷登记`。
 
 - 从**全新存档**开始：删除 `Shanhai\Saved\shanhai_career.json`（及其 `.bak`/`.corrupt`）与 `shanhai_save.txt`（方法见 N-03）。涉及高等级/高资金的条目可另备「注资档」，并在结果栏注明档位状态。仓库内 `unreal/Saved/shanhai_career.json` 是历史累计档（Lv.7、¥22 万+、96 趟、8/8），不代表新档。
-- **截图与存档**：`docs/screenshots` 现为 **71 张**（01–70 + 27b，无 23a；全部 1440×900、新字体；新增 `66-onboarding`、`67-menu-after-onboarding`、`68-settings-menu`、`69-settings-quality-low`、`70-settings-volume-100`；`01–08` 于 14:47 重拍，01/08 菜单右上含「O · 设置」胶囊）；`09–16` 为运河保留支线历史图。自动脚本截图在 `artifacts/ue/`（不入库）；最终双包实跑输出在 `artifacts/ue/package-run-shots2/`（Dev 22 张）与 `artifacts/ue/shipping-run-shots2/`（Shipping 22 张），已移出交付包。
+- **截图与存档**：`docs/screenshots` 现为 **75 张**（01–70 + 27b + **71-traffic-highway-chase、72-traffic-highway-oncoming、73-traffic-mountain-chase、74-traffic-mountain-oncoming**；无 23a；全部 1440×900、新字体）。**56 张 canonical 于 16:19 重拍**（01–08、17–22、23–30+27b、31–36、37–42、43、44–54、55–63；车流位置变化）；`66–70`（引导/设置，14:29–14:38）保留；`09–16` 为运河保留支线历史图。自动脚本截图在 `artifacts/ue/`（不入库）；最终双包实跑输出在 `artifacts/ue/`（Shipping 26 张移存 `artifacts/ue/shipping-run-shots3/`），已移出交付包。
 
 ### 0.2 自动演示覆盖（`-ShanhaiScript=<name>`）
 
@@ -23,24 +23,26 @@
 
 | 简写 | 脚本 | 最新产出 | 最近证据 |
 |---|---|---|---|
-| `S` | `shots` | **8 张** `ue-01…08`（仅卡车山路；原运河段已删除） | **最终 Dev 14:56 包：8 张 / 37 s**；**Shipping 14:59 包：8 张 / 35 s**（settle `reward=2300`、`cargo=100`）；`01–08` 已于 14:47 重拍（含「O · 设置」胶囊）；运河 `09–16` 为保留历史图 |
+| `S` | `shots` | **8 张** `ue-01…08`（仅卡车山路；原运河段已删除） | **Dev 16:37 包：8 张 / 37 s**；**Shipping 16:39 包：8 张 / 35 s**（settle `reward=2300`、`cargo=100`）；`01–08` 于 16:19 刷新（含「O · 设置」胶囊，车流位置变化）；运河 `09–16` 为保留历史图 |
 | `H` | `highway` | 6 张 `ue-hw-01…06` | 12:50 回归通过（`reward=3386`，`cargo=100`） |
 | `W` | `weather` | 6 张 `ue-wx-00…05` | 12:50 回归通过（`Weather -> 1`） |
 | `C` | `coast` | 6 张 `ue-co-00…05` | 12:50 回归通过（`reward=2804`，`cargo=100`） |
-| `G` | `garage` | 14 张（10 gr + 3 lg + 1 map） | 12:50 开发版 + 13:09 先行包通过（`reward=3386` ×2）；**14:56 Dev / 14:59 Shipping 最终包未重跑 `garage`**（本轮双包实跑集为 `onboard`/`settings`/`cargo`/`shots`） |
-| `CT` | `city` | 11 张 `ue-ct-00…10` | 12:50 开发版 + 13:09 先行包通过（`reward=3236`）；**最终两包未重跑 `city`** |
-| `CG` | `cargo` | 9 张 `ue-cg-00…08`（干净档） | **最终 Dev 14:56 包：9 张 / 55 s；Shipping 14:59 包：9 张 / 53 s**（删档后实跑）：`reward=2260/3060/1975/2092`、`cargo=100/94/40/87`、`penalty=0/0/525/168`、`over=0.0/0.0/0.0/4.2`；0 Fatal/Assertion/Ensure/Save failed |
-| `CR` | `cruise` | 自检日志（不写档、无截图） | 仅卡车；12:50 开发版 14.42–14.43 m/s 通过；13:44 包 22 s（6 行 `mode=Truck`）；**最终 14:56/14:59 包未重跑 `cruise`** |
+| `G` | `garage` | 14 张（10 gr + 3 lg + 1 map） | 12:50 开发版 + 13:09 先行包通过（`reward=3386` ×2）；**16:37/16:39 最终包未重跑 `garage`**（最终包实跑集：`traffic`/`onboard`/`settings`/`cargo`/`shots`，Dev 另 `cruise`） |
+| `CT` | `city` | 11 张 `ue-ct-00…10` | 12:50 开发版 + 13:09 先行包通过（`reward=3236`）；**16:37/16:39 最终包未重跑 `city`** |
+| `CG` | `cargo` | 9 张 `ue-cg-00…08`（干净档） | **Dev 16:37 包：9 张 / 55 s；Shipping 16:39 包：9 张 / 53 s**（删档后实跑）：`reward=2260/3060/1975/2092`、`cargo=100/94/40/87`、`penalty=0/0/525/168`、`over=0.0/0.0/0.0/4.2`；0 Fatal/Assertion/Ensure/Save failed |
+| `CR` | `cruise` | 自检日志（不写档、无截图） | 仅卡车；12:50 开发版 14.42–14.43 m/s 通过；13:44 包 22 s（6 行 `mode=Truck`）；**Dev 16:37 包 22 s：仅 6 行 `mode=Truck`（`pkg5-*`）；Shipping 16:39 包未重跑 `cruise`** |
 | `CK` | `cockpit` | 5 张 `ue-ck-01…05`（开发辅助） | 12:50 经 `run-ue.ps1` 实跑通过；不在最终打包冒烟清单 |
 | `B` | `bench` | 无截图；highway/city × High/Medium/Low = 6 任务（运河已剔除） | Editor `-game` 1×25 s：High highway 91.3 / city 138.4 fps（§8.7）；**打包 exe 2×1080p（2 repeats × 25 s）：High highway 90.4 / city 136.4 fps，6/6 达建议门槛** |
-| `OB` | `onboard` | 2 张 `ue-ob-00-onboarding`、`ue-ob-01-menu`（全新档） | **Dev 14:56：2 张 / 19 s；Shipping 14:59：2 张 / 20 s**；日志 `Onboarding: will show on menu (onboarding=0)` → `Onboarding dismissed -> onboarding=1 (save ok)`；存档 `onboarding:1, money=17156, quality:0, volume:70`；`66`/`67` 截图来源 |
-| `ST` | `settings` | 3 张 `ue-st-00-menu-settings`、`ue-st-01-quality-low`、`ue-st-02-volume-100` | **Dev 14:56：3 张 / 22 s；Shipping 14:59：3 张 / 20 s**；`Settings opened quality=0 volume=70%` → `Settings quality -> 2 (Low) saved=1`（`ApplyPreset(2)` 实时生效）→ `volume:100`；`68`–`70` 截图来源；0 Fatal/Assertion |
+| `OB` | `onboard` | 2 张 `ue-ob-00-onboarding`、`ue-ob-01-menu`（全新档） | **Dev 16:37：2 张 / 19 s；Shipping 16:39：2 张 / 17 s**；日志 `Onboarding: will show on menu (onboarding=0)` → `Onboarding dismissed -> onboarding=1 (save ok)`；存档 `onboarding:1, money=17156, quality:0, volume:70`；`66`/`67` 截图来源（保留未重拍） |
+| `ST` | `settings` | 3 张 `ue-st-00-menu-settings`、`ue-st-01-quality-low`、`ue-st-02-volume-100` | **Dev 16:37：3 张 / 22 s；Shipping 16:39：3 张 / 23 s**；`Settings opened quality=0 volume=70%` → `Settings quality -> 2 (Low) saved=1`（`ApplyPreset(2)` 实时生效）→ `volume:100`；`68`–`70` 截图来源（保留未重拍）；0 Fatal/Assertion |
 
-**最终双包实跑（14:56 Dev / 14:59 Shipping，均源 `00bf872`，1440×900）**：Dev（`artifacts/ue/pkg4-*.log`）：`onboard` **2 张 / 19 s**（存档 `onboarding:1, quality:0, volume:70, money:17156`）、`settings` **3 张 / 22 s**（`quality:2, volume:100`）、删档后 `cargo` **9 张 / 55 s**、`shots` **8 张 / 37 s**；22 张实跑图移存 `artifacts/ue/package-run-shots2/`。Shipping（无日志，属正常）：`onboard` **2 张 / 20 s**、`settings` **3 张 / 20 s**、删档后 `cargo` **9 张 / 53 s**、`shots` **8 张 / 35 s**；22 张移存 `artifacts/ue/shipping-run-shots2/`；`%LOCALAPPDATA%\Shanhai\Saved\` 字段一致；测试档已清。全部 0 Fatal/Assertion/Ensure/Save failed；实跑输出已移出交付包。**未跑 `bench`/`cruise`/`garage`/`city`/`highway`/`coast`/`weather` 等其余脚本**。
+| `TF` | `traffic` | 4 张 `ue-tf-00…03`（`highway-chase`/`highway-oncoming`/`mountain-chase`/`mountain-oncoming`；全新场景各起一次，不写档） | **Dev 16:37：4 张 / 61 s PASS；Shipping 16:39：4 张 / 62 s PASS**；`TrafficCheck phase=ALL ticks=4911 minGapPlayer=25.95 minLatPlayer=3.06 overlapsPlayer=0 minGapCarCar=28.39 overlapsCarCar=0 overlapsOncoming=0 yields=4 evades=10 verdict=PASS`（开发版 4914 / 25.94 / 3.00 / 27.60 同 PASS）；`71–74` 截图来源；0 Fatal/Assertion |
+
+**最终双包实跑（16:37 Dev / 16:39 Shipping，均源 `d3ae70a`，1440×900）**：Dev（`artifacts/ue/pkg5-*.log`）：`traffic` **4 张 / 61 s PASS**（`ticks=4911 / minGapPlayer=25.95 / minLatPlayer=3.06 / overlapsPlayer=CarCar=Oncoming=0 / yields=4 / evades=10`）、`onboard` **2 张 / 19 s**（存档 `onboarding:1, quality:0, volume:70, money=17156`）、`settings` **3 张 / 22 s**（`quality:2, volume:100`）、删档后 `cargo` **9 张 / 55 s**（2260/3060/1975/2092；cargo 100/94/40/87；penalty 0/0/525/168；over 0.0/0.0/0.0/4.2）、`shots` **8 张 / 37 s**、`cruise` **22 s**（仅 6 行 `mode=Truck`）；实跑图移出包。Shipping（无日志，属正常）：`traffic` **4 / 62 s PASS**、`onboard` **2 / 17 s**、`settings` **3 / 23 s**、删档后 `cargo` **9 / 53 s**、`shots` **8 / 35 s**（26 张 → `artifacts/ue/shipping-run-shots3/`）；`%LOCALAPPDATA%\Shanhai\Saved\`：`onboarding:1, quality:0, volume:70`，cargo+shots 后 `money=28843 lv=2 truckRuns=5`。全部 0 Fatal/Assertion/Ensure/Save failed；测试档已清。**最终两包未重跑 `bench`/`garage`/`city`/`highway`/`coast`/`weather`/`cockpit`**；bench 基线仍取自 13:44 Development 包，Shipping 未 bench。
 
 > 历史：13:44 Dev 包曾实跑 `cargo` 9/58 s、`shots` 8/37 s、`cruise` 22 s；14:10 Shipping 首版曾实跑 `shots` 8/77 s、`cargo` 9/53 s、`garage` 14/47 s（`artifacts/ue/shipping-run-shots/`，31 张）与存档闭环（`truckRuns=7 / highwayRuns=4 / level=2 / money=11309 / garages=2 / drivers=[阿海] / achievements 4`）。
 
-> **覆盖边界**：自动脚本证明「场景加载/渲染、流程函数、结算/存档数值、字体加载、音频 7/7 加载、无 Fatal/Assertion/Ensure/Save failed」。**不验证**：真实键鼠输入（巡航/HUD 点击/暂停/环视/F4 键盘/靠台 `E`/手刹/鸣笛/音量、引导与设置面板的真实点击/键盘/鼠标条）、货损手工驾驶手感、人耳听感、删档/坏档手工复现、分辨率缩放、打包版性能与长时稳定。`—` 条目必须人工执行。运河支线已无自动脚本覆盖。**最终两包实跑集为 `onboard`/`settings`/`cargo`/`shots`；`bench` 基线取自 13:44 Development 包，Shipping 未跑 bench**。
+> **覆盖边界**：自动脚本证明「场景加载/渲染、流程函数、结算/存档数值、字体加载、音频 7/7 加载、**车流四阶段行为（跟驰/让行/后车跟随/对向避让/重叠统计）**、无 Fatal/Assertion/Ensure/Save failed」。**不验证**：真实键鼠输入（巡航/HUD 点击/暂停/环视/F4 键盘/靠台 `E`/手刹/鸣笛/音量、引导/设置真实点击、玩家主动贴近/别车/撞车的手感）、人耳听感、删档/坏档手工复现、分辨率缩放、长时稳定与人工验收。`traffic` 自检证明脚本化场景的硬安全间距与 0 重叠，不等同于无限驾驶下永不碰撞/永不重叠。运河支线已无自动脚本覆盖。**最终两包实跑集为 `traffic`/`onboard`/`settings`/`cargo`/`shots`（Dev 另 `cruise`）；`bench` 基线取自 13:44 Development 包，Shipping 未跑 bench**。
 
 ### 0.3 启动 / 日志 / 文件
 
@@ -60,7 +62,7 @@
 - 存档位置：Development 便携包 `artifacts\package\Windows\Shanhai\Saved\`；**Shipping 候选包 `%LOCALAPPDATA%\Shanhai\Saved\`**；编辑器/`run-ue.ps1`：`unreal\Saved\`。Shipping 版关闭日志（`artifacts/ue/ship-shots.log` 为空属正常）；Development 包可用 `-log`。
 - 文件：`shanhai_career.json`（主档，version 2；含 `onboarding` 0/1、`quality` 0 高/1 中/2 低、`volume` 0–100）、`.bak`（上一份有效旧档）、`.corrupt`（损坏原内容留存）、`shanhai_save.txt`（旧档迁移）、`shanhai_cockpit.txt`（F4 驾驶座/旧音量配置）。旧档缺 `onboarding`/`quality`/`volume` 时缺省=未看引导 / 高 / 70%。
 - 关键日志：`[Shanhai] Career loaded/settle`、`Save backup/Save ok/Save failed`、`Save corrupt …`、`Save recovered from backup`、`Purchase`、`Weather -> N`、`Company ->`、`Company brand ->`、`Cruise ON/OFF`、`HUD click: view button/pause button`、`Cargo hit/brake/turn`、`Audio ready: …`、`[Shanhai][Bench]`、`Onboarding: will show on menu (onboarding=0)`、`Onboarding dismissed -> onboarding=1 (save ok)`、`Settings opened (state=…) quality=… volume=…%`、`Settings quality -> N (…​) saved=1`、`Settings volume -> N% saved=1`（Shipping 关闭日志，改查存档字段/画面）。
-- **Dev 包实跑注意**：运行会生成 `Engine/Saved/Config/Windows/Manifest.ini`，文件数从 **54 → 55**；交付/上传前清 `Engine/Saved/` 恢复 54 文件 / 1001.1 MB。
+- **Dev 包实跑注意**：运行会生成 `Engine/Saved/Config/Windows/Manifest.ini`，文件数从 **54 → 55**；交付/上传前清 `Engine/Saved/` 恢复 54 文件 / 1001.2 MB。
 - 关键日志：`[Shanhai] Career loaded/settle`、`Save backup/Save ok/Save failed`、`Save corrupt …`、`Save recovered from backup`、`Purchase`、`Weather -> N`、`Company ->`、`Company brand ->`、`Cruise ON/OFF`、`HUD click: view button/pause button`、`Cargo hit/brake/turn`、`Audio ready: …`、`[Shanhai][Bench]`。
 - 字体：新包 `Content/Fonts` 为 `NotoSansSC-Regular.ttf`、`NotoSansSC-Bold.ttf`、`LXGWWenKai-Regular.ttf` + 5 文本；日志应见加载这 3 个 TTF；**不应**出现 msyh/simkai/simhei。
 
@@ -76,7 +78,7 @@
 | 成就 / 完成记录 | 0/8、空、0 趟、0.0 km |
 | 货损 / 连洁 | 每趟货物 100 起（不进存档）；连洁 0/0；无第二车库/司机时 `garage=0`、`drivers=0` |
 | 评级 | 基础 S（0 次剐蹭）/ A（1–2）/ B（≥3）；**最终评级取剐蹭档与货损档更严重者** |
-| 引导 / 画质 / 音量（`00bf872`） | 新档 `onboarding=0`（首次进主菜单显示欢迎卡）、`quality=0`（高）、`volume=70`；旧档缺省同样=未看/高/70%；关闭引导写 `onboarding:1`；设置改动立即写档；`Version` 仍 2 |
+| 引导 / 画质 / 音量（`d3ae70a`） | 新档 `onboarding=0`（首次进主菜单显示欢迎卡）、`quality=0`（高）、`volume=70`；旧档缺省同样=未看/高/70%；关闭引导写 `onboarding:1`；设置改动立即写档；`Version` 仍 2 |
 
 ---
 
@@ -84,17 +86,17 @@
 
 | ID | 操作步骤 | 预期结果 | 自动覆盖 | 结果 |
 |---|---|---|---|---|
-| A-01 | 将 `artifacts/package_shipping/Windows`（Shipping 候选，39 文件 / 789.5 MB）与 `artifacts/package/Windows`（Development，54 文件 / 1001.1 MB）分别复制到不含中文/空格的独立路径；断网、不开 UE/VS；各运行 `Shanhai.exe -windowed -ResX=1440 -ResY=900`。 | 两包均独立启动进入主菜单；无缺失资源/崩溃；记录各自冷启动耗时 ____ s；Shipping 无日志属正常，Development 可 `-log`。 | — | ☐P ☐F ☐B 备注： |
+| A-01 | 将 `artifacts/package_shipping/Windows`（Shipping 最终包 16:39，39 文件 / 789.5 MB）与 `artifacts/package/Windows`（Development 最终包 16:37，54 文件 / 1001.2 MB）分别复制到不含中文/空格的独立路径；断网、不开 UE/VS；各运行 `Shanhai.exe -windowed -ResX=1440 -ResY=900`。 | 两包均独立启动进入主菜单；无缺失资源/崩溃；记录各自冷启动耗时 ____ s；Shipping 无日志属正常，Development 可 `-log`；两包均含 `traffic`（4 阶段 PASS）。 | — | ☐P ☐F ☐B 备注： |
 | A-02 | 检查包内文件：`Shanhai/Content/Fonts`、`Licenses/Fonts`、`NOTICES.txt`、`Shanhai/Content/Paks`；在包目录搜索 `msyh/simkai/simhei/YaHei/SimHei`。 | `Content/Fonts` = 3 TTF + 5 文本；`Licenses/Fonts` = 5 文件；`NOTICES.txt` 含 FreeType + OFL 全文；`Paks` 含 ucas/pak/utoc；**0 个旧中文字体文件**；无旧 `UI/Fonts`。 | —（本轮已实测通过） | ☐P ☐F ☐B 备注： |
 | A-03 | 新档首次启动（删除 `Saved/shanhai_career.json*` 与 `shanhai_save.txt`）。 | 自动生成新档；主菜单 ¥17,156；车库显示 Lv.1、0/8、1 辆/1 座/0 名、时段黄昏；夜路建材锁定。日志 `Save fresh career … money=17156`。 | G（仅新档路径） | ☐P ☐F ☐B 备注： |
 | A-04 | 旧档迁移：仅留 `shanhai_save.txt`（如 `90000 / 12 / 3 / 31.5 / 40.2`）且无 career JSON，启动。 | 生成 career JSON：`money=max(旧,17156)`、`truckRuns/canalRuns/bestTruck/bestCanal` 迁入；成就/合同/升级/司机为默认；二次启动不重复迁移。 | 历史自动演示验证 | ☐P ☐F ☐B 备注： |
-| A-05 | 字体与中文：逐屏看主菜单、车库、Ledger、地图、HUD、货损告警、暂停、结算、F4 面板；查日志 `Freetype font face … NotoSansSC / LXGWWenKai`。 | 3 个 OFL 字体加载成功；中文/数字/符号（`✓ ≥ < − → × ° ¥ Ⅱ ¥`）正常，无豆腐块/缺字/溢出/裁切；日志无 `Could not find Glyph` / `LogSlate` warning；无 msyh/simkai/simhei 加载行。 | 71 张截图人眼验收 + 自动日志 | ☐P ☐F ☐B 备注： |
+| A-05 | 字体与中文：逐屏看主菜单、车库、Ledger、地图、HUD、货损告警、暂停、结算、F4 面板；查日志 `Freetype font face … NotoSansSC / LXGWWenKai`。 | 3 个 OFL 字体加载成功；中文/数字/符号（`✓ ≥ < − → × ° ¥ Ⅱ ¥`）正常，无豆腐块/缺字/溢出/裁切；日志无 `Could not find Glyph` / `LogSlate` warning；无 msyh/simkai/simhei 加载行。 | 75 张截图人眼验收 + 自动日志 | ☐P ☐F ☐B 备注： |
 | A-06 | 日志/资源：`-log` 启动查看 `Saved/Logs`；搜索 `missing`、`Fatal`、`Assertion`、`Ensure`、`Save failed`、`Audio ready`。 | `Audio ready: engine=1 road=1 canal=1 oar=1 horn=1 chime=1 click=1`；无缺失资源/Fatal/Assertion/Ensure/Save failed（既有 `LogEnhancedInput` 空 player 提示与 Editor `-game` 的 `missing usage flag Nanite` 属已知/Editor 噪声，记录但不判失败）。 | 自动回归日志 | ☐P ☐F ☐B 备注： |
 | A-07 | 干净机兼容：未装 VS/UE 的 Win10/Win11 64 位干净 VM 或他人 PC 运行复制包。 | 能直接启动；缺 VC++/DX12/SM6 时有可理解提示或明确记录缺失项（`IncludePrerequisites=False`、无安装器，属待验证项）。 | — | ☐P ☐F ☐B 备注： |
 | A-08 | **首次启动引导**：全新档（删除 `Saved` 存档；Dev 可用 `-ShanhaiScript=onboard`）启动；观察欢迎卡 4 步内容、遮罩、按钮；试 `Enter`、`Space`、鼠标点「开始联运 · Enter」、`G`、引导显示时按 `1/2/3/O/G`；关闭后再启动。 | 菜单上方显示「欢迎加入山海联运」4 步（进车库接合同 / 上路驾驶与巡航 / 结算与货损 / 投资与成就）；`Enter`/`Space`/点按钮关闭并写 `onboarding:1`，`G` 关闭并直接进车库；引导显示时其他菜单键被抑制；关闭后回到菜单（可正常操作，右上含「O · 设置」胶囊）；重开不再出现；旧档缺字段也会显示。**无游戏内重看入口**：删档或把 JSON `onboarding` 改回 0 可重看。 | 自动 `onboard`（本轮双包通过，2 张）；真实按键/点击/抑制需人工 | ☐P ☐F ☐B 备注： |
 | A-09 | 版本与文件属性：主菜单右下角版本；两包 `Shanhai.exe`/`Shanhai-Win64-Shipping.exe` 右键属性→详细信息；`DefaultGame.ini`。 | 游戏内为 `PROLOGUE BUILD 0.9.0 · UNREAL ENGINE 5.9`；`ProjectVersion=0.9.0`；**两包 exe 版本资源仍非 0.9.0（Dev `Shanhai.exe` 5.9.0；Shipping `Shanhai-Win64-Shipping.exe` `++UE5+Release-5.9-CL-61469031`，DEF-19）**，记录实际。 | 截图 `01` | ☐P ☐F ☐B 备注： |
-| A-10 | 分发包清洁：14:56 Dev / 14:59 Shipping 收尾已清理 `artifacts/`、`Saved/`、旧包目录与 Dev 实跑生成的 `Engine/Saved/`（DEF-20 已解决）；验收时核对目录并注意自行跑过脚本后分发前再次清理（Dev 运行后 54→55 文件）。 | Dev **54 文件 / 1001.1 MB**（Engine 26 + Shanhai 19 + 根 4 + Licenses 5；无 `Engine/Saved/`、无 `artifacts/`、无 `Shanhai/Saved/`）；Shipping **39 文件 / 789.5 MB**；仅含游戏运行所需 + `Licenses/Fonts` + `NOTICES`；无测试截图/存档/旧字体/旧包。 | —（本轮已实测通过） | ☐P ☐F ☐B 备注： |
-| A-11 | **Shipping 候选包**专项（14:59 最终重打包，39 文件 / 789.5 MB）：运行 `artifacts/package_shipping/Windows/Shanhai.exe`；核对 `Content/Fonts` 8、`Licenses/Fonts` 5、`NOTICES.txt` 11,971 B、无旧字体、无 `artifacts/`/`Saved/`；清档后依次跑 `onboard`、`settings`、删档后 `cargo`、`shots`；查 `%LOCALAPPDATA%\Shanhai\Saved\` 的 `onboarding/quality/volume` 与 `.bak`；测后清测试档。 | 进入主菜单并完成 `onboard` 2 张/20 s、`settings` 3 张/20 s、`cargo` 9 张/53 s、`shots` 8 张/35 s；存档字段 `onboarding:1, quality:2, volume:100, money:17156`（onboard 后为 `quality:0, volume:70`）与日志/画面一致；`.bak` 生成；测试档已清；Shipping 无日志属正常；0 Fatal/Assertion。 | 本轮已由 lead 实跑通过；验收时复跑 | ☐P ☐F ☐B 备注： |
+| A-10 | 分发包清洁：16:37 Dev / 16:39 Shipping 收尾已清理 `artifacts/`、`Saved/`、旧包目录与 Dev 实跑生成的 `Engine/Saved/`（DEF-20 已解决）；验收时核对目录并注意自行跑过脚本后分发前再次清理（Dev 运行后 54→55 文件）。 | Dev **54 文件 / 1,049,788,395 B = 1001.2 MB**（Engine 26 + Shanhai 19 + 根 4 + Licenses 5；无 `Engine/Saved/`、`artifacts/`、`Shanhai/Saved/`）；Shipping **39 文件 / 827,867,300 B = 789.5 MB**；仅含游戏运行所需 + `Licenses/Fonts` + `NOTICES`；无测试截图/存档/旧字体/旧包。 | —（本轮已实测通过） | ☐P ☐F ☐B 备注： |
+| A-11 | **Shipping 最终包**专项（16:39，39 文件 / 789.5 MB，源 `d3ae70a`）：运行 `artifacts/package_shipping/Windows/Shanhai.exe`；核对 `Content/Fonts` 8、`Licenses/Fonts` 5、`NOTICES.txt` 11,971 B、无旧字体、无 `artifacts/`/`Saved/`；清档后依次跑 `traffic`、`onboard`、`settings`、删档后 `cargo`、`shots`；查 `%LOCALAPPDATA%\Shanhai\Saved\` 字段与 `.bak`；测后清测试档。 | `traffic` 4 张/62 s PASS、`onboard` 2/17 s、`settings` 3/23 s、删档后 `cargo` 9/53 s、`shots` 8/35 s；26 张移存 `artifacts/ue/shipping-run-shots3/`；存档 `onboarding:1, quality:0, volume:70`，cargo+shots 后 `money=28843 lv=2 truckRuns=5`，`.bak` 生成；测试档已清；无日志属正常；0 Fatal/Assertion/Ensure/Save failed；**未跑 bench**。 | 本轮 lead 实跑通过；验收时复跑 | ☐P ☐F ☐B 备注： |
 
 ---
 
@@ -148,7 +150,7 @@
 | D-11 | 城市场景：车库选山海城配或地图按 `6`；观察牌楼、街区、广场/山海中心、信号灯路口、滨江大道、江景/游船、夜市、城配月台；分别用黄昏与夜晚各跑一次。 | HUD「城市篇 · 山海城 SH-CT / 山海城配 · 向滨江」；起点「山海城中心仓」/终点「滨江生鲜门店」；约 0.92 km（HUD 0.9 km）；牌楼、骑楼商铺/竖招、山海中心大厦、路口斑马线/信号灯、滨江江景/游船、夜街暖窗与路灯、城配月台均可见；结算「本程城配运费」。已知：山海中心朝广场侧墙偏暗（行驶经过 S 200–240 右侧）；建筑无 LOD/碰撞；记录观感。 | CT（11 张） | ☐P ☐F ☐B 备注： |
 | D-12 | 边界与倒车：起点持续倒车；终点后继续向前；尝试冲出路面。 | 被路线端点夹住，不掉出地图/穿地；越界只触发护栏剐蹭并推回；无卡死/坐标飞掉。 | — | ☐P ☐F ☐B 备注： |
 | D-13 | 长时行程：停车/慢速 >120 s 再靠台（或绕行）。 | 计时持续递增不重置；不因超时失败（除非主动错过限时奖金）；无异常掉帧/状态错乱。 | — | ☐P ☐F ☐B 备注： |
-| D-14 | 车流观察（已知 DEF-14）：各场景静止/行驶各观察 60 s。 | 车流循环出现（山路 8、高速 12、海岸 8、城市 16）；纯视觉、不碰撞、可能穿过玩家车；不改变玩家速度/车况；记录穿车频率与观感。 | H/CT（部分） | ☐P ☐F ☐B 备注： |
+| D-14 | **AI 车流行为 v1（M3.1，`d3ae70a`）**：对照 `traffic` 自检 4 阶段，实机观察①高速外慢道跟黄车（约 74 km/h、间距约 27 m）；②玩家切入对向车道，对向车外摆到外侧车道并排通过；③山路跟红车约 26 m；④山路对向车压路肩通过（横向净距约 3 m）；再试故意贴近/别车/撞车。 | 同向跟驰（<34 m，硬间距 7.2 m）、前车让行（匹配玩家速度、约 26 m、硬下限 9.2 m、路侧 ≤0.9 m、级联）、后车跟随（约 17 m、玩家停则停、硬下限 15.5 m）、对向避让（72 m 起外摆，内道→-6.1/外道→-8.8/非高速→-4.8，不切入未避让车，错过后回归）；不穿玩家/彼此/未避让对向车；回绕重置不倒退。**已知残项**：无红绿灯/路权/碰撞惩罚（玩家撞 AI 车不扣货损/不计 Hit，可能叠合并穿过）；2 种车型、无刹车灯/车灯、无变道超车；对向避让会压外侧车道/路肩；城市 16 辆城市车流/12 辆路边停车仍静态。记录实际观感与穿车/叠合情况。 | `TF`（4 阶段自动 PASS）+ 人工实机 | ☐P ☐F ☐B 备注： |
 | D-15 | 键位卡与实际按键核对：`W A S D`、`Space`、`E`、`F`、`C`、`F4`、`H`、`M`、`Esc`、右键拖动、右上按钮。 | 各项与键位卡/README 一致；`F` 巡航与右上「C · 视角」「Ⅱ」已可用；F4 面板仅键盘；无未标注的必需按键。 | — | ☐P ☐F ☐B 备注： |
 
 ---
@@ -300,7 +302,7 @@
 | M-07 | **主档与 `.bak` 皆坏 + 旧档 txt 在**：启动。 | `Save backup unusable …` → 按旧档/默认重建并迁移旧档（如 money=214846/truckRuns=78/canalRuns=15）→ 提示「存档损坏，已重置为新档」；损坏 `.bak` 不被覆盖；Lv.1。 | 探针 B（已通过） | ☐P ☐F ☐B 备注： |
 | M-08 | 强退/只读：行驶中任务管理器结束进程后重启；另把 `Saved` 设只读后结算/购买（测完恢复）。 | 强退：最近落盘完整状态保留；未结算行程不计奖励/不扣款；无半写 JSON。只读：`Save failed` 日志 + Toast「存档写入失败」；不崩溃；不误覆盖旧档（返回 false 分支；本轮尚未真机人为制造写失败，记录实际）。 | 强退/写失败需人工 | ☐P ☐F ☐B 备注： |
 | M-09 | 单代备份边界：连续两次坏档场景（主档坏→从 `.bak` 恢复；随后再让 `.bak` 也坏）确认回退行为与提示。 | `.bak` 只保留一代；主档与备份皆坏时回退旧档/默认并提示；确认是否需要多代备份（已知取舍 REL-S04）。 | 探针 B | ☐P ☐F ☐B 备注： |
-| M-10 | **Shipping 存档位置与引导/设置字段（14:59 最终包）**：运行 `artifacts/package_shipping/Windows/Shanhai.exe`，清档后依次 `onboard`、`settings`、删档后 `cargo`；查 `%LOCALAPPDATA%\Shanhai\Saved\`（`shanhai_career.json`、`.bak`）；测后清该测试档；确认不写入包内 `Saved/`。 | Shipping 存档落在 `%LOCALAPPDATA%\Shanhai\Saved\`；`onboard` 后 `onboarding:1, quality:0, volume:70, money:17156`；`settings` 后 `quality:2, volume:100`；`cargo` 后结算数值/成就正常、`.bak` 生成；Shipping 无日志属正常；测试档已清（lead 15:00 实跑通过）；删除/恢复仅影响该目录；重开读取新字段、旧档缺省=未看/高/70%。 | 本轮 lead 实跑通过；验收时复跑 | ☐P ☐F ☐B 备注： |
+| M-10 | **Shipping 存档位置与引导/设置字段（16:39 最终包）**：运行 `artifacts/package_shipping/Windows/Shanhai.exe`，清档后依次 `onboard`、`settings`、删档后 `cargo`；查 `%LOCALAPPDATA%\Shanhai\Saved\`（`shanhai_career.json`、`.bak`）；测后清该测试档；确认不写入包内 `Saved/`。 | Shipping 存档落在 `%LOCALAPPDATA%\Shanhai\Saved\`；`onboard` 后 `onboarding:1, quality:0, volume:70, money:17156`；`settings` 后 `quality:2, volume:100`；`cargo` 后结算数值/成就正常、`.bak` 生成；Shipping 无日志属正常；测试档已清（lead 15:00 实跑通过）；删除/恢复仅影响该目录；重开读取新字段、旧档缺省=未看/高/70%。 | 本轮 lead 实跑通过；验收时复跑 | ☐P ☐F ☐B 备注： |
 
 ---
 
@@ -321,7 +323,7 @@
 
 | ID | 操作步骤 | 预期结果 | 自动覆盖 | 结果 |
 |---|---|---|---|---|
-| O-01 | 默认 1440×900：逐屏看主菜单、车库（6 行+底栏 3 行）、Ledger、地图、HUD（三行状态卡/告警 pill）、结算（5 行+明细）、暂停、F4 面板。 | 内容完整、无裁切/重叠；底栏 3 行与结算明细不溢出；新字体清晰；与 71 张截图一致。 | 自动截图全部 1440×900 | ☐P ☐F ☐B 备注： |
+| O-01 | 默认 1440×900：逐屏看主菜单、车库（6 行+底栏 3 行）、Ledger、地图、HUD（三行状态卡/告警 pill）、结算（5 行+明细）、暂停、F4 面板。 | 内容完整、无裁切/重叠；底栏 3 行与结算明细不溢出；新字体清晰；与 75 张截图一致。 | 自动截图全部 1440×900 | ☐P ☐F ☐B 备注： |
 | O-02 | 1920×1080：`-ResX=1920 -ResY=1080`；全屏逐屏检查；跑一趟城市与高速。 | 16:9 各屏完整、无重叠/越界；HUD/明细可读；性能基准即在此分辨率采集。 | bench 1920×1080 视口已验证；UI 需人工 | ☐P ☐F ☐B 备注： |
 | O-03 | 1280×720：`-ResX=1280 -ResY=720`；重点看 6 行合同板、投资卡、底栏、货物说明、结算明细、地图。 | 信息可读、可点选；无覆盖/截断；若违反，记录屏与文案（上架前修或声明最低分辨率）。 | — | ☐P ☐F ☐B 备注： |
 | O-04 | 2560×1440 / 超宽（3440×1440）：各看主菜单/车库/HUD/结算。 | 记录铺满/黑边/拉伸/UI 分散；超宽不作为当前承诺。 | — | ☐P ☐F ☐B 备注： |
@@ -365,37 +367,37 @@
 | DEF-04 | P1 | 存档损坏静默覆盖/非原子写（旧） | ✅ **已修复**（`ca6cc22`）：原子写 `.tmp`→替换、有效旧档 `.bak`、损坏 `.corrupt`、`.bak` 自动恢复 + 主菜单常驻 Toast、`Save` 返回 bool + 失败 Toast；探针 A/A2/B/C 通过；`cargo` 9 次写档 `Save backup`+`Save ok`。**遗留**：`.bak` 单代；无游戏内重置入口；写失败 Toast 未真机人为制造。 | QA M-05–M-09 人工复验 |
 | DEF-05 | P1 | 版本号 0.2.0 vs 0.9.0（旧） | ✅ **已修复（游戏内/工程）**：`ProjectVersion=0.9.0` + 主菜单 `PROLOGUE BUILD 0.9.0`（`01-menu.png`）。**残留**：exe 文件属性 FileVersion/ProductVersion 仍 5.9.0 → 记 **DEF-19**。 | 发布前更新 exe 资源 |
 | DEF-06 | P0（旧） | 系统字体随包分发 | ✅ **已解决**：运行时 UI 全量 SIL OFL 1.1（Noto Sans SC Regular/Bold + 霞鹜文楷 Regular）；`ThirdParty/Fonts` 8 文件 47,034,570 B；Development 与 Shipping 候选包均 `Content/Fonts` 8 文件、`Licenses/Fonts` 5 文件、`NOTICES.txt` 11,971 B 含 OFL；整包无旧字体；旧包目录已删除（禁发任何历史备份）。 | 法务终审；离线位图烘焙不受影响 |
-| DEF-07 | P1 | 旧 UI/旧字体截图与数量口径（44/50 vs 实际） | ✅ **已重拍/已缓解**：**71 张新字体版**（01–70 + 27b；含城市/货损/巡航/暂停/引导/设置；新增 66–70，01–08 于 14:47 重拍为含「O · 设置」胶囊版）；`09–16` 为保留支线历史图；44/50 旧口径作废。**残留**：全部 1440×900（16:10），商店 1920×1080 16:9 重拍与演示档（避免 ¥20 万+ 累计值）仍待做；`24` 名实不符（见 DEF-18）。 | 见 `RELEASE_MATERIALS.md` §二 |
+| DEF-07 | P1 | 旧 UI/旧字体截图与数量口径（44/50 vs 实际） | ✅ **已重拍/已缓解**：**75 张新字体版**（01–70 + 27b + 71–74 车流；含城市/货损/巡航/暂停/引导/设置/车流自检；56 张 canonical 16:19 刷新，01–08 含「O · 设置」胶囊）；`09–16` 为保留支线历史图；44/50/66/71 旧口径作废。**残留**：全部 1440×900（16:10），商店 1920×1080 16:9 重拍与演示档（避免 ¥20 万+ 累计值）仍待做；`24` 名实不符（见 DEF-18）。 | 见 `RELEASE_MATERIALS.md` §二 |
 | DEF-08 | P2 | 无游戏内退出/重置存档入口 | ❌ 仍存在（可关窗退出；手动删 `Saved` 文件）。 | 建议加退出/重置（二次确认）或 FAQ 说明 |
 | DEF-09 | P1（验证缺口） | 7 音效未人耳试听；无音乐/电台 | ❌ 仍存在（仅验证加载 7/7 与混音日志）。 | QA H 节试听调音 |
 | DEF-10 | P1（性能门槛） | 性能基准 | ✅ **已补齐（2026-12-21 14:00）**：Editor `-game` 1080p 6 组合（§8.7）之外，**打包 exe 2×1080p（2 repeats × 25 s）6/6 达建议门槛**：High highway 90.4/81.1/12.19 ms、High city 136.4/120.0/8.15 ms；Medium 135.5/168.0；Low 216.0/226.0；1440×900 打包版 2× 同样达标；0 Fatal/Assertion。旧 canal 94.7 仅历史；基线取自 13:44 Development 便携包；**Shipping 候选包（39 文件 / 789.5 MB）未跑 bench**，Shipping 版性能待复跑。 | 已从遗留清单移除；Shipping 候选包补跑 bench |
 | DEF-11 | P2（设计缺口） | 第二辆车/司机/升级缺少可见差异；SH-0421 不可驾驶、无外观差异 | ❌ 仍存在（按计划/文档如实说明）。 | 后续迭代或保持文案克制 |
 | DEF-12 | P2（功能范围） | 地图为静态示意（旧：不可点选） | 🟡 **大部分缓解（M2.4 v2）**：6 节点/5 线/6 胶囊可点选、悬停高亮、`1–6`、P2 徽标；仍无真实地理坐标/缩放拖动/路线预览/城市解锁联动。 | 记录为已知限制 |
 | DEF-13 | P2（内容复用） | 高速/海岸复用同一对场站与地形函数；运河支线暂停 | 🟡 仍存在（高速/海岸共用场站；山海城独立路线但两端沿用场站逻辑与同一套靠台规则）。 | 后续独立服务区/港口 |
-| DEF-14 | P2（体验） | 车流纯视觉、无碰撞/让行、可穿车；建筑/桥/护栏/树无物理碰撞；城市盒体建筑无 LOD/碰撞 | ❌ 仍存在（山路 8/高速 12/海岸 8/城市 16；纯视觉）。 | 文案披露；M3.1/M4 |
-| DEF-15 | P2（文档） | 旧文档口径过时（F 巡航/50 张/ASSET_SOURCES 无音频/旧包等） | ✅ **已同步**：`96e6f43`/`236175f`/`8299a57`/`1e87640`（源码 `00bf872`）已更新 README/ROADMAP/PERF_BENCH 的去运河化、引导/设置、14:56 Dev（54 文件）+ 14:59 Shipping（39 文件）重打包、71 张截图、打包版 2× 基线与 DEF-10/19/20/22；本轮同步 5 个 release 文档（`ASSET_SOURCES.md` 不变）。 | 后续发布保持同步 |
+| DEF-14 | P2（体验） | 车流纯视觉、无碰撞/让行、可穿车；建筑/桥/护栏/树无物理碰撞；城市盒体建筑无 LOD/碰撞 | 🟡 **大部分缓解（M3.1 v1，`d3ae70a`）**：`traffic` 4 阶段 PASS（Dev `ticks=4911 / minGapPlayer=25.95 / minLatPlayer=3.06 / minGapCarCar=28.39 / overlapsPlayer=CarCar=Oncoming=0 / yields=4 / evades=10`；Shipping 4/62 s PASS）；同向跟驰/前车让行/后车跟随/对向避让 + 硬安全间距已做。**仍开**：无红绿灯/路权/交叉口让行、无交通碰撞惩罚（玩家撞 AI 车不伤货/不计 Hit）、仍 2 种车型、无刹车灯/车灯、无变道超车、对向避让压外侧/路肩、城市 16 辆城市车流/12 辆路边停车静态；建筑/桥/护栏/树无物理碰撞。 | 人工 QA D-14 复验；二期：红绿灯/路权/碰撞惩罚/变道/更多车型/车灯；文案不得再写「纯视觉/会穿车」 |
+| DEF-15 | P2（文档） | 旧文档口径过时（F 巡航/50 张/ASSET_SOURCES 无音频/旧包等） | ✅ **已同步**：`96e6f43`/`236175f`/`8299a57`/`6e4151a`（源码 `d3ae70a`）已更新 README/ROADMAP/PERF_BENCH 的去运河化、引导/设置、16:37 Dev（54 文件）+ 16:39 Shipping（39 文件）重打包、75 张截图、打包版 2× 基线与 DEF-10/19/20/22；本轮同步 5 个 release 文档（`ASSET_SOURCES.md` 不变）。 | 后续发布保持同步 |
 | DEF-16 | P2（视觉） | 夜晚高速偏暗、后视镜深蓝偏暗；阴雨无雨丝/湿滑；城市山海中心朝广场侧墙偏暗、江面近似水材；高速靠台遮挡（同 DEF-03） | 🟡 部分改善（城市夜街/游船/路灯观感好）；其余仍存在。 | M4.3 美术打磨 |
 | DEF-17 | P3（口径） | 路线长度表述不完全统一：README 山路 1.53 km/运河 0.64 km，合同 1.4/0.66，城市 0.9247 vs HUD 0.9；对外统一「约 X km」 | 🟡 对外文案已用「约」；README 待同步。 | 文档统一 |
 | DEF-18 | P3（素材） | `24-garage-locked.png` 实际是「已接单·夜路建材」高速起步（高等级档未触发锁定态）；`26` 为满级+「司机已满员」Toast，不展示投资过程 | 新增登记（素材可用性问题，非游戏缺陷）；已从商店推荐剔除。 | Lv.1 新档补拍锁定/投资过程，或改名/替换 |
 | DEF-19 | P2（发布工程） | exe 文件版本资源非 0.9.0 | 新增登记；当前实测：Dev `Shanhai.exe` FileVersion 5.9.0；Shipping 候选包根 `Shanhai.exe` 5.9.0、`Shanhai-Win64-Shipping.exe` = `++UE5+Release-5.9-CL-61469031`；均非 0.9.0。 | 设置版本资源并重打包两包 |
-| DEF-20 | P2（发布卫生） | 运行期输出/旧包目录混入交付包（旧） | ✅ **已解决（14:56/14:59 收尾）**：Dev `artifacts/package/Windows` 已清 `artifacts/`、`Shanhai/Saved/`、`Engine/Saved/`、旧包目录 → **54 文件 / 1001.1 MB**（Engine 26 + Shanhai 19 + 根 4 + Licenses 5）；Shipping `artifacts/package_shipping/Windows` → **39 文件 / 789.5 MB**，无 `artifacts/`/`Saved/`；实跑图移存 `artifacts/ue/package-run-shots2/`（22 张）与 `shipping-run-shots2/`（22 张）。**注意**：Dev 运行后生成 `Engine/Saved/Config/Windows/Manifest.ini` → 变 55 文件，交付前清 `Engine/Saved/`。 | 每次实跑后清 `artifacts/`/`Saved/`/`Engine/Saved/`（Shipping 另清 `%LOCALAPPDATA%\Shanhai\Saved\` 测试档） |
+| DEF-20 | P2（发布卫生） | 运行期输出/旧包目录混入交付包（旧） | ✅ **已解决（16:37/16:39 收尾）**：Dev `artifacts/package/Windows` 已清 `artifacts/`、`Shanhai/Saved/`、`Engine/Saved/`、旧包目录 → **54 文件 / 1001.2 MB**（Engine 26 + Shanhai 19 + 根 4 + Licenses 5）；Shipping `artifacts/package_shipping/Windows` → **39 文件 / 789.5 MB**，无 `artifacts/`/`Saved/`；实跑图移存 `artifacts/ue/package-run-shots2/`（22 张）与 `shipping-run-shots2/`（22 张）。**注意**：Dev 运行后生成 `Engine/Saved/Config/Windows/Manifest.ini` → 变 55 文件，交付前清 `Engine/Saved/`。 | 每次实跑后清 `artifacts/`/`Saved/`/`Engine/Saved/`（Shipping 另清 `%LOCALAPPDATA%\Shanhai\Saved\` 测试档） |
 | DEF-21 | P3（口径） | 游戏内主菜单仍有运河卡、合同板第 3 行、地图青绿线、成就「三桥零磕碰」 | 设计现状（保留支线，不投入）；与对外「不主打运河」口径一致；需在商店/素材保持降权。 | 发布前复核素材/文案；是否恢复由 lead 决定 |
-| DEF-22 | P2（缺口） | 无首次启动引导；无集中设置菜单；F4 面板鼠标不可点；无全屏/分辨率/键位重绑定等 | 🟡 **核心已解决（14:55 `00bf872`）**：① 首次 4 步欢迎引导（`onboarding`，`onboard` 脚本 + 66/67）；② 设置面板（菜单/暂停 `O`：画质低/中/高实时生效、主音量 0–100%，`settings` 脚本 + 68–70；另有只读「驾驶座视角」「键位」）；旧档缺省与写档通过。**仍开**：无游戏内重看引导入口（删档/改 `onboarding=0` 可重看）；设置仅画质+主音量（无分辨率/全屏/键位重绑定/鼠标灵敏度/语言/手柄，`-ShanhaiQuality` 仍可作会话覆盖）；`F4` 面板鼠标不可点；无分步强制教学。 | 已从 P1 发布阻塞移除；按缺口披露或后续补齐 |
+| DEF-22 | P2（缺口） | 无首次启动引导；无集中设置菜单；F4 面板鼠标不可点；无全屏/分辨率/键位重绑定等 | 🟡 **核心已解决（14:55 `00bf872`，现含于 `d3ae70a` 最终包）**：① 首次 4 步欢迎引导（`onboarding`，`onboard` 脚本 + 66/67）；② 设置面板（菜单/暂停 `O`：画质低/中/高实时生效、主音量 0–100%，`settings` 脚本 + 68–70；另有只读「驾驶座视角」「键位」）；旧档缺省与写档通过；最终双包实跑 onboard/settings 通过。**仍开**：无游戏内重看引导入口（删档/改 `onboarding=0` 可重看）；设置仅画质+主音量（无分辨率/全屏/键位重绑定/鼠标灵敏度/语言/手柄，`-ShanhaiQuality` 仍可作会话覆盖）；`F4` 面板鼠标不可点；无分步强制教学。 | 已从 P1 发布阻塞移除；按缺口披露或后续补齐 |
 
 ### R.2 已知限制（不因“存在”直接判失败，需知情并对外如实披露）
 
 1. **内容体量**：4 个卡车主推场景 + 运河保留支线；6 份合同 / 6 货类（未达 ≥8 货类）；无雪原/高原/梯田茶山；多停靠点/随机事件未做；无跨海大桥/渔港；城市建筑为顶点色盒体+发光窗格+招牌面片，无 LOD/碰撞；运河支线暂停迭代（小木船/蜿蜒水巷/连片瓦房改版未做）。
-2. **车流与物理**：车流纯视觉、不碰撞/不让行、可穿车；车辆/船为沿路线的一维运动 + 横向走廊约束；建筑/桥/护栏/码头无物理碰撞；靠台/靠泊为「区域 + 低速 + E」，无倒车对位物理；树木不逐棵避让建筑。
+2. **车流与物理**：**AI 车流行为 v1 已做（M3.1，`d3ae70a`）**：同向跟驰/前车让行/后车跟随/对向避让 + 硬安全间距（`traffic` 4 阶段 PASS、0 重叠）；**仍无**红绿灯/路权/交叉口让行、交通碰撞惩罚（玩家撞 AI 车不扣货损/不计 Hit，可能叠合穿过）、变道超车、刹车灯/车灯、更多车型（仍轿车/厢式车 2 种）；对向避让为紧急避让会压外侧车道/路肩；城市 16 辆城市车流与 12 辆路边停车仍静态布景（通用 8 辆 AI 按新规则）。车辆/船为沿路线的一维运动 + 横向走廊约束；建筑/桥/护栏/码头无物理碰撞；靠台/靠泊为「区域 + 低速 + E」，无倒车对位物理；树木不逐棵避让建筑。
 3. **货损 v1**：单向单调（无回冷/温度曲线/冷机耐久/维修）；无正向货损奖励；确定性判定；`hw_express` 归易碎但货物文案仍为「冷链急件」；运河满舵急停规则仅保留在支线。
 4. **视角/相机**：重卡第一人称后视镜为相机空间实时镜面 pod（非车外实体镜）；右键环视仅重卡第一人称；F4 面板鼠标不可点；高速靠台镜头被雨棚遮挡；夜晚高速/后视镜偏暗。
 5. **天气**：4 套为氛围级光照/雾/天空光/曝光/后处理；无雨丝粒子、湿滑反光、真实车灯 SpotLight/路灯光源；夜晚城市靠自发光窗/路灯/招牌。
 6. **音频**：7 个原创程序化 WAV；无音乐/电台；未人耳试听与响度调校。
 7. **界面/输入**：仅简体中文；**首次 4 步欢迎引导 + 设置面板（`O`：画质低/中/高、主音量 0–100%）已做**；仍无分辨率/全屏 UI、键位重绑定、鼠标灵敏度、语言/手柄设置、游戏内重看引导（删档/改 `onboarding=0` 可重看）；HUD 按钮已可点、F 巡航已生效；F4 面板鼠标不可点；游戏内仍无退出/重置入口。
 8. **存档**：本地 JSON + `.bak` 单代 + `.corrupt`；无云存档、无多档位、无游戏内重置；`.bak` 与主档皆坏回退旧档/默认；写失败 Toast 未真机人为验证。
-9. **发布工程**：已产出最终 **Development 便携包**（14:56；54 文件 / 1001.1 MB，运行后生成 `Engine/Saved/.../Manifest.ini` 变 55，交付前清）与 **Shipping 候选发行包**（14:59；39 文件 / 789.5 MB；存档 `%LOCALAPPDATA%\Shanhai\Saved\`，无日志属正常）；两包实跑 `onboard`/`settings`/`cargo`/`shots` 通过；仍无安装器、图标、启动画面、代码签名；两包 exe 版本资源非 0.9.0（DEF-19）；**Shipping 未跑 bench**；无崩溃收集/年龄分级/隐私政策/EULA/定价/后台；商店 Logo/胶囊/16:9 精选/预告片/Press Kit 未做。
+9. **发布工程**：已产出最终 **Development 便携包**（16:37；54 文件 / 1,049,788,395 B = 1001.2 MB；运行后生成 `Engine/Saved/.../Manifest.ini` 变 55，交付前清）与 **Shipping 候选发行包**（16:39；39 文件 / 827,867,300 B = 789.5 MB；存档 `%LOCALAPPDATA%\Shanhai\Saved\`，无日志属正常）；两包均源 `d3ae70a`，实跑 `traffic` 4 / `onboard` 2 / `settings` 3 / `cargo` 9 / `shots` 8（Dev 另 `cruise` 22 s）通过；仍无安装器、图标、启动画面、代码签名；两包 exe 版本资源非 0.9.0（DEF-19）；**16:37/16:39 最终包未重跑 bench**（基线取自 13:44 Dev 包）；无崩溃收集/年龄分级/隐私政策/EULA/定价/后台；商店 Logo/胶囊/16:9 精选/预告片/Press Kit 未做。
 10. **性能**：Editor `-game` 1×25 s 与**打包版（Development）2×1080p 6/6 均达建议门槛**（High highway 90.4 / city 136.4 fps）；**Shipping 候选包未跑 bench**；低端硬件/Win10、后视镜/第一人称单独基准、冷加载优化、干净机验证未做；系统需求内存下限等仍 `[待实测]`。
 11. **运河**：保留可玩但暂停迭代；`shots` 不再覆盖运河、`cruise`/`bench` 去运河化；`09–16` 为历史图；「三桥零磕碰」需支线完成，不计入主线验收。任何恢复需重新纳入回归与性能。
-12. **文档**：README/ROADMAP/PERF_BENCH 已由 `1e87640`（源码 `00bf872`）同步引导/设置、14:56 Dev（54 文件）+ 14:59 Shipping（39 文件）重打包、71 张截图、打包版 2× 基线与运河降权；本轮同步 5 个 release 文档（`ASSET_SOURCES.md` 不变）。
+12. **文档**：README/ROADMAP/PERF_BENCH 已由 `6e4151a`（源码 `d3ae70a`）同步 M3.1 车流行为与 `traffic` 自检、16:37 Dev（54 文件）+ 16:39 Shipping（39 文件）重打包、75 张截图、打包版 2× 基线与运河降权；本轮同步 5 个 release 文档（`ASSET_SOURCES.md` 不变）。
 
 ---
 
@@ -403,14 +405,14 @@
 
 | 项目 | 记录 |
 |---|---|
-| 被测构建 | 源码 `main` 收尾 `1e87640`（源码 `00bf872`）+ 文档同步；**Development 14:56 包（54 文件 / 1001.1 MB，已清运行产物/`Engine/Saved/`）+ Shipping 14:59 包（39 文件 / 789.5 MB）** |
+| 被测构建 | 源码 `main` 收尾 `6e4151a`（源码 `d3ae70a`）+ 文档同步；**Development 16:37 最终包（54 文件 / 1001.2 MB，已清运行产物/`Engine/Saved/`）+ Shipping 16:39 最终包（39 文件 / 789.5 MB）** |
 | 测试日期 / 测试人 | 2026-___-___ / ______ |
 | 测试环境 | OS：______；CPU：______；GPU/驱动：______；内存：______；分辨率：______ |
-| 自动回归重跑（本次） | 最终双包：`onboard` 2 ___；`settings` 3 ___；`shots` 8 ___；`cargo` 9 ___；其余（开发版/历史）`highway` 6 ___；`coast` 6 ___；`weather` 6 ___；`garage` 14 ___；`city` 11 ___；`cruise`（卡车）___；`cockpit` 5（可选）___；Fatal/Assertion/Ensure/Save failed：___ |
+| 自动回归重跑（本次） | 最终双包：`traffic` 4 ___（`verdict=PASS`）；`onboard` 2 ___；`settings` 3 ___；`shots` 8 ___；`cargo` 9 ___；Dev 另 `cruise` 22 s ___；其余（开发版/历史）`highway` 6 ___；`coast` 6 ___；`weather` 6 ___；`garage` 14 ___；`city` 11 ___；`cockpit` 5（可选）___；Fatal/Assertion/Ensure/Save failed：___ |
 | 人工条目统计 | 总 ___ 条；P ___；F ___；B ___；N/A（保留支线）___ |
 | P0/P1 缺陷 | 已清：DEF-01/02/04/05/06/07/10（DEF-20 亦已清；DEF-22 核心已解决）；仍开/待收尾：DEF-03/08/09/19 及 DEF-22 残项（P2/P3） |
 | 结论 | ☐ 通过（可进入打包/发布流程）　☐ 有条件通过（仅内测/Coming Soon；列条件）　☐ 不通过（需修复后回归） |
 | 未决问题 / 下一轮回归范围 | ______________________________________ |
 | 签核（QA / 开发 / 发布负责人） | QA：______　开发：______　发布：______ |
 
-> **当前预期结论（基于 2026-12-21 15:1x 盘点，供 lead 参考）**：发布阻塞缺陷 DEF-01/02/04/05/06/07/10 已修复/达标，DEF-20 已清；**M3.3/M5.2 首次 4 步欢迎引导 + 设置面板（画质低/中/高、主音量 0–100%；只读驾驶座/键位说明）已落地（`00bf872`）**，**14:56 Dev（54 文件 / 1001.1 MB）与 14:59 Shipping（39 文件 / 789.5 MB）双包重打包**并实跑 `onboard` 2、`settings` 3、`cargo` 9、`shots` 8 全部通过（0 Fatal/Assertion/Ensure/Save failed；存档字段/测试档清理正常；实跑图移出包）；`docs/screenshots` **71 张**（新增 66–70；01–08 重拍）；游戏内可感功能缺口基本清零（**DEF-22 核心已解决**；残项：无游戏内重看引导、设置不含分辨率/全屏/键位重绑定/鼠标灵敏度/语言/手柄、F4 鼠标不可点）。但人工 QA 尚未执行（本轮只更新文档，不运行 UE/游戏），DEF-03/08/09/19 等仍开，Shipping 未跑 bench，安装器/图标/启动画面/签名/商店素材/法务发行未完成。**结论仍为：不满足公开发售门槛（No-Go）/ 可条件性准备 Coming Soon；发布阻塞项已清零，游戏内可感功能基本齐全，下一步补 Shipping bench/干净机验证、安装器/签名、人工 QA、素材与法务，再开 Coming Soon/EA。**
+> **当前预期结论（基于 2026-12-21 16:4x 盘点，供 lead 参考）**：发布阻塞缺陷 DEF-01/02/04/05/06/07/10 已修复/达标，DEF-20 已清；**M3.1 AI 车流行为 v1 已落地（`d3ae70a`：跟驰/前车让行/后车跟随/对向避让 + 硬安全间距；`traffic` 4 阶段 PASS，最终 Dev/Shipping 包均通过）**；M3.3 引导/设置保留；**16:37 Dev（54 文件 / 1,049,788,395 B = 1001.2 MB）与 16:39 Shipping（39 文件 / 827,867,300 B = 789.5 MB）最终重打包并实跑 `traffic`/`onboard`/`settings`/`cargo`/`shots`（Dev 另 `cruise`）全部通过**；`docs/screenshots` **75 张**（新增 71–74 车流；56 张 canonical 刷新；66–70 保留）。游戏内可感功能缺口基本清零（**DEF-22 核心已解决；DEF-14 大部分缓解**；残项：无红绿灯/路权/碰撞惩罚、2 车型/无灯/无变道、对向避让压路肩、城市静态车流；无游戏内重看引导、设置仅画质+主音量、F4 鼠标不可点、无改键/灵敏度）。但人工 QA 尚未执行（本轮只更新文档，不运行 UE/游戏），DEF-03/08/09/19 等仍开，Shipping 未跑 bench，安装器/图标/启动画面/签名/商店素材/法务发行未完成。**结论仍为：不满足公开发售门槛（No-Go）/ 可条件性准备 Coming Soon；发布阻塞项已清零，游戏内可感功能基本齐全，下一步补 Shipping bench/干净机验证、安装器/签名、人工 QA、素材与法务，再开 Coming Soon/EA。**
