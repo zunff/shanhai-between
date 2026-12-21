@@ -1,5 +1,38 @@
 # 外部资产登记 / Asset Sources Registry
 
+## 0. M4 概览（2026-12-22 03:50 HKT · 先读这里）
+
+> **M4 当前主线**：truck-only 同一无缝连续世界 = 重庆 / 西安 / 成都 + 渝陕（G65）、成渝（G85）两条城际走廊；真实地标按 SOP 复刻（[`LANDMARK_SOP.md`](LANDMARK_SOP.md) / [`landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md)）。素材逐项登记在各城 `public/models/landmarks/<city>/SOURCES.md` 与 `docs/landmark_refs/<city>/SOURCES.md`。
+> **旧 M3 内容已归档**：山海城 / 山路 / 高速 / 海岸 / 运河（枫桥号）等场景与旧 Web 原型在 `git tag legacy-shanhai-r25`（`95d1ac3`）。**本文件 §1–§7 为 M3 历史台账，保留不删**（出处/许可/复用仍有效）；其中「山海城 / 运河 / 海岸 / 山路 / 高速」仅代表 M3 历史阶段，**不代表 M4 当前主线内容**；旧船/运河等资产已从 `public/models/` 移除（`6250f0d` / `9a79445` / `4bf9f01`）。
+> **口径**：暂不售卖、仅非商业原型；商业发行前复核图像/建筑/商标许可。`artifacts/` 不入库（原始下载只在本地）；拼装成品 GLB 入库并内嵌贴图。配套：`docs/FAB_SCANS.md`（M4 批次）、`docs/ASSET_CANDIDATES_M4.md`、`docs/WORLD_CORE_NOTES.md`、`docs/CHANGELOG.md`。
+
+### 0.1 M4 素材来源分类（一张表）
+
+| 类别 | 来源 / 位置 | 许可 | M4 用途（谁在用） | 台账 / 出处 |
+|---|---|---|---|---|
+| **Megascans 扫描件（旧 19 件）** | `artifacts/fab/`（本机）→ 拼装成品 `public/models/scanned/`（S1–S3、B1/B2/C1/C2、P_*） | Fab Standard License（Free，非生成式 AI；不得单独转售/再分发原始件） | 三城 `old` 老街扫描楼（S1–S3）、宽窄茶棚（C1）、熊猫基地游客中心（B2）、回民街/钟鼓楼/城墙/街景道具（P_*） | `FAB_SCANS.md` 批次 1–2；`public/models/scanned/SOURCES.md`；本文件 §2e–§2g |
+| **Megascans / Fab 新下（M4 批次 11 件）** | `artifacts/fab_m4/`（本机，735,955,685 B ≈ 701.9 MiB） | 9 件免费 Standard（6 件 Megascans + JordanFry3D / tingting Yang / ProjectDot）；**2 件 CC-BY（Pixol3d、artfletch，需署名）** | 兵马俑（Terracotta Warrior / Kneeling Archer）、石狮、香炉、木拱桥、狛犬、Bazaar 市集三件套、竹竿/竹丛 → 回民街/兵马俑/成都第 2 轮。**截至 03:47 仅西安 SOURCES 登记 2 件**（兵马俑主俑、石狮）；其余 9 件待各城 SOURCES 最终更新 | `FAB_SCANS.md`「M4 批次」；`ASSET_CANDIDATES_M4.md`；`artifacts/m4_pool/fab_wishlist.txt` |
+| **mint.gg CC0 模型** | 旧：`public/models/{vehicles,city_assets,people}/`；M4：`artifacts/m4_pool/mint*`（`mint/` `mint_cd/` `mint_xian/` `mint_scout/` + prev/thumbs） | **CC0 1.0**（模型页标注） | 车辆/行人/24 栋街楼（旧，M4 世界继续用）+ 三城地标拼装材（熊猫/竹林/牌坊/殿宇/廊桥/石灯等）；**多为低模 → 只作拼装材/远景/补位**，不单独充当写实 hero | 本文件 §2b–§2d（旧）；各城 `SOURCES.md`（M4） |
+| **旧自建套件** | `public/models/architecture/kit/`（ARCH_*）、`bridges/`、`logistics/`、`truck/`、`vegetation/` 等 | 项目原创 | 塔刹（ARCH_Pagoda_Finial）、石狮（ARCH_StoneLion）、灯笼（ARCH_Lantern_Red）、栏杆/台阶/斗拱、货车、植被等；M4 地标继续复用 | 本文件 §5；各城 `SOURCES.md` |
+| **Poly Haven CC0 PBR** | 旧：`assets/external/textures`、`assets/cc0_used/`；M4：`artifacts/m4_pool/ph/`（1k diff/nor/rough，40 文件） | **CC0 1.0** | 灰砖/石板/瓦/木/黄土/花岗岩/抹灰/茅草等真实 PBR，用于地标砖石/木构/地面/屋面/河岸 | 本文件 §1；各城 `SOURCES.md`；`artifacts/m4_pool/dl_polyhaven.py` |
+| **参考图** | `docs/landmark_refs/<city>/*_ref*.jpg|png` + `SOURCES.md` | 公开照片/网页图（部分带水印仅内部）；逐张登记 | **仅内部造型对照**；不写入 GLB、不随包/商店分发；用于 `_compare.png` 左图（内部/评审） | 各城 `docs/landmark_refs/<city>/SOURCES.md`；`LANDMARK_SOP.md` |
+| **程序化结构 / 文字贴图** | `tools/blender/landmarks/{cq,xa,cd}_*.py`、`*_signs*.py`（Pillow + 系统字体栅格化为贴图） | 项目原创（结构件/文字/图形；字体仅栅格化，不分发字体文件） | 道路/地面/桥面/桥缆/桁架/幕墙分格/栏杆/灯带/灯笼/喷泉/雕塑/匾额/店招/石碑等；**不充当建筑体量**，配真实 PBR | 各城 `SOURCES.md`（程序化声明）；`LANDMARK_SOP.md` |
+| **字体 / 音频 / 引擎** | `unreal/ThirdParty/Fonts/`（Noto Sans SC、LXGW WenKai）；`assets/audio/`（原创 7 WAV）；UE 5.9 | SIL OFL 1.1；项目原创；Epic EULA | 运行时 UI/标题；驾驶/提示音；引擎 | 本文件 §4、§6 |
+
+### 0.2 M4 地标与三城现状（指向）
+
+- 地标 SOP 审计（lead 维护）：[`docs/landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md) — 截至 03:47 为 **9/19 条目 PASS**（重庆 6/6；西安 3 项：大雁塔/城墙/钟鼓楼）；回民街 03:44 新交待审；兵马俑拼装中；成都 8 件第 1 轮 FAIL、第 2 轮重做中。`〔FINAL: PASS 数 / 19〕`
+- 逐件素材/许可：成品 `public/models/landmarks/{chongqing,xian,chengdu}/SOURCES.md`；参考图 `docs/landmark_refs/<city>/SOURCES.md`；M4 新下 Fab 清单 `FAB_SCANS.md`「M4 批次」。
+- 城市配方：`unreal/Source/Shanhai/ShanhaiCityRecipe_{Chongqing,Xian,Chengdu}.inl` + `ShanhaiCorridors.inl`；设计/验收 `docs/CITY_{CHONGQING,XIAN,CHENGDU}_M4.md`、`docs/WORLD_CORE_NOTES.md`。
+
+### 0.3 历史说明（M3）
+
+- 本文件 §1–§7 原为 M3（山海城 / 山路 / 高速 / 海岸 / 运河 + Web 原型）资产台账；**保留不删**，供追溯许可与复用来源。
+- M4 已移除/归档：旧山海城 / 运河 / 船 / 海岸 / 山路 / 高速场景、`public/models/ship`、船工具与 UE 船资产、旧 Web 原型（`6250f0d`、`9a79445`、`4bf9f01`）；旧资产在 `legacy-shanhai-r25`。本文中提到的「山海城 / 运河 / 海岸 / 山路 / 高速」等为 M3 历史语境，不再代表当前主线；`public/models/scanned/` 的旧 19 件拼装成品与 `vehicles/city_assets/people/props` 等仍被 M4 世界/地标复用。
+- `docs/legacy/` 中的 M3 文档（含旧 `STORE_PAGE` 等）只读参考，不适用于 M4。
+
+---
+
 > 规则：先搜后建；每个外部模型、贴图、HDRI、字体、音效都在此登记。优先 CC0，其次 CC-BY（需署名）；禁用无授权/来源不明素材。
 > 逐项下载清单（242 文件、52 项）见 [`assets/external/SOURCES.md`](../assets/external/SOURCES.md) 与 [`assets/external/manifest.json`](../assets/external/manifest.json)；侦察/候选报告见 [`docs/asset_catalog_scout.md`](asset_catalog_scout.md)。
 

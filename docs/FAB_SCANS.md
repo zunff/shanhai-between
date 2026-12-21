@@ -1,4 +1,6 @@
-# Fab / Quixel Megascans 免费扫描件 — 下载台账（2026-12-21 22:31–23:29，两批共 19 个 GLB）
+# Fab / Quixel Megascans 免费扫描件 — 下载台账（M3 两批 19 件 + M4 批次 11 件）
+
+> **M4 更新（2026-12-22 03:47 HKT）**：M4 三城地标另下 **11 件** Fab 素材（`artifacts/fab_m4/`，约 701.9 MiB），见文末 **「M4 批次」**。以下为 M3 两批（19 件）历史台账，保留；旧 19 件在 M4 三城老街 / 地标道具中继续复用（见 M4 批次末）。
 
 > 用户指示：用 Edge 已登录的 Fab（Epic Games）账号下载**免费**扫描件、不买付费包（「用免费的就行，不用付费的」）；lead 负责选素材与拼装规划，agent 负责 Blender 拼装/落位/重拍（见 [`SCAN_SCENE_PLAN.md`](SCAN_SCENE_PLAN.md)）。
 > 下载方式：真实登录 Edge 窗口 → 素材页 **Download** → 弹窗 `converted files → glb → High quality`（个别素材无 M 档/行位不同，落到 `_raw.glb`，见下）→ 文件落 `%USERPROFILE%\Downloads` → 复制到 `artifacts/fab/`（gitignore，**约 1.0 GB**；不入库）+ `previews/*.png`（Blender Cycles 预览）。成品拼装 GLB 入库 `public/models/scanned/`。
@@ -51,3 +53,50 @@
 ## 说明 / 未做
 - 候选但未下：Modular Building 1st/4th Floor Kit、Wooden Wheel、Old Wooden Bucket、Large Clay Jug、Cabbage、Historic Bazaar Kettle/Basket/Sack/Lamp 系列、KHS/KCISA 韩国宫阙（CC-BY，1–14 GB）、Freepoly `Scan Door Brick Wall Building`（免费档）、`Asian Canal Environment`（免费）。付费中国古镇包**未买**。
 - 当前游戏内（main `a425b9b`）仍是 21 车 + 24 建筑 + 23 行人 + 6 Poly Haven 道具；扫描件拼装成品由 task-27 / 下一棒落地后更新。
+
+---
+
+## M4 批次 — 三城地标新下 Fab 素材（2026-12-22 02:00–02:35，11 件 / 735,955,685 B ≈ 701.9 MiB）
+
+> **用途**：M4 三城真实地标复刻（重庆/西安/成都）与夜市/兵马俑小件。文件落 `artifacts/fab_m4/`（gitignore，**原始下载不入库**；只有 Blender 拼装成品进 `public/models/landmarks/`，成品内嵌降采样贴图）。下载方式同 M3：lead 用已登录 Edge → Fab 素材页 **Download** → `converted files → glb → High`（个别为 raw）；清单见 `artifacts/m4_pool/fab_wishlist.txt`（35 行 P0/P1/P2）与 `docs/ASSET_CANDIDATES_M4.md` §1.2/§1.4/§4；下表字节/文件名按 2026-12-22 03:34 `artifacts/fab_m4/` 实测。
+> **口径说明**：任务口述为「新下 Fab 10 件」，但 `artifacts/fab_m4/` 实际有 **11 个文件 / 11 项素材**（其中 Stone Carved Lion 为 zip、Bamboo Stick 为 raw 大件）；本台账按实际 11 件记录。
+> **许可**：两件为 **CC-BY**（Terracotta Warrior · Pixol3d；Qianlong Emporer Incense Burner · artfletch）——公开分发必须署名；其余为 **Fab Standard License（免费；Personal/Professional 以素材页为准）** 或 Megascans 免费 Standard；均为免费素材，未购买任何付费包。**商业发行前需逐件复核 Fab 页面最新许可与署名要求**。
+
+| # | 素材（Fab 标题 / listing uid） | 文件（`artifacts/fab_m4/`） | 字节 | 作者 / 许可 | 规划用途 → 实际采用（截至 03:47） |
+|---|---|---|---|---|---|
+| 1 | **Terracotta Warrior** · `8144601b-65aa-43d1-a7e5-1f8a29acb3c9` | `terracotta_warrior_pixol3d.glb` | 47,783,020 | **Pixol3d · CC-BY**（需署名） | 西安兵马俑主俑（重着色陶土）→ **已登记** 西安 `SOURCES.md`；`xa_terracotta`（临潼）拼装中，GLB 未交 |
+| 2 | **Chinese Kneeling Archer Qin Dynasty Raw Scan** · `2c37d9ff-06bc-4389-9b40-815dfec43bcd` | `chinese_kneeling_archer_qin_raw_scan.glb` | 25,486,988 | **JordanFry3D · Fab Standard（免费，Personal）** | 兵马俑军阵第二姿态（跪射俑）→ 规划；**未登记** 各城 SOURCES |
+| 3 | **Stone Carved Lion** · `3069f7ed-b542-4d36-a18e-7e5206fde73a` | `stone_carved_lion_tingtingyang_glb.zip`（zip） | 143,761,169 | **tingting Yang · Fab Standard（免费，Personal）** | 石狮（城墙/钟鼓楼/博物院入口）→ **已登记** 西安 `SOURCES.md`；已交付的城墙/钟鼓楼仍用旧自建 `ARCH_StoneLion`，新石狮待拼装落位 |
+| 4 | **Qianlong Emporer Incense Burner** · `53ff3567-32b9-4869-9751-3ac12d547bb8` | `qianlong_incense_burner_artfletch.glb` | 68,230,264 | **artfletch · CC-BY**（需署名） | 钟鼓楼/回民街/武侯祠香炉（鎏金铜鼎式）→ 规划；**未登记** SOURCES |
+| 5 | **Japanese Arched Wooden Bridge** · `b52a182a-d18b-4287-858e-e7c140483ae9` | `japanese_arched_wooden_bridge_high.glb`（High 大件） | 44,388,928 | Quixel Megascans · Fab Standard（免费） | 成都杜甫草堂/浣花溪木拱桥、安顺廊桥引桥 → 规划；**未登记** SOURCES |
+| 6 | **Japanese Komainu Statue** · `d2a0a9bf-017e-467e-ad81-d3832aa728fd` | `japanese_komainu_statue_high.glb`（High 大件） | 49,528,412 | Quixel Megascans · Fab Standard（免费） | 祠庙/牌坊/宅门石狮（狛犬）→ 规划；**未登记** SOURCES |
+| 7 | **Historic Bazaar Kettle Clay Old** · `268f5b0b-195b-49f8-bba8-abd71207a064` | `historic_bazaar_kettle_clay_old_high.glb` | 25,157,424 | Quixel Megascans · Fab Standard（免费） | 回民街/锦里/茶馆市集陶壶 → 规划；**未登记** SOURCES |
+| 8 | **Historic Bazaar Basket Wicker Old 24** · `bdbc2f00-ea8d-48f8-b999-c6019d23fbb0` | `historic_bazaar_basket_wicker_old_24_high.glb`（High 大件） | 44,917,056 | Quixel Megascans · Fab Standard（免费） | 回民街/锦里藤编篮 → 规划；**未登记** SOURCES |
+| 9 | **Historic Bazaar Sack Hemp Old** · `c8885ad5-cd6a-4268-a1da-e6d7a95344a9` | `historic_bazaar_sack_hemp_old_high.glb`（High 大件） | 64,318,508 | Quixel Megascans · Fab Standard（免费） | 回民街/夜市麻袋 → 规划；**未登记** SOURCES |
+| 10 | **Bamboo Stick** · `c87e5220-c070-4eaf-a2ac-06bfc1654aa7` | `bamboo_stick_raw.glb`（**raw 大件**，220.5 MB） | 220,507,372 | Quixel Megascans · Fab Standard（免费） | 熊猫基地食竹/竹篱 → 规划；拼装前需减面/降采样；**未登记** SOURCES |
+| 11 | **Bamboo Plant** · `61c87d49-a691-4b1e-bae4-346eab8182f0` | `bamboo_plant_projectdot.glb` | 1,876,544 | **ProjectDot · Fab Standard（免费，Personal）** | 熊猫基地/杜甫草堂写实竹丛 → 规划；**未登记** SOURCES |
+
+**实际采用状态（重要，截至 2026-12-22 03:47 HKT）**
+- 各城 `public/models/landmarks/<city>/SOURCES.md` 中，**仅西安**已登记 M4 Fab 2 件：`Terracotta Warrior → 兵马俑主俑`、`Stone Carved Lion → 石狮（城墙/钟鼓楼/博物院入口）`；**其余 9 件尚无城市 SOURCES 登记为已用**（`回民街`/`兵马俑` 正在拼装、`成都第 2 轮`重做中；是否采用以各城 SOURCES 最终更新为准）。**不得写「11 件均已用于地标」**。
+- `artifacts/fab_m4/` 全部文件**不入库**（`artifacts/` gitignore）；拼装成品内嵌降采样贴图（≤1024²）到 `public/models/landmarks/<city>/*.glb`，原始件不得单独转售/再分发（Fab Standard）；CC-BY 两件（#1、#4）在公开发行前必须补署名（建议进 `NOTICES.txt` + 游戏 Credits + Press Kit）。
+- 未下载（wishlist 其余 P1/P2，未取用）：Bamboo Chair、Yanmen Pass、Rock Cliff、Stone Lantern、Chinese Censer 118、Chinese Ding 48、Dragon Chiwen、Chinese Bridge Ornament、Scan Door Brick Wall Building 7、Second Komainu、Historic Bazaar Pot/Jug/Lamp/Cabinet/Container/Fan、Japanese Stone Bridge、Japanese Bridge Railing、Wooden Bench/Stool 等——未购付费包。
+
+### M4 其它素材池（同批在线下载，非 Fab）
+
+| 池 | 位置（均 gitignore） | 来源 / 许可 | 使用口径 |
+|---|---|---|---|
+| **mint.gg CC0 池** | `artifacts/m4_pool/mint*`：`mint/`（48 文件）、`mint_cd/`（61）、`mint_xian/`（20）、`mint_scout/`（29）+ `mint_prev/`、`mint_cd_thumbs/`、`mint_scout_manifest.json`、`mint_manifest.json` | mint.gg，**公开 CC0 1.0**（模型页标注） | **模型多为低模**（风格化/干净），**只作拼装材 / 远景 / 补位**，不单独充当写实 hero；已用：成都 `giant-panda`/`bamboo-grove-cluster`/`chinese-paifang-archway`/`chinese-palace-hall` 等（见成都 SOURCES）；西安 `chinese-palace-hall`/`chinese-paifang-archway`/`red-paper-lantern` 等重着色；重庆来福士/解放碑/李子坝/索道等。逐项见各城 `SOURCES.md` |
+| **Poly Haven CC0 PBR** | `artifacts/m4_pool/ph/`（40 个 1k diff/nor/rough 文件）+ `ph_thumbs/`；旧 `assets/external/textures`、`assets/cc0_used/` | Poly Haven，**CC0 1.0**（https://polyhaven.com） | 真实扫描 PBR：灰砖/石板/瓦/木/黄土/花岗岩/抹灰/茅草等；用于三城地标砖石/木构/广场/河岸/地面（不是色块） |
+| **参考图** | `docs/landmark_refs/<city>/*_ref*.jpg|png` + `SOURCES.md` | 公开可访问照片/网页图（Wikimedia Commons / Pexels / Pixabay / Unsplash / Trip.com CDN / 旅游媒体等；部分带水印图仅内部） | **仅内部造型对照，不入 GLB、不随游戏或 Press Kit 分发**；逐张来源/作者/许可见各城 SOURCES |
+| **旧自建套件** | `public/models/architecture/kit/`、`bridges/`、`logistics/`、`truck/`、`vegetation/` 等（仓库内，项目原创） | 项目自建 | M4 地标继续复用 `ARCH_Pagoda_Finial`、`ARCH_StoneLion`、`ARCH_Lantern_Red`、`ARCH_LanternPost` 等 |
+| **程序化结构** | 各城 `tools/blender/landmarks/{cq,xa,cd}_*.py` | 项目原创（Pillow 文字/贴图除外） | 仅道路/桥缆/桁架/幕墙分格/栏杆/灯带/喷泉/雕塑/地面/结构件与招牌文字；不充当建筑体量 |
+
+### 旧 19 件在 M4 的复用（不重复下载）
+
+- `S1_OldPlasterHouse` / `S2_OldShopfront` / `S3_NarrowTownhouse`（`public/models/scanned/`）：三城 `old` 老街连排扫描楼（重庆洪崖洞/磁器口带、西安回民街/书院门带、成都宽窄/锦里/九眼桥/草堂带）；成都宽窄/锦里另用 S1/S2 作主景深楼。
+- `C1_MountainTeaShed` → 成都宽窄巷子茶馆木棚；`B2_FishingShed` → 成都熊猫基地游客中心（减面/缩放到 7.6 m / 11 m）。
+- `P_Barrel / P_Crate / P_ClayPitcher / P_DecoLantern / P_Stove / P_StoneLantern / P_SmokedFish / P_RopeCoil` → 西安回民街/钟鼓楼/城墙、成都宽窄/锦里/草堂、重庆洪崖洞等道具；`P_StoneLantern` 用于大雁塔唐灯广场等。
+- 旧扫描件原始文件仍在 `artifacts/fab/`（本机，不入库）；成品在 `public/models/scanned/` + `SOURCES.md`（见 `ASSET_SOURCES.md` §2e–§2g，M3 历史段落保留）。
+
+> 以上 M4 素材台账与 `docs/ASSET_SOURCES.md` 顶部「M4 概览」配套；新素材登记规则见 `AGENTS.md` §2 与 `docs/LANDMARK_SOP.md` §2。
+
