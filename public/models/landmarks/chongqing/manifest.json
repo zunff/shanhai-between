@@ -97,5 +97,28 @@
   ],
   "review": "docs/landmark_refs/chongqing/cq_liziba_review.md",
   "compare": "docs/landmark_refs/chongqing/cq_liziba_compare.png"
+ },
+ {
+  "file": "cq_cablecar_bridge.glb",
+  "title": "长江索道 / 东水门大桥（斜拉桥段 + 索道缆车）",
+  "bbox_m": [
+   188.2,
+   26.5,
+   57.6
+  ],
+  "tris": 41504,
+  "bytes": 2810208,
+  "sources": [
+   "程序化：白色 A 形桥塔 ×2（56 m）、扇形斜拉索（每塔 2×8 根）、红橙色钢桁梁（180 m 双层）、桥面 4 车道（road_hwy.jpg + concrete PBR）、护栏/人行道、桥墩/承台、索道钢格构塔架 ×2、承重索/牵引索",
+   "mint.gg CC0: red-cable-car-gondola ×2（artifacts/m4_pool/mint/）",
+   "程序化路灯/灯带/红色航空障碍灯；江面仅预览"
+  ],
+  "previews": [
+   "previews/cq_cablecar_bridge_front.png",
+   "previews/cq_cablecar_bridge_f34.png",
+   "previews/cq_cablecar_bridge_night.png"
+  ],
+  "review": "docs/landmark_refs/chongqing/cq_cablecar_bridge_review.md",
+  "compare": "docs/landmark_refs/chongqing/cq_cablecar_bridge_compare.png"
  }
 ]
