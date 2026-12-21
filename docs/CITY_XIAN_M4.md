@@ -3,7 +3,7 @@
 > 文件：`unreal/Source/Shanhai/ShanhaiCityRecipe_Xian.inl`（唯一改动的源码；本文件为设计/数据表）
 > 结构：**8 街区 / 24.77 km 连续样条 / 138 控制点 / 32 停靠点（31 城内 + 1 走廊宿主）/ 5 个城内真实地标 / 16 个路口 / 3 段河带**。
 > 目标：`[World][Assert] city=xian ... => PASS (XL-A)`（roadKm≥20、districts≥6、buildings 250–650、landmarks placed≥5、stops 25–40）。
-> 数据模型/生成器见 `docs/WORLD_CORE_NOTES.md` §1b/§4。**轮次**：`2d9271b` 首版（354 栋）→ `33f01b8` 字面量修复 → `91caf33` 观感轮（565 栋 / 地标贴路缘）→ `5f6a55a` 采纳 front-edge `xa_huiminjie`（Lat +15.5）→ 实测 **PASS（556 栋 / 147 扫描 / 98 塔 / 5 地标）**。
+> 数据模型/生成器见 `docs/WORLD_CORE_NOTES.md` §1b/§4。**轮次**：`2d9271b` 首版（354 栋）→ `33f01b8` 字面量修复 → `91caf33` 观感轮 → `5f6a55a` 采纳 front-edge `xa_huiminjie`（Lat +15.5）→ **最终实测 `cx-xian3`：PASS（556 栋 / 147 扫描 / 98 塔 / 5 地标 / 32 停靠）**。`c1ed1e2`（大雁塔移右）已 `924f2b0` revert，源码最终 = 大雁塔 Lat −62。
 
 ## 1. 路线（`C.Roads[0]` = `xa_changan_ave` "长安大道 · 环城八区"）
 
@@ -116,17 +116,17 @@
 
 Python 复刻 `FShanhaiWorldGen::BuildCityLots`（含 `FRandomStream`、`DressMint`/`PlaceScanned` RNG、路口/地标让位、河带左侧禁建；首版 P1 旧 inl 校验 scanned=29 精确吻合；round-1 预测 357 vs 实测 354 = −0.8%）：
 
-| 区 | 预测建筑 (round 2) | 扫描 | 塔楼/预算 | round-1 实测 | **round-2 实测** | 区构建 ms |
+| 区 | 预测建筑 (round 2) | 扫描 | 塔楼/预算 | round-1 实测 | **round-2 实测 (cx-xian3)** | 区构建 ms (cx-xian3) |
 |---|---|---|---|---|---|---|
-| xa_gaoxin | 59 | 0 | 25/25 | 37 | **61** | 280 |
-| xa_yongning | 56 | 0 | 7/7 | 32 | **56** | 607 |
-| xa_zhonglou | 70 | 0 | 10/10 | 43 | **70** | 1108 |
-| xa_huimin | 116 | 88 | 4/4 | 83 (65) | **117 (88)** | 699 |
-| xa_shuyuan | 102 | 58 | 8/8 | 64 (38) | **101 (59)** | 248 |
-| xa_dayanta | 63 | 0 | 17/17 | 42 | **63** | 409 |
-| xa_qujiang | 47 | 0 | 14/14 | 27 | **47** | 181 |
-| xa_qujiang_hub | 55 | 0 | 13/13 | 26 | **41** | 154 |
-| **合计** | **568** | **146** | **98** | **354 / 103 / 87** | **556 / 147 / 98** | **max 1108** |
+| xa_gaoxin | 59 | 0 | 25/25 | 37 | **61** | 866 |
+| xa_yongning | 56 | 0 | 7/7 | 32 | **56** | 932 |
+| xa_zhonglou | 70 | 0 | 10/10 | 43 | **70** | 1755 |
+| xa_huimin | 116 | 88 | 4/4 | 83 (65) | **117 (88)** | 848 |
+| xa_shuyuan | 102 | 58 | 8/8 | 64 (38) | **101 (59)** | 605 |
+| xa_dayanta | 63 | 0 | 17/17 | 42 | **63** | 608 |
+| xa_qujiang | 47 | 0 | 14/14 | 27 | **47** | 265 |
+| xa_qujiang_hub | 55 | 0 | 13/13 | 26 | **41** | 207 |
+| **合计** | **568** | **146** | **98** | **354 / 103 / 87** | **556 / 147 / 98** | **max 1755** |
 
 ### 实跑记录
 
@@ -137,27 +137,27 @@ Python 复刻 `FShanhaiWorldGen::BuildCityLots`（含 `FRandomStream`、`DressMi
 - 13 机位全拍 `artifacts/ue/ue-wc-xian-01-xa_gaoxin.png` … `13-xa_qujiang_hub.png`；区构建 ms 223/632/892/504/271/565/292/200。
 - 观感 QA：`08-xa_huiminjie` 黑绿（huiminjie 落位错，见 §3）；`03-xa_yongningmen` 两侧偏空 → round 2 修正。
 
-**Round 2**（`5f6a55a` + front-edge `xa_huiminjie` GLB 导入 + world-core `d6ff7e8` 水/机位，05:58:25，`artifacts/ue/cx-xian2.log`）：
+**Round 2 · 最终交付**（`5f6a55a` + front-edge `xa_huiminjie` GLB 导入 + world-core `d6ff7e8` 水/机位/机位公式 `S−max(45,2|Lat|+20)`，**`artifacts/ue/cx-xian3.log` 05:13:32**）：
 ```
-[World][Assert] city=xian roadKm=24.77 districts=8 buildings=556 scanned=147 towers=98 landmarks=5 (GLB placed=5 missing=0, need 5) stops=32/32 people=3092 vehicles=589 lights=275 zonesBuilt=8 maxBuildMs=1108 | targets: road>=20km districts>=6 buildings 250-650 landmarks>=5 stops 25-40 => PASS (XL-A)
+[World][Assert] city=xian roadKm=24.77 districts=8 buildings=556 scanned=147 towers=98 landmarks=5 (GLB placed=5 missing=0, need 5) stops=32/32 people=3092 vehicles=589 lights=275 zonesBuilt=8 maxBuildMs=1755 | targets: road>=20km districts>=6 buildings 250-650 landmarks>=5 stops 25-40 => PASS (XL-A)
 ```
-- 0 Fatal / 0 Assertion failed / 0 Ensure / 0 Save failed；13 机位：`xa_gaoxin@1500, xa_yongning@4550, xa_yongningmen@5095, xa_zhonglou@7650, xa_zhonglou@7810, xa_gulou@8402, xa_huimin@10800, xa_huiminjie@11564, xa_shuyuan@14000, xa_dayanta@17200, xa_dayanta@18272, xa_qujiang@20300, xa_qujiang_hub@23284`。
-- 截图：`artifacts/ue/ue-wc-xian-01-xa_gaoxin.png` … `13-xa_qujiang_hub.png`（1440×900，全部 2.1–2.35 MB）。
-- 自检：**`08-xa_huiminjie` 已修复**（右侧回民街牌坊「回民街」匾 + 红柱绿瓦 + 98 m 街段完整入画，左侧扫描老街/咖啡招牌/树列，无黑屏）；`03-xa_yongningmen` 城墙+永宁门城楼在右侧（城楼在右上角，被 HUD 按钮略挡）、左侧唐风街楼/高楼/树列；`04-xa_zhonglou` 钟楼在右上、鼓楼在前方中上，右侧地标让位+环岛铺地开阔、左侧树列；`01-xa_gaoxin` 右侧近景现代公寓/左侧楼群与远处塔楼；`10-xa_dayanta`（区核心 17200）现代街墙/牛肉火锅竖招。
-- **已知画面遗留**：`11-xa_dayanta`（地标机位 18272）大雁塔在左 62 m、前方仅 78 m → 横向 ~38.5° 超出画面左缘（只露台基/红柱/唐灯）；`04-xa_zhonglou` 钟楼贴右上角。已请 world-core 把地标机位公式由 `S−max(36,|Lat|+16)` 改为 `S−max(45,|Lat|*2+20)`（→ yongningmen 5002 / zhonglou 7732 / gulou 8316 / huiminjie 11599 / dayanta 18206），若其重建后重跑则回填；否则列为 known issue。
-- 区构建 ms：280/607/1108/699/248/409/181/154（1108 = 钟鼓楼区，含 2 个地标 GLB 首次加载；非断言门槛）。
+- 0 Fatal / 0 Assertion failed / 0 Ensure / 0 Save failed；13 机位（`cx-xian3.log` 的 `[World][Auto] city tour xian`）：`xa_gaoxin@1500, xa_yongning@4550, xa_yongningmen@5002, xa_zhonglou@7650, xa_zhonglou@7732, xa_gulou@8316, xa_huimin@10800, xa_huiminjie@11599, xa_shuyuan@14000, xa_dayanta@17200, xa_dayanta@18206, xa_qujiang@20300, xa_qujiang_hub@23284`。
+- 截图：`artifacts/ue/ue-wc-xian-01-xa_gaoxin.png` … `13-xa_qujiang_hub.png`（1440×900，05:12–05:13，全部 2.2–2.35 MB）；lead/world-core 已选入 `docs/screenshots/155-xian-yongningmen.png`、`156-xian-zhonglou.png`、`157-xian-gulou.png`、`158-xian-huiminjie.png`、`159-xian-dayanta.png`（另 `120-world-xian-dayanta.png`）。
+- 自检：**`08-xa_huiminjie` 已修复**（右侧回民街牌坊「回民街」匾 + 红柱绿瓦 + 98 m 街段纵深，左侧扫描老街/咖啡竖招/树列，无黑屏）；`03-xa_yongningmen` 城墙沿右侧排开、永宁门城楼清晰入画（右上）、左侧唐风街楼/「云岭咖啡」竖招/高楼/树列；`04-xa_zhonglou` 钟楼（右上）+ 鼓楼（前中）双塔入画；`01-xa_gaoxin` 右侧现代公寓近景 + 左侧楼群/远处塔楼；`10-xa_dayanta` 现代街墙/「牛肉火锅」竖招。
+- **已知画面遗留（lead 决定不再重拍，记 known issue）**：`11-xa_dayanta`（18206，大雁塔在左 62 m、前方 144 m → 横向 23° 入画）塔体位于画面左上方，**被左上角 HUD 标题卡遮住大半**（透过半透明卡能看到塔影；`120-world-xian-dayanta.png` 同）。曾试 `c1ed1e2` 把大雁塔移到右侧 +62（`cx-xian4` 05:22 PASS 557）→ 但右侧近景大树树冠挡住塔体、画面并未更好 → 已 `924f2b0` revert，最终源码 = 大雁塔 **Lat −62（左侧）**，与 `cx-xian3`/`155–159` 一致。（注：磁盘上 05:20:35 的 DLL 是 `c1ed1e2` 版即大雁塔在右；从当前源码重新 build 即回到 −62 的最终版。）
+- 区构建 ms（`cx-xian3`，当时 3 个 UE 并行）：866/932/1755/848/605/608/265/207；无并行时 `cx-xian2` 为 280/607/1108/699/248/409/181/154（max 1108）。maxBuildMs 受首次地标 GLB 加载 + 并发影响，非断言门槛。
 
 ## 8. 机位/断言对齐（给 world-core / lead）
 
-- world-core `e4911b2` 起 `BuildCityTourSpots` 按 recipe 自动生成机位；round-2 实际（`d6ff7e8`）：**8 个街区中点**一枪（`xa_gaoxin@1500, xa_yongning@4550, xa_zhonglou@7650, xa_huimin@10800, xa_shuyuan@14000, xa_dayanta@17200, xa_qujiang@20300, xa_qujiang_hub@23284`）+ 每个已导入 GLB 的地标 `L.S − max(36, |Lat|+16)`（`xa_yongningmen@5095, xa_zhonglou@7810, xa_gulou@8402, xa_huiminjie@11564, xa_dayanta@18272`）+ 去重，按 S 升序单向前进、每 zone 只 build 一次（`bStatsCounted` 去重）→ 8 区 Stats 完整（实测 `zonesBuilt=8`）。
-- **已建议 world-core 把地标 approach 改为 `max(45, |Lat|*2+20)`**（远 Lat 地标更靠前入画）：`xa_yongningmen@5002, xa_zhonglou@7732, xa_gulou@8316, xa_huiminjie@11599, xa_dayanta@18206`；若采纳，重跑后回填新截图/机位。
+- world-core `e4911b2` 起 `BuildCityTourSpots` 按 recipe 自动生成机位；**最终（`f326419` 起）**：**8 个街区中点**一枪（`xa_gaoxin@1500, xa_yongning@4550, xa_zhonglou@7650, xa_huimin@10800, xa_shuyuan@14000, xa_dayanta@17200, xa_qujiang@20300, xa_qujiang_hub@23284`）+ 每个已导入 GLB 的地标 `L.S − max(45, |Lat|*2+20)`（`xa_yongningmen@5002, xa_zhonglou@7732, xa_gulou@8316, xa_huiminjie@11599, xa_dayanta@18206`），按 S 升序单向前进、每 zone 只 build 一次（`bStatsCounted` 去重）→ 8 区 Stats 完整（实测 `zonesBuilt=8`）。
 - **`-ShanhaiScript=world` 只进 `xian` 的 yongningmen+dayanta 两个点（部分采样）→ 其 xian 行不能作城市验收；以 `-ShanhaiScript=xian` 为准**（world-core 在 world 断言行旁加注）。
-- hero S 列表（round-2 实测，13 枪）：`1500, 4550, 5095, 7650, 7810, 8402, 10800, 11564, 14000, 17200, 18272, 20300, 23284`。
+- hero S 列表（最终实测，13 枪）：`1500, 4550, 5002, 7650, 7732, 8316, 10800, 11599, 14000, 17200, 18206, 20300, 23284`。
 
 ## 9. 已知问题 / 待办
 
-- **`11-xa_dayanta` 机位**：现公式下大雁塔（左 62 m）在 78 m 前方横向 ~38.5° 出画（只露台基/红柱）；已请 world-core 改 approach 为 `max(45, |Lat|*2+20)`（dayanta@18206, yongningmen@5002 …），若重建重跑后回填；否则为 known issue。`04-xa_zhonglou` 钟楼贴右上角（HUD 按钮略挡）同理。
-- **maxBuildMs 偏高**：round-1 892 ms → round-2 **1108 ms**（钟鼓楼区：70 栋 + 2 个地标 GLB+贴图首次加载；次高 699/607 ms）。非断言门槛；热重进会更快。街墙加密（354→556 栋）带来的代价。
+- **`11-xa_dayanta` 机位（known issue，lead 决定不再重拍）**：大雁塔在左 62 m、前方 144 m → 横向 23° 已在画面内，但塔体落在画面左上方，被左上角 HUD 标题卡遮住大半（半透明仍可见塔影；`docs/screenshots/120-world-xian-dayanta.png` 同）。曾试把大雁塔移到右侧 +62（`c1ed1e2`，`cx-xian4` 05:22 PASS 557）→ 右侧近景大树树冠挡住塔体、并不更好 → `924f2b0` revert；最终源码 = **Lat −62（左侧）**，与 `cx-xian3` / `155–159` 一致。
+- **maxBuildMs 偏高**：首跑 892 ms；round-2 无并发 `cx-xian2` 1108 ms；最终 `cx-xian3`（3 UE 并行时）1755 ms（钟鼓楼区 70 栋 + 2 个地标 GLB/贴图首次加载；次高 932/866 ms）。非断言门槛；热重进更快。街墙加密（354→556 栋）的代价。
+- 磁盘上 05:20:35 的 DLL 是用 `c1ed1e2`（大雁塔右 +62）编的；源码已 revert 回 −62。**从当前源码重新 build 即回到最终交付版**（与 `cx-xian3` 数字 556 一致；`c1ed1e2` 版为 557）。
 - `xa_huiminjie.glb` 最终版（`7c640d4`）为 **front-edge 原点、36 宽×98 深**（回民街牌坊前缘为原点，街段向 −Y 98 m）；inl `Lat +15.5 / Gap 46 / Yaw 0` 已按此。若再造/换 GLB 需同步。
 - 钟鼓楼第 2 轮 GLB 实测 bbox：钟楼 125×125×36.4、鼓楼 146×146×36.6；当前 Lat 按此收紧（74/82）。
 - `world` 脚本 xian 断言覆盖不全（部分采样），非本 inl 问题。
