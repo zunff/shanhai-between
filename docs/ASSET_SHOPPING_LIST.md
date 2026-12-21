@@ -1,6 +1,7 @@
 # M4 多城市 · 素材需求 / 采购与拼装规划（lead 负责选材，subagent 拼装）
 
-> 用户要求：**别总想用代码建模；能用扫描件/CC0 资产拼接就拼接**。lead 管「需要哪些素材、怎么拼、去哪下」；`asset-scout` 搜候选；各 `landmark-*` / `city-*` agent 用 Blender 拼装；新素材入 `public/models/<group>/` + `SOURCES.md`，走 `import_assets.py` 合并（`SHANHAI_IMPORT_ONLY=<prefix>`）。状态：⬜待找 / 🟡有候选 / ✅已下 / 🔧已拼装。
+> 用户要求：**别总想用代码建模；能用扫描件/CC0 资产拼接就拼接**。lead 管「需要哪些素材、怎么拼、去哪下」；`m4-scout` 搜候选；各 `landmark-*` / `city-*` agent 用 Blender 拼装；新素材入 `public/models/<group>/` + `SOURCES.md`，走 `import_assets.py` 合并（`SHANHAI_IMPORT_ONLY=<prefix>`）。状态：⬜待找 / 🟡有候选 / ✅已下 / 🔧已拼装。
+> **⚠️ 地标复刻强制 SOP（用户 2026-12-22 指定）**：每个地标必须按 `docs/LANDMARK_SOP.md`：**先联网找参考图 → 选扫描件 → 写拼装规划 → 拼接 → 验收（不通过重做）→ 参考图 vs 复刻并排对比图 → 进 README**。参考图存 `docs/landmark_refs/<city>/<slug>_ref*.jpg`，来源记 `SOURCES.md`；缺参考图/规划/验收/对比图不算完成。规则同步在 [`AGENTS.md`](../AGENTS.md) §1。
 
 ## 0. 已有可复用资产（不必再找）
 - **扫描件（Megascans 免费，Fab Standard License）**：`artifacts/fab/` 19 个 GLB 原始件（灰泥墙 kit、旧木门/窗、Shrine 瓦顶 Top/Bottom、红陶瓦、淡绿旧门、厚框旧窗、Base Kit、木墙 kit、木船、木桶、木箱、绳圈、熏鱼、石灯笼、纸灯笼、旧炉、陶壶）→ 已拼：`public/models/scanned/` S1–S3（老街楼）、B1 渔村小屋、B2 木棚、C1 茶棚、C2 山神龛、P_* 9 小件。

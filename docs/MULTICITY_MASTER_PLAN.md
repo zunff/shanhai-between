@@ -46,6 +46,7 @@
 - `ShanhaiCareer.*` 扩展：`FContractDef` → 模板（线路/停靠点数/货类/紧急度/守时/天气/时段/等级/报酬公式）；**动态市场** `FMarketOffer`（由模板+seed 生成，含到期/刷新；`ShanhaiMarket.*` 新文件）；每日挑战（日期 seed）；多停靠点合同（`Stops[]`，取/卸标志、部分完成状态）；结算（三星/货损/时限/洁净 + 多站奖励）。
 - `ShanhaiUI.*`：主菜单（开始/城市选择/每日挑战/车库/设置）、世界地图（3 城+走廊+探索%/地标）、合同板（市场/每日/特色 tabs 或分组、滚动）、HUD（多停靠点进度、停靠提示、导航）、结算（星级/城市 mastery/发现）、车库（3 城切换/买车/司机/贷款/公司）、成就/探索页。
 ### 4.3 素材与美术（**扫描件/CC0 优先，不手搓建模**）
+- **地标复刻强制 SOP（用户 2026-12-22 指定）**：先联网找参考图 → 选扫描件 → 写拼装规划 → 拼接 → 验收（不通过重做）→ 参考图 vs 复刻并排对比图 → 参考图/对比图进 README。详见 [`docs/LANDMARK_SOP.md`](LANDMARK_SOP.md) 与 [`AGENTS.md`](../AGENTS.md) §1；参考图存 `docs/landmark_refs/<city>/<slug>_ref*.jpg`，来源/作者/许可记 `docs/landmark_refs/<city>/SOURCES.md`；`*_plan.md`、`*_review.md`（PASS）、`*_compare.png` 每件必备。
 - 详 [`docs/ASSET_SHOPPING_LIST.md`](ASSET_SHOPPING_LIST.md)：每城地标/街区的**资产需求 → 候选来源（Fab/Megascans 免费扫描、mint.gg CC0、Poly Haven CC0、现有 19 个 Megascans 原始件 + 16 个已拼扫描件）→ 拼装配方 → 负责 agent**。
 - 地标两档：**S 档（整件扫描/CC0 模型直接放）**；**A 档（扫描件 + 现有套件在 Blender 拼装）**。禁止整栋纯代码盒楼充当“地标”。
 - 新增资产走 `public/models/<group>/` + `SOURCES.md` + `import_assets.py` 合并 + `imported_assets.json`/inl；`unreal/Content` 不入库。
