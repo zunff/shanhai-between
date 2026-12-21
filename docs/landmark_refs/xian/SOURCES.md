@@ -2,15 +2,15 @@
 
 > 口径：真实城市名 + 真实地标；项目暂不售卖、仅作原型，商业发行前需复核图像/建筑版权。参考图仅用于内部对照与验收，不随游戏资产分发。
 > 抓取说明（2026-12-22）：本机直连 `commons.wikimedia.org / upload.wikimedia.org` 超时，Wikimedia Commons 原图通过 `wsrv.nl` 图片代理（`Special:FilePath`）取回；其余参考图来自公开可访问的旅游/新闻/图库页面（Trip.com CDN、Klook、intoTravelChina、TravelChinaGuide、Odynovo、LocationScout、Alamy 预览、TripAdvisor 旅行者照片、National Geographic）。带 Alamy / Dreamstime / iStock 水印的缩略图仅作构图/灯光/招牌参考，不进入成品 GLB。
-> 抓取脚本：`tools/blender/landmarks/xa_refs.py`、`xa_refs2.py`；目录 `_refs_catalog*.json` 记录每张图的来源 URL 与字节数。
+> 抓取脚本：`tools/blender/landmarks/xa_refs.py`、`xa_refs2.py`；目录 `_refs_catalog*.json` 记录每张图的来源 URL 与字节数。城墙夜景已改用 Pexels 清晰实拍（原两张带水印缩略图已删除）。
 
 ## 1. 参考图清单
 
 | 文件 | 地标 | 内容/看点 | 来源 / 作者 / 许可 |
 |---|---|---|---|
 | `xa_citywall_ref_aerial.jpg` | 西安城墙·永宁门 | 白天航拍：永宁门城楼+箭楼+瓮城院落+护城河+两侧城墙走向 | Klook 活动页配图（Private Day Tour to Daming Palace, Xi'an City Wall, Yongning Gate…）`res.klook.com`；© Klook/原作者，仅参考 |
-| `xa_citywall_ref.jpg` | 西安城墙·永宁门 | 夜景：金光照亮的城门楼、砖砌墩台、檐下红灯与暖光 | Dreamstime 缩略图 #198195002（"Yongning Gate Arrow Tower, Ming Dynasty City Wall"）；© Dreamstime，仅参考（水印缩略） |
-| `xa_citywall_ref_night.jpg` | 西安城墙·永宁门 | 夜景近景：永宁门箭楼/城楼重檐、金瓦金灯、基座券洞 | Dreamstime 缩略图 #94651329（"Yongningmen Gate Xi'an Circumvallation Night Sight"）；© Dreamstime，仅参考（水印缩略） |
+| `xa_citywall_ref_night.jpg` | 西安城墙·永宁门 | 夜景实拍：金光照亮的城门楼（重檐）、青砖城墙与灯笼、广场铺地 | Pexels 图 #37342000（摄影：biravencrow，Pexels License，免费可商用/可改编）；`https://www.pexels.com/photo/37342000/` |
+| `xa_citywall_ref_night2.jpg` | 西安城墙·永宁门 | 夜景近景：青砖券洞拱圈 + 城楼三重檐金红灯光 + 檐下红灯笼（低角度仰拍） | Pexels 图 #39921658（摄影：mochiblink，Pexels License）；`https://www.pexels.com/photo/39921658/` |
 | `xa_giant_pagoda_ref.jpg` | 大雁塔 | 白天近景：七层方形砖塔、逐层收分、叠涩砖檐、券门、塔刹；前景树影 | Wikimedia Commons `File:Giant Wild Goose Pagoda.jpg`（作者 Alex Kwok / Citycat，2006，own work；许可见 Commons 文件页）`https://commons.wikimedia.org/wiki/File:Giant_Wild_Goose_Pagoda.jpg` |
 | `xa_giant_pagoda_ref_1.jpg` | 大雁塔 | 白天远景（仰拍）：整塔剪影与收分曲线、塔前广场石栏 | Trip.com 用户/官方图 `ak-d.tripcdn.com/images/1mi1512000tcu74goDB26_Q90.jpg`；© Trip.com/原作者，仅参考 |
 | `xa_giant_pagoda_ref_2.jpg` | 大雁塔 | 白天侧景：砖塔暖灰黄色调、檐下阴影、每层券门 | Trip.com 图 `ak-d.tripcdn.com/images/1mi6n12000tcu7a378D9F.jpg`；© Trip.com/原作者，仅参考 |

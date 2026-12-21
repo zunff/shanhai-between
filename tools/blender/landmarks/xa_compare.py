@@ -14,11 +14,11 @@ FONT_K = r'C:\Windows\Fonts\simkai.ttf'
 CARDS = {
  'xa_giant_pagoda': dict(ref=('xa_giant_pagoda_ref.jpg', 'xa_giant_pagoda_ref_1.jpg'), preview='xa_giant_pagoda_f34.png',
      title='大雁塔（Giant Wild Goose Pagoda）· 参考图 vs 复刻',
-     ref_cap='参考：Wikimedia Commons《Giant Wild Goose Pagoda.jpg》(Alex Kwok) + Trip.com 实拍',
-     rep_cap='复刻：7 层方形收分砖塔 65 m · 叠涩砖檐 + 券门 + 鎏金塔刹 + 唐灯石碑广场（Blender 预览）'),
- 'xa_citywall': dict(ref=('xa_citywall_ref_aerial.jpg', 'xa_citywall_ref_night.jpg'), preview='xa_citywall_f34.png',
+     ref_cap='参考：Wikimedia Commons《Giant Wild Goose Pagoda.jpg》(Alex Kwok) + Trip.com 实拍（详见 SOURCES.md）',
+     rep_cap='复刻：7 层方形收分砖塔 65.98 m · 叠涩砖檐 + 券门 + 鎏金塔刹 + 唐灯石碑广场（Blender 预览）'),
+ 'xa_citywall': dict(ref=('xa_citywall_ref_aerial.jpg', 'xa_citywall_ref_night.jpg', 'xa_citywall_ref_night2.jpg'), preview='xa_citywall_f34.png',
      title='西安城墙 · 永宁门（Xi\'an City Wall / Yongning Gate）· 参考图 vs 复刻',
-     ref_cap='参考：Klook 永宁门航拍（含瓮城/护城河）+ Dreamstime 夜景缩略（仅轮廓参考）',
+     ref_cap='参考：Klook 永宁门航拍（瓮城/护城河）+ Pexels 夜拍永宁门城楼/砖券洞实拍',
      rep_cap='复刻：灰砖城墙 300 m + 永宁门重檐城楼/瓮城箭楼 + 穿行券洞 + 护城河（扫描件拼装预览）'),
  'xa_bell_drum_tower': dict(ref=('xa_bell_drum_tower_ref.jpg', 'xa_bell_drum_tower_ref_night.jpg'), preview='xa_bell_drum_tower_f34.png',
      title='西安钟楼 · 鼓楼（Bell & Drum Tower）· 参考图 vs 复刻',
@@ -42,15 +42,22 @@ def fit_cover(im, w, h, focus=(0.5, 0.5)):
 def build(slug):
     c = CARDS[slug]
     W, H = 1800, 1010
-    HEAD = 92; CAP = 76; PAD = 26; GAP = 22
+    HEAD = 92; CAP = 78; PAD = 26; GAP = 22
     img_w = (W - PAD * 2 - GAP) // 2; img_h = H - HEAD - CAP - 26
     card = Image.new('RGB', (W, H), (16, 18, 22)); d = ImageDraw.Draw(card)
     # header
     d.rectangle([0, 0, W, HEAD], fill=(22, 26, 34))
     d.rectangle([0, HEAD - 4, W, HEAD], fill=(196, 152, 70))
-    ft = ImageFont.truetype(FONT_K, 46)
-    d.text((PAD + 4, 18), c['title'], font=ft, fill=(244, 226, 186))
-    d.text((W - PAD - 300, 36), '地标复刻对照 · 西安', font=ImageFont.truetype(FONT_S, 22), fill=(160, 168, 180))
+    tag_txt = '地标复刻对照 · 西安'; ftag = ImageFont.truetype(FONT_S, 22)
+    tag_w = d.textlength(tag_txt, font=ftag)
+    avail = W - PAD * 2 - tag_w - 36
+    fs_title = 46
+    while fs_title > 26:
+        ft = ImageFont.truetype(FONT_K, fs_title)
+        if d.textlength(c['title'], font=ft) <= avail: break
+        fs_title -= 2
+    d.text((PAD + 4, (HEAD - fs_title) // 2 - 6), c['title'], font=ft, fill=(244, 226, 186))
+    d.text((W - PAD - tag_w, 36), tag_txt, font=ftag, fill=(160, 168, 180))
     # left reference: two refs stacked (hero) or single
     refs = [Image.open(os.path.join(REF, f)).convert('RGB') for f in c['ref']]
     if len(refs) == 1:
@@ -79,10 +86,17 @@ def build(slug):
     for xx, tag, col in ((x0, '参考图 · REFERENCE', (30, 30, 34)), (x1, '复刻预览 · REPLICA (Blender)', (30, 30, 34))):
         tw = d.textlength(tag, font=fg); d.rectangle([xx + 10, y0 + 10, xx + 10 + tw + 20, y0 + 44], fill=col); d.text((xx + 20, y0 + 14), tag, font=fg, fill=(244, 226, 186))
     # captions
-    fs = ImageFont.truetype(FONT_S, 19)
-    d.text((PAD, y0 + img_h + 12), c['ref_cap'], font=fs, fill=(196, 202, 212))
-    d.text((x1, y0 + img_h + 12), c['rep_cap'], font=fs, fill=(215, 205, 182))
-    d.text((PAD, H - 24), '仅作原型内部对照；参考照片版权归原作者/图库所有（详见 docs/landmark_refs/xian/SOURCES.md）。', font=ImageFont.truetype(FONT_S, 16), fill=(120, 126, 138))
+    def fitfont(txt, maxw, start=20):
+        fs = start
+        while fs > 12:
+            f = ImageFont.truetype(FONT_S, fs)
+            if d.textlength(txt, font=f) <= maxw: return f
+            fs -= 1
+        return ImageFont.truetype(FONT_S, fs)
+    fL = fitfont(c['ref_cap'], img_w - 6); fR = fitfont(c['rep_cap'], img_w - 6)
+    d.text((PAD, y0 + img_h + 12), c['ref_cap'], font=fL, fill=(196, 202, 212))
+    d.text((x1, y0 + img_h + 12), c['rep_cap'], font=fR, fill=(215, 205, 182))
+    d.text((PAD, H - 26), '仅作原型内部对照；参考照片版权归原作者/图库所有（详见 docs/landmark_refs/xian/SOURCES.md）。', font=ImageFont.truetype(FONT_S, 15), fill=(120, 126, 138))
     out = os.path.join(REF, slug + '_compare.png')
     card.save(out)
     print('COMPARE', out, card.size)
