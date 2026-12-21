@@ -87,6 +87,7 @@
 
 - `world` 脚本成都两张：`GWorldSpots.Get("chengdu","kuanzhai")` = **11578.7**；`"chunxi"` = **4524.2**（自动按上式从 recipe 推导）。
 - 地标机位：车在 `机位 S`，地标中心在前方 60–101 m、横向 44–85 m → 追尾镜头前视可见；`Gap` 内行道树已让位，不挡正面。
+- **注（05:06 起）**：world-core 把地标机位公式改为 `S − max(45, 2|Lat|+20)`（大 |Lat| 更靠前/居中），新值：panda 938 / chunxi 4466 / tianfu 7978 / kuanzhai 11490 / jinli 15073 / anshun 18635 / caotang 22184 / global 25660（街区中点不变）；`world` 成都两张随之为 kuanzhai 11490 / chunxi 4466。上表为旧公式值，两者对照见 §8.2。
 
 ## 5. 停靠点（32 个，全部右侧 Lat>0）
 
@@ -226,3 +227,13 @@
 - 终版截图（`artifacts/ue/ue-wc-chengdu-01..16`，04:49:25–04:51:07；旧 v1/v2 过期图已清）：
   `01-cd_panda@993`(地标) `02-cd_panda@1412`(街区) `03-cd_chunxi@4524`(地标) `04-cd_chunxi@4595` `05-cd_tianfu@8052`(地标) `06-cd_tianfu@8137` `07-cd_kuanzhai@11579`(地标) `08-cd_kuanzhai@11676` `09-cd_jinli@15138`(地标) `10-cd_jinli@15210` `11-cd_anshun@18686`(地标) `12-cd_anshun@18749` `13-cd_caotang@22232`(地标) `14-cd_dufu@22292` `15-cd_global@25482` `16-cd_global@25737`(地标)。
 - 截图自检（终版）：`01` 熊猫广场+熊猫+牌坊+竹林入画；`03` 右侧 IFS 玻璃塔+低层+前场；`11` 安顺廊桥重檐亭顶在左上前景（被 HUD 左上角部分压住），桥体/河面在左侧；`12` 桥体紧贴左侧镜头（近景暗部）；`13` 草堂右侧竹林/茅屋前场；`16` 环球中心右侧巨构立面+广场。**未再迭代**（按 lead 收口）：宽窄/锦里巷口仍被 gap 前 1–2 棵行道树部分遮挡（要全露需 Gap 36→≈64 / 35→≈48）；天府双子塔在 `05` 左缘被裁；安顺桥最佳机位需更大 approach（公式 `S−(|Lat|+16)` 固定，桥中心天然在 62 m 前、50 m 左）。`maxBuildMs` 2952 同遗留 3。
+
+### 8.2 新机位公式重跑（05:10–05:13，world-core 05:06:17 二进制 `85cfc6e`：机位 `S−max(45, 2|Lat|+20)`；无 build）
+
+`artifacts/ue/cc-chengdu-final2.log`；**再次 PASS (XL-A)**，数值不变，仅 `maxBuildMs=4039`（机器并行负载波动）：
+```
+[World][Assert] city=chengdu roadKm=26.89 districts=8 buildings=642 scanned=197 towers=130 landmarks=8 (GLB placed=8 missing=0, need 8) stops=32/32 people=3916 vehicles=1141 lights=275 zonesBuilt=8 maxBuildMs=4039 | targets: road>=20km districts>=6 buildings 500-650 landmarks>=8 stops 25-40 => PASS (XL-A)
+```
+- 新 16 机位（`[World][Auto] city tour chengdu`）：`cd_panda@938` `cd_panda@1412` `cd_chunxi@4466` `cd_chunxi@4595` `cd_tianfu@7978` `cd_tianfu@8137` `cd_kuanzhai@11490` `cd_kuanzhai@11676` `cd_jinli@15073` `cd_jinli@15210` `cd_anshun@18635` `cd_anshun@18749` `cd_caotang@22184` `cd_dufu@22292` `cd_global@25482` `cd_global@25660`。
+- 截图 `ue-wc-chengdu-01..16` 已全部刷新为 05:10:44–05:13:10 版（旧 04:49 版被覆盖）。
+- 新公式效果（自检）：大 |Lat| 地标更靠前更居中但更远——kuanzhai approach 190 m（巷口 162 m 外，基本看不出 GLB，但 `07` 是两侧连续 old 街墙+秋树，街景观感好）、jinli 142 m（牌坊在 116 m 前偏左，小）、tianfu 160 m（双子塔在左中偏上，不再被裁）、anshun 114 m（桥中心 113 m 前/50 m 左，仍偏左）、global 166 m、panda 122 m、chunxi 128 m、caotang 108 m。**两套机位各有取舍**：旧公式 `S−(|Lat|+16)` 近景更突出 GLB 但大 Lat 易出画/被树挡；新公式 `S−max(45,2|Lat|+20)` 更居中但地标偏小。截图两版均已在 `artifacts/ue`（当前盘上为 05:10 新公式版；04:49 旧公式版已被覆盖，日志 `cc-chengdu-final.log` 保留）。
