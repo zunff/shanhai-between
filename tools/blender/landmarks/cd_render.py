@@ -54,10 +54,22 @@ hf = 2 * math.atan(18.0 / cd.lens); vf = 2 * math.atan(18.0 * 800 / 1000 / cd.le
 th = math.tan(hf / 2); tv = math.tan(vf / 2)
 
 VIEWS = {
-    'front': dict(dir=(0.0, -1.0, 0.14), w=1.06, tz=0.44, off=0.0),
-    'f34':   dict(dir=(0.66, -1.0, 0.42), w=1.12, tz=0.40, off=0.0),
-    'night': dict(dir=(0.48, -1.0, 0.25), w=1.02, tz=0.42, off=0.0),
+    'front': dict(dir=(0.0, -1.0, 0.10), w=0.70, tz=0.46, off=0.0),
+    'f34':   dict(dir=(0.52, -1.0, 0.20), w=0.72, tz=0.42, off=0.0),
+    'night': dict(dir=(0.40, -1.0, 0.15), w=0.74, tz=0.44, off=0.0),
     'back34': dict(dir=(-0.7, 1.0, 0.45), w=1.1, tz=0.40, off=0.0),
+    'closeup': dict(dir=(0.30, -1.0, 0.085), w=0.44, tz=0.42, off=0.0),
+}
+# per-landmark camera overrides (closer framing for hero close-ups; taller subjects keep default)
+OVERRIDES = {
+    'cd_panda': {'front': dict(w=0.54, tz=0.46), 'f34': dict(dir=(0.50, -1.0, 0.155), w=0.52, tz=0.36), 'night': dict(dir=(0.38, -1.0, 0.13), w=0.54, tz=0.38), 'closeup': dict(dir=(0.30, -1.0, 0.065), w=0.21, tz=0.30)},
+    'cd_chunxi': {'front': dict(w=0.80, tz=0.40), 'f34': dict(dir=(0.52, -1.0, 0.16), w=0.80, tz=0.38), 'night': dict(dir=(0.42, -1.0, 0.13), w=0.82, tz=0.40)},
+    'cd_tianfu': {'front': dict(w=0.86, tz=0.40), 'f34': dict(dir=(0.52, -1.0, 0.16), w=0.84, tz=0.40), 'night': dict(dir=(0.44, -1.0, 0.13), w=0.86, tz=0.40)},
+    'cd_global_center': {'front': dict(w=0.82, tz=0.42), 'f34': dict(dir=(0.50, -1.0, 0.20), w=0.80, tz=0.42), 'night': dict(dir=(0.42, -1.0, 0.16), w=0.82, tz=0.42)},
+    'cd_anlan_bridge': {'front': dict(w=0.66, tz=0.40), 'f34': dict(dir=(0.40, -1.0, 0.16), w=0.64, tz=0.38), 'night': dict(dir=(0.34, -1.0, 0.11), w=0.66, tz=0.40)},
+    'cd_kuanzhai': {'closeup': dict(dir=(0.24, -1.0, 0.075), w=0.40, tz=0.42)},
+    'cd_jinli': {'closeup': dict(dir=(0.26, -1.0, 0.08), w=0.40, tz=0.42)},
+    'cd_dufu': {'closeup': dict(dir=(0.24, -1.0, 0.10), w=0.46, tz=0.42)},
 }
 
 def set_world(kind):
@@ -70,10 +82,10 @@ def set_world(kind):
         so.rotation_euler = (math.radians(54), 0, math.radians(-34))
         sc.view_settings.exposure = 0.35
     else:
-        bg.inputs[0].default_value = (0.012, 0.022, 0.05, 1); bg.inputs[1].default_value = 0.55
-        sd.energy = 0.42; sd.color = (0.55, 0.66, 1.0)
+        bg.inputs[0].default_value = (0.012, 0.022, 0.05, 1); bg.inputs[1].default_value = 1.6
+        sd.energy = 1.35; sd.color = (0.55, 0.66, 1.0)
         so.rotation_euler = (math.radians(58), 0, math.radians(150))
-        sc.view_settings.exposure = 0.75
+        sc.view_settings.exposure = 0.55
     sc.world = w
 
 def setup_glare(on):
@@ -96,16 +108,15 @@ def setup_glare(on):
         print('GLARE skip', e); sc.use_nodes = False
 
 for vn in views:
-    v = VIEWS[vn]
+    v = dict(VIEWS[vn]); v.update(OVERRIDES.get(slug, {}).get(vn, {}))
     set_world('night' if vn == 'night' else 'day')
     setup_glare(vn == 'night')
     d = mathutils.Vector(v['dir']).normalized()
     # camera-right vector for width fit (horizontal projection of right)
-    right = mathutils.Vector((1, 0, 0))
     wproj = abs(ext.x * d.y) + abs(ext.y * d.x)
-    wproj = max(wproj, ext.x * 0.35 if abs(d.x) > 0.2 else 0) + 0.45 * ext.z
-    dist = max(wproj * 0.5 * v['w'] / th, ext.z * 0.5 * 1.22 / tv) + 0.35 * ext.y
-    tgt = mathutils.Vector((ctr.x, ctr.y, mn.z + ext.z * v['tz']))
+    wproj = wproj * 0.92 + 0.35 * ext.z * abs(d.x)
+    dist = max(wproj * 0.5 * v['w'] / th, ext.z * 0.5 * 1.30 / tv) + 0.16 * ext.y
+    tgt = mathutils.Vector((ctr.x, ctr.y + ext.y * 0.08, mn.z + ext.z * v['tz']))
     cam.location = tgt + d * dist
     cam.rotation_euler = (tgt - cam.location).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = os.path.join(outdir, '%s_%s.png' % (slug, vn))

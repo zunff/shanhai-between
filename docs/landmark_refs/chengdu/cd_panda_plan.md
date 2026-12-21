@@ -5,7 +5,7 @@
 - **真实尺寸**：见上（依据：公开资料/参考图估算，游戏尺度做取舍）。
 - **复刻目标 bbox**：约 116 × 74 × 17 m（核心活动场 50 × 34 m + 游客中心/入口前场 + 环形竹林背景；熊猫按 1.6–1.9 m 真实体长）。
 - **关键识别特征（验收逐条对）**：
-  1. 4–6 只大熊猫：木栖架上进食/坐姿/幼崽/小熊猫，比例真实（成体 1.6–1.9 m）
+  1. 6 只大熊猫：木栖架上进食/坐姿/幼崽/小熊猫，真实比例游戏化略放大（成体 1.8–2.15 m）
   2. 成片真竹丛（竹竿+竹叶几何模型）围合活动场，背景竹林天际线
   3. 木栈道/木平台 + 木栖架（圆木横梁/斜撑/栖床）+ 竹篱围栏
   4. 游客中心/入口：木构瓦顶建筑 + 石碑「成都大熊猫繁育研究基地」+ 导览牌 + 入口标识
@@ -16,10 +16,10 @@
 
 | 部件 | 用到的扫描件/CC0/套件 | 来源 | 处理（缩放/复制/减面/换贴图） |
 |---|---|---|---|
-| 大熊猫 ×4 + 幼崽 ×1 + 小熊猫 ×1 | giant-panda / giant-panda-cub / red-panda | mint.gg CC0（artifacts/m4_pool/mint_cd） | 成体按真实体长 1.55–1.75 m 摆放；小熊猫 0.75 m；分别置于栖架/平台/草地 |
-| 竹林（约 30 丛 + 散竹） | bamboo-grove-cluster ×28、green-bamboo-stalks ×10 | mint.gg CC0 | 每丛 6.5–10 m 高、2.8–4 m 宽；实例共享网格；沿场地边缘与背景成林 |
+| 大熊猫 ×5 + 幼崽 ×1 + 小熊猫 ×1 | giant-panda / giant-panda-cub / red-panda | mint.gg CC0（artifacts/m4_pool/mint_cd） | 成体 1.8–2.15 m（游戏化略放大便于地标视角识别）；幼崽 1.24 m、小熊猫 0.98 m；分别置于木平台/栏前/草地/高栖台/竹丛 |
+| 竹林（30 丛 + 散竹 + 程序化竹叶） | bamboo-grove-cluster ×30、green-bamboo-stalks ×6、drooping-willow-tree ×2 + 程序化竹叶簇（每丛 96 片）/食竹束 | mint.gg CC0 + 程序化 | 每丛 6.5–10 m 高、2.8–4 m 宽，tint 深绿 + 叶片簇补足冠层；实例共享网格；沿场地边缘与背景成林 |
 | 活动场木栈道/木平台/栖架 | 程序化木板/圆木 + wood_floor_deck / dark_wooden_planks / stone_tiles PBR | Poly Haven CC0 | 木栈道 2.2 m 宽沿场边；熊猫木栖台 14 × 6 m、高 1.2–2.4 m；圆木栖架横梁/立柱 |
-| 游客中心 / 入口门头 | B2_FishingShed（扫描木棚，Decimate 0.16）+ chinese-paifang-archway + bamboo-hut | public/models/scanned + mint.gg CC0 | B2 target_w 8.8 m 作游客中心；牌坊 9.5 m 作入口门头挂「熊猫基地」；bamboo-hut 7 m 作科普竹屋 |
+| 游客中心 / 入口门头 | B2_FishingShed（扫描木棚，Decimate 0.14）+ chinese-paifang-archway + bamboo-hut + chinese-garden-pavilion | public/models/scanned + mint.gg CC0 | B2 target_w 11.0 m 作游客中心；牌坊 target_h 7.3 m 作入口门头挂「熊猫基地」；bamboo-hut 4.2 m 科普竹屋；园亭 5.4 m 休息亭 |
 | 石碑与导览牌 | 程序化石碑（stone_tiles_02 PBR）+ cd_signs.py 的 pd_stele/pd_base/pd_guide/pd_villa/pd_red/pd_in/pd_out/pd_tower | 程序化 + 自绘 PNG | 石碑 8.5 × 2.6 m 正面刻「成都大熊猫繁育研究基地」；导览牌 2.2 × 1.5 m |
 | 竹篱围栏 | bamboo-fence-panel ×10 + 程序化木桩 | mint.gg CC0 | 1.9 m 宽竹篱板拼接成 34 m 围栏；木桩 0.12 m |
 | 游客道具/小品 | wooden-park-bench ×4、street-food-cart、bamboo-hut、wooden-lantern、red-paper-lantern、程序化竹笋/竹竿 | mint.gg CC0 + 程序化 | 长椅 1.85 m、竹笋/竹竿喂食点、陶壶/木桶等 |

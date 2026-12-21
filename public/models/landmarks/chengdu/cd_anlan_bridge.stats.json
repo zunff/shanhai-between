@@ -1,0 +1,26 @@
+{
+ "bytes": 20540408,
+ "tris_unique": 342199,
+ "nodes": 846,
+ "meshes": 798,
+ "materials": 59,
+ "images": 70,
+ "images_before": 70,
+ "tex_bytes_before": 33767104,
+ "tex_bytes_after": 8494358,
+ "bbox_gltf_min": [
+  -74,
+  -0.974,
+  -66
+ ],
+ "bbox_gltf_max": [
+  74,
+  33.38,
+  42
+ ],
+ "dims_m": [
+  148,
+  34.354,
+  108
+ ]
+}

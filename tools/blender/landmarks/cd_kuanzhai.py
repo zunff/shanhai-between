@@ -30,9 +30,9 @@ box('Kerb_Front', -67, 67, -6.95, -6.6, 0.0, 0.13, m_stone, tile=1.2)
 box('Kerb_Front2', -67, 67, -6.6, -6.4, 0.0, 0.075, m_stone_d, tile=1.2)
 
 # ---- assets ----------------------------------------------------------------------------------
-S2 = A('S2_OldShopfront', decimate=0.085)
-S1 = A('S1_OldPlasterHouse', decimate=0.09)
-C1 = A('C1_MountainTeaShed', decimate=0.16)
+S2 = A('S2_OldShopfront', decimate=0.065)
+S1 = A('S1_OldPlasterHouse', decimate=0.07)
+C1 = A('C1_MountainTeaShed', decimate=0.13)
 COURT = A('chinese-courtyard-house')
 REST = A('chinese-restaurant')
 ANCH = A('ancient-chinese-house')
@@ -41,8 +41,6 @@ BAMBOO = A('bamboo-grove-cluster')
 TEA_TABLE = A('chinese-tea-table')
 STOOL = A('chinese-wooden-stool')
 ARMCHAIR = A('chinese-wooden-armchair')
-TEACUP = A('tea-cup-and-saucer')
-TEAPOT = A('ceramic-teapot')
 UMBRELLA = A('patio-umbrella')
 BENCH = A('wooden-park-bench')
 PLANTER = A('potted-chinese-evergreen')
@@ -50,7 +48,8 @@ LION = A('stone-lion-garden-statue')
 STONE_LANTERN = A('stone-pagoda-lantern')
 CART = A('street-food-cart')
 STALL = A('wooden-market-stall')
-LANTERN_M = A('red-paper-lantern')
+m_porcelain = simple_mat('Mat_Porcelain', (0.86, 0.87, 0.84), rough=0.16)
+m_clay = simple_mat('Mat_ClayBrown', (0.20, 0.09, 0.05), rough=0.34)
 
 
 def pf(asset, x, front_y, z=Z, target_h=None, target_w=None, sz_mul=1.0, rotz=0.0, name=None):
@@ -74,16 +73,16 @@ ROW = [
     ('S2', -56.0, 7.55, dict(target_h=7.0), 'kz_kuan', 2.9, 3.35),
     ('S1', -49.9, 7.75, dict(target_h=6.7), 'kz_tangyuan', 2.9, 3.05),
     ('REST', -42.6, 7.10, dict(target_h=8.8), 'kz_huoguo', 3.9, 3.55),
-    ('S2', -33.6, 7.50, dict(target_h=7.0), 'kz_ear', 2.6, 3.15),
-    ('S1', -27.3, 7.70, dict(target_h=6.8), 'kz_dandan', 2.7, 3.05),
+    ('COURT', -33.6, 7.35, dict(target_w=10.2, sz_mul=1.42), 'kz_ear', 2.6, 3.15),
+    ('COURT', -27.3, 7.35, dict(target_w=9.8, sz_mul=1.50), 'kz_dandan', 2.7, 3.05),
     ('COURT', -19.6, 7.35, dict(target_w=11.0, sz_mul=1.42), 'kz_kuanzhai', 3.4, 3.15),
     ('COURT', 8.3, 7.35, dict(target_w=10.4, sz_mul=1.42), 'kz_jiaozi', 2.9, 2.95),
     ('S2', 15.4, 7.50, dict(target_h=7.0), 'kz_longchaoshou', 3.1, 3.20),
-    ('S1', 22.3, 7.70, dict(target_h=6.8), 'kz_chuanchuan', 2.9, 3.05),
+    ('ANCH', 22.3, 7.20, dict(target_w=8.6, sz_mul=1.55), 'kz_chuanchuan', 2.9, 3.05),
     ('COURT', 29.8, 7.35, dict(target_w=11.2, sz_mul=1.42), 'kz_xiaochi', 3.1, 3.00),
-    ('S2', 37.6, 7.50, dict(target_h=7.0), 'kz_sandapao', 2.9, 3.25),
-    ('ANCH', 44.6, 7.20, dict(target_w=8.6, sz_mul=1.55), 'kz_chaguan', 3.1, 3.05),
-    ('S1', 52.8, 7.70, dict(target_h=6.7), 'kz_sandapao', 0, 0),  # placeholder replaced below
+    ('S1', 37.6, 7.70, dict(target_h=6.7), 'kz_sandapao', 2.9, 3.25),
+    ('S2', 44.6, 7.50, dict(target_h=7.0), 'kz_chaguan', 3.1, 3.05),
+    ('ANCH', 51.8, 7.20, dict(target_w=8.0, sz_mul=1.60), 'kz_tea', 2.9, 3.00),
 ]
 ROW = [r for r in ROW if r[1] != 52.8]
 ASSET = {'S2': S2, 'S1': S1, 'REST': REST, 'COURT': COURT, 'ANCH': ANCH}
@@ -93,9 +92,7 @@ for kind, x, fy, kw, skey, sw, sz in ROW:
         sign(skey, x, fy - 0.02, sz, sw, emission=2.2, name='ShopSign_%s' % skey)
         # warm eave strip just under the sign
         box('EaveGlow_%d' % int(x), x - sw * 0.5, x + sw * 0.5, fy - 0.09, fy - 0.04, sz - sw / 3.0 * 0.5 - 0.12, sz - sw / 3.0 * 0.5 - 0.05, m_warm)
-# last house
-pf(S1, 59.0, 7.70, name='Row_S1_59')
-sign('kz_tea', 59.0, 7.68, 3.0, 2.9, emission=2.2)
+# last house placed above in ROW (ANCH at 51.8)
 
 # ---- central paifang + courtyard behind ------------------------------------------------------
 pf(PAIFANG, 0.0, 4.6, z=0.12, target_h=7.2, name='Paifang_Kuanzhai')
@@ -117,8 +114,8 @@ sign('kz_shaocheng', 0.0, 13.18, 3.0, 2.4, emission=2.0, name='Courtyard_Plaque'
 for x, fy, tw in [(-45.0, 18.0, 11.5), (-30.0, 19.5, 10.5), (28.0, 18.5, 11.0), (42.5, 19.0, 11.5), (54.0, 18.0, 10.0)]:
     pf(COURT, x, fy, target_w=tw, sz_mul=1.5, name='BackRow_%d' % int(x))
 # bamboo clumps between / behind roofs
-for x, y, th in [(-60.0, 12.0, 8.0), (-38.5, 11.8, 8.8), (-23.5, 12.4, 8.0), (3.5, 20.0, 9.0), (4.8, 16.0, 7.0),
-                 (20.5, 12.2, 8.5), (34.0, 12.0, 8.0), (48.0, 12.0, 8.6), (60.0, 11.0, 8.5)]:
+for x, y, th in [(-60.0, 12.0, 8.0), (-38.5, 11.8, 8.8), (-23.5, 12.4, 8.0), (3.5, 20.0, 9.0), (20.5, 12.2, 8.5),
+                 (34.0, 12.0, 8.4), (48.0, 12.0, 8.6)]:
     place_center(BAMBOO, x, y, z=0.0, target_h=th, name='Bamboo_%d' % int(x))
 
 # ---- scanned tea shed C1 + tea garden in the plaza -------------------------------------------
@@ -136,10 +133,13 @@ for i, (tx, ty) in enumerate(TABLES):
             place_center(ARMCHAIR, tx + dx, ty + dy, z=Z, s=0.56, rotz=rz, name='Chair_%d_%d' % (i, j))
         else:
             place_center(STOOL, tx + dx, ty + dy, z=Z, s=0.70, rotz=rz, name='Stool_%d_%d' % (i, j))
-    place_center(TEACUP, tx - 0.12, ty + 0.08, z=Z + 0.61, s=0.075, rotz=20 * i, name='Gaiwan_%d_a' % i)
-    place_center(TEACUP, tx + 0.28, ty - 0.14, z=Z + 0.61, s=0.075, rotz=70 + 15 * i, name='Gaiwan_%d_b' % i)
-    if i in (0, 2):
-        place_center(TEAPOT, tx + 0.05, ty - 0.02, z=Z + 0.62, s=0.12, rotz=40 * i, name='Teapot_%d' % i)
+    # gaiwan tea bowls + saucers (procedural porcelain) and a clay teapot on each table
+    for k, (dx, dy, rr) in enumerate([(-0.16, 0.10, 0.07), (0.22, -0.12, 0.07), (0.02, 0.28, 0.07)]):
+        cylinder('GaiwanSaucer_%d_%d' % (i, k), tx + dx, ty + dy, Z + 0.612, Z + 0.624, rr * 1.25, rr * 1.05, m_porcelain, seg=12, tile=0.2)
+        cylinder('GaiwanBowl_%d_%d' % (i, k), tx + dx, ty + dy, Z + 0.624, Z + 0.678, rr * 0.62, rr * 1.0, m_porcelain, seg=12, tile=0.2)
+    sphere('ClayPot_%d' % i, tx + 0.02, ty - 0.02, Z + 0.715, 0.095, m_clay, seg=12, rings=8, sz=0.82)
+    cylinder('ClayPotLid_%d' % i, tx + 0.02, ty - 0.02, Z + 0.785, Z + 0.80, 0.032, 0.028, m_clay, seg=8, tile=0.2)
+    cylinder('ClayPotSpout_%d' % i, tx + 0.115, ty - 0.02, Z + 0.72, Z + 0.76, 0.024, 0.014, m_clay, seg=8, tile=0.2, roty=-38)
 # umbrellas
 place_center(UMBRELLA, -42.8, -13.2, z=0.02, target_h=2.55, name='Umbrella_a')
 place_center(UMBRELLA, -31.2, -18.2, z=0.02, target_h=2.55, name='Umbrella_b')
@@ -179,7 +179,7 @@ box('Zhaobi_Left_Cap', -62.3, -46.7, -20.65, -19.55, 2.5, 2.72, tex_mat('Mat_Gre
 sign('kz_shaocheng', -54.5, -20.42, 1.55, 2.7, emission=1.6, name='WallPlaque_Shaocheng')
 
 # ---- lanterns & light strings (procedural, emissive) -----------------------------------------
-for i in range(26):
+for i in range(25):
     x = -58.0 + i * 4.6
     if -4.5 < x < 4.5:
         continue
@@ -188,9 +188,9 @@ for i, lx in enumerate([-38.6, -36.6, -34.6, -32.6, -30.8]):
     lantern(lx, -11.25, 3.15, r=0.20, name='ShedLantern_%d' % i)
 lantern(-3.35, 4.35, 4.95, r=0.25, name='PaifangLantern_L')
 lantern(3.35, 4.35, 4.95, r=0.25, name='PaifangLantern_R')
-# feature mint lanterns near the tea garden / gate
-for i, (lx, ly, lz) in enumerate([(-43.6, -12.6, 3.5), (-27.2, -12.2, 3.5), (2.4, 5.6, 3.9), (-2.4, 5.6, 3.9)]):
-    place_center(LANTERN_M, lx, ly, z=lz, target_h=0.85, name='FeatureLantern_%d' % i)
+# larger feature lanterns at the tea garden / gate (procedural, r=0.38)
+for i, (lx, ly, lz) in enumerate([(-43.6, -12.6, 3.3), (-27.2, -12.2, 3.3), (2.6, 5.4, 4.1), (-2.6, 5.4, 4.1)]):
+    lantern(lx, ly, lz, r=0.38, name='BigLantern_%d' % i)
 
 # strings across the lane from the roofs to the plaza / between roof eaves
 for i, (x0, x1) in enumerate([(-48.0, -46.5), (-39.5, -38.5), (-29.5, -28.5), (11.5, 12.5), (24.8, 25.6), (33.8, 34.6), (41.8, 42.6), (51.0, 51.8)]):

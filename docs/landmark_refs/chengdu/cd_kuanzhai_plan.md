@@ -3,7 +3,7 @@
 - **真实对象**：清康熙五十七年（1718）满城少城遗存；宽巷子约 7 m、窄巷子约 5 m 宽；沿街院落 1–2 层、檐高 5–8 m；核心保护区约 80 亩，由宽巷子/窄巷子/井巷子三条平行青石板巷与 70 余座川西四合院组成。
 - **参考图**：`cd_kuanzhai_ref_1.jpg`（宽巷子青石板巷、川西民居街景（日景全景））；`cd_kuanzhai_ref_2.jpg`（青砖墙窄巷、石板路（近景材质））；`cd_kuanzhai_ref_night.jpg`（老街夜景：红灯笼、暖光店面与木构楼阁（夜景氛围））。来源/许可见 `SOURCES.md`。
 - **真实尺寸**：见上（依据：公开资料/参考图估算，游戏尺度做取舍）。
-- **复刻目标 bbox**：约 136 × 50 × 12.5 m（140 m 巷段 + 20 m 前景茶座/小吃摊；院落 2 层为主，后排屋脊压到 11 m 内）。
+- **复刻目标 bbox**：约 140 × 58 × 9.0 m（140 m 巷段 + 20 m 前景茶座/小吃摊；S1/S2 扫描楼 6.7–7.0 m、绿瓦茶馆 8.8 m、院落/牌坊 5–7 m，总高 9.0 m）。
 - **关键识别特征（验收逐条对）**：
   1. 青灰砖墙 + 小青瓦坡屋顶的 1–2 层川西院落连续界面，屋脊错落
   2. 多组院落门头与匾额：宽巷子/窄巷子/井巷子路牌、恺庐式黑底金字匾、宽窄巷子牌坊
@@ -21,7 +21,7 @@
 | 茶馆主屋（绿瓦重檐） | chinese-restaurant | mint.gg CC0 | target_h 8.8 m 置于巷中段 |
 | 川西院落（前排 3 + 后排 6） | chinese-courtyard-house | mint.gg CC0（city_assets 已入库同款） | target_w 10.4–11.2 m，z 向 1.42–1.5 倍加高形成 1–2 层/后排屋脊 |
 | 牌坊门楼 | chinese-paifang-archway | mint.gg CC0 | target_h 7.2 m，跨巷口；挂「宽窄巷子」匾 |
-| 茶棚 + 茶具 | C1_MountainTeaShed（扫描）+ chinese-tea-table/wooden-stool/wooden-armchair/tea-cup-and-saucer/ceramic-teapot | scanned + mint.gg CC0 | C1 Decimate 0.16、target_w 7.6 m；茶桌 s=1.22、竹椅 s=0.56、盖碗 s=0.075 |
+| 茶棚 + 茶具 | C1_MountainTeaShed（扫描）+ chinese-tea-table/wooden-stool/wooden-armchair + 程序化盖碗/陶壶/茶壶 | scanned + mint.gg CC0 + 程序化 | C1 Decimate 0.13、target_w 7.6 m；茶桌 s=1.22、竹椅 s=0.56–0.70、盖碗/陶壶为低面程序化道具 |
 | 小吃摊/老成都生活馆 | street-food-cart、wooden-market-stall、ancient-chinese-house、patio-umbrella、wooden-park-bench、potted-chinese-evergreen、stone-lion-garden-statue、stone-pagoda-lantern | mint.gg CC0 | 按实物尺度摆放；石狮 1.95 m、石灯 2.2–2.4 m |
 | 红灯笼、灯串、暖光条、招牌 | 程序化低面灯笼/灯串/发光条 + cd_signs.py 生成的 20 张匾额店招（红木/黑漆/石质） | 程序化 + 自绘 PNG 图集 | 灯笼 r=0.20–0.25、26 盏檐下 + 7 盏茶棚 + 灯串 100 颗；店招 1.8–4.2 m 自发光 1.6–2.6 |
 | 拴马石、照壁/砖文化墙 | 程序化石柱/砖墙 + brick_wall_001 / grey_roof_tiles PBR | Poly Haven CC0 | 照壁高 2.5 m + 瓦顶压边，挂「宽窄巷子」「少城」石匾 |

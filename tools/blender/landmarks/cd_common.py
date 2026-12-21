@@ -415,6 +415,54 @@ def string_lights(name, p0, p1, n=12, sag=0.5, color=(1.0, 0.72, 0.38), strength
             ob.matrix_world = Matrix.Translation(mid) @ q.to_matrix().to_4x4()
 
 
+def tint_asset(asset, rgb):
+    """Multiply-tint the base colour texture of every material on an imported Asset (e.g. darken neon bamboo)."""
+    for slot in asset.obj.material_slots:
+        m = slot.material
+        if not m or not m.use_nodes:
+            continue
+        nt = m.node_tree
+        for b in nt.nodes:
+            if b.type == 'BSDF_PRINCIPLED':
+                inp = b.inputs['Base Color']
+                if inp.is_linked and inp.links[0].from_node.type == 'TEX_IMAGE':
+                    src = inp.links[0].from_socket
+                    mix = nt.nodes.new('ShaderNodeMixRGB')
+                    mix.blend_type = 'MULTIPLY'
+                    mix.inputs[0].default_value = 1.0
+                    mix.inputs[2].default_value = (rgb[0], rgb[1], rgb[2], 1.0)
+                    nt.links.new(src, mix.inputs[1])
+                    nt.links.new(mix.outputs['Color'], inp)
+
+
+def leaf_spray(name, cx, cy, z0, z1, n=42, spread=2.0, leaf_mat=None, size=0.6, seed=1):
+    """Procedural bamboo-leaf blade clusters around a culm clump (thin drooping quads, cheap geometry, green PBR)."""
+    rng = random.Random(seed)
+    lm = leaf_mat or simple_mat('Mat_BambooLeaf', (0.085, 0.19, 0.045), rough=0.58)
+    verts = []
+    faces = []
+    for i in range(n):
+        a = rng.random() * 2 * math.pi
+        r = spread * (0.15 + 0.95 * rng.random())
+        z = z0 + (z1 - z0) * (0.12 + 0.88 * rng.random() ** 0.72)
+        px = cx + math.cos(a) * r
+        py = cy + math.sin(a) * r
+        ang = rng.random() * 2 * math.pi
+        ln = size * (0.65 + 0.8 * rng.random())
+        wd = ln * (0.15 + 0.08 * rng.random())
+        dx, dy = math.cos(ang), math.sin(ang)
+        nx, ny = -dy, dx
+        droop = -(0.35 + 0.55 * rng.random()) * ln
+        p0 = (px - dx * ln * 0.5, py - dy * ln * 0.5, z)
+        p1 = (px + nx * wd, py + ny * wd, z + droop * 0.30)
+        p2 = (px + dx * ln * 0.5, py + dy * ln * 0.5, z + droop)
+        p3 = (px - nx * wd, py - ny * wd, z + droop * 0.30)
+        bi = len(verts)
+        verts += [p0, p1, p2, p3]
+        faces.append((bi, bi + 1, bi + 2, bi + 3))
+    return add_mesh(name, verts, faces, lm, tile=1.0)
+
+
 def water_plane(name, x0, x1, y0, y1, z, color=(0.012, 0.04, 0.055), rough=0.06):
     m = simple_mat('Mat_Water_' + name, color, rough=rough, metal=0.0, spec=0.9)
     nt = m.node_tree
@@ -449,6 +497,8 @@ def pool_water(name, x, y, z, r, color=(0.012, 0.04, 0.055), rough=0.06, seg=24)
 # placement helpers
 # ----------------------------------------------------------------------------------------------
 def objs_bbox(objs):
+    # NOTE: freshly linked/copied objects have stale bound_box until the depsgraph updates.
+    bpy.context.view_layer.update()
     mn = Vector((1e9, 1e9, 1e9)); mx = Vector((-1e9, -1e9, -1e9))
     for o in objs:
         for c in o.bound_box:
@@ -476,6 +526,55 @@ def place_center(asset, x, y, z=0.0, target_h=None, target_w=None, target_len=No
     mn, mx = objs_bbox([c])
     c.matrix_world = Matrix.Translation((x - (mn.x + mx.x) * 0.5, y - (mn.y + mx.y) * 0.5, z - mn.z)) @ c.matrix_world
     return c
+
+
+# ----------------------------------------------------------------------------------------------
+# signs (aspect groups: 2 = 512x320 1.6:1, 3 = 768x256 3:1, 4 = 1024x256 4:1)
+# ----------------------------------------------------------------------------------------------
+SIGN_GROUP = {
+    'kz_kailu': 2, 'kz_shaocheng': 2, 'kz_huoguo': 4,
+    'pd_stele': 4, 'pd_villa': 4, 'pd_guide': 2, 'pd_in': 2, 'pd_out': 2, 'pd_bamboo': 2,
+    'an_bridge2': 2, 'an_bar': 4, 'an_wine': 4,
+    'jl_jinli': 2, 'jl_xishu': 4,
+    'cx_ifs': 2, 'cx_3d': 2, 'cx_hotpot': 4,
+    'tf_plaza': 4, 'tf_sunbird': 4, 'tf_chengdu': 2, 'tf_towers': 4, 'tf_metro': 2, 'tf_exit': 2,
+    'df_caotang': 4, 'df_maowu': 4, 'df_shaoling': 4, 'df_huajing': 2, 'df_chaimen': 2,
+    'gc_global': 4, 'gc_new': 4, 'gc_global_en': 4, 'gc_mall': 4, 'gc_water': 4, 'gc_in': 2, 'gc_park': 2,
+}
+
+
+def sign_size(key, w):
+    g = SIGN_GROUP.get(key, 3)
+    h = w / 1.6 if g == 2 else (w / 3.0 if g == 3 else w / 4.0)
+    return w, h
+
+
+def sign_auto(key, x, y, z, w, emission=2.2, rotz=0.0, name=None, depth=0.12, frame_pad=0.06):
+    w2, h2 = sign_size(key, w)
+    return sign_box(name or ('Sign_' + key), key, x, y, z, w2, h2, depth=depth, rotz=rotz, emission=emission, frame_pad=frame_pad)
+
+
+def post_sign(key, x, y, z_center, w, emission=1.8, name=None, post_h=None, rotz=0.0, glow=False, frame_mat=None):
+    """Double wooden post + sign board; board faces -Y (or rotated by rotz around the post centre)."""
+    w2, h2 = sign_size(key, w)
+    pm = frame_mat or simple_mat('Mat_PostWood', (0.09, 0.055, 0.032), rough=0.72)
+    R = Matrix.Rotation(math.radians(rotz), 4, 'Z')
+    ph = post_h or (z_center + h2 * 0.5 + 0.14)
+
+    def W(dx, dy, dz):
+        p = R @ Vector((dx, dy, dz)) + Vector((x, y, 0.0))
+        return (p.x, p.y, dz)
+
+    for k, dx in enumerate((-w2 * 0.34, w2 * 0.34)):
+        # post as thin box (axis-aligned only when rotz == 0; for rotz use cylinder)
+        if abs(rotz) < 1e-3:
+            box('%s_post%d' % (name or key, k), x + dx - 0.06, x + dx + 0.06, y - 0.03, y + 0.09, 0.0, ph, pm, tile=0.7)
+        else:
+            cylinder('%s_post%d' % (name or key, k), x + dx * math.cos(math.radians(rotz)), y + dx * math.sin(math.radians(rotz)), 0.0, ph, 0.065, 0.06, pm, seg=8, tile=0.7)
+    sign_box((name or key) + '_board', key, x, y - 0.04, z_center, w2, h2, depth=0.09, rotz=rotz, emission=emission, frame_mat=frame_mat)
+    if glow:
+        box('%s_glow' % (name or key), x - w2 * 0.44, x + w2 * 0.44, y - 0.085, y - 0.045, z_center + h2 * 0.5 + 0.07, z_center + h2 * 0.5 + 0.12,
+            glow_mat('Mat_WarmStripPost', (1.0, 0.62, 0.30), 6.0))
 
 
 # ----------------------------------------------------------------------------------------------
