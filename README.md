@@ -134,10 +134,50 @@
 - **交付**（`8df7797`）：`xa_bell_drum_tower.glb` 8.7 MB（钟楼，36.4 m）/ `xa_drum_tower.glb` 9.3 MB（鼓楼，36.6 m；别名 `xa_zhonglou.glb`/`xa_gulou.glb`）；**35 m 灰砖台基十字券洞** + 红柱回廊 + **三道层叠灰绿琉璃瓦檐**（下檐在台基内、中/上檐攒尖收分）+ 彩画额枋/斗拱排 + 发光木格窗 + 平座栏杆 + 旧化深砖 + 大鼓 + 「钟楼/鼓楼」匾 + 石狮/灯笼；夜景暖金轮廓 + compare 附夜景小图。
 - **lead 两次验收**：第 1 轮 **FAIL**（平裙檐+小阁读作平顶亭、木构楼体太矮、红檐粗边、基座偏新、无夜景）→ 整改：木构加高至 ~76%、三重灰绿瓦檐、红柱/彩画/斗拱/平座栏杆分层、旧化砖、夜景图与双图 compare → 第 2 轮 **PASS**。**备注**：飞檐起翘/斗拱/瓦面细部仍简化、色块偏整，列为可迭代。
 
-**其余 10 件**：参考图、SOURCES 与 `_plan.md` 已入库（`docs/landmark_refs/{chongqing,xian,chengdu}/`）；拼装/验收进行中，完成后逐件追加到本节——进度与门禁见 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md)。
-- 重庆 0 件待交（6/6 全 PASS：洪崖洞、来福士、解放碑、李子坝、长江索道/东水门大桥、盘龙立交）✅
-- 西安余 2：回民街夜市（拼装中）、兵马俑（临潼，拼装中）
-- 成都 8：宽窄巷子、熊猫基地、安顺廊桥、锦里/武侯祠、春熙路/太古里、天府广场/双子塔、杜甫草堂/浣花溪、环球中心 —— **第 1 轮 lead 复审全部 FAIL（广场沙盘/低模/霓虹色不符参考），打回重做第 2 轮中**（宽窄/熊猫/锦里/春熙优先）；不通过不进 README
+### 西安 · 回民街 / 钟鼓楼夜市（Muslim Quarter · Huimin Street）— SOP PASS ✅（第 2 轮整改通过）
+![回民街：参考图 vs 复刻](docs/landmark_refs/xian/xa_huiminjie_compare.png)
+
+- **参考图**：TripAdvisor 夜市街口实拍（Alamy 摊位近景仅内部参考不入 compare → [`SOURCES.md`](docs/landmark_refs/xian/SOURCES.md)）；**复刻预览**：`previews/xa_huiminjie_{front,f34,night}.png`（全夜渲）。
+- **交付**（`7c640d4`）：`xa_huiminjie.glb` 29.6 MB / 385,282 tris / **36×98×12.28 m**（front-edge 原点=牌坊前缘，街段向纵深 98 m 不压路）；「回民街」红底金字大匾重檐绿瓦牌坊 + 红柱/青绿斗拱/27 红灯笼 + 20 暖黄灯泡 + **43 面发光中文招牌**（老孙家羊肉泡馍/肉夹馍/麻酱凉皮/甑糕/biangbiang 面/红柳烤肉/黄桂柿子饼…）+ **5 辆自建小吃摊车**（烤串炭槽/蒸笼/汤锅/蒸汽/暖灯）+ 19 位食客/摊主 + 扫描铺面与道具 + 街尾「回坊」照壁；木构檐廊/匾额/灯串/蒸汽。
+- **lead 两次验收**：第 1 轮 **FAIL**（主 compare 是白天远景模型、前景大片灰白空场、街上无摊无人、无夜市烟火气）→ 第 2 轮全夜渲近景（牌坊红底金字大匾占前景 1/3 + 灯串/摊车/食客/回坊纵深）+ compare 主夜图+3/4 夜景 inset → **PASS**。**备注**：前景石阶略空、摊车蒸汽偏弱、人物为低模 CC0，可迭代。
+
+### 成都 · 8 地标（宽窄巷子 / 熊猫基地 / 锦里 / 春熙路 / 天府广场 / 杜甫草堂 / 环球中心 / 安顺廊桥）— SOP PASS ✅（全部第 1 轮 FAIL → 第 2 轮整改通过）
+
+> 第 1 轮 `d26e2d0` 被 lead 逐张打回（空广场/沙盘/低模熊猫/霓虹色/灰底）；第 2 轮 `cdba091` + `d6ff7e8` 换 Poly Haven HDRI + 参考构图机位 + 近景围合 + 去灰底 + 材质桶合并。8 张 compare 见 `docs/landmark_refs/chengdu/`；每件 review 记「第 1 轮 FAIL→整改→第 2 轮 PASS」。
+
+#### 宽窄巷子（Kuanzhai Alley）— PASS ✅
+![宽窄巷子：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_kuanzhai_compare.png)
+- `cd_kuanzhai.glb` 27.0 MB / 361,130 tris / 56×152×23.2 m：**9.8 m 宽窄巷**、两侧 30 开间二层木构檐廊 + 红柱/36 悬挂店招（三大炮/少城茶馆/宽窄…）+ 46 红灯笼 + 15 灯串 + 青石板街 + 侧溪石桥/木桥 + 16 叶云树冠；参考：宽窄巷子水巷实拍。**备注**：溪石桥未入主图、铺面略新。
+
+#### 熊猫基地（Panda Base）— PASS ✅
+![熊猫基地：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_panda_compare.png)
+- `cd_panda.glb` 26.5 MB / 397,934 tris / 108×88×15.8 m：3 只 hero 熊猫（成体侧背进食 + 幼崽 + 高栖台，做旧米白）+ 60+ 竹丛叶簇 + 9 叶云树冠 + 苔地/蕨/苔石/倒木 + 木平台护栏；3/4 近景机位。**备注**：熊猫偏圆润玩偶感、前景大叶簇略块状。
+
+#### 锦里 / 武侯祠（Jinli · Wuhou Shrine）— PASS ✅
+![锦里：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_jinli_compare.png)
+- `cd_jinli.glb` 32.1 MB / 461,338 tris / 54×128×23.5 m：重檐牌坊「锦里」金匾 +「西蜀第一街」+ 红柱绿瓦 + 石狮/红墙/石灯 + 古街 20 开间 + 戏台/武侯祠大殿 + 前场游客；参考：锦里牌坊实拍。**备注**：灯笼偏亮黄、牌坊色较艳。
+
+#### 春熙路 / IFS 太古里（Chunxi Road · IFS）— PASS ✅
+![春熙路：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_chunxi_compare.png)
+- `cd_chunxi.glb` 23.3 MB / 390,678 tris / 156.7×114.9×101.4 m：去霓虹；IFS 蓝玻璃幕墙塔角 + 幕墙竖梃/随机暖窗 + **16.5 m 爬墙大熊猫** + 玻璃裙楼 + IFS 标识 + 太古里黑金匾 + 行人；白天/蓝调仰拍。**备注**：爬墙熊猫仍有玩偶感、幕墙分格简。
+
+#### 天府广场 / 双子塔（Tianfu Square）— PASS ✅
+![天府广场：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_tianfu_compare.png)
+- `cd_tianfu.glb` 16.9 MB / 230,245 tris / 170.4×164.1×241.1 m：红橙金太阳神鸟/川剧脸谱 LED 幕墙双塔（自绘 `led_tianfu.png`）+ 金冠/尖顶 + 金环太阳神鸟 + 12 金文化柱 + 金红喷泉 + 外环灯海 + 周边楼群；蓝调夜渲。**备注**：LED 自绘风格化、亮部偏黄、周边楼群偏稀。
+
+#### 杜甫草堂 / 浣花溪（Du Fu Thatched Cottage）— PASS ✅
+![杜甫草堂：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_dufu_compare.png)
+- `cd_dufu.glb` 21.5 MB / 286,876 tris / 88×76×14.9 m：前景溪水倒影 + 苔岸蕨石 + 做旧茅屋群/暖窗/檐下灯笼 +「杜甫草堂」匾 + 中轴敞开 + 「少陵草堂」茅草碑亭 + 竹篱/柴门/红墙月洞门 + 19 叶云树冠 + 30 竹丛 + 盆栽；参考：草堂水景实拍。**备注**：叶云/蕨为程序化多边形叶、茅屋墙偏新。
+
+#### 环球中心（Global Center）— PASS ✅
+![环球中心：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_global_center_compare.png)
+- `cd_global_center.glb` 14.4 MB / 251,224 tris / 230.7×206.9×105.3 m：整面 162×79 m **红橙 LED 巨幕**（竖条光栅 + 太阳神鸟环×4 + 川剧脸谱×5 + 金波，自绘 `led_global.png`）+ 蓝正弦波顶线 56 段 + 金匾「环球中心 GLOBAL CENTER」+「新世纪环球中心」+ 暖红金喷泉广场/旗幡/路灯。**备注**：LED 偏图形/亮、广场喷泉车流偏稀；world 内为 04:17 版（LED 降亮前 30 s 的版本，差异极小）。
+
+#### 安顺廊桥 / 九眼桥（Anshun Bridge）— PASS ✅
+![安顺廊桥：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_anlan_bridge_compare.png)
+- `cd_anlan_bridge.glb` 20.5 MB / 347,549 tris / 148×127.3×48.3 m：深琥珀金瓦廊屋×3 + 瓦垄肋/金脊灯带 + **三层重檐主楼 4 道金裙檐 + 金宝顶/塔刹 ≈48 m** + 三孔石拱（暖金轮廓/水线金灯 31）+ 桥头牌坊/金亭 + 水面金倒影；参考：蓝调廊桥实拍。**备注**：天色偏亮紫、金裙檐板状、水面偏镜面。（首导 0 meshes 根因＝唯一含 `EXT_texture_webp`；优化器改 JPEG 剥离扩展后正常导入。）
+
+**待交 1 件**：兵马俑（临潼，`xa_bingmayong`）—— 第 1 轮 lead **FAIL**（compare 用外馆当主图/坑内空坑无军阵/参考含水印）→ 第 2 轮重做中：陶俑集中前部坑道成列 ~120 尊 + 坑内低机位主预览 + 外馆作 inset + clean Wikimedia 参考；通过后追加本节并写入 `SOP_STATUS.md`（当前 18/19 PASS）。
 
 ## 实机画面（M4 · `docs/screenshots/`）
 
