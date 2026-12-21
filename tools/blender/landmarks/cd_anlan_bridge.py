@@ -22,14 +22,14 @@ m_redtrim = simple_mat('Mat_RedLacquer', (0.55, 0.09, 0.05), rough=0.45)
 m_warm = glow_mat('Mat_WarmStrip', (1.0, 0.64, 0.30), 5.5)
 m_gold = glow_mat('Mat_GoldStrip', (1.0, 0.74, 0.36), 6.0)
 m_white = glow_mat('Mat_WhiteStrip', (0.85, 0.90, 1.0), 5.0)
-m_goldroof = glow_mat('Mat_GoldRoof', (0.95, 0.52, 0.15), 1.25)      # amber-gold glazed roof: golden by day, floodlit gold at night
-m_goldroof2 = glow_mat('Mat_GoldRoofWarm', (0.90, 0.42, 0.10), 0.85)
-m_goldedge = glow_mat('Mat_GoldEave', (1.0, 0.70, 0.26), 5.5)
-m_golddeep = glow_mat('Mat_GoldDeep', (1.0, 0.40, 0.10), 2.2)
+m_goldroof = glow_mat('Mat_GoldRoof', (0.72, 0.30, 0.06), 0.50)      # bronze-amber gilded tile: warm gold by day, amber floodlit at night
+m_goldroof2 = glow_mat('Mat_GoldRoofWarm', (0.62, 0.23, 0.045), 0.38)
+m_goldedge = glow_mat('Mat_GoldEave', (1.0, 0.58, 0.16), 3.6)
+m_golddeep = glow_mat('Mat_GoldDeep', (0.50, 0.15, 0.025), 0.9)
 m_grass = simple_mat('Mat_BankGreen', (0.07, 0.10, 0.05), rough=0.9)
 
 # ---- river & banks ----------------------------------------------------------------------------
-water_plane('Jinjiang_Water', -43.2, 43.2, -58.0, 48.0, 0.02, color=(0.014, 0.030, 0.038), rough=0.028)
+water_plane('Jinjiang_Water', -43.2, 43.2, -58.0, 48.0, 0.02, color=(0.014, 0.030, 0.038), rough=0.055)
 # embankment walls + promenade decks on both banks
 box('Embankment_L', -47.0, -43.3, -32.0, 48.0, 0.0, BANK, m_stone, tile=2.4)
 box('Embankment_R', 43.3, 47.0, -32.0, 48.0, 0.0, BANK, m_stone, tile=2.4)
@@ -251,16 +251,16 @@ for i, (bx, by, bh) in enumerate([(-40.0, 45.0, 9.0), (-18.0, 46.0, 9.5), (4.0, 
     place_center(BAMBOO, bx, by, z=BANK, target_h=bh, rotz=30 * i, name='FarBamboo_%d' % i)
 
 # ---- light system -----------------------------------------------------------------------------
-# 1) warm bulbs along the bridge deck edge / arches (two catenary strings per span side)
+# 1) warm bulbs along the bridge deck edge (two catenary strings per span side)
 for side, yy in (('S', 1.25), ('N', 14.75)):
     for (xa, xb) in [(-46.0, -23.0), (-23.0, 0.0), (0.0, 23.0), (23.0, 46.0)]:
-        string_lights('ArchString_%s_%d' % (side, int(xa)), (xa, yy, DECK + 0.55), (xb, yy, DECK + 0.55), n=13, sag=1.15, color=(1.0, 0.72, 0.36), strength=9.0, r=0.075, wire=True)
+        string_lights('ArchString_%s_%d' % (side, int(xa)), (xa, yy, DECK + 0.55), (xb, yy, DECK + 0.55), n=13, sag=1.15, color=(1.0, 0.72, 0.36), strength=7.0, r=0.075, wire=True)
 # 2) golden eave outline along the corridor roof (strings at eave height, front side)
 for (xa, xb, zz) in [(-45.5, -16.5, DECK + 6.9), (-16.5, 16.5, DECK + 7.3), (16.5, 45.5, DECK + 6.9)]:
-    string_lights('EaveString_%d' % int(xa + 50), (xa, 3.6, zz), (xb, 3.6, zz), n=22, sag=0.35, color=(1.0, 0.66, 0.30), strength=9.0, r=0.065, wire=False)
+    string_lights('EaveString_%d' % int(xa + 50), (xa, 3.6, zz), (xb, 3.6, zz), n=22, sag=0.35, color=(1.0, 0.62, 0.24), strength=5.5, r=0.065, wire=False)
 # 3) warm glow strips on the deck fascia + pavilion base
-box('DeckGlow_S', -46.0, 46.0, 1.24, 1.30, DECK - 0.22, DECK - 0.12, m_gold)
-box('DeckGlow_N', -46.0, 46.0, 14.70, 14.76, DECK - 0.22, DECK - 0.12, m_gold)
+box('DeckGlow_S', -46.0, 46.0, 1.24, 1.30, DECK - 0.22, DECK - 0.12, m_golddeep)
+box('DeckGlow_N', -46.0, 46.0, 14.70, 14.76, DECK - 0.22, DECK - 0.12, m_golddeep)
 for sx, ex in [(-9.0, 9.0)]:
     box('PavilionBaseGlow', sx, ex, 1.55, 1.62, DECK + 0.58, DECK + 0.68, m_gold)
 # 4) low waterline glow at pier feet (reflections) - no bright white bars on the bridge face

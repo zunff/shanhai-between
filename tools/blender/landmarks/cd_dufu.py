@@ -141,12 +141,16 @@ lantern(SX + 1.5, SY - 1.25, 2.45, r=0.20, name='StelePavLantern_R')
 
 # ---- 柴门 + bamboo fence ------------------------------------------------------------------------
 GH = clone(GATE, 0, 0, 0, target_h=2.75, name='ChaiMen_Gate')
-mn, mx = objs_bbox([GH]); GH.matrix_world = Matrix.Translation((-1.2 - (mn.x + mx.x) * 0.5, -3.7 - mn.y, 0.04 - mn.z)) @ GH.matrix_world
-lantern(-3.0, -3.75, 2.65, r=0.22, name='ChaiMenLantern_L'); lantern(0.6, -3.75, 2.65, r=0.22, name='ChaiMenLantern_R')
-for i, fx in enumerate([x for x in range(-12, 13) if abs(x + 1.2) > 2.9]):
+mn, mx = objs_bbox([GH]); GH.matrix_world = Matrix.Translation((-8.0 - (mn.x + mx.x) * 0.5, -3.7 - mn.y, 0.04 - mn.z)) @ GH.matrix_world
+lantern(-9.9, -3.75, 2.65, r=0.22, name='ChaiMenLantern_L'); lantern(-6.1, -3.75, 2.65, r=0.22, name='ChaiMenLantern_R')
+# bamboo fence flanks the central open path (x -9.8..2.8 stays open so the cottage porch is visible from the creek)
+for i, fx in enumerate(list(range(-12, -9)) + list(range(3, 13))):
     place_center(FENCE, float(fx), -3.72, z=0.03, target_h=1.62, rotz=0, name='BambooFence_%02d' % (i + 20))
-for fx in (-12.6, -4.2, 1.8, 12.6):
+for fx in (-12.6, -9.8, 2.8, 12.6):
     cylinder('FencePost_%d' % int(fx * 10), fx, -3.74, 0.0, 1.82, 0.09, 0.08, m_bark, seg=8, tile=0.8)
+# low potted evergreens / flowers framing the open path
+for i, (px, py) in enumerate([(-3.6, -3.2), (1.2, -3.4), (-2.4, -0.4), (2.2, 0.6)]):
+    place_center(EVER, px, py, z=0.03, target_h=1.1 + 0.12 * (i % 2), name='PathPot_%d' % i)
 
 # ---- 红墙 + 月洞门「花径」 (right) and a second red wall (left, behind stele pavilion) -----------
 RX0, RX1, RY = 13.6, 27.5, 7.0
@@ -203,11 +207,11 @@ lantern(9.4, -4.2, 1.85, r=0.20, name='WoodBridgeLantern')
 
 # ---- big canopies (willow-green / camphor-green) all around ------------------------------------
 LEAF_W = [simple_mat('Mat_LeafDark', (0.036, 0.086, 0.020), rough=0.66), simple_mat('Mat_LeafMid', (0.074, 0.150, 0.032), rough=0.62), simple_mat('Mat_LeafLight', (0.140, 0.240, 0.050), rough=0.58)]
-CANOPIES = [(-11.5, -4.6, 8.8, 5.4), (7.2, -3.8, 8.6, 5.2), (16.8, -3.2, 9.0, 5.2), (-20.4, -2.6, 10.6, 5.8), (-6.6, 8.2, 12.6, 6.2), (3.6, 10.6, 13.0, 6.4),
+CANOPIES = [(-11.5, -4.6, 8.8, 5.4), (13.4, -3.2, 8.8, 5.2), (17.8, -3.2, 9.0, 5.2), (-20.4, -2.6, 10.6, 5.8), (-6.6, 8.2, 12.6, 6.2), (3.6, 10.6, 13.0, 6.4),
             (-15.8, 11.6, 13.6, 6.4), (17.6, 11.4, 13.2, 6.2), (-26.0, 9.6, 12.4, 6.0), (25.4, 10.4, 12.4, 6.0), (-27.5, -8.6, 11.2, 5.4), (27.6, -7.4, 11.2, 5.4),
             (-12.0, 15.4, 13.6, 6.2), (10.4, 16.0, 13.6, 6.2), (0.0, 18.6, 14.0, 6.6), (-20.5, 17.4, 13.4, 6.2), (20.0, 18.0, 13.4, 6.2), (-31.0, 1.0, 11.8, 5.4), (31.0, 2.0, 11.8, 5.4)]
 for i, (tx, ty, th, sp) in enumerate(CANOPIES):
-    canopy_tree('CanopyTree_%02d' % i, tx, ty, h=th, spread=sp, seed=310 + i * 7, mats=LEAF_W, n=360, leaf_size=0.58, trunk_mat=m_bark)
+    canopy_tree('CanopyTree_%02d' % i, tx, ty, h=th, spread=sp, seed=310 + i * 7, mats=LEAF_W, n=440, leaf_size=0.48, trunk_mat=m_bark)
 
 # ---- bamboo groves with leaf sprays (behind cottages, flanks, along walls & stream) ------------
 GROVES = [(-13.0, 13.0, 9.4), (-9.6, 19.0, 10.2), (-4.0, 14.6, 9.2), (0.6, 14.0, 9.6), (5.4, 14.6, 10.0), (9.0, 19.4, 10.4), (13.0, 13.6, 9.4), (17.0, 15.0, 9.8),

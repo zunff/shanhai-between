@@ -1,26 +1,26 @@
 {
- "bytes": 19841844,
- "tris_unique": 274414,
- "nodes": 401,
- "meshes": 351,
+ "bytes": 21526164,
+ "tris_unique": 286876,
+ "nodes": 131,
+ "meshes": 18,
  "materials": 52,
- "images": 72,
- "images_before": 72,
- "tex_bytes_before": 40042040,
- "tex_bytes_after": 10035942,
+ "images": 66,
+ "images_before": 66,
+ "tex_bytes_before": 32478308,
+ "tex_bytes_after": 8714075,
  "bbox_gltf_min": [
-  -52,
-  -0.87,
-  -38
+  -44,
+  -0.42,
+  -42
  ],
  "bbox_gltf_max": [
-  52,
-  10.95,
-  36
+  44,
+  14.46,
+  34
  ],
  "dims_m": [
-  104,
-  11.82,
-  74
+  88,
+  14.88,
+  76
  ]
 }

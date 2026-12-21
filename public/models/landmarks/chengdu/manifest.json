@@ -37,8 +37,7 @@
    "previews": [
     "previews/cd_kuanzhai_front.png",
     "previews/cd_kuanzhai_f34.png",
-    "previews/cd_kuanzhai_night.png",
-    "previews/cd_kuanzhai_closeup.png"
+    "previews/cd_kuanzhai_night.png"
    ],
    "refs": [
     "docs/landmark_refs/chengdu/cd_kuanzhai_ref_1.jpg",
@@ -111,16 +110,16 @@
    "tris_instanced": 1085866,
    "meshes": 18,
    "nodes": 68,
-   "bytes": 20502416,
+   "bytes": 20507448,
    "images": 70,
    "materials": 62,
    "sources": [
-    "stone-arch-bridge（sx 50.5/sy 8.4/sz 15.2 → 96 m 长）+ 程序化低粗糙水面（0.028）+ 石驳岸/木栈道",
-    "covered-wooden-bridge ×3（各 31–33 m 长、7–7.4 m 宽、7.6–8.0 m 高）+ 程序化 gable_roof 鎏金瓦顶（Mat_GoldRoof 自发光 1.7）+ 金脊/檐口/戗脊灯带 + 山花板 + 檐口暖洗条",
+    "stone-arch-bridge（sx 50.5/sy 8.4/sz 15.2 → 96 m 长）+ 程序化低粗糙水面（0.055）+ 石驳岸/木栈道",
+    "covered-wooden-bridge ×3（各 31–33 m 长、7–7.4 m 宽、7.6–8.0 m 高）+ 程序化 gable_roof 鎏金瓦顶（Mat_GoldRoof 自发光 0.50）+ 金脊/檐口/戗脊灯带 + 山花板 + 檐口暖洗条",
     "chinese-temple-pavilion ×3 叠置（11.4 / 8.6 / 6.4 m）+ 程序化 gold_skirt 腰檐 ×4（基座 15.4 m 宽、T2 11.2、T3 8.8、顶 6.4）+ 金尖顶/金球 + 塔刹",
     "chinese-temple-pavilion ×2（9.4 m）+ gold_skirt 鎏金攒尖披顶；chinese-paifang-archway ×2（8.4 m）+ 自绘「安顺廊桥」「九眼桥」+ 石狮 ×4 + 红灯笼",
     "程序化木栈道/栏杆 + patio-umbrella ×5 + chinese-tea-table ×5 + wooden-stool ×10 + wooden-market-stall ×2 + street-food-cart + wooden-park-bench ×3 + cast-iron-street-lamp ×4 + 叶云树/竹丛 + 自绘 an_bar/an_wine/an_tea/an_cruise/an_hejiang",
-    "程序化：鎏金瓦顶自发光 1.7 + 金脊/檐灯带 7.0 + 水线金灯 31 + 桥身暖洗带 5 + 红灯笼约 20 + 桥面/檐下暖灯串 10 道 + 酒吧街灯串/橱窗 + 远岸塔窗暖带",
+    "程序化：鎏金瓦顶自发光 0.50 + 金脊/檐灯带 3.6 + 水线金灯 31 + 桥身暖洗带 5 + 红灯笼约 20 + 桥面/檐下暖灯串 10 道 + 酒吧街灯串/橱窗 + 远岸塔窗暖带",
     "glass-skyscraper-tower / modern-office-building / mid-rise-office-building ×3（26–38 m）+ 远岸竹丛 6 + 暖窗/金冠灯带"
    ],
    "previews": [
@@ -280,20 +279,20 @@
    "bbox_m": [
     88.0,
     76.0,
-    14.917
+    14.88
    ],
-   "tris": 275552,
-   "tris_instanced": 1432716,
+   "tris": 286876,
+   "tris_instanced": 1405944,
    "meshes": 18,
-   "nodes": 133,
-   "bytes": 20673728,
+   "nodes": 131,
+   "bytes": 21526164,
    "images": 66,
    "materials": 52,
    "sources": [
     "japanese-tea-house ×1、bamboo-hut ×3（主屋 5.0 m、西翼 4.35、东翼 4.5、后仓 3.3）+ 程序化门廊柱/檐枋/茅草檐披/暖窗/灯笼",
     "程序化四柱木亭 + 自建厚茅草四坡攒尖顶（thatch_roof_angled PBR）+ 石碑/碑帽/石基 + 自绘 df_shaoling",
     "程序化红墙（red_plaster_weathered PBR tint 1.95/1.30/1.10）+ grey_roof_tiles 压顶/脊 + 石基 + torus 石环 r 1.55 + 暗绿圆洞/叶簇 + 自绘 df_huajing",
-    "wooden-garden-gate（2.75 m）+ bamboo-fence-panel ×14 + 程序化木桩",
+    "wooden-garden-gate（2.75 m，西侧 x≈−8）+ bamboo-fence-panel ×13（中轴 x −6…2.8 不设篱）+ 程序化木桩 + 盆栽 4 + 灯笼 2",
     "程序化水面（低粗糙 0.035 + 噪声凹凸）+ 石阶拱桥 7 段 + 石栏/望柱 + wooden-garden-bridge ×1（5.8×2.0×1.12）+ rock ×20/reed ×10",
     "chinese-garden-pavilion（5.8 m）+ chinese-tea-table ×2 + chinese-wooden-stool ×9 + wooden-park-bench ×2 + stone-pagoda-lantern ×4 + 盆栽/花盆 + 程序化「浣花溪」石碑",
     "程序化 canopy_tree ×19（高 8.6–14 m、冠幅 10–13 m）+ bamboo-grove-cluster ×30 + 竹叶簇（126 片/丛，size 0.44）+ 蕨 26 + shrub 14 + rock 18 + flowers 12 + 苔斑 15",

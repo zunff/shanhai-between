@@ -95,10 +95,10 @@ CUSTOM = {
         'night':  dict(loc=(20.0, -40.0, 2.2), tgt=(0.0, 38.0, 68.0), lens=19, mode='dusk'),
     },
     'cd_dufu': {
-        'front':  dict(loc=(1.0, -19.0, 2.0), tgt=(-2.8, 6.6, 2.45), lens=27, mode='day'),
-        'f34':    dict(loc=(8.6, -18.0, 2.2), tgt=(-2.8, 6.6, 2.4), lens=27, mode='day'),
-        'night':  dict(loc=(3.6, -18.5, 1.95), tgt=(-2.8, 6.6, 2.45), lens=26, mode='dusk'),
-        'closeup': dict(loc=(4.4, -16.8, 2.05), tgt=(-2.8, 6.6, 2.45), lens=29, mode='day'),
+        'front':  dict(loc=(0.6, -17.4, 2.0), tgt=(-2.2, 6.2, 2.45), lens=27, mode='day'),
+        'f34':    dict(loc=(6.0, -17.2, 2.15), tgt=(-2.6, 6.2, 2.45), lens=27, mode='day'),
+        'night':  dict(loc=(2.0, -17.6, 1.9), tgt=(-2.4, 6.2, 2.45), lens=26, mode='dusk'),
+        'closeup': dict(loc=(3.4, -15.6, 2.0), tgt=(-2.4, 5.8, 2.45), lens=29, mode='day'),
     },
     'cd_global_center': {
         'front':  dict(loc=(0.0, -128.0, 2.4), tgt=(0.0, -14.0, 48.0), lens=21, mode='day'),

@@ -132,9 +132,12 @@ def main():
              'dims_m': [round(mx[i] - mn[i], 3) for i in range(3)]}
     with open(os.path.splitext(dst)[0] + '.stats.json', 'w', encoding='utf-8') as f:
         json.dump(stats, f, ensure_ascii=False, indent=1)
-    print('OPT %-22s %6.1f MB -> %5.1f MB | imgs %d->%d (dedup %d) tex %.1f->%.1f MB | tris %d | dims %s' % (
-        os.path.basename(dst), os.path.getsize(src) / 1e6, os.path.getsize(dst) / 1e6, n_orig, len(imgs), len(cache),
-        before / 1e6, after / 1e6, tris, stats['dims_m']))
+    try:
+        print('OPT %-22s %6.1f MB -> %5.1f MB | imgs %d->%d (dedup %d) tex %.1f->%.1f MB | tris %d | dims %s' % (
+            os.path.basename(dst), stats['bytes'] / 1e6, stats['bytes'] / 1e6, n_orig, len(imgs), len(cache),
+            before / 1e6, after / 1e6, tris, stats['dims_m']))
+    except Exception as e:
+        print('OPT done (size print skipped: %r)' % (e,))
 
 if __name__ == '__main__':
     main()
