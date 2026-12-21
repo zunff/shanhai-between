@@ -110,6 +110,7 @@ void AShanhaiGameMode::BuildTruckWorld()
 			BuildCoastalSea();
 			BuildCoastalLandmarks();
 		}
+		BuildSceneScans(); // task-28: scanned coastal fishing village (coast) / mountain tea shed + shrine (mountain road)
 	}
 
 	// ---------------------------------------------------------------- hero truck
@@ -417,6 +418,8 @@ void AShanhaiGameMode::ScatterTruckTrees()
 			if (bCoastalScene && Lat > -2.f && Lat < 24.f) continue; // M2.2: keep the cliff edge / shore corridor clear so the sea & landmarks stay visible (and close camera stays out of foliage)
 			if (S < 64.f && Lat > 0.f && Lat < 56.f && Y > 44.f) continue;           // start warehouse yard
 			if (FMath::Abs(S - Truck.DropS) < 55.f && Lat > 0.f && Lat < 52.f) continue; // destination yard
+			// task-28: keep the mountain-road tea-shed / shrine clearing (right side, S 124..142) free of trees & ground cover
+			if (!bCoastalScene && !bHighwayScene && S > 124.f && S < 142.5f && Lat > 6.5f && Lat < 27.f) continue;
 			OutP = FVector2D(X, Y); OutLat = Lat;
 			return true;
 		}
@@ -1644,5 +1647,189 @@ void AShanhaiGameMode::BuildCoastalLandmarks()
 	else
 	{
 		Lamp->DestroyComponent();
+	}
+}
+
+// =====================================================================================================================
+//  M3.2 「别的场景」: Fab / Megascans scanned coastal fishing village + mountain-road tea shed / hillside shrine.
+//  Meshes: tools/blender/scanned/build_coast.py (B1_FishingCottage, B2_FishingShed), build_mountain.py
+//  (C1_MountainTeaShed, C2_MountainShrine), build_props.py (P_Boat/Barrel/Crate/RopeCoil/SmokedFish/StoneLantern/
+//  DecoLantern/Stove/ClayPitcher). Real metric size, front = local +Y, bottom z = 0 -> spawned at scale 1.
+//  Both sites sit on the route shoulder (never on the carriageway) and on a gravel pad so nothing floats on the slope.
+// =====================================================================================================================
+void AShanhaiGameMode::BuildSceneScans()
+{
+	if (bCityScene || bHighwayScene) return;
+	USceneComponent* Root = MakeGroup(TEXT("SceneScans"), StageRoot);
+	if (!Root) return;
+	UMaterialInterface* MatVP = ShanhaiAssets::LoadMaterial(TEXT("M_VertexPaint"));
+	UProceduralMeshComponent* PadProc = MatVP ? MakeProc(TEXT("SceneScanPads"), Root) : nullptr;
+	if (PadProc) PadProc->SetCastShadow(false);
+	FShanhaiMeshBuf PadBuf;
+	const FLinearColor PadCol(0.36f, 0.33f, 0.27f);
+	int32 Spawned = 0, Wanted = 0, PadCount = 0, Lights = 0;
+
+	auto YawAt = [&](float S) { return FMath::RadiansToDegrees(TruckRoute.FrameAt(S).Yaw); };
+	auto PAt = [&](float S, float Lat) { const FShanhaiRouteFrame F = TruckRoute.FrameAt(S); return F.Pos + F.Right * Lat; };
+	// highest terrain under a footprint (3x3 grid in route S/lat space) -> building bases + pads never float
+	auto SiteTop = [&](float S, float Lat, float HalfS, float HalfLat) -> float
+	{
+		float Hm = -1e9f;
+		for (int32 i = -1; i <= 1; ++i)
+			for (int32 j = -1; j <= 1; ++j)
+			{
+				const FShanhaiRouteFrame F = TruckRoute.FrameAt(S + i * HalfS * 0.85f);
+				const FVector2D Q = F.Pos + F.Right * (Lat + j * HalfLat * 0.85f);
+				Hm = FMath::Max(Hm, TerrainHeight(Q.X, Q.Y));
+			}
+		return Hm;
+	};
+	// building-local (x = along, +y = front) -> world XY for an anchor placed at route (S, lat) with relative yaw YawOff
+	auto LocalToWorld = [&](float BS, float BLat, float BYawOff, float LX, float LY) -> FVector2D
+	{
+		const FShanhaiRouteFrame F = TruckRoute.FrameAt(BS);
+		const float Yaw = F.Yaw + FMath::DegreesToRadians(BYawOff);
+		return F.Pos + F.Right * BLat + FVector2D(FMath::Cos(Yaw), FMath::Sin(Yaw)) * LX + FVector2D(-FMath::Sin(Yaw), FMath::Cos(Yaw)) * LY;
+	};
+	auto Place = [&](const TCHAR* Key, float S, float Lat, float YawOffDeg, float ZBase, float Scale = 1.0f) -> UStaticMeshComponent*
+	{
+		const FVector2D P = PAt(S, Lat);
+		const FTransform Xf(FRotator(0.f, YawAt(S) + YawOffDeg, 0.f), FVector(P.X * 100.f, P.Y * 100.f, ZBase * 100.f), FVector(Scale));
+		++Wanted;
+		UStaticMeshComponent* C = MakeMeshComp(FString(TEXT("scan/")) + Key, TEXT(""), Root, Xf, true);
+		if (C) ++Spawned; else UE_LOG(LogTemp, Warning, TEXT("[Shanhai][SceneScan] mesh missing: scan/%s"), Key);
+		return C;
+	};
+	auto PlaceAt = [&](const TCHAR* Key, const FVector2D& P, float YawDeg, float ZBase, float Scale = 1.0f) -> UStaticMeshComponent*
+	{
+		const FTransform Xf(FRotator(0.f, YawDeg, 0.f), FVector(P.X * 100.f, P.Y * 100.f, ZBase * 100.f), FVector(Scale));
+		++Wanted;
+		UStaticMeshComponent* C = MakeMeshComp(FString(TEXT("scan/")) + Key, TEXT(""), Root, Xf, true);
+		if (C) ++Spawned; else UE_LOG(LogTemp, Warning, TEXT("[Shanhai][SceneScan] mesh missing: scan/%s"), Key);
+		return C;
+	};
+	auto Pad = [&](float S, float Lat, float YawOffDeg, float HalfS, float HalfLat, float TopZ)
+	{
+		if (!PadProc) return;
+		const FVector2D P = PAt(S, Lat);
+		const float Yaw = FMath::DegreesToRadians(YawAt(S) + YawOffDeg);
+		const float BotZ = TopZ - 1.8f;
+		PadBuf.AddBox(FTransform(FQuat(FVector(0, 0, 1), Yaw), FVector(P.X * 100.f, P.Y * 100.f, (TopZ + BotZ) * 50.f)),
+			FVector((HalfS + 0.25f) * 100.f, (HalfLat + 0.25f) * 100.f, (TopZ - BotZ) * 50.f), PadCol, 1.6f);
+		++PadCount;
+	};
+	auto WarmLight = [&](const FString& Name, const FVector2D& P, float Z, float Intensity, float Radius, const FLinearColor& Col = FLinearColor(1.0f, 0.76f, 0.50f))
+	{
+		UPointLightComponent* L = NewObject<UPointLightComponent>(Stage, *Name);
+		L->SetMobility(EComponentMobility::Movable);
+		L->SetupAttachment(Root);
+		L->RegisterComponent();
+		L->SetRelativeLocation(FVector(P.X * 100.f, P.Y * 100.f, Z * 100.f));
+		L->SetIntensity(Intensity);
+		L->SetAttenuationRadius(Radius);
+		L->SetLightColor(Col);
+		L->SetSourceRadius(14.f);
+		L->SetCastShadows(false);
+		StageComps.Add(L);
+		++Lights;
+	};
+
+	if (bCoastalScene)
+	{
+		// ================= 海岸渔村: landward meadow on the left of the road, S 118..140 =================
+		// (in view of the coast script chase shot at S~100; the sea / lighthouse / moored boat stay on the right)
+		const float B1S = 123.0f, B1Lat = -17.6f, B1Yaw = 95.0f;   // 5.6x5.4 cottage, front toward the road, turned 5 deg
+		const float B1Z = SiteTop(B1S, B1Lat, 3.3f, 3.2f) - 0.18f;
+		Pad(B1S, B1Lat, B1Yaw, 3.3f, 3.2f, B1Z);
+		Place(TEXT("B1_FishingCottage"), B1S, B1Lat, B1Yaw, B1Z);
+		const float B2S = 135.2f, B2Lat = -15.0f, B2Yaw = 85.0f;   // 4.4x3.8 wooden storehouse, 5 deg the other way
+		const float B2Z = SiteTop(B2S, B2Lat, 2.7f, 2.4f) - 0.18f;
+		Pad(B2S, B2Lat, B2Yaw, 2.7f, 2.4f, B2Z);
+		Place(TEXT("B2_FishingShed"), B2S, B2Lat, B2Yaw, B2Z);
+		// wooden boat dragged up the grass at 32 deg, on a small gravel slip
+		const float BoatS = 129.3f, BoatLat = -11.35f, BoatYaw = 32.0f;
+		const float BoatZ = SiteTop(BoatS, BoatLat, 2.0f, 1.0f) - 0.06f;
+		Pad(BoatS, BoatLat, BoatYaw, 2.0f, 0.62f, BoatZ - 0.03f);
+		Place(TEXT("P_Boat"), BoatS, BoatLat, BoatYaw, BoatZ);
+		// fish-stall yard in front of B2: gravel pad + barrels, stacked crates, smoked fish, rope coil
+		const float YardS = 133.7f, YardLat = -12.15f;
+		const float YardZ = SiteTop(YardS, YardLat, 1.85f, 1.2f) - 0.08f;
+		Pad(YardS, YardLat, 0.0f, 1.85f, 1.2f, YardZ);
+		Place(TEXT("P_Barrel"), 134.02f, -12.5f, 14.0f, YardZ);
+		Place(TEXT("P_Barrel"), 134.58f, -13.02f, 55.0f, YardZ, 0.86f);
+		Place(TEXT("P_Crate"), 132.62f, -11.66f, 8.0f, YardZ);
+		Place(TEXT("P_Crate"), 132.9f, -12.34f, 38.0f, YardZ);
+		Place(TEXT("P_Crate"), 132.62f, -11.66f, 12.0f, YardZ + 0.226f);
+		Place(TEXT("P_SmokedFish"), 132.55f, -11.7f, 14.0f, YardZ + 0.452f);
+		Place(TEXT("P_SmokedFish"), 132.66f, -11.74f, 6.0f, YardZ + 0.452f);
+		Place(TEXT("P_SmokedFish"), 132.6f, -11.62f, 24.0f, YardZ + 0.476f);
+		Place(TEXT("P_RopeCoil"), 132.08f, -11.12f, 0.0f, YardZ);
+		// two warm paper lanterns hang under the cottage eave (flanking the green door) + 3 warm point lights
+		const float B1YawAbs = YawAt(B1S) + B1Yaw;
+		const FVector2D LanA = LocalToWorld(B1S, B1Lat, B1Yaw, -2.08f, 3.02f);
+		const FVector2D LanB = LocalToWorld(B1S, B1Lat, B1Yaw, 2.12f, 3.02f);
+		PlaceAt(TEXT("P_DecoLantern"), LanA, B1YawAbs, B1Z + 1.80f);
+		PlaceAt(TEXT("P_DecoLantern"), LanB, B1YawAbs, B1Z + 1.80f);
+		WarmLight(TEXT("ScanCoastLamp1"), LanA, B1Z + 1.95f, 150.f, 780.f);
+		WarmLight(TEXT("ScanCoastLamp2"), LanB, B1Z + 1.95f, 150.f, 780.f);
+		WarmLight(TEXT("ScanCoastStall"), PAt(133.0f, -11.7f), YardZ + 1.55f, 130.f, 720.f);
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai][SceneScan] coast village: B1 S=%.1f lat=%.1f z=%.2f | B2 S=%.1f lat=%.1f z=%.2f | boat S=%.1f lat=%.1f yaw=%.0f z=%.2f | yard S=%.1f lat=%.1f z=%.2f"),
+			B1S, B1Lat, B1Z, B2S, B2Lat, B2Z, BoatS, BoatLat, BoatYaw, BoatZ, YardS, YardLat, YardZ);
+	}
+	else
+	{
+		// ================= 山道茶驿 + 山神庙: right side of the mountain road, S 127..141 =================
+		// (in view of the shots script: chase shot ~S 100 looking ahead, close shot ~S 130 right beside it)
+		const float C1S = 130.5f, C1Lat = 13.4f, C1Yaw = -94.0f;   // 4.6x3.8 open-front tea shed, front toward the road
+		const float C1Z = SiteTop(C1S, C1Lat, 2.85f, 2.45f) - 0.20f;
+		Pad(C1S, C1Lat, C1Yaw, 2.85f, 2.45f, C1Z);
+		Place(TEXT("C1_MountainTeaShed"), C1S, C1Lat, C1Yaw, C1Z);
+		const float C2S = 139.6f, C2Lat = 11.6f, C2Yaw = -82.0f;   // small hillside shrine just past the shed
+		const float C2Z = SiteTop(C2S, C2Lat, 0.9f, 0.85f) - 0.10f;
+		Pad(C2S, C2Lat, C2Yaw, 0.9f, 0.85f, C2Z);
+		Place(TEXT("C2_MountainShrine"), C2S, C2Lat, C2Yaw, C2Z);
+		// three mossy stone lanterns between the guardrail and the shed / shrine
+		const float LS[3] = { 128.6f, 132.6f, 137.3f };
+		const float LL[3] = { 9.9f, 9.9f, 10.4f };
+		for (int32 i = 0; i < 3; ++i)
+		{
+			const FVector2D LP = PAt(LS[i], LL[i]);
+			const float LZ = TerrainHeight(LP.X, LP.Y) - 0.05f;
+			Pad(LS[i], LL[i], 0.f, 0.30f, 0.30f, LZ);
+			Place(TEXT("P_StoneLantern"), LS[i], LL[i], -90.0f, LZ);
+		}
+		// tea-shed interior: old stove, clay pitchers, barrel, stacked tea crates, rope coil (on the raised plank floor, z +0.365)
+		const float C1YawAbs = YawAt(C1S) + C1Yaw;
+		const float FZ = C1Z + 0.365f;
+		auto InShed = [&](float LX, float LY) { return LocalToWorld(C1S, C1Lat, C1Yaw, LX, LY); };
+		PlaceAt(TEXT("P_Stove"), InShed(-0.82f, 0.50f), C1YawAbs + 22.f, FZ);
+		PlaceAt(TEXT("P_Barrel"), InShed(-0.90f, 1.28f), C1YawAbs + 10.f, FZ);
+		PlaceAt(TEXT("P_Crate"), InShed(0.92f, 1.22f), C1YawAbs - 8.f, FZ);
+		PlaceAt(TEXT("P_Crate"), InShed(0.92f, 1.22f), C1YawAbs + 18.f, FZ + 0.226f);
+		PlaceAt(TEXT("P_ClayPitcher"), InShed(0.92f, 1.22f), C1YawAbs - 4.f, FZ + 0.452f);
+		PlaceAt(TEXT("P_ClayPitcher"), InShed(0.38f, 1.50f), C1YawAbs + 30.f, FZ);
+		PlaceAt(TEXT("P_RopeCoil"), InShed(0.48f, 0.52f), C1YawAbs, FZ);
+		// two paper lanterns hang under the front eave of the shed + warm interior light + ember glow at the stove
+		const FVector2D LanA = InShed(-1.52f, 2.15f);
+		const FVector2D LanB = InShed(1.52f, 2.15f);
+		PlaceAt(TEXT("P_DecoLantern"), LanA, C1YawAbs, C1Z + 1.62f);
+		PlaceAt(TEXT("P_DecoLantern"), LanB, C1YawAbs, C1Z + 1.62f);
+		WarmLight(TEXT("ScanMtnLamp1"), LanA, C1Z + 1.75f, 170.f, 820.f);
+		WarmLight(TEXT("ScanMtnLamp2"), LanB, C1Z + 1.75f, 170.f, 820.f);
+		WarmLight(TEXT("ScanMtnInner"), InShed(0.0f, 0.35f), C1Z + 1.55f, 120.f, 700.f);
+		WarmLight(TEXT("ScanMtnEmber"), InShed(-0.82f, 0.62f), FZ + 0.42f, 42.f, 300.f, FLinearColor(1.0f, 0.52f, 0.24f));
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai][SceneScan] mountain tea shed: C1 S=%.1f lat=%.1f z=%.2f | C2 S=%.1f lat=%.1f z=%.2f | stone lanterns S=%.1f/%.1f/%.1f lat=%.1f"),
+			C1S, C1Lat, C1Z, C2S, C2Lat, C2Z, LS[0], LS[1], LS[2], LL[0]);
+	}
+
+	if (PadProc && PadBuf.NumVerts() > 0) PadBuf.Build(PadProc, 0, MatVP);
+	else if (PadProc) PadProc->DestroyComponent();
+	if (bCoastalScene)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Coast scans: spawned=%d/%d lights=%d pads=%d (B1_FishingCottage + B2_FishingShed + P_Boat + barrels/crates/rope/fish/deco lanterns)"), Spawned, Wanted, Lights, PadCount);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Mountain scans: spawned=%d/%d lights=%d pads=%d (C1_MountainTeaShed + C2_MountainShrine + P_StoneLantern x3 + stove/pitchers/barrel/crates/rope/deco lanterns)"), Spawned, Wanted, Lights, PadCount);
 	}
 }

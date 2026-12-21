@@ -192,6 +192,37 @@
 - **场景**：`ShanhaiCity.cpp` `ScanRows` 替换老街 3 个临街地块（R1/L2/R3）为 10 栋（S1×4、S2×3、S3×3；替换 5 个 mint.gg 临街子槽位 → 临街 60 mint + 10 扫描 = 70，天际线 74 不动，`City buildings: spawned=144/144`，`scanned=10`）；`ShanhaiBuildings.h` `namespace ShanhaiScanned` 表（尺寸 + 门位/窗位供夜窗）；`AddScannedBuilding` / `DressScannedFacade` / `ShopSignBoard(MaxH)` / `BladeSign(BaseZ)`；招牌/竖招/广告/行人/道具/车流/停车/UI/存档/合同未改。
 - **验证**：`city` 11（settle 3236）、`citytour` 6、`lines` 9（4224/4314）、`veh` 4、新 `scans` 5 全绿 0 Fatal/Assertion；`sc-bench.csv` 6/6 达门槛（干净机；city High 97.73/119.65，1% low 34.15/98.77，p99 19.97/9.89）；`docs/screenshots` 99 张（新增 96–98；重拍 44–54/75–83/84–87/88–91/92–95）。详见 README 新章「Fab 扫描件落地…」与「实机验收记录」置顶。
 
+## 2g. Fab/Megascans 扫描件拼装产物 · 「别的场景」海岸渔村/码头 + 山道茶驿/山神庙（13 款 GLB · IN_USE，2026-12-22 01:10 新增；M3.2 体验升级 · task-28）
+
+> 本小节只登记 **task-28 的拼装产物**；源件 16 个（批次 2 全部 13 件 + 复用批次 1 的灰泥墙 `_004` 与 Shrine Roof Top/Bottom，下载台账 / SHA-256 见上 §2e 与 [`FAB_SCANS.md`](FAB_SCANS.md)，lead 维护，未改既有行）。全部由 [`tools/blender/scanned/build_coast.py`](../tools/blender/scanned/build_coast.py) / [`build_mountain.py`](../tools/blender/scanned/build_mountain.py) / [`build_props.py`](../tools/blender/scanned/build_props.py)（共用 [`scene_asm.py`](../tools/blender/scanned/scene_asm.py)）在 Blender 4.5 拼装，[`downsample_glb.py`](../tools/blender/scanned/downsample_glb.py) 把贴图降到 **1024² JPEG q86**；**没有新生成贴图**。源件全部 **Quixel Megascans · Free · Fab Standard License · Generated with AI: No**（摄影测量扫描，非 AI 生成）；不得单独转售/再分发源素材。
+
+| 产物（`public/models/scanned/`） | 拼装内容（源件 → 用法） | 尺寸 / 总高 | 顶点 / 三角 | GLB | 场景落位 |
+|---|---|---|---|---|---|
+| **B1_FishingCottage.glb**（渔村灰泥石屋） | Base Kit `_000` 切 0.46 m 石墙脚壳四面（前 3 段 + 侧/背）+ `_001` 砖柱切 1.7 m 烟囱；灰泥 `_004` ×8（正面 2 + 两侧各 2 + 背 2）；**Painted Wooden Door** ×3 mesh（框 + 两扇，门 1.54×2.30 m 叠盖左开间窗洞、借灰泥窗套作门套）+ **Framed Wooden Window**（缩 0.86 → 1.39×2.18 m，压右开间）；Shrine Roof `Top_001 + Bottom_003` 完整四坡瓦顶（6.6×6.4 m，出檐 0.5 m，sz 2.30） | 墙体 5.6×5.4 m；总高 **5.254 m**（bbox 6.6×6.4） | 190,057 / 327,583 | **12.79 MB**（6 材质 / 18 张贴图） | 海岸 S=123.0 · lat −17.6 · yaw +95° · Z 3.22 |
+| **B2_FishingShed.glb**（渔村木棚/货栈） | 雕木墙套件 `_001` ×7（背 2 + 两侧各 1 + 正左半 1 + 木地板 4 平铺）、`_003` 方柱 ×5（4 角 + 正中断面柱）；Base Kit 石脚 0.32 m（切壳四面）；正面左半封闭、右半敞开 1.5 m；Shrine Roof `Top_001 + Bottom_003`（5.4×4.8 m，sz 1.08） | 墙体 4.4×3.8 m；总高 **3.53 m**（bbox 5.4×4.8） | 159,409 / 264,131 | **10.57 MB**（4 材质 / 12 张） | 海岸 S=135.2 · lat −15.0 · yaw +85° · Z 3.07 |
+| **C1_MountainTeaShed.glb**（山道茶棚） | 石台基 0.38 m（Base Kit 切壳四面 4.7×3.9）+ 雕木地板 4 片（0.365 m）；雕木 `_001` ×6（背 2 + 侧 2 + 地板 2 已在别处计）+ 正面角柱 `_003` ×4 + 深雕门垛 `_002` ×2（凸 0.42 m）→ 2.45 m 敞口；Shrine Roof `Top_001 + Bottom_003`（5.7×4.9 m，出檐 0.55 m，sz 1.15） | 墙体 4.6×3.8 m；总高 **3.822 m**（bbox 5.7×4.9） | 129,117 / 213,595 | **8.95 MB**（4 材质 / 12 张） | 山路 S=130.5 · lat +13.4 · yaw −94° · Z 2.34 |
+| **C2_MountainShrine.glb**（山神小龛） | 石基 0.32 m（Base Kit 切壳 1.6×1.4）+ 雕木台面；雕木 `_001` ×4 围合龛身 1.0×0.8×1.15 m（缩 0.44×0.36×0.51）；Shrine Roof `Top_001 + Bottom_003` 小四坡顶 1.72×1.62 m（sz 0.52） | 1.6×1.4 m 石基；总高 **1.821 m**（bbox 1.72×1.62） | 100,689 / 170,255 | **6.96 MB**（4 材质 / 12 张） | 山路 S=139.6 · lat +11.6 · yaw −82° · Z 2.24 |
+
+**9 件独立小景 `P_*.glb`**（每件 1 StaticMesh / 1 材质 / 3 张 1024²；X/Y 居中、底 z=0；均可由 UE 任意复用）：
+
+| 产物 | 源件（Fab 标题） | 实测尺寸 (m) | 三角 | GLB | 落位（×数量） |
+|---|---|---|---|---|---|
+| `P_Boat.glb` | Wooden Boat | 0.988×4.016×0.396 | 28,080 | 1.29 MB | 海岸 S129.3 / lat −11.35 / 32° 斜拖上草坡 ×1 |
+| `P_Barrel.glb` | Wooden Barrel | 0.695×0.694×0.967 | 17,696 | 1.04 MB | 海岸鱼摊 ×2（1 件缩 0.86）；茶棚内 ×1 |
+| `P_Crate.glb` | Old Wooden Crate | 0.482×0.259×0.227 | 16,978 | 1.09 MB | 海岸鱼摊 ×3（叠 + 熏鱼台）；茶棚内 ×2（叠，陶壶置顶） |
+| `P_RopeCoil.glb` | Rope Coil | 0.179×0.181×0.236 | 15,030 | 1.46 MB | 海岸鱼摊 ×1；茶棚内 ×1 |
+| `P_SmokedFish.glb` | Smoked Fish | 0.302×0.050×0.039 | 13,312 | 0.93 MB | 海岸鱼摊木箱顶 ×3 |
+| `P_StoneLantern.glb` | Japanese Stone Lantern | 0.577×0.602×1.522 | 17,406 | 1.41 MB | 山路 S128.6 / 132.6 / 137.3（lat 9.9/9.9/10.4）×3 |
+| `P_DecoLantern.glb` | Japanese Decorative Lantern（raw） | 0.295×0.293×0.792 | 20,000（源 1,000,000 → Decimate 0.020） | 1.33 MB | B1 檐下 ×2；C1 檐下 ×2 |
+| `P_Stove.glb` | Old Stove | 0.353×0.373×0.832 | 12,530 | 0.88 MB | 茶棚内 ×1（炉火暖点光） |
+| `P_ClayPitcher.glb` | Clay Pitcher（raw） | 0.192×0.192×0.318 | 25,000（源 1,000,000 → Decimate 0.025） | 0.90 MB | 茶棚内 ×2（箱顶 + 地面） |
+
+- **统一规格**：米制（1 unit = 1 m）；正面 = 局部 +Y（Blender −Y → glTF +Z → UE +Y）；X/Y 居中、底 z=0（B1/B2/C1/C2 以含出檐 bbox 居中）；材质命名清晰：`Mat_Scan_PlasterWall / PaintedDoor / FramedWindow / StoneBase / RoofTop / RoofBottom / CarvedWood / Boat / Barrel / Crate / RopeCoil / SmokedFish / StoneLantern / DecoLantern / Stove / ClayPitcher`（全部双面，保留源扫描件 basecolor + normal + ORM，1024² JPEG q86）。成品合计 ≈ **49.6 MB**（4 栋 39.3 MB + 9 件小景 10.3 MB）。
+- **拼装脚本**：`scene_asm.py`（`Asm` 复制/摆位、`cut_shell` 切壳+切面封盖+最近 UV、`add_hip_roof`、`finish` 合并/居中/导出）；`probe_coast.py`（13 源件逐 mesh 实测 → `artifacts/scene_scans/probe/probe_coast.json`）；`build_coast.py`（B1/B2）、`build_mountain.py`（C1/C2）、`build_props.py`（9 件 P_*）；`downsample_glb.py` 复用 task-27。预览 `artifacts/scene_scans/previews/`（Cycles 840×740 ×3 角度 + `_sheet.jpg`）、报工 `artifacts/scene_scans/build_report.json`、原始 GLB `artifacts/scene_scans/raw/`（不入库）。
+- **UE**：`import_assets.py` `("scan","scanned")` 自动发现 → `SHANHAI_IMPORT_ONLY=scan` 导入 `/Game/Shanhai/scan/<Name>/`；`imported_assets.json` **242 组 / 1361 静态网格**（`scan` 16 组 = S1–S3 + B1/B2/C1/C2 + 9 P_*）；`ShanhaiAssets.generated.inl` 同步；`unreal/Content/Shanhai/` gitignore 不入库（新 13 组本地 ≈ +190 MB）。
+- **场景**：`ShanhaiTruck.cpp` 末尾 `BuildSceneScans()`（+≈230 行；`BuildTruckWorld()` 非城市场景调用）→ 海岸渔村（B1+B2+P_Boat+鱼摊小景+檐下纸灯×2+暖灯×3+碎石垫层×4，S118–140 陆侧草坡）+ 山路茶驿（C1+C2+P_StoneLantern×3+棚内小景+檐下纸灯×2+暖灯×4+垫层×5 + `ScatterTruckTrees` 清树 S124–142.5/lat6.5–27）；`ShanhaiGameMode.h` +1 声明；`ShanhaiAuto.cpp` 新 `villages` 展示脚本（6 张 `ue-sc-*`）；`ShanhaiGameMode.cpp` 白名单 +`villages`。不占车道/护栏，基座取占地最高地形 −0.18 m，垫层碎石（`M_VertexPaint`）。
+- **验证**：`villages` 54 s/6 张、`coast` 75 s/6 张（settle 2804）、`shots` 54 s/8 张（2588）、`city` 69 s/11 张（3236；扫描楼 10/10、144/144）、`lines` 65 s/9 张（4224/4314）全部 0 Fatal/Assertion，原档 `72ABABD9…` 还原；`ss-bench.csv` **6/6 达门槛**（highway High 83.27/80.82、city High 99.16/99.58，1% low 51.19/54.38、45.06/45.05，p99 14.45/15.48、17.01/17.24 ms）；`docs/screenshots` 103 张（新增 100–103；重拍 01–08、37–42）。详见 README 新章「别的场景：海岸渔村 + 山道茶驿…」、ROADMAP §6 01:10 条、`public/models/scanned/SOURCES.md` 第 6 节。
+
 ## 3. Fab 免费区候选（需登录；未下载、未使用）
 
 | 候选 | 来源 | 许可 | 说明 |

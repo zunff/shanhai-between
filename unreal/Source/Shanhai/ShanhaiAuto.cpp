@@ -469,7 +469,93 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		}
 		++AutoStep;
 	}
-	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("garage"))
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("villages"))
+	{
+		// task-28 showcase: Megascans scanned coastal fishing village (B1+B2+boat/station props) + mountain-road tea shed &
+		// shrine (C1+C2+stone lanterns+props). No FinishRun / no settlement: the caller restores the save afterwards.
+		// Mountain: 3 shots (ue-sc-00..02); Coast: 3 shots (ue-sc-03..05). docs/screenshots 100..103 map from these.
+		auto TourTo = [&](float S, float Lat, float Speed, float YawOffDeg = 0.f)
+		{
+			const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
+			Truck.Pos = F.Pos + F.Right * Lat;
+			Truck.Yaw = F.Yaw + FMath::DegreesToRadians(YawOffDeg); Truck.TrailerYaw = Truck.Yaw;
+			Truck.S = S; Truck.Lateral = Lat; Truck.Speed = Speed; Truck.Steer = 0.f;
+			Truck.Shake = 0.f; Truck.BodyRoll = 0.f; Truck.BodyPitch = 0.f;
+			AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			bCamInit = false;
+		};
+		switch (AutoStep)
+		{
+		case 0:
+			StartMode(EShanhaiMode::Truck);
+			bAutoDrive = false;
+			AutoWait = 4.8f; // warm-up: scanned PBR textures / shaders
+			break;
+		case 1:
+			View = EShanhaiView::Chase;
+			TourTo(121.5f, 1.85f, 0.f, 22.f); // approach: truck yawed 22 deg right so the chase camera frames the tea shed (S 127.7..133.3)
+			AutoWait = 1.5f;
+			break;
+		case 2:
+			TakeShot(TEXT("ue-sc-00-tea-shed.png"));
+			AutoWait = 0.6f;
+			break;
+		case 3:
+			View = EShanhaiView::Close; bCamInit = false;
+			TourTo(126.5f, 1.85f, 0.f, 28.f); // close 3/4: carved jambs, hanging lanterns, stone lanterns, shrine ahead
+			AutoWait = 1.8f;
+			break;
+		case 4:
+			TakeShot(TEXT("ue-sc-01-tea-close.png"));
+			AutoWait = 0.6f;
+			break;
+		case 5:
+			View = EShanhaiView::Chase; bCamInit = false;
+			TourTo(127.5f, 1.85f, 0.f, 30.f); // stone lanterns flank the shed front; C2 shrine at the far end
+			AutoWait = 1.5f;
+			break;
+		case 6:
+			TakeShot(TEXT("ue-sc-02-lantern.png"));
+			AutoWait = 0.6f;
+			break;
+		case 7:
+			StartContract(TEXT("coast_run"));
+			bAutoDrive = false;
+			AutoWait = 5.2f; // coast scene rebuild + texture warm-up
+			break;
+		case 8:
+			View = EShanhaiView::Chase; bCamInit = false;
+			TourTo(110.0f, 1.85f, 0.f, -24.f); // fishing village ahead-left: B1 cottage, B2 storehouse, boat, fish stall
+			AutoWait = 1.6f;
+			break;
+		case 9:
+			TakeShot(TEXT("ue-sc-03-village.png"));
+			AutoWait = 0.6f;
+			break;
+		case 10:
+			TourTo(118.0f, 1.85f, 0.f, -30.f); // boat dragged up the bank + fish stall in front of B2
+			AutoWait = 1.5f;
+			break;
+		case 11:
+			TakeShot(TEXT("ue-sc-04-dock.png"));
+			AutoWait = 0.6f;
+			break;
+		case 12:
+			View = EShanhaiView::Close; bCamInit = false;
+			TourTo(124.5f, 1.85f, 0.f, -32.f);
+			AutoWait = 1.8f;
+			break;
+		case 13:
+			TakeShot(TEXT("ue-sc-05-village-close.png"));
+			AutoWait = 0.6f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+		else if (AutoScript == EAutoScript::Test && AutoName == TEXT("garage"))
 	{
 		// M1.2/M1.3 showcase: garage hub -> select contract -> locked hw_night toast -> start hw_express -> settle -> back to garage
 		switch (AutoStep)

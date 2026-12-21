@@ -1804,5 +1804,44 @@
  ],
  "scan/S3_NarrowTownhouse": [
   "/Game/Shanhai/scan/S3_NarrowTownhouse/S3_NarrowTownhouse/StaticMeshes/S3_NarrowTownhouse.S3_NarrowTownhouse"
+ ],
+ "scan/B1_FishingCottage": [
+  "/Game/Shanhai/scan/B1_FishingCottage/B1_FishingCottage/StaticMeshes/B1_FishingCottage.B1_FishingCottage"
+ ],
+ "scan/B2_FishingShed": [
+  "/Game/Shanhai/scan/B2_FishingShed/B2_FishingShed/StaticMeshes/B2_FishingShed.B2_FishingShed"
+ ],
+ "scan/C1_MountainTeaShed": [
+  "/Game/Shanhai/scan/C1_MountainTeaShed/C1_MountainTeaShed/StaticMeshes/C1_MountainTeaShed.C1_MountainTeaShed"
+ ],
+ "scan/C2_MountainShrine": [
+  "/Game/Shanhai/scan/C2_MountainShrine/C2_MountainShrine/StaticMeshes/C2_MountainShrine.C2_MountainShrine"
+ ],
+ "scan/P_Barrel": [
+  "/Game/Shanhai/scan/P_Barrel/P_Barrel/StaticMeshes/P_Barrel.P_Barrel"
+ ],
+ "scan/P_Boat": [
+  "/Game/Shanhai/scan/P_Boat/P_Boat/StaticMeshes/P_Boat.P_Boat"
+ ],
+ "scan/P_ClayPitcher": [
+  "/Game/Shanhai/scan/P_ClayPitcher/P_ClayPitcher/StaticMeshes/P_ClayPitcher.P_ClayPitcher"
+ ],
+ "scan/P_Crate": [
+  "/Game/Shanhai/scan/P_Crate/P_Crate/StaticMeshes/P_Crate.P_Crate"
+ ],
+ "scan/P_DecoLantern": [
+  "/Game/Shanhai/scan/P_DecoLantern/P_DecoLantern/StaticMeshes/P_DecoLantern.P_DecoLantern"
+ ],
+ "scan/P_RopeCoil": [
+  "/Game/Shanhai/scan/P_RopeCoil/P_RopeCoil/StaticMeshes/P_RopeCoil.P_RopeCoil"
+ ],
+ "scan/P_SmokedFish": [
+  "/Game/Shanhai/scan/P_SmokedFish/P_SmokedFish/StaticMeshes/P_SmokedFish.P_SmokedFish"
+ ],
+ "scan/P_StoneLantern": [
+  "/Game/Shanhai/scan/P_StoneLantern/P_StoneLantern/StaticMeshes/P_StoneLantern.P_StoneLantern"
+ ],
+ "scan/P_Stove": [
+  "/Game/Shanhai/scan/P_Stove/P_Stove/StaticMeshes/P_Stove.P_Stove"
  ]
 }

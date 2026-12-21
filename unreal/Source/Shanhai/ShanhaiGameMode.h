@@ -307,6 +307,7 @@ private:
 	void BuildCityDistrict();  // M2.3: procedural city blocks (ShanhaiCity.cpp)
 	void BuildCoastalSea();
 	void BuildCoastalLandmarks();
+	void BuildSceneScans();    // task-28: Fab/Megascans scanned coastal fishing village + mountain tea shed / shrine (ShanhaiTruck.cpp)
 	void BuildTraffic();
 	void UpdateTraffic(float Dt);
 	void BuildTruckWorld();

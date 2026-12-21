@@ -67,3 +67,88 @@
 - 源素材为 **Quixel Megascans**，Fab 页面标注 **Free · Fab Standard License（Personal + Professional）· Generated with AI: No**（摄影测量扫描，非生成式 AI）。
 - 允许用于个人与商业游戏项目（可修改、可再分发为已整合进项目的资产）；**不得将原始素材单独转售/再分发/作为素材包提供**。本仓库只入库**拼装后的衍生 GLB**（游戏内临街楼），原始 6 个 GLB 留在 `artifacts/fab/`（gitignore，不随仓库/包分发），符合该许可的「作为游戏资产使用」范围。
 - 使用时保留出处：本文件 + `docs/ASSET_SOURCES.md` §2e/§2f + `docs/FAB_SCANS.md`。
+
+
+---
+
+## 6. 「别的场景」· 海岸渔村/码头 + 山道茶驿/山神庙（task-28 / scene-scans，2026-12-22 01:10）
+
+> 本文件第 1–5 节为 task-27（山海城老街扫描临街楼，S1–S3，5 个批次 1 源件）的原始记录，未改动；本节追加 task-28 的拼装产物（B1/B2/C1/C2 + 9 件 `P_*`）。全部源件 **Quixel Megascans · Free · Fab Standard License（Personal + Professional）· Generated with AI: No**（摄影测量扫描），下载台账 / SHA-256 见 [`docs/FAB_SCANS.md`](../../../docs/FAB_SCANS.md) 批次 2（lead 维护）；原始 GLB 留在 `artifacts/fab/`（gitignore，不入库），入库的只有拼装后的派生 GLB 与脚本。
+
+### 6.1 产物（`public/models/scanned/`，13 件新增，≈49.6 MB）
+
+| 产物 | 风格 / 用途 | 尺寸 / 总高 (m) | 顶点 / 三角 | GLB | 材质 | 落位 |
+|---|---|---|---|---|---|---|
+| **B1_FishingCottage** | 渔村灰泥石屋：石脚 + 灰泥墙 + 淡绿旧门 + 厚石框旧窗 + 四坡瓦顶 + 砖烟囱 | 墙体 5.6×5.4；总高 **5.254**（bbox 6.6×6.4，出檐 0.5） | 190,057 / 327,583 | 12.79 MB | `Mat_Scan_PlasterWall / PaintedDoor / FramedWindow / StoneBase / RoofTop / RoofBottom`（6 材质 / 18 张 1024²） | 海岸 S123.0 · lat −17.6 · yaw +95° · Z 3.22 |
+| **B2_FishingShed** | 渔村木棚/货栈：雕木墙柱 + 石脚 + 木地板 + 正面左闭右敞 1.5 m + 四坡瓦顶 | 墙体 4.4×3.8；总高 **3.53**（bbox 5.4×4.8） | 159,409 / 264,131 | 10.57 MB | `Mat_Scan_StoneBase / CarvedWood / RoofBottom / RoofTop`（4 / 12 张） | 海岸 S135.2 · lat −15.0 · yaw +85° · Z 3.07 |
+| **C1_MountainTeaShed** | 山道茶棚：石台基 0.38 + 雕木地板 + 三面雕木墙 + 正面 2.45 m 敞口（角柱 + 深雕门垛）+ 四坡瓦顶 | 墙体 4.6×3.8；总高 **3.822**（bbox 5.7×4.9，出檐 0.55） | 129,117 / 213,595 | 8.95 MB | `Mat_Scan_StoneBase / CarvedWood / RoofBottom / RoofTop`（4 / 12 张） | 山路 S130.5 · lat +13.4 · yaw −94° · Z 2.34 |
+| **C2_MountainShrine** | 山神小龛：石基 0.32 + 雕木龛身 1.0×0.8×1.15 + 小四坡瓦顶 1.72×1.62 | 1.6×1.4 石基；总高 **1.821** | 100,689 / 170,255 | 6.96 MB | `Mat_Scan_StoneBase / CarvedWood / RoofBottom / RoofTop`（4 / 12 张） | 山路 S139.6 · lat +11.6 · yaw −82° · Z 2.24 |
+
+**9 件独立小景 `P_*.glb`**（各 1 材质 / 3 张 1024²；X/Y 居中、底 z=0；每件可在 UE 单独复用）：
+
+| 产物 | 源件（Fab 标题 / 文件） | 尺寸 (m) | 三角 | GLB | 本次摆放 |
+|---|---|---|---|---|---|
+| `P_Boat.glb` | Wooden Boat / `wooden_boat_vemgdcmbw_high.glb` | 0.988×4.016×0.396 | 28,080 | 1.29 MB | 海岸 S129.3 lat −11.35 yaw 32°（斜拖上草坡，下垫碎石坡道） |
+| `P_Barrel.glb` | Wooden Barrel / `wooden_barrel_tmgpcg2fa_high.glb` | 0.695×0.694×0.967 | 17,696 | 1.04 MB | 海岸鱼摊 ×2（1 件缩 0.86）＋茶棚内 ×1 |
+| `P_Crate.glb` | Old Wooden Crate / `old_wooden_crate_xchoej3_high.glb` | 0.482×0.259×0.227 | 16,978 | 1.09 MB | 海岸鱼摊 ×3（叠 + 熏鱼台）＋茶棚内 ×2（叠，陶壶置顶） |
+| `P_RopeCoil.glb` | Rope Coil / `rope_coil_vcsoddfs_high.glb` | 0.179×0.181×0.236 | 15,030 | 1.46 MB | 海岸鱼摊 ×1＋茶棚内 ×1 |
+| `P_SmokedFish.glb` | Smoked Fish / `smoked_fish_weflciqaa_high.glb` | 0.302×0.050×0.039 | 13,312 | 0.93 MB | 海岸鱼摊木箱顶 ×3 |
+| `P_StoneLantern.glb` | Japanese Stone Lantern / `japanese_stone_lantern_vkubdbv_high.glb` | 0.577×0.602×1.522 | 17,406 | 1.41 MB | 山路 S128.6 / 132.6 / 137.3（lat 9.9/9.9/10.4）×3 |
+| `P_DecoLantern.glb` | Japanese Decorative Lantern（raw）/ `japanese_decorative_lantern_veplchiqx_raw.glb` | 0.295×0.293×0.792 | 20,000（源 1,000,000 → Decimate 0.020） | 1.33 MB | B1 檐下 ×2＋C1 檐下 ×2（代码暖点光） |
+| `P_Stove.glb` | Old Stove / `old_stove_ueppbilga_high.glb` | 0.353×0.373×0.832 | 12,530 | 0.88 MB | 茶棚内 ×1（炉火暖点光 42/300） |
+| `P_ClayPitcher.glb` | Clay Pitcher（raw）/ `clay_pitcher_tl0vfhxfa_raw.glb` | 0.192×0.192×0.318 | 25,000（源 1,000,000 → Decimate 0.025） | 0.90 MB | 茶棚内 ×2（箱顶 + 地面） |
+
+### 6.2 用到的 Megascans 源件（批次 2 全部 13 件 + 批次 1 复用 3 件 = 16 个 GLB；全部 Free · Fab Standard License · Generated with AI: No）
+
+| # | 源件（Fab 标题） | `artifacts/fab/` 文件 | 在拼装里怎么用 |
+|---|---|---|---|
+| 1 | Painted Wooden Door | `painted_wooden_door_vmqifgedw_high.glb` | 3 mesh：门框 `000`（1.542×2.23 m，z 0–2.232）+ 左右门扇 `001/002`（各 0.742×2.176 m，源件以 z=0 为中心 → 拼装抬高 +1.0883）；B1 正面左开间，门 1.54×2.30 m 盖住灰泥墙窗洞，借灰泥窗套作门套 |
+| 2 | Framed Wooden Window | `framed_wooden_window_vmgjfabdw_high.glb` | B1 正面右开间：1.61×2.536×0.326 m 厚石/木框旧窗，缩 0.86 → 1.39×2.18 m，框凸出墙面 23 cm（`y −0.274…+0.052`） |
+| 3 | Modular Building Base Kit | `modular_building_base_kit_wdetbjudw_high.glb` | 实测 4 片 4×4 m 红砖墙板（底部 0.46–0.56 m 石墙脚）；`_000` 切正面石脚薄壳（y≤−0.06、z≤0.46/0.32/0.38）做 B1/B2/C1/C2 石脚/石基；`_001` 0.5 m 砖柱切 1.7 m 做 B1 烟囱 |
+| 4 | Modular Wooden Wall Kit | `modular_wooden_wall_kit_wcusdaudw_high.glb` | 实测为**深红雕花木墙/柱**：`_001` 2.25×2.25 m 五格雕板（B2/C1/C2 墙 + 平铺木地板）、`_003` 0.453 m 方柱（角柱/断面柱）、`_002` 0.624 m 深雕门垛（C1 正面两侧，凸 0.42 m） |
+| 5 | Modular Shrine Roof Top | `modular_shrine_roof_top_wkkmfaodw_high.glb` | 取 `_001`（2.206×2.206 m 四坡上层瓦顶，z 0…0.842） |
+| 6 | Modular Shrine Roof Bottom | `modular_shrine_roof_bottom_wkkmej0dw_high.glb` | 取 `_003`（2.115×2.115 m，z −0.353…+0.841，含檐下木构/椽头）；与 Top `_001` 同位置叠放 = **完整四坡瓦顶**（平面 2.206×2.206、总高 1.194 m）；四栋按 bbox 统一缩放（B1 6.6×6.4×2.30；B2 5.4×4.8×1.08；C1 5.7×4.9×1.15；C2 1.72×1.62×0.52），檐底低于墙顶 0.2–0.4 m 防露缝 |
+| 7 | Wooden Boat | `wooden_boat_vemgdcmbw_high.glb` | P_Boat（0.99×4.02×0.40 m 木划艇，长轴局部 Y）；海岸 S129.3 yaw 32° 斜拖上草坡 |
+| 8 | Rope Coil | `rope_coil_vcsoddfs_high.glb` | P_RopeCoil（0.18×0.18×0.24 m）；海岸鱼摊 + 茶棚内 |
+| 9 | Wooden Barrel | `wooden_barrel_tmgpcg2fa_high.glb` | P_Barrel（0.70×0.69×0.97 m）；海岸 ×2 + 茶棚 ×1 |
+| 10 | Old Wooden Crate | `old_wooden_crate_xchoej3_high.glb` | P_Crate（0.48×0.26×0.23 m）；海岸鱼摊 ×3（叠 + 熏鱼台）+ 茶棚 ×2（叠） |
+| 11 | Smoked Fish | `smoked_fish_weflciqaa_high.glb` | P_SmokedFish（0.30×0.05×0.04 m）；鱼摊木箱顶 ×3 |
+| 12 | Japanese Stone Lantern | `japanese_stone_lantern_vkubdbv_high.glb` | P_StoneLantern（0.58×0.60×1.52 m 苔石灯）；山路 ×3（S128.6/132.6/137.3） |
+| 13 | Japanese Decorative Lantern（raw） | `japanese_decorative_lantern_veplchiqx_raw.glb` | P_DecoLantern（0.30×0.29×0.79 m 纸灯笼；raw 1,000,000 tri → Decimate 0.020 = 20,000 tri）；B1/C1 檐下各 ×2 + 暖点光 |
+| 14 | Old Stove | `old_stove_ueppbilga_high.glb` | P_Stove（0.35×0.37×0.83 m 旧炉）；茶棚内 + 炉火暖灯 |
+| 15 | Clay Pitcher（raw） | `clay_pitcher_tl0vfhxfa_raw.glb` | P_ClayPitcher（0.19×0.19×0.32 m 陶壶；raw 1,000,000 tri → Decimate 0.025 = 25,000 tri）；茶棚 ×2 |
+| 16 | Modular Building Wall Kit（批次 1 复用） | `modular_building_wall_kit_vjtadajdw_high.glb` | 灰泥墙套件 `_004` 深框灰泥墙（3.5×3.0 m，自带旧木窗/窗套，窗洞 1.41×1.62 m）→ B1 墙身 ×8（正面 2 + 两侧各 2 + 背 2），窗洞被 Painted Door / Framed Window 叠盖 |
+
+> 共 **16 个源 GLB**：批次 2 **全部 13 件**（#1–#4、#7–#15）+ 批次 1 复用 3 件（#5 Roof Top `_001`、#6 Roof Bottom `_003`、#16 Wall Kit `_004`）。批次 1 的 Old Wooden Door / Old Wooden Window / Roof Tile 本场景未用。
+
+### 6.3 拼装方法（`tools/blender/scanned/`，可复现）
+
+| 文件 | 作用 |
+|---|---|
+| `probe_coast.py` | 导入批次 2 的 13 个源 GLB，逐 mesh 输出 bbox/原点/顶点/材质/贴图 → `artifacts/scene_scans/probe/probe_coast.json` |
+| **`scene_asm.py`** | 公用：`Asm.copy`（`M @ src.matrix_world` 保留 0.01 世界缩放）、`cut_shell`（bmesh `bisect_plane` 切 x/y/z → **只对切平面上的边界环 `holes_fill` 封 n 边形** → 最近 loop UV 拷贝 → 清失效自定义法线）、`add_hip_roof`（Top_001+Bottom_003 四坡顶缩放）、`finish`（join → 应用变换 → bbox 居中 X/Y、底 z=0 → GLB 导出 + report） |
+| **`build_coast.py`** | B1_FishingCottage / B2_FishingShed（`blender -b --factory-startup -P tools/blender/scanned/build_coast.py -- [B1] [B2]`）→ `artifacts/scene_scans/raw/*.glb` |
+| **`build_mountain.py`** | C1_MountainTeaShed / C2_MountainShrine（`-- [C1] [C2]`）→ `artifacts/scene_scans/raw/*.glb` |
+| **`build_props.py`** | 9 件 `P_*`：居中/落地/材质重命名；纸灯笼与陶壶 raw 网格 Decimate → `artifacts/scene_scans/raw/P_*.glb` |
+| `downsample_glb.py` | （task-27 复用）4096²/8192² → **1024² JPEG q86** 重打包 → `public/models/scanned/*.glb` |
+| `render_building.py` | （task-27 复用）Cycles 预览：front / f34 / b34，840×740，24 spp → `artifacts/scene_scans/previews/` |
+
+拼装要点（实测踩坑）：
+1. **Painted Door 三件基准不同**：门框 `000` 底 z=0，两扇 `001/002` 以 z=0 为中心 → 抬高 +1.0883 才与门框对齐；总高 2.23 m（不是 manifest 原始并集 3.32 m）。门宽 1.542 m × 高 2.30 m（z 向 ×1.03）盖住灰泥 `_004` 窗洞（缩放后 1.13×1.49 m @ z 0.58–2.07）并略盖窗套（1.51×1.77 m）。
+2. **Base Kit 不是独立石基**：是 4 片带石墙脚的 4×4 m 红砖墙。`cut_shell` 从 `_000` 前面切 9.3 cm 薄壳（y≤−0.06）+ z≤0.46/0.32/0.38 得到石墙脚带；bmesh 切后需**只填切平面边界环**（填全部 boundary 会桥接出大斜片，单色 Workbench 渲染可见），并 `customdata_custom_splitnormals_clear` 去掉失效的自定义法线。
+3. **木墙套件**：正面在局部 −Y、墙板 y∈[−0.204,+0.1235]，`x 0..2.25`；旋转 90°/180°/−90° 时按 `±(W/2−0.204)`、`D/2−0.204` 定位（首版正负号写错导致侧墙外移 0.4 m，Blender 预览发现并修正）。墙板平铺（绕 X −90°：局部 +y→+Z）可做木地板/台面。
+4. **四坡瓦顶**：`Top_001`（2.206 m）+ `Bottom_003`（2.115 m）同源位置叠放即完整四坡顶（总高 1.194 m，檐底 −0.353）；统一按 bbox 缩放 `sx=foot_w/2.206, sy=foot_d/2.2058`，`eave_z − ROOF_ZMIN*sz` 定位使檐底落在指定高度；檐底低于墙顶 0.2–0.4 m。
+5. **预览迭代**：B1 3 轮（① 石脚斜片/法线 → 改成只填切平面环 + 清法线；② 正面石脚左右端与侧带不齐 → 延伸至 ±2.845 与侧带齐平；③ 后石脚带 y 偏移符号错 → 修正）；B2 2 轮（侧/背墙偏移；石脚）；C1/C2 1 轮；每次 `render_building.py` 3 角度逐张看图。最终 `_sheet.jpg` 与 12 张预览在 `artifacts/scene_scans/previews/`。
+
+### 6.4 落位 / 验证（`unreal/Source/Shanhai/ShanhaiTruck.cpp::BuildSceneScans`，`ShanhaiAuto.cpp::villages`）
+
+- **海岸（陆侧左草坡，sea 在右）**：B1 `S=123.0 lat=−17.6 yaw=+95° Z=3.22`（Pad 3.3×3.2）；B2 `S=135.2 lat=−15.0 yaw=+85° Z=3.07`；船 `S=129.3 lat=−11.35 yaw=+32° Z=3.29`（碎石坡道 2.0×0.62）；鱼摊院 `S=133.7 lat=−12.15 Z=3.20`（Pad 1.85×1.2）；檐下 P_DecoLantern ×2（B1 局部 x −2.08/+2.12、y +3.02、z +1.80）；暖点光 3（2×150/780 + 鱼摊 130/720）；垫层 4。
+- **山路（右侧草地）**：C1 `S=130.5 lat=+13.4 yaw=−94° Z=2.34`；C2 `S=139.6 lat=+11.6 yaw=−82° Z=2.24`；P_StoneLantern `S128.6 lat 9.9`、`S132.6 lat 9.9`、`S137.3 lat 10.4`（各垫 0.30×0.30 小垫层）；棚内（局部坐标，地板顶 +0.365）：P_Stove (−0.82,+0.50)、P_Barrel (−0.90,+1.28)、P_Crate ×2 (0.92,+1.22) 叠放 0.226、P_ClayPitcher (0.92,+1.22) 置顶 + (0.38,+1.50) 地面、P_RopeCoil (0.48,+0.52)；檐下 P_DecoLantern ×2（局部 x ±1.52、y +2.15、z +1.62）；暖点光 4（2×170/820、棚内 120/700、炉火 42/300）；`ScatterTruckTrees` 增加 `S 124–142.5 / lat 6.5–27`（仅非 coast/highway）清树清草。
+- **基座**：`SiteTop(S,Lat,HalfS,HalfLat)` 在占地范围 3×3 采样取最高地形，基座 = 最高 −0.18 m（C2 −0.10 m），下垫 1.8 m 厚碎石 `AddBox`（`M_VertexPaint`，深褐 0.36/0.33/0.27）；不悬空、不埋一半。
+- **验证（`artifacts/ue/ss-*.log`）**：`villages` 54 s（6 张 `ue-sc-00…05`；mountain `spawned=14/14 lights=4 pads=5`、coast `spawned=14/14 lights=3 pads=4`）；`coast` 75 s / 6 张（`reward=2804` 不变）；`shots` 54 s / 8 张（`2588` 不变）；`city` 69 s / 11 张（`3236`；`City buildings 144/144`、`City scanned buildings 10/10`）；`lines` 65 s / 9 张（`4224` / `4314`）；全部 0 Fatal/Assertion/Ensure/Save failed，原档 `72ABABD9…` 还原。`ss-bench.csv` 6/6 达门槛（highway High 83.27/80.82、city High 99.16/99.58 fps；1% low 51.19/54.38、45.06/45.05；p99 14.45/15.48、17.01/17.24 ms）。
+- **截图**：`docs/screenshots` 99 → 103：`100-coast-fishing-village.png`（ue-sc-03）、`101-coast-boat-dock.png`（ue-sc-04）、`102-mountain-tea-shed.png`（ue-sc-00）、`103-mountain-stone-lantern.png`（ue-sc-02）；重拍 01–08（shots）、37–42（coast）。
+
+### 6.5 许可（Fab Standard License）
+
+- 13 件源素材均为 **Quixel Megascans**，Fab 页面标注 **Free · Fab Standard License（Personal + Professional）· Generated with AI: No**；可用于个人/商业游戏项目（可修改、可随项目再分发为已整合资产），**不得单独转售/再分发源素材**。本仓库只入库**拼装后的派生 GLB**（`public/models/scanned/B1/B2/C1/C2/P_*`），原始 13 个 GLB 留在 `artifacts/fab/`（gitignore，不随仓库/包分发），符合该许可「作为游戏资产使用」范围。
+- 使用时保留出处：本文件 + [`docs/ASSET_SOURCES.md`](../../../docs/ASSET_SOURCES.md) §2g + [`docs/FAB_SCANS.md`](../../../docs/FAB_SCANS.md) + README 新章。
