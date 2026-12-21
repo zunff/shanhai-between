@@ -1,7 +1,7 @@
 # 上架前核对清单 / Release Checklist
 
 > **项目**：《山海之间 / Shanhai Between》（Windows PC · Unreal Engine 5.9 原生版）
-> **核对基线**：`main` 最新收尾提交（2026-12-21 13:xx，含 `96e6f43` 去运河化）；打包产物 `artifacts/package/Windows/Shanhai.exe` 为 **13:07–13:09 重打包**的 Win64 **Development 便携包**（不含实跑输出 63 个文件 / 1001.1 MB，其中 Engine 27 + Shanhai 27 = 54 个主体文件；含实跑输出 97 文件 / 1050.8 MB）。
+> **核对基线**：`main` 收尾 `236175f`（含 `96e6f43` 去运河化、`5803300` 文档；本文件同步后以新 commit 为准）；最终打包产物 `artifacts/package/Windows/Shanhai.exe` 为 **13:44 重打包**的 Win64 **Development 便携包**：**清理实跑产物后 55 文件 / 1001.1 MB**（Engine 27 + Shanhai 19 + 根 4 + Licenses 5；无 `artifacts/`、无 `Saved/`、旧包目录已删）。
 > **候选版本号**：`0.9.0`（**未发布**）。`DefaultGame.ini ProjectVersion=0.9.0`、主菜单页脚 `PROLOGUE BUILD 0.9.0` 已统一；Windows exe 文件属性仍为 5.9.0（UE 默认资源，待清理）。
 > **配套**：[`ROADMAP_V2.md`](ROADMAP_V2.md) §1/§7、[`PERF_BENCH.md`](PERF_BENCH.md) §8、[`FONT_PLAN.md`](FONT_PLAN.md) §10、[`DESIGN_M3_CARGO.md`](DESIGN_M3_CARGO.md)、[`QA_CHECKLIST.md`](QA_CHECKLIST.md)（含 DEF 缺陷登记）、[`STORE_PAGE.md`](STORE_PAGE.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`RELEASE_MATERIALS.md`](RELEASE_MATERIALS.md)。
 > **状态图例**：✅ 已完成（有证据） · 🟡 进行中 / 部分完成 · ⬜ 未开始 · ⚠️ 待核实 / 风险 · ⛔ 阻塞上架
@@ -17,12 +17,12 @@
   - DEF-02 HUD 右上「C · 视角」「Ⅱ」可点 + hover（真机日志与实拍）。
   - DEF-04 存档：原子写 `.tmp`→替换、有效旧档 `.bak`、损坏留存 `.corrupt`、`.bak` 自动恢复 + 主菜单 Toast；探针 A/A2/B/C 通过；`Save` 返回 bool + 失败 Toast。
   - DEF-05 版本号：`ProjectVersion=0.9.0` + 菜单 `PROLOGUE BUILD 0.9.0`（exe 文件属性 5.9.0 仍待清理）。
-  - DEF-06 字体：运行时 UI 全部换为 **SIL OFL 1.1**（Noto Sans SC Regular/Bold + 霞鹜文楷 Regular）；13:09 包内 `Content/Fonts` 8 文件、`Licenses/Fonts` 5 文件、`NOTICES.txt` 含 FreeType + OFL；整包无旧中文字体（DOI：旧包 `artifacts/package_old_0353/` 禁止分发）。
+  - DEF-06 字体：运行时 UI 全部换为 **SIL OFL 1.1**（Noto Sans SC Regular/Bold + 霞鹜文楷 Regular）；13:44 最终包内 `Content/Fonts` 8 文件、`Licenses/Fonts` 5 文件、`NOTICES.txt` 含 FreeType + OFL；整包无旧中文字体；旧包目录已删除（任何历史备份含旧字体均禁止分发）。
   - DEF-07 截图：**66 张新字体重拍**（01–65 + 27b；含城市 11 张、货损 9 张、巡航/暂停 2 张）；`09–16` 为保留支线历史图。
-- **新一轮成果**：M2.3 山海城（第 6 合同、6 行合同板、6 节点/5 线可点地图 + P2 徽标）；M3.2 货物完好度（易碎/温控，HUD/告警/结算/`cargo` 9 张）；M4.1/M4.2 第一轮（Editor 1080p、High highway 90.8 fps / city 138.8 fps；6/6 达建议门槛）；13:09 重打包并实跑 `cargo`/`garage`/`city`/`cruise` 通过，0 Fatal/Assertion/Ensure/Save failed。
+- **新一轮成果**：M2.3 山海城（第 6 合同、6 行合同板、6 节点/5 线可点地图 + P2 徽标）；M3.2 货物完好度（易碎/温控，HUD/告警/结算/`cargo` 9 张）；M4.1/M4.2 第一轮（Editor 1×1080p、High highway 91.3 / city 138.4 fps；6/6 达标）。**13:44 最终重打包（增量 104 s）**并实跑 `cargo` 9 张 / 58 s、`shots` 8 张 / 37 s（纯卡车山路）、`cruise` 22 s（仅 6 行 `mode=Truck`）通过；**打包版 2×1080p 6 组合 6/6 达标**（High highway 90.4 / city 136.4 fps）；0 Fatal/Assertion/Ensure/Save failed。**DEF-10、DEF-20 已关闭**。
 - **剩余缺口（按优先级）**：
   1. **发布工程**：Shipping 包与瘦身、安装器/代码签名、图标/启动画面、首次启动引导、集中设置菜单（键位/画质/音量滑条/F4 鼠标）、exe 版本资源、包内 `artifacts/`+`Saved/` 清理。
-  2. **验证收尾**：打包版 bench 复测 + 正式 2× 重复均值；人工 QA（`QA_CHECKLIST.md` 尚未执行）；音效人耳试听与调音；Windows 10 / 低端硬件兼容。
+  2. **验证收尾**：人工 QA（`QA_CHECKLIST.md` 尚未执行）；音效人耳试听与调音；Windows 10 / 低端硬件兼容；Shipping 包产出后的最终复测与签收。
   3. **上架物料与法务**：Logo/胶囊/库素材/预告片/Press Kit、1920×1080 16:9 商店截图；EULA、隐私政策、年龄分级问卷、第三方声明/Credits；定价/地区/平台后台/支持邮箱。
   4. **内容扩充（非阻塞首发，但对照 §1 未全达标）**：雪原/高原（M2.5）；≥8 种货物（当前 6 合同/6 货类）；多停靠点/随机事件；AI 车流行为；运河支线暂停迭代；英文 UI/手柄/Steam 集成等。
 - **可做**：Coming Soon 页准备、内测、素材重拍与法务/发行准备；**不可**直接公开售卖或开启收费 EA。
@@ -38,7 +38,7 @@
 | REL-V01 | 版本号统一（游戏内/工程） | ✅ | `DefaultGame.ini ProjectVersion=0.9.0`；主菜单 `PROLOGUE BUILD 0.9.0 · UNREAL ENGINE 5.9`（`01-menu.png`）；CHANGELOG/商店页为 0.9.0。 | 发布负责人 + 开发 | 已达成；后续版本保持同改。 |
 | REL-V02 | exe 版本资源 / 文件属性 | ⬜ | 实测 `Shanhai/Binaries/Win64/Shanhai.exe` 的 FileVersion/ProductVersion 仍为 **5.9.0**（UE 默认；ProductName `Shanhai Between`）。 | 开发 | 设置 Windows 版本资源（0.9.0、公司/产品名、版权），重新打包后核对「属性→详细信息」。 |
 | REL-V03 | Shipping 配置打包 | ⬜ ⛔ | 现包仍为 **Development** 便携包（`package.ps1` 默认 Development；`DefaultGame.ini BuildConfiguration=PPBC_Development`）；从未执行 `-clientconfig=Shipping`。 | 开发 + 发布负责人 | `package.ps1 -Config Shipping` 成功；Shipping 启动/全流程冒烟通过；体积、字体/许可、日志行为验证。 |
-| REL-V04 | 体积瘦身 / 打包清理 | 🟡 | 字体换 OFL 后较旧包减重；13:09 包不含实跑输出 63 文件 / **1001.1 MB**（Paks：ucas 492.6 MiB、pak 11.1 MiB、utoc 0.6 MiB、global 3.7 MiB；字体 44.86 MiB）；含实跑输出 97 文件 / 1050.8 MB（`artifacts/` 34 张 49.7 MB + `Saved/`）。 | 开发 + 发布负责人 | Shipping 包体积记录；**上传前删除包内 `artifacts/`、`Saved/` 与运行日志**；如需进一步瘦身（SM5/6 着色器格式、引擎组件）再评估。 |
+| REL-V04 | 体积瘦身 / 打包清理 | 🟡（清理 ✅） | 13:44 最终包：**55 文件 / 1001.1 MB**（Engine 27 + Shanhai 19 + 根 4 + Licenses 5；Paks：ucas 492.6 MiB、pak 11.1 MiB、utoc 0.6 MiB、global 3.7 MiB；字体 44.86 MiB）；`artifacts/`、`Saved/`、旧包目录已清（**DEF-20 ✅**；旧 63/97/1050.8 口径作废）。 | 开发 + 发布负责人 | Shipping 包体积记录与进一步瘦身评估；每次实跑后、上传前再次清理 `artifacts/`/`Saved/`。 |
 | REL-V05 | 独立运行与干净机验证 | 🟡 | 打包 exe 在开发机（Win11，未启动 UE/编辑器）实跑 `cargo`/`garage`/`city`/`cruise` 通过；未在未装 VS/UE 的干净机验证；包内 `NOTICES.txt` + `Licenses/Fonts` 已齐。 | QA + 开发 | 干净 Win10/Win11 64 位 VM 启动、缺 VC++/DX12 场景记录；必要时自带前置依赖。 |
 | REL-V06 | 安装器 / 便携包形态 | ⬜ | 仅便携文件夹；无安装器/卸载器；装到 `Program Files` 的 `Saved` 写权限未验证（存档写入失败有 Toast，但未真机人为制造写失败）。 | 发布负责人 + 开发 | 确定发行形态；安装/卸载/升级保留存档行为验证。 |
 | REL-V07 | 代码签名 / 平台信誉 | ⬜ | 无签名证书，无 SmartScreen 信誉；未配置 Steamworks/itch 发布。 | 发布负责人 + 法务·发行 | 决定签名；完成平台账号、税务/银行、商店草稿。 |
@@ -46,8 +46,8 @@
 | REL-V09 | 启动画面 / Splash | ⬜ | 无自定义启动图/Splash 配置。 | 美术·物料 | 决定是否制作并验证。 |
 | REL-V10 | 窗口 / 全屏 / 默认画质 | 🟡 | 默认窗口化（1440×900 启动脚本；可 `-ResX/-ResY`、可缩放）；默认应用 High 画质，`-ShanhaiQuality=low\|medium\|high` 可覆盖；无全屏/分辨率/画质设置界面。 | 开发 | 决定默认窗口/全屏策略；最好补最小设置界面或 FAQ 说明启动参数。 |
 | REL-V11 | 可复现构建 | 🟡 | `run-ue.ps1`/`package.ps1` 已白名单同步 OFL 字体并清理旧字体；但构建仍依赖本机 UE 5.9、`assets/external` 原始下载（不在仓库）、DDC；无 CI。 | 开发 | 从干净 clone 到 exe 的步骤/耗时记录；CI 或至少脚本化构建清单与校验。 |
-| REL-V12 | 构建归档与校验 | 🟡 | 旧包移 `artifacts/package_old_0353/`；`artifacts/` gitignore；`Shanhai/Content/Fonts/SHA256SUMS.txt` 存在；无完整发布包 SHA-256/源码 commit ↔ 包对应表。 | 发布负责人 | 归档候选包 zip + SHA-256 + 源码 commit + 构建时间；旧包含版权字体，禁止分发/最终清理。 |
-| REL-V13 | 自动演示回归 | ✅（开发 + 打包冒烟） | 收尾版：`shots` 8（仅卡车山路）、`cruise`（仅卡车）通过；`cargo` 9、`garage` 14、`city` 11、`highway` 6、`coast` 6、`weather` 6、`cockpit` 5 历史/收尾回归通过；打包 exe 13:09 实跑 `cargo` 9（57 s）、`garage` 14、`city` 11、`cruise` 通过；0 Fatal/Assertion/Ensure/Save failed。 | QA | 最终 Shipping 包上重跑全部卡车脚本 + `cargo` + `garage` + `city`；截图与 `docs/screenshots` 对齐。 |
+| REL-V12 | 构建归档与校验 | 🟡 | 最终包源对应：`96e6f43`（去运河化脚本）+ `5803300` 文档 → 13:44 包；旧包目录已删除；`artifacts/` gitignore；`Shanhai/Content/Fonts/SHA256SUMS.txt` 存在；仍无完整发布包 SHA-256 / 归档 zip / 构建清单。 | 发布负责人 | 归档最终候选 zip + SHA-256 + 源码 commit + 构建时间（main `236175f` 对应包）；任何历史旧包不得分发。 |
+| REL-V13 | 自动演示回归 | ✅（开发 + 最终包） | 开发版：`shots` 8 / `cruise` / `cargo` 9 / `highway` 6 / `coast` 6 / `weather` 6 / `garage` 14 / `city` 11 / `cockpit` 5 通过。**13:44 最终包（`pkg2-*`）**：`cargo` 9 / 58 s、`shots` 8 / 37 s（纯卡车山路，settle reward=2300、cargo=100）、`cruise` 22 s（仅 6 行 `mode=Truck`）通过；0 Fatal/Assertion/Ensure/Save failed。13:09 先行包另跑过 `garage` 14、`city` 11。 | QA | Shipping 包产出后重跑全部卡车脚本 + `cargo` + `garage` + `city`；截图与 `docs/screenshots` 对齐。 |
 | REL-V14 | 人工 QA 执行 | ⬜ ⛔ | `QA_CHECKLIST.md` 已按最终事实更新；**尚未执行**（真实键鼠巡航/按钮/暂停/靠台、货损手工驾驶、删档/坏档手工复现、分辨率、人耳音频等）。 | QA | 按清单完成一轮并签核；P0/P1 缺陷清零或书面豁免。 |
 | REL-V15 | 发布分支 / tag | ⬜ | 仍单分支 `main`，无 `release/0.9.0` 或 `v0.9.0` tag。 | 发布负责人 | 发布前切 release 分支/打 tag 并冻结新功能。 |
 
@@ -69,7 +69,7 @@
 | REL-G10 | 本地化（界面语言） | ⬜ | 仅简体中文；英文商店文案就绪，英文 UI 未实装。 | 发布负责人 + 开发 | 商店语言栏仅勾选简体中文并在页面注明；或排期英文化（含新 OFL 字体覆盖回归）。 |
 | REL-G11 | 辅助功能 / 可读性 | ⬜ | 无字号/高对比/色弱/字幕/屏幕阅读器支持；新字体 10.5px 长底栏已收紧；1280×720 等小窗口可读性未测。 | 设计 + QA | 完成 QA 可读性记录；保证关键 HUD/告警可读；商店可说明现状。 |
 | REL-G12 | 内容缺口如实披露 | ✅ | `STORE_PAGE.md`/`CHANGELOG.md` 已列「不在此版本 / 开发中」：雪原、≥8 货类、多停靠点/随机事件、AI 车流、设置/引导、音效试听、英文 UI、手柄、Steam 集成、运河暂停迭代等。 | 发布负责人 | 定稿前复核无把规划写成已上线；与 ROADMAP §7 一致。 |
-| REL-G13 | 缺陷关闭/披露状态 | 🟡 | DEF-01/02/04/05/06/07 已修复/已缓解（验证证据见 `QA_CHECKLIST.md` R.1）；DEF-03 雨棚、DEF-08 退出/重置、DEF-09 音频试听、DEF-10 打包版 bench/2×、DEF-11…17 多数仍在；新增 exe 资源版本 5.9.0、包内实跑产物清理。 | 开发 + QA | P0/P1 关闭或书面豁免；P2/P3 列入 Known Issues 并在商店/FAQ 披露。 |
+| REL-G13 | 缺陷关闭/披露状态 | 🟡 | 已清：DEF-01/02/04/05/06/07 及 **DEF-10（打包版 2×1080p 6/6）、DEF-20（包内运行产物/旧包已清）**；仍在：DEF-03 雨棚、DEF-08 退出/重置、DEF-09 音频试听、DEF-11…14、DEF-16–17、DEF-19 exe 版本资源 5.9.0、DEF-21/22 等（多为 P2/P3/口径）。 | 开发 + QA | 剩余 P1/P2 关闭或书面豁免；列入 Known Issues 并在商店/FAQ 披露。 |
 | REL-G14 | 运河支线口径 | ✅（文档/脚本） | 用户决定运河/船暂停迭代：游戏内保留可玩（主菜单卡片、合同第 3 行、地图青绿线、成就「三桥零磕碰」保留）；`shots` 8 张仅卡车山路、`cruise` 仅卡车、`bench` 仅 highway/city 6 组合；`docs/screenshots/09–16` 为保留支线历史图；商店/精选/预告片不主打。 | 发布负责人 + 开发 | 对外文案/素材/标签一致；如需恢复支线再单独立项。 |
 
 ---
@@ -94,7 +94,7 @@
 
 | ID | 核对项 | 状态 | 当前证据 / 差距 | 负责人（建议） | 完成条件 |
 |---|---|---|---|---|---|
-| REL-L01 | 运行时字体合规（DEF-06） | ✅ | 运行时 UI 全部 SIL OFL 1.1：Noto Sans SC Regular/Bold + 霞鹜文楷 Regular（`unreal/ThirdParty/Fonts/` 8 文件 47,034,570 B）；13:09 包 `Content/Fonts` 3 TTF + 5 文本（47,034,570 B）；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B 含 FreeType + OFL；整包路径无 `msyh/simkai/simhei/YaHei/SimHei`，`Manifest_NonUFS` 8 条 Fonts，`Manifest_UFS` 无旧 UI/Fonts；旧包移至 `artifacts/package_old_0353/`。 | 发布负责人 + 法务·发行 | 法务做最终确认；**旧包禁止分发**；离线贴图脚本仍用系统字体烘焙位图（不随包分发字体），可选迁 OFL。 |
+| REL-L01 | 运行时字体合规（DEF-06） | ✅ | 运行时 UI 全部 SIL OFL 1.1：Noto Sans SC Regular/Bold + 霞鹜文楷 Regular（`unreal/ThirdParty/Fonts/` 8 文件 47,034,570 B）；13:44 包 `Content/Fonts` 3 TTF + 5 文本（47,034,570 B）；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B 含 FreeType + OFL；整包路径无 `msyh/simkai/simhei/YaHei/SimHei`，`Manifest_NonUFS` 8 条 Fonts，`Manifest_UFS` 无旧 UI/Fonts；旧包目录已删除。 | 发布负责人 + 法务·发行 | 法务做最终确认；任何历史旧包均禁止分发；离线贴图脚本仍用系统字体烘焙位图（不随包分发字体），可选迁 OFL。 |
 | REL-L02 | 第三方资产许可盘点 | ✅ | 详见 `RELEASE_MATERIALS.md` §四：随仓库/烘焙进 GLB 的外部贴图/模型/HDRI 全部 **CC0 1.0**（Poly Haven/ambientCG）或项目原创；Fab 候选未下载/未使用；未发现 CC-BY 强制署名素材或来源不明素材。 | 发布负责人 + 法务·发行 | 复核盘点；保留各套件来源记录。 |
 | REL-L03 | 统一 NOTICES / Credits | 🟡 | 包内 `NOTICES.txt` 已含 FreeType + OFL 全文；仍缺完整 `THIRD_PARTY_NOTICES.md`/游戏内 Credits（CC0 致谢、UE/FreeType、OFL 字体、原创音频、引擎第三方）。 | 发布负责人 + 美术·物料 | 产出并随包/游戏内「关于」展示；`docs/ASSET_SOURCES.md` 已同步（§4 音频/字体）。 |
 | REL-L04 | 引擎与插件合规 | 🟡 | UE 5.9.0 按 Epic EULA；运行时模块依赖见 `Shanhai.Build.cs`；`uproject` 启用 ProceduralMeshComponent + Editor-only Python/EditorScriptingUtilities；当前 `NOTICES.txt` 11,971 B。 | 法务·发行 + 开发 | Shipping 后复查引擎/插件 third-party notices；确认 Editor-only 插件不进发行包。 |
@@ -182,7 +182,7 @@
 | REL-U03 | 构建与发布流水线 | 🟡 | `package.ps1` 已自动同步 OFL 字体、追加 `Licenses/Fonts` 与 NOTICES、清理旧字体/旧 UFont；仍全手工触发与上传；无 CI、无自动校验和/分阶段发布。 | 开发 + 发布负责人 | 脚本化「构建→自动回归→归档→SHA-256→上传」；SteamPipe/butler 或上传清单；保留上一版可回滚。 |
 | REL-U04 | 更新日志与公告模板 | ✅（首版） | `CHANGELOG.md` 已更新 0.9.0 候选版与「维护约定」；尚无已发布版本参照。 | 发布负责人 | 每次补丁先写 CHANGELOG（玩家可读），同步商店 Patch Notes 与社区。 |
 | REL-U05 | 存档前向兼容策略 | ✅（加固） | 原子写、`.bak` 单代恢复、`.corrupt` 留存、严格校验、旧档迁移；无按 `version` 分支迁移。 | 开发 | 后续变更存档结构：升级版本号 + 迁移函数 + 旧档实测；补丁不得静默清档。 |
-| REL-U06 | 回滚方案 | ⬜ | 无平台回滚步骤/旧版安装包保留/回滚后存档兼容说明；`artifacts/package_old_0353` 仅为旧构建备份（含版权字体，不可作回滚发布）。 | 发布负责人 + 开发 | 保留上一版干净构建包与校验和；定义平台回滚/降级；确认回滚后存档可读。 |
+| REL-U06 | 回滚方案 | ⬜ | 无平台回滚步骤/旧版安装包保留/回滚后存档兼容说明；旧包目录已删除（历史旧包含版权字体，本就不应作回滚发布）。 | 发布负责人 + 开发 | 从 13:44 包起保留干净构建包与校验和作为回滚基线；定义平台回滚/降级；确认回滚后存档可读。 |
 | REL-U07 | 热修（Hotfix）流程 | ⬜ | 未定义。 | 发布负责人 | 定义 hotfix 触发标准（崩溃/丢档/阻断功能）、从 tag 切分支、验证范围、快速打包与公告。 |
 | REL-U08 | 玩家反馈闭环 | 🟡 | 公开仓库 + 内部 ROADMAP/CHANGELOG；无公开 issue 模板/路线图同步承诺。 | 发布负责人 | 建立「收到→复现→修复/排期→更新日志」闭环；定期同步商店公告。 |
 
@@ -203,9 +203,9 @@
 | 成长与成就 | 车库可见车辆/升级；公司/品牌/车队/司机/被动收入；成就统计 | ✅（基本） | 3 品牌色 + 3 公司名 + 2 车库/2 车/3 司机 + 8 成就 + Ledger；残项：司机履历、车辆涂装/车型差异、公司名自由输入 | 开发 |
 | UI 完整 | 菜单/车库/合同/地图/公司/经销商/设置/暂停/结算，无占位/死路 | 🟡 | 核心屏齐全；HUD 视角/暂停按钮可点、F 巡航、版本/存档提示已修；缺设置菜单（键位/画质/音量滑条/F4 鼠标）、经销商/研发、首次引导、游戏内退出/重置（DEF-08） | 开发 |
 | 体验 | 音效、环视、F4、车流自然、无穿帮 | 🟡 | 巡航/HUD 按钮已修；实时后视镜/环视/F4 可用；7 音效加载正常但**未人耳试听**、无音乐；货损/速度弧/城市夜景落地；车流纯视觉可穿车（DEF-14）；高速靠台雨棚遮挡（DEF-03）；F4 鼠标不可点 | 开发 + 音频 + 美术 |
-| 品质 · 性能 | RTX 3050 Laptop / 1080p 中高 ≥50–60 fps；首次启动可接受；打包 exe 独立运行；中文正常 | 🟡 | Editor `-game` 1080p：High highway 90.8 / city 138.8 fps（6/6 目标达标）；**打包版 bench 与 2× 复测未做**；Shipping 未产出；中文字体已 OFL 且逐屏验收正常；首次启动时间未单独记 | 开发 + QA |
+| 品质 · 性能 | RTX 3050 Laptop / 1080p 中高 ≥50–60 fps；首次启动可接受；打包 exe 独立运行；中文正常 | 🟡（性能实测 ✅） | **打包版 2×1080p 6/6 达建议门槛**：High highway 90.4 / 81.1 / 12.19 ms、city 136.4 / 120.0 / 8.15 ms；Medium 135.5 / 168.0；Low 216.0 / 226.0；0 Fatal/Assertion（`pkg3-bench-1080p.log`）。Editor 1× 对照：High 91.3 / 138.4 fps。1440×900 打包版 2× 亦达标。**Shipping 未产出**；中文字体 OFL 逐屏验收正常；首次启动时间/内存下限/低端硬件未记 | 开发 + QA |
 | QA | 自动演示全通过并入 `docs/screenshots`；打包版实跑；文档同步；push | 🟡 | 自动演示（`shots` 8 / `cruise` / `cargo` 9 / `garage` 14 / `city` 11 / `highway` 6 / `coast` 6 / `weather` 6 / `cockpit` 5）通过；打包 exe 实跑 `cargo`/`garage`/`city`/`cruise` 通过；66 张截图入目录；**人工 QA 未执行**；README/ROADMAP 收尾口径待同步 | QA + 发布负责人 |
-| **总判定** | 达到 §1 全部标准 | **⛔ 尚未完全达成** | 内容与玩法已大体齐备（除 ≥8 货类、雪原等），发布阻塞缺陷/字体/版本/存档已解决；剩余主要是 **Shipping/图标/安装器/引导/设置、打包版性能复测与 2×、人工 QA、上架物料与法务/发行**；当前仍为内测/Coming Soon 准备阶段 | lead |
+| **总判定** | 达到 §1 全部标准 | **⛔ 尚未完全达成** | 内容与玩法已大体齐备（除 ≥8 货类、雪原等），发布阻塞缺陷/字体/版本/存档已解决，打包版 2×1080p 性能实测达标；剩余主要是 **Shipping/图标/安装器/引导/设置、人工 QA、上架物料与法务/发行**；当前为「发布工程收尾 / 可条件性 Coming Soon」阶段 | lead |
 
 ---
 
@@ -215,14 +215,14 @@
 |---|---|---|---|
 | 1 | 版本号（游戏内/工程/CHANGELOG/商店页）一致？ | ✅ 基本一致（0.9.0）；exe 文件属性仍 5.9.0 | REL-V01 保持 + REL-V02 完成 |
 | 2 | Shipping 包已在干净 Win10/11 机器独立启动、安装/解压、全流程通过？ | ⛔ 否：仍为 Development 便携包，未上干净机 | REL-V03/V05/V06 完成 |
-| 3 | 发布阻塞缺陷全部关闭或有书面豁免？（DEF-01/02/04/05/06 已清；DEF-03/08/09/10… 仍在） | 🟡 大部分已清；DEF-10 等仍待收尾 | `QA_CHECKLIST.md` R.1 更新 + 签核；P1 清零 |
+| 3 | 发布阻塞缺陷全部关闭或有书面豁免？（DEF-01/02/04/05/06/07/10/20 已清；DEF-03/08/09/19/22 等仍在） | 🟡 发布阻塞项已清零；剩余多为 P2/P3 或发布工程 | `QA_CHECKLIST.md` R.1 更新 + 签核；遗留披露或修复 |
 | 4 | 人工 QA 清单执行完毕并签核？（含真实键鼠巡航/HUD 按钮/暂停、货损手工驾驶、删档/坏档、分辨率、音效试听） | ⬜ 未执行 | `QA_CHECKLIST.md` §S 签核 |
 | 5 | 字体/第三方许可与 NOTICES/EULA/隐私政策就绪？ | 🟡 字体 OFL + 包内许可已就绪（✅）；统一 NOTICES/Credits、EULA、隐私政策未完成 | REL-L03/L05、REL-A03/A04 完成并经法务确认 |
 | 6 | 年龄分级/内容问卷、定价/地区、平台后台、支持渠道就绪？ | ⬜ 否 | REL-A01、REL-P01–P08、REL-C04 完成 |
 | 7 | 商店素材齐全且为 16:9 新版本？（Logo/胶囊/1920×1080 精选/预告片/Press Kit） | ⛔ 否：66 张 1440×900 新字体底稿可用，但 Logo/胶囊/16:9 精选/视频全缺 | REL-M01–M15 完成；`STORE_PAGE.md` 占位符替换、内部附录删除 |
-| 8 | 性能基准达标并完成打包版 + 2× 复测？ | 🟡 Editor 1080p 6/6 达标；打包版 bench 与 2× 未做 | REL-V03 + 打包版 bench；回填系统需求 `[待实测]` |
+| 8 | 性能基准达标并完成打包版 + 2× 复测？ | ✅ 打包版 2×1080p 6/6 达标（High highway 90.4 / city 136.4 fps；1440×900 2× 也达标）；低端硬件/内存下限仍 `[待实测]` | Shipping 包上复跑确认；回填低端/内存 `[待实测]` |
 | 9 | 补丁/回滚/崩溃响应流程可用？ | ⬜ 否 | REL-U03/U06/U07、REL-C01/C04 完成或书面接受 |
-| 10 | 包内实跑产物/旧包清理、exe 版本资源、旧字体隔离完成？ | 🟡 旧字体已清、旧包已移 `package_old_0353`；包内 `artifacts/`+`Saved/` 仍在、exe 资源 5.9.0 | 上传前清理；REL-V02；旧包隔离/删除 |
+| 10 | 包内实跑产物/旧包清理、exe 版本资源、旧字体隔离完成？ | 🟡 已清：旧字体、旧包目录、包内 `artifacts/`+`Saved/`（**DEF-20 ✅**，55 文件 / 1001.1 MB）；未清：exe 版本资源仍 5.9.0（DEF-19） | 修 exe 版本资源并重打包（REL-V02）；每次实跑后再清 |
 | 11 | 内容口径如实（运河降权；雪原/≥8 货类/多停靠/随机事件/车流 AI 未写成已上线）？ | ✅ 文案/清单已如实；README/ROADMAP 收尾同步待完成 | 发布负责人复核 `STORE_PAGE.md`/`CHANGELOG.md` 与旧文档 |
 
 **Go/No-Go 结论（当前）**：**No-Go（公开发售）/ 条件性可准备 Coming Soon**。上一轮的发布阻塞缺陷（巡航/HUD/版本/存档/字体/截图重拍）已清零或缓解，产品进入「发布工程与上架物料收尾」；在 Shipping 包、打包版性能复测、人工 QA、商店素材与法务/发行六项完成前，不公开售卖或开启收费 EA。
@@ -233,7 +233,7 @@
 
 ### P0（公开发售前必须完成）
 
-1. **Shipping 包 + 打包版验证**：`package.ps1 -Config Shipping`、瘦身、干净机/Windows 10 验证、打包版 bench + 2× 复测；上传前清理 `artifacts/`/`Saved/`、修 exe 版本资源、隔离旧包。
+1. **Shipping 包 + 干净机验证**：`package.ps1 -Config Shipping`、瘦身、干净机/Windows 10 验证、Shipping 包 bench 复跑；修 exe 版本资源（DEF-19）；每次实跑后清理 `artifacts/`/`Saved/`。
 2. **人工 QA 执行**：`QA_CHECKLIST.md` 全量一轮（含真实键鼠巡航/HUD 按钮/暂停/靠台、货损手工驾驶、存档探针人工复现、分辨率、音效人耳试听）；签核。
 3. **上架物料**：Logo + 主胶囊（含其余胶囊/库素材）+ 1920×1080 精选 8 张（演示档、无运河、无 21/24/26）+ 预告片 + Press Kit。
 4. **法务/发行三件套**：EULA、隐私政策、统一 `THIRD_PARTY_NOTICES`/Credits；年龄分级问卷；发行主体/定价/地区/平台后台/支持邮箱。
@@ -256,15 +256,15 @@
 - **上线形态**：Coming Soon（不开放购买）还是 EA？首发是否等 Shipping/素材/人工 QA 全部完成？建议先 Coming Soon + 内测，不承诺日期。
 - **定价**：基础价、EA 折扣、是否 Demo/Playtest 及范围。
 - **发行主体 / 版权行 / 支持邮箱 / 社区渠道 / 年龄分级主体**。
-- **性能最终口径**：是否接受 Editor 1080p 6/6 作为内部基线、以打包版 2× 复测作为对外系统需求依据；系统需求「内存/低端显卡/Windows 10」是否在首发前完成实测或标注「待定」。
+- **性能最终口径**：打包版 2×1080p 6/6 已达标，可作为对外系统需求依据；系统需求「内存下限/低端显卡/Windows 10」是否在首发前完成实测或标注「待定」。
 - **内容取舍**：是否在首发前补 ≥8 货类/雪原，还是以「4 场景 + 6 合同 + 货损」作为 EA 起点；运河支线是否仅保留不宣传。
-- **旧包与包内产物**：`artifacts/package_old_0353/` 与包内 `artifacts/`/`Saved/` 的清理责任人；exe 版本资源由谁改。
-- **README/ROADMAP 收尾同步**：13:09 重打包、运河降权、6 组合 bench、66 张截图、DEF 状态；由 release-code/lead 收尾（本轮仅改 6 个文档：5 个 release 文档 + `ASSET_SOURCES.md`）。
+- **exe 版本资源**：`Shanhai.exe` 属性仍为 5.9.0（DEF-19），由谁改资源并重打包；发布前每次实跑后的 `artifacts/`/`Saved/` 清理归属。
+- **README/ROADMAP/PERF_BENCH 同步**：已由 `236175f` 完成 13:44 重打包、打包版 2× 基线、运河降权与 DEF-10/20 收尾；本轮 6 文档同步后以新 commit 为准。
 
 ---
 
 ## 13. 本轮交付与核对记录（可追溯）
 
 - **本轮改动（仅 6 个文档）**：`docs/STORE_PAGE.md`、`docs/CHANGELOG.md`、`docs/QA_CHECKLIST.md`、`docs/RELEASE_CHECKLIST.md`、`docs/RELEASE_MATERIALS.md`、`docs/ASSET_SOURCES.md`；**未改** README/ROADMAP/PERF_*/FONT_PLAN/DESIGN_*/源码/截图，未构建、未运行 UE。
-- **实测证据**：`docs/screenshots` 66 张（全部 1440×900）；`artifacts/package/Windows` 不含 `artifacts/` 63 文件 / 1001.1 MB、含实跑输出 97 文件 / 1050.8 MB；`Content/Fonts` 8 文件 47,034,570 B；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B；整包路径无旧字体，`Manifest_UFSFiles` 无旧 UI/Fonts（仅引擎自带 Roboto/Droid `.ufont` 7 条）；`Manifest_NonUFS` 8 条 Fonts；`Shanhai.exe` 版本资源 5.9.0；`PERF_BENCH.md` §8.6；FONT_PLAN §10；README/ROADMAP 12:20/12:50 日志；`DESIGN_M3_CARGO.md`；`ShanhaiAuto.cpp` 收尾工作树（`shots` 8、`cruise` 仅卡车、`bench` highway/city 6 任务）；`ShanhaiCareer.cpp` 6 合同/货类/扣款。
+- **实测证据**：`docs/screenshots` 66 张（全部 1440×900）；`artifacts/package/Windows` **55 文件 / 1001.1 MB**（Engine 27 + Shanhai 19 + 根 4 + Licenses 5；无 `artifacts/`、无 `Saved/`、旧包目录不存在；`Get-ChildItem -Recurse -File` 实测 55 文件、1,049,742,340 B）；`Content/Fonts` 8 文件 47,034,570 B；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B；整包路径无旧字体，`Manifest_UFSFiles` 无旧 UI/Fonts（仅引擎自带 Roboto/Droid `.ufont` 7 条）；`Manifest_NonUFS` 8 条 Fonts；`Shanhai.exe` 版本资源 5.9.0；`artifacts/ue/pkg2-{cargo,shots,cruise}.log` 与 `pkg3-bench-1080p.log`；`PERF_BENCH.md` §8.7 + 14:00 打包版 2× 记录；`FONT_PLAN.md` §10；README/ROADMAP 14:00 日志；`DESIGN_M3_CARGO.md`；`ShanhaiCareer.cpp` 6 合同/货类/扣款；`ShanhaiAuto.cpp`（`shots` 8、`cruise` 仅卡车、`bench` highway/city 6 任务）。
 - **未做/不在本轮范围**：不改源码/README/ROADMAP/PERF/FONT_PLAN/截图；不重打包；不执行人工 QA 或性能复跑；不做法务/平台后台操作。

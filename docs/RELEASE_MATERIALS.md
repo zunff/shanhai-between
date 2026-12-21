@@ -1,7 +1,7 @@
 # 发布素材与第三方资产许可盘点 / Release Materials & License Inventory
 
 > **项目**：《山海之间 / Shanhai Between》 · **整理**：2026-12-21 最终同步版
-> **事实基线**：`main` 最新收尾提交（含 `96e6f43` 去运河化）；打包版 13:07–13:09 重打包（Development 便携包，不含实跑输出 63 个文件 / 1001.1 MB，其中 Engine+Shanhai 54 个主体文件）；`docs/screenshots/` 66 张新字体重拍图（01–65 + 27b）。
+> **事实基线**：`main` 收尾 `236175f`（含 `96e6f43` 去运河化、`5803300` 文档）；最终包为 13:44 重打包（Development 便携包，**清理实跑产物后 55 文件 / 1001.1 MB**：Engine 27 + Shanhai 19 + 根 4 + Licenses 5）；`docs/screenshots/` 66 张新字体重拍图（01–65 + 27b）。
 > **口径**：主推 **4 个卡车场景**（山路/高速/海岸/城市）+ **6 份合同**；**运河为保留支线、暂停迭代**，`09–16` 仅作历史留存，不用于商店主打；自动演示已去运河化（`shots` 仅卡车山路 8 张、`cruise` 仅卡车、`bench` highway/city 6 组合）。
 > **配套**：[`STORE_PAGE.md`](STORE_PAGE.md)、[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md)、[`QA_CHECKLIST.md`](QA_CHECKLIST.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`FONT_PLAN.md`](FONT_PLAN.md)、[`PERF_BENCH.md`](PERF_BENCH.md)。
 > 本轮只改文档（6 个文件），未重拍/生成/修改图片或源码；以下为目录与图片实测快照。
@@ -15,7 +15,7 @@
 | 实机截图 | **`docs/screenshots` 共 66 张 PNG**（01–65 编号 + 额外 27b，无 23a），全部 **1440×900**，全部为新 OFL 字体重拍；git 跟踪 | 数量口径更新为 **66 张**（不再是 44/50）；**已在 12:50 全部换新字体并补 64/65**；`09–16` 为运河保留支线历史图，不作商店主打；商店仍缺 **1920×1080（16:9）** 正式重拍 |
 | 截图可用性 | 城市 11 张（44–54）、货损 9 张（55–63）、巡航/暂停 2 张（64–65）为新增；山路/高速/海岸/车库/天气/地图全套为新字体版 | 已足以支撑「4 大卡车场景 + 货损 + 经营」的 8 张精选；`21` 雨棚遮挡仍在；`24-garage-locked.png` 实际是「夜路建材已接单」驾驶画面（非锁定态）；`26` 仍是满级 +「司机已满员」Toast；`01` 等为 ¥20 万+ 累计测试档 |
 | 封面 / Logo / 胶囊 / 预告片 | **仍完全没有**：无 Logo（矢量/透明 PNG）、无 key art、无任何胶囊/库素材、无预告片/Press Kit；游戏内标题为 Slate 用霞鹜文楷实时绘制 | **当前最大发布物料缺口**；与上一轮相同 |
-| 运行时字体许可 | **已解决（DEF-06）**：运行时 UI 全量换为 SIL OFL 1.1 的 Noto Sans SC Regular/Bold + 霞鹜文楷 Regular（3 TTF 46,999,992 B；`unreal/ThirdParty/Fonts/` 8 文件 47,034,570 B）；新包 `Content/Fonts` 3 TTF + 5 文本；`Licenses/Fonts/` 5 文件；`NOTICES.txt` 含 FreeType + OFL；整包无旧版权字体 | 不再列为 P0/P1 风险；旧包 `artifacts/package_old_0353/` 仍含旧字体，**禁止分发**；离线贴图/招牌烘焙仍用本机系统字体栅格化（仅出位图、不随包分发字体） |
+| 运行时字体许可 | **已解决（DEF-06）**：运行时 UI 全量换为 SIL OFL 1.1 的 Noto Sans SC Regular/Bold + 霞鹜文楷 Regular（3 TTF 46,999,992 B；`unreal/ThirdParty/Fonts/` 8 文件 47,034,570 B）；新包 `Content/Fonts` 3 TTF + 5 文本；`Licenses/Fonts/` 5 文件；`NOTICES.txt` 含 FreeType + OFL；整包无旧版权字体 | 不再列为 P0/P1 风险；旧包目录已删除（13:44 收尾，DEF-20 已解决），任何历史备份含旧字体均**禁止分发**；离线贴图/招牌烘焙仍用本机系统字体栅格化（仅出位图、不随包分发字体） |
 | 第三方模型/贴图/音频 | 同上一轮：已检查的外部贴图/模型/HDRI 全部 **CC0 1.0** 或项目原创；Fab 候选未下载/未使用；未发现来源不明素材；7 个原创程序化 WAV（未人耳试听） | 来源链健康；仍缺统一 `THIRD_PARTY_NOTICES` / 游戏内 Credits；原始外部下载不在工作树（依赖 manifest 校验记录） |
 | 音频 | 7 个原创合成 WAV（`assets/audio`，1.25 MiB）；无音乐/电台；**未人耳试听** | 无版权问题；听感待调 |
 
@@ -203,7 +203,7 @@
 ### 2.3 正式重拍规格与注意事项
 
 - **分辨率**：目标 **1920×1080（16:9）** 或更高；现有 66 张全部是 1440×900（16:10），商店正式图仍建议重拍。可在 `Shanhai.exe -windowed -ResX=1920 -ResY=1080` 下执行；`PERF_BENCH.md` 已验证 1920×1080 视口未被 clamp。
-- **构建**：在最终 **Shipping** 包上重拍（当前 13:09 为 Development 包）；不要在旧图上裁切/拉伸。
+- **构建**：在最终 **Shipping** 包上重拍（当前 13:44 为 Development 包；Shipping 尚未产出）；不要在旧图上裁切/拉伸。
 - **演示存档**：准备两个干净演示档——早期档（Lv.1–3、¥17k–40k、1 座车库、0–1 名司机）用于 03/17/38/39/40/45/48/50/55/60/63；中期档（Lv.4–5、2 座车库、2 辆车、2–3 名司机）用于 23/27b/28/53/54。避免 ¥20 万+ / Lv.7 / 90+ 趟的累计测试值。
 - **时效与货损**：结算图保留 5 行统计与逐项明细（含 `− N 货损` 与连洁项）；避免 00:03 这类脚本瞬移用时；`cargo` 干净档的 2260/3060/1975/2092 是真实脚本驱动时长，可参考但对外最好用演示档重跑。
 - **画面干净**：无调试叠字、Preparing Shaders、鼠标指针、重复 Toast；`24` 证明 `garage` 脚本在高等级档下不会再拍到锁定态——锁定态需 Lv.1 新档手工/专门脚本补拍。
@@ -258,7 +258,7 @@
 
 - **运行时字体风险已解除**：UI 不再使用或再分发 Windows 版权字体；运行时全量 SIL OFL 1.1（Noto Sans SC Regular/Bold + 霞鹜文楷 Regular）。包内许可文件、NOTICES、SHA-256 齐全；旧系统字体与旧 UFont 已从源码/本机/包中清除。
 - **外部贴图/模型/HDRI**：已检查记录中全部 CC0 1.0 或项目原创；Fab 候选未下载/未使用；无 CC-BY 强制署名素材；未发现来源不明素材。`assets/external` 原始下载不在工作树（gitignore），依赖 `manifest.json` 下载时 MD5 校验记录。
-- **仍待补**：统一 `THIRD_PARTY_NOTICES.md` / 游戏内 Credits（把 Poly Haven/ambientCG、OFL 字体、UE/FreeType、原创音频写齐）；核对 Shipping 包中的引擎第三方声明；离线贴图脚本的系统字体栅格化（仅出位图）如法务要求可迁 OFL；旧包 `artifacts/package_old_0353/` 不得分发并应归档隔离。
+- **仍待补**：统一 `THIRD_PARTY_NOTICES.md` / 游戏内 Credits（把 Poly Haven/ambientCG、OFL 字体、UE/FreeType、原创音频写齐）；核对 Shipping 包中的引擎第三方声明；离线贴图脚本的系统字体栅格化（仅出位图）如法务要求可迁 OFL；旧包目录已删除，任何历史备份不得分发。
 
 ### 4.2 运行时字体（已解决）
 
@@ -267,9 +267,9 @@
 | 正文 / 粗体 / 数字 | **Noto Sans SC Regular**（10,540,644 B）、**Noto Sans SC Bold**（10,530,408 B） | **SIL OFL 1.1**（Reserved Font Name 'Source'） | `unreal/ThirdParty/Fonts/NotoSansSC-*.ttf` + `NotoSansSC-OFL.txt`；`FONT_PLAN.md` §0/§10 |
 | 标题 / Display | **霞鹜文楷 LXGW WenKai Regular** v1.530（25,928,940 B） | **SIL OFL 1.1**（Reserved Font Names） | `LXGWWenKai-Regular.ttf` + `LXGWWenKai-OFL.txt` |
 | 汇总 | 3 TTF = 46,999,992 B（44.82 MiB）；连同 `OFL.txt`/`README.md`/`SHA256SUMS.txt` 共 8 文件 = 47,034,570 B（比旧 4 系统字体 58,113,428 B 少 11.1 MB） | OFL 允许随商业软件捆绑、原样再分发；不可单独出售字体；不得用保留名发布修改版；本项目未修改、未改名、未子集化 | `unreal/ThirdParty/Fonts/`（入库 8 文件）；`docs/FONT_PLAN.md`；`SHA256SUMS.txt` |
-| 打包进包 | `Shanhai/Content/Fonts/` = 3 TTF + `OFL.txt`/`NotoSansSC-OFL.txt`/`LXGWWenKai-OFL.txt`/`README.md`/`SHA256SUMS.txt`（8 文件 47,034,570 B）；顶层 `Licenses/Fonts/` 5 文件（3 份 OFL + README + SHA256SUMS）；`NOTICES.txt` 11,971 B（FreeType 声明保留 + 两套 OFL 全文追加，`SIL OPEN FONT LICENSE` 多次出现） | 合规留档 | **13:09 包实测**：`Content/Fonts` 8 文件；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B；`Manifest_NonUFSFiles_Win64.txt` 8 条 Fonts 记录；整包路径无 `msyh/simkai/simhei/YaHei/SimHei`；`Manifest_UFSFiles` 无 `Shanhai/.../UI/Fonts` 或旧中文字体（仅引擎自带 `Engine/Content/EngineFonts/Faces/*.ufont` 7 条 Roboto/Droid，与旧中文字体无关）；`SHA256SUMS` 与包内三 TTF 对应 |
+| 打包进包 | `Shanhai/Content/Fonts/` = 3 TTF + `OFL.txt`/`NotoSansSC-OFL.txt`/`LXGWWenKai-OFL.txt`/`README.md`/`SHA256SUMS.txt`（8 文件 47,034,570 B）；顶层 `Licenses/Fonts/` 5 文件（3 份 OFL + README + SHA256SUMS）；`NOTICES.txt` 11,971 B（FreeType 声明保留 + 两套 OFL 全文追加，`SIL OPEN FONT LICENSE` 多次出现） | 合规留档 | **13:44 包实测**：`Content/Fonts` 8 文件；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B；`Manifest_NonUFSFiles_Win64.txt` 8 条 Fonts 记录；整包路径无 `msyh/simkai/simhei/YaHei/SimHei`；`Manifest_UFSFiles` 无 `Shanhai/.../UI/Fonts` 或旧中文字体（仅引擎自带 `Engine/Content/EngineFonts/Faces/*.ufont` 7 条 Roboto/Droid，与旧中文字体无关）；`SHA256SUMS` 与包内三 TTF 对应 |
 | 旧字体清理 | 本机 `unreal/Content/Fonts/` 旧 4 版权字体已备份至 ignored `artifacts/ue/old-fonts-backup/` 并清除；旧原型 UFont `Content/Shanhai/UI/Fonts/{YaHei,YaHeiBold,SimHei}.uasset` 已备份并删除；`run-ue.ps1`/`package.ps1` 白名单清理 + 守卫 | — | `FONT_PLAN.md` §10；当前 `unreal/Content/Fonts` = 8 OFL 文件 |
-| 旧包 | `artifacts/package_old_0353/` 仍含旧系统字体与旧代码 | 含版权字体，**禁止分发** | 目录实测；建议归档或删除 |
+| 旧包 | `artifacts/package_old_0353/` 等旧包目录已于 13:44 收尾删除（DEF-20 已解决） | 如他处留存历史备份，含版权字体，**禁止分发** | 实测目录不存在 |
 | 构建期栅格化 | `make_materials.py`、`gen_art_assets.py`、`make_city_signs.py` 仍用本机系统字体把文字烘焙进位图（PNG/GLB 贴图）；产出为像素，**不再分发字体文件** | 不随包分发字体；是否需迁 OFL 由法务/后续决定 | README 字体章节；FONT_PLAN §5 R12 |
 
 ### 4.3 外部 CC0 素材与项目原创（与上一轮一致，摘要）
@@ -281,14 +281,14 @@
 | CC0 下载候选（未用/预览） | `assets/external` 记录 52 项 / 242 文件 / 408.75 MB（31 贴图套、3 HDRI、18 模型）；HDRI 仅 Blender 预览；18 模型备选未导入 UE；**原始下载不在工作树**（gitignore，仅 manifest.json + SOURCES.md） | **CC0 1.0** | `assets/external/SOURCES.md` + `manifest.json`（下载时逐文件 MD5 校验 0 问题）；本轮未复核文件级哈希 |
 | Fab 候选 | Top 20 免费候选（多 CC-BY / Fab Standard）+ 付费备选 | 各自许可，未使用 | **未下载、未购买、未使用**（`docs/asset_catalog_scout.md`）；如未来引入 CC-BY 需新增署名 |
 | 项目原创 | 全部 C++ / Slate UI / 程序化地形、公路、水面、山海城（`ShanhaiCity.cpp` 约 2000 行、`ShanhaiCitySigns.generated.inl`、`city_signs.png` 44 格招牌图集）、Blender 套件（重卡/枫桥号/建筑/三桥/物流/植被/乌篷船，`public/models` 218 跟踪文件 + `tools/blender` 163 文件）、程序材质与招牌、7 个合成 WAV（`tools/audio/make_audio.py`，`assets/audio` 7 文件 1.25 MiB）、旧 Web 原型 | 项目原创（© 2026 Shanhai Between / Shanhai Workshop）；音频为程序化原创、无第三方采样 | README 许可段；`tools/audio/make_audio.py` 头部；`unreal/art_src/*`（sign_coldchain.png、sign_yunling.png、water_normal.png、make_city_signs.py、city_signs.png）；素材来源记录 |
-| 引擎/运行库 | Unreal Engine 5.9.0；ProceduralMeshComponent；打包 `NOTICES.txt`（FreeType + OFL）；`.uproject` 启用的 PythonScriptPlugin/EditorScriptingUtilities 仅 Editor | Epic EULA；FreeType；OFL | 13:09 包 `NOTICES.txt` 11,971 B；Shipping 后仍需核对引擎第三方声明 |
+| 引擎/运行库 | Unreal Engine 5.9.0；ProceduralMeshComponent；打包 `NOTICES.txt`（FreeType + OFL）；`.uproject` 启用的 PythonScriptPlugin/EditorScriptingUtilities 仅 Editor | Epic EULA；FreeType；OFL | 13:44 包 `NOTICES.txt` 11,971 B；Shipping 后仍需核对引擎第三方声明 |
 
 ### 4.4 「需核实 / 遗留」清单
 
 | 项目 | 状态 | 说明 / 建议 |
 |---|---|---|
 | 运行时中文字体再分发 | ✅ 已解决 | OFL 1.1，许可随包（`Licenses/Fonts` 5 文件 + `NOTICES.txt` + `Content/Fonts` 8 文件）；旧字体不在新包。法务可做最终确认但不再是 P0。 |
-| 旧包 `artifacts/package_old_0353/` | ⚠️ 遗留 | 含旧系统字体/旧代码；禁止上传/分发；建议归档或删除，并在发布清单中记录「仅以 13:09 后新包为准」。 |
+| 旧包目录（`package_old_*`） | ✅ 已清理 | 13:44 收尾已删除旧包目录；最终只认 13:44 重打包的 `artifacts/package/Windows`（55 文件 / 1001.1 MB）；如他处有历史备份，含旧系统字体，禁止分发。 |
 | 离线烘焙用系统字体 | 需法务确认（低风险） | 仅生成位图，不随包分发字体文件；若要求全链路开源可迁 OFL 后再重烘。 |
 | 原始外部下载无法本轮复核 | 流程改进 | `assets/external/` 仅 manifest + SOURCES；下载时校验 0 问题；建议发布归档附 manifest 与 SHA 校验。 |
 | 统一 NOTICES/Credits | ⬜ 待补 | 当前 `NOTICES.txt` 已含 FreeType + OFL；仍缺 CC0 致谢清单、项目/引擎/音频声明与游戏内 Credits；建议新建 `THIRD_PARTY_NOTICES.md` 并打包。 |
@@ -300,7 +300,7 @@
 ### 4.5 许可行动清单（发布前）
 
 1. **P1 · 统一声明**：新建 `THIRD_PARTY_NOTICES.md` / 游戏内 Credits：Poly Haven、ambientCG（CC0 致谢）、Noto Sans SC / 霞鹜文楷（OFL 1.1 + 许可位置）、UE/Epic、FreeType、音频原创、旧 Web 原型说明；与 `Licenses/Fonts`、`NOTICES.txt` 一并随包。
-2. **P1 · 旧包隔离**：将 `artifacts/package_old_0353/` 移出发布目录/归档，避免误传；发布说明只认 13:09 后新包。
+2. **P1 · 旧包隔离**：旧包目录已删除；发布说明只认 13:44 最终包（55 文件 / 1001.1 MB），切勿使用任何历史旧包备份。
 3. **P1 · 引擎/平台**：Shipping 后检查引擎 notices；完成平台内容调查与 AI 披露；上线 EULA/隐私政策。
 4. **P2 · 流程**：任何新增素材（模型/贴图/音乐/字体/音效）先登记许可（CC0 优先；CC-BY 必须署名；禁用来源不明）；打包前跑字体白名单与 SHA 校验、旧字体扫描（0 命中）与许可清单核对。
 5. **P2 · 离线脚本**：如需全链路 OFL，再迁移 `make_materials.py` / `gen_art_assets.py` / `make_city_signs.py` 的栅格化字体并重烘贴图（需重导/重拍）。
@@ -315,4 +315,4 @@
   2. 制作 Logo（矢量 + 透明 PNG）、主胶囊 1232×706 与其余胶囊/库素材；规划 30–45 s 预告片（不含运河段落）。
   3. 补 `THIRD_PARTY_NOTICES`/Credits、EULA、隐私政策；隔离旧包；Shipping 后复核引擎 notices。
   4. 清理 `artifacts/package/Windows` 内的 `artifacts/`（34 张实跑图）与 `Saved/` 后再上传；修正 exe 版本资源（5.9.0 → 0.9.0）。
-  5. 同步 README/ROADMAP 的 13:09 重打包与运河降权收尾口径；`ASSET_SOURCES.md` 已更新。
+  5. README/ROADMAP/PERF_BENCH 已由 `236175f` 同步 13:44 重打包、打包版 2× 基线与运河降权；`ASSET_SOURCES.md` 与 5 个 release 文档同批更新。
