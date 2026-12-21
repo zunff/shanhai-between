@@ -203,11 +203,11 @@ void EnterWorldCorridor(CorridorId);                               void EnterWor
 
 ### 机位 = 数据驱动（`ShanhaiWorldAuto.cpp`，city agents 无需改脚本）
 - **城市巡拍** `-ShanhaiScript=chongqing|xian|chengdu`：`BuildCityTourSpots(recipe)` 自动生成机位，按 S 升序：
-  - 每个 `Landmarks[]`（`S≥0` 且 `ResolveLandmarkGroup` 可解析到已导入 GLB）一条地标机位：**`S = 地标 S − max(36, |Lat| + 16)`**（地标在车前方约 40–45° 处入画；32 m 外的沿街地标≈48 m 前，90 m 外的前广场≈104 m 前；tag = 规范 slug，停留 5.0 s；缺 GLB 的地标不拍）；
+  - 每个 `Landmarks[]`（`S≥0` 且 `ResolveLandmarkGroup` 可解析到已导入 GLB）一条地标机位：**`S = 地标 S − max(45, 2×|Lat| + 20)`**（地标落在追尾镜头中间三分之一：15 m 外沿街地标≈50 m 前/17°，30 m≈80 m/21°，60 m≈140 m/23°，90 m≈200 m/24°；tag = 规范 slug，停留 5.0 s；缺 GLB 的地标不拍）；
   - 每个 `Districts[]` 一条**街区核心**街景：`S = 0.5×(D.S0+D.S1)`（tag = district id，停留 3.4 s；若与某地标机位相距 <25 m 则合并，地标机位优先）；
-  - 输出 `artifacts/ue/ue-wc-<city>-NN-<tag>.png`（NN 按 S 升序从 1 起）。改地标 S/Lat/街区区间后**无需**改脚本，重启脚本自动跟随。`(2026-12-22 观感轮：机位从“街区入口 S0+110 / 地标 S−12”改为“街区中点 / 地标 S−45~−120”，避免机位在地标几何内部或被挡)`。
+  - 输出 `artifacts/ue/ue-wc-<city>-NN-<tag>.png`（NN 按 S 升序从 1 起）。改地标 S/Lat/街区区间后**无需**改脚本，重启脚本自动跟随。`(2026-12-22 观感轮：机位从“街区入口 S0+110 / 地标 S−12”先改为 max(36,|Lat|+16)，再按 city-xian 实拍（大雁塔 S−78 仅 38.5° 出画）改为 max(45, 2|Lat|+20)：S−50~S−230，避免出画/被挡/在几何内部)`。
 - **`corridor` 巡拍**：由 `ShanhaiCorridors.inl` 各走廊的 `Features[]` 自动生成：`service` → `S0+70`（停 5 s）；`tunnel` → 中点（3 s）；`bridge` → 中点+20（3.6 s）；`gantry` → `S0+8`（2.8 s）；`landmark` → `S0−12`（5 s，若 GLB 缺也拍，画面无地标）；tag = feature `Id`。跨 corridor 自动 `EnterWorldCorridor`，同走廊跨 zone 直接传送（流式自动建/卸街区/段）。
-- **`world` 巡拍**：菜单 3 态（01–03）→ 重庆 `jiefangbei` / `hongyadong` 地标前 → 西安 `yongningmen` / `dayanta` → 成都 `kuanzhai` / `chunxi` → 渝陕 大桥/隧道/临潼（10–12）→ journey 13–15。城市机位取自 `GWorldSpots`（`<city>/<slug>` = `地标 S − 12`；`<city>/entry` = 首街区 `S0+110`），不再有硬编码 S；地标缺失时退回旧默认值。若 city agent 改了地标 slug，`world` 6 张城市图需保持 `jiefangbei/hongyadong/yongningmen/dayanta/kuanzhai/chunxi` 这些 slug 存在（当前配方均保留）。
+- **`world` 巡拍**：菜单 3 态（01–03）→ 重庆 `jiefangbei` / `hongyadong` 地标前（同一 approach 公式） → 西安 `yongningmen` / `dayanta` → 成都 `kuanzhai` / `chunxi` → 渝陕 大桥/隧道/临潼（10–12）→ journey 13–15。城市机位取自 `GWorldSpots`（`<city>/<slug>` = `地标 S − 12`；`<city>/entry` = 首街区 `S0+110`），不再有硬编码 S；地标缺失时退回旧默认值。若 city agent 改了地标 slug，`world` 6 张城市图需保持 `jiefangbei/hongyadong/yongningmen/dayanta/kuanzhai/chunxi` 这些 slug 存在（当前配方均保留）。
 - **断言**：`[World][Assert] city=…` 在 `chongqing/xian/chengdu/world` 结束前打印；`corridor` 打印走廊断言。**Stats 按 zone 去重**：每个 zone 只累计一次（`FShanhaiActiveZone::bStatsCounted`，传送离开再回来/旅程里 revisit 不会 double count）。`FShanhaiWorldStats` 字段：ZonesBuilt/PathBuildings/Scanned/Towers/LandmarksPlaced/LandmarksMissing/Stops/People/Vehicles/Lights/HismInstances/Signs/MaxBuildMs。地标目标：重庆 6 / 西安 **5**（城内：永宁门/钟楼/鼓楼/回民街/大雁塔；兵马俑归渝陕走廊，走廊单独断言）/ 成都 8；`ShanhaiExplore::OfficialLandmarks("xian")` 仍 6。
 - **河道让位**：`BuildCityLots` 左侧若 `Cur` 落在任一 `Rivers[]` 的 `[S0−1, S1+2]` 内则跳过到 `S1+2.5`：河带内不生成街楼/老街/塔楼（`BuildCityRoadAndGround` 已按 `Rivers[]` 分段画草地/水面/堤岸）。河带内也不会有树/花箱（它们按道路 `TreeSpacing` 生成在堤岸内侧人行道，不受影响）。
 
