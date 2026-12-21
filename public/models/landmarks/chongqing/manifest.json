@@ -1,0 +1,27 @@
+[
+ {
+  "file": "cq_hongyadong.glb",
+  "title": "洪崖洞（吊脚楼夜景建筑群）",
+  "bbox_m": [
+   60.2,
+   28.38,
+   38.55
+  ],
+  "tris": 422610,
+  "bytes": 27575204,
+  "sources": [
+   "Megascans 扫描 S1_OldPlasterHouse / S2_OldShopfront / S3_NarrowTownhouse（Fab Standard License，来自 artifacts/fab/ 扫描件拼装）",
+   "mint.gg CC0: chinese-restaurant, asian-shophouse-row, japanese-wooden-house, kyoto-machiya-townhouse（public/models/city_assets/）",
+   "mint.gg CC0: granite-cliff-rock（artifacts/m4_pool/mint/）",
+   "项目 CC0 植被 camphor / ginkgo（public/models/vegetation/）",
+   "程序化：翘角瓦顶/金脊金顶（rooftile+wood PBR）、暖窗、红灯笼串、檐下灯带、木吊脚廊/栏杆、条石堡坎、滨江路、招牌图集（Pillow）"
+  ],
+  "previews": [
+   "previews/cq_hongyadong_front.png",
+   "previews/cq_hongyadong_f34.png",
+   "previews/cq_hongyadong_night.png"
+  ],
+  "review": "docs/landmark_refs/chongqing/cq_hongyadong_review.md",
+  "compare": "docs/landmark_refs/chongqing/cq_hongyadong_compare.png"
+ }
+]
