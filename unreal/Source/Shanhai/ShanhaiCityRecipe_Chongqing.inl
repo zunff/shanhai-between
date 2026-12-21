@@ -122,6 +122,11 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeChongqing()
 		MkLm(TEXT("cq_suodao"), TEXT("长江索道 · 东水门大桥"), TEXT("chongqing"), 14100.f, -30.f, 0.f, 102.f),
 		MkLm(TEXT("cq_panlong"), TEXT("盘龙 · 黄桷湾立交"), TEXT("chongqing"), 22000.f, -105.f, 0.f, 99.f),
 	};
+	// Discovery radius: the world's 2D landmark-proximity check measures to the placement origin (Lat), not the front
+	// face. Large models sit 31-105 m off the centre line (Raffles is 92 m deep, the Panlong interchange 176 m deep), so
+	// the default 60 m trigger would never fire for cq_chaotianmen (+63) / cq_panlong (-105). Keep the trigger 34 m
+	// beyond |Lat| so every landmark is discovered when driving past its forecourt.
+	for (FShanhaiLandmarkDef& L : C.Landmarks) { L.DiscoverRadius = FMath::Max(60.f, FMath::Abs(L.Lat) + 34.f); }
 	// 35 stops, all on the right-hand side (Lat 11.5-12.2). 9 legacy ids kept unchanged:
 	//   cq_warehouse / cq_jiefangbei / cq_ciqikou / cq_hongyadong / cq_libazi / cq_chaotianmen / cq_guanyinqiao /
 	//   cq_ranch / cq_nanbinlu (DropStopId). 26 new cq_* ids spread over the 8 districts (see docs/CITY_CHONGQING_M4.md).

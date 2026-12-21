@@ -62,6 +62,14 @@
 
 > 模型别名解析：`ShanhaiWorld.cpp::LandmarkAliases()`（`cq_raffles→cq_chaotianmen`、`cq_liziba→cq_libazi`、`cq_cablecar_bridge→cq_suodao`、`cq_panlong_interchange→cq_panlong`）。地标与 6 个停靠点配对（下方）。
 
+**发现半径（DiscoverRadius）**：`ShanhaiWorldGen.cpp` 的 2D 地标发现判定是「车 ↔ 地标放置原点（`Lat`）」距离 < `L.DiscoverRadius`（`MkLm` 不传该参数，结构体默认 60 m）。由于大模型原点被深度推到 |Lat| 31–105 m（来福士深 92 m、盘龙立交深 176 m），默认 60 m 对 `cq_chaotianmen`(63) 与 `cq_panlong`(105) 永远触发不了。故 inl 在 `C.Landmarks` 之后统一设置：
+
+```cpp
+for (FShanhaiLandmarkDef& L : C.Landmarks) { L.DiscoverRadius = FMath::Max(60.f, FMath::Abs(L.Lat) + 34.f); }
+```
+
+→ 实际半径：解放碑 90 / 洪崖洞 65 / 来福士 97 / 李子坝 70 / 索道 64 / 盘龙 139 m；车沿路经过时到原点最近距离 ≈ |Lat|−1.85，均在半径内（盘龙最远 103 m < 139）→ 6/6 可发现。前缘（正面）始终在 |Lat|−深/2≈17 m，即人行道外 3.5 m。
+
 ## 4. 停靠点（35 个，全部右侧 Lat 11.5–12.2）
 
 > `MkStop(Id, Name, Type, S, Lat, District, LandmarkSlug="", Radius=18)`。
