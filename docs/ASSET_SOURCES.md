@@ -158,6 +158,20 @@
 - **已删除的旧程序化件**：`ShanhaiCity.cpp` `BuildFurniture` 的 `CityBench`×9（及挂桶）、4 个店前花箱循环、`BuildRiverside` 的江边长椅循环；其余程序化街景（路灯/竖招横幅/路牌/护栏/树池/候车亭/喷泉/花坛/kiosk/月台/游船）保留。
 
 
+## 2e. Fab / Quixel Megascans 免费扫描件（2026-12-21 22:41 下载 · DOWNLOADED，待接入）
+> 用户指示：用 Edge 已登录的 Fab（Epic Games）账号下载**免费**扫描件、不买付费包。通过网页 **Download → converted files → glb → High quality** 下载到 `Downloads` 后复制到 `artifacts/fab/`（gitignore）+ `manifest.json`；**目前未进 UE、未在场景使用**。完整台账（SHA-256 / 实测 bbox / 拼装计划）见 [`docs/FAB_SCANS.md`](FAB_SCANS.md)。
+> 许可：**Fab Standard License**（页面列 Personal + Professional；Free；Allows usage with AI: Yes；**Generated with AI: No**）——可作游戏资产，不得单独转售/再分发原始素材。
+
+| # | 素材 | 来源 / 链接 | 许可 | 文件（`artifacts/fab/`） | 实测尺寸 | 状态 |
+|---|---|---|---|---|---|---|
+| 1 | Modular Building Wall Kit（带旧木窗的灰泥墙 5 件套） | Quixel Megascans · https://www.fab.com/listings/88e47d34-b536-4149-81cc-39820764e630 | Fab Standard License（Free） | `modular_building_wall_kit_vjtadajdw_high.glb` 36,679,116 B · SHA-256 `2e0fc6ea…e28be3` | 整组 4.00×3.01×1.00 m（5 mesh） | DOWNLOADED · 待接入 |
+| 2 | Roof Tile（红陶筒瓦/板瓦单件） | Quixel Megascans · https://www.fab.com/listings/d2d20427-ce69-4e41-bc55-55fcb9fe11fe | 同上 | `roof_tile_tmsmfdviw_high.glb` 21,891,816 B · SHA-256 `8494529b…a22c09` | 0.22×0.062×0.152 m | DOWNLOADED · 待接入 |
+| 3 | Old Wooden Door（做旧木格玻璃双开门） | Quixel Megascans · https://www.fab.com/listings/80e384cb-a50a-4721-8304-71903945ff69 | 同上 | `old_wooden_door_wbdjciudw_high.glb` 34,919,224 B · SHA-256 `5c731706…954efc` | 1.406×2.331×0.092 m | DOWNLOADED · 待接入 |
+
+- 已在库未下：`Industrial Miscellaneous Plank Bar Wood Weathered 04`（Quixel Megascans）。
+- 候选（未下载）：Old Wooden Window、Modular Shrine Roof Top/Bottom、Modular Building Base Kit、Chinese Fan Palm / Evergreen、Freepoly `Scan Door Brick Wall Building`（免费档）；KHS/KCISA 韩国宫阙扫描（CC-BY，1–14 GB）未下。
+- 不买：Fab 上整栋江南/中国古镇包（Ancient Chinese City Environment、Modular Chinese Canal Town、ChineseWaterTownPack、Chinese Rural Housing、Arcade streets shophouse Building 等，¥300–2000）。
+
 ## 3. Fab 免费区候选（需登录；未下载、未使用）
 
 | 候选 | 来源 | 许可 | 说明 |

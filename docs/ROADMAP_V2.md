@@ -364,7 +364,19 @@
 - 已知待修：`ue-hw-05-bay` 镜头被雨棚遮挡/构图差；交通无碰撞；音效未人耳试听；高速与山路共用同一对场站；无天气/城市/车库/公司/经济循环（下一步 M1）。
 - 下一步：M1.1（ShanhaiCareer 数据模型 + JSON 存档）→ M1.2 车库枢纽屏 → M1.3 合同市场。
 
+### 2026-12-21 22:55（续跑 · M3.2 真实资产收尾：r25 重打包 + Fab 免费扫描件下载）
+- 状态核对：`main` = 远端 = `a4f4055`（街景生活，96 张截图/1342 网格/223 组），工作树仅本轮文档改动；`tasks 24/25/26` 全部 complete。
+- **r25 重打包**：Dev（`package.ps1`，240 s）→ 清理后 **54 文件 / 1469.5 MB**；Shipping（`-Config Shipping -Out artifacts\package_shipping`，216 s）→ **39 文件 / 1257.9 MB**；两包品牌化 OK（0.9.0 + 图标），`verify_brand.ps1` 4/4 exe PASS / exit 0。
+- **新包实跑**：Dev `city` 58 s 11 张（`City vehicles 41/41`、`City buildings 139/139`、`City people 35/35 = 40 people`、`City props 44/44 (78 comps)`、0 Fatal；`artifacts/ue/pkg7-city.log`；新档 settle 2860 非回归）；Shipping `city` 54 s 11 张（`ue-ct-*` 实拍正常、写 `%LOCALAPPDATA%\Shanhai` 存档）；跑后清 4 处运行产物 → 54 / 39 文件。旧包 `_old_pkg_dev_prev` / `_old_pkg_ship_prev`。
+- **Fab 免费扫描件（用户 22:00 后指示：用免费、不买付费）**：在已登录 Edge 中从 Quixel Megascans 下载 3 个 **GLB High** 免费扫描件（Fab Standard License，`Generated with AI: No`）：`Modular Building Wall Kit`（34.98 MB，5 mesh：2 面带旧木窗灰泥墙+3 墙柱，4.00×3.01×1.00 m）、`Roof Tile`（20.88 MB，0.22×0.062×0.152 m）、`Old Wooden Door`（33.30 MB，1.406×2.331×0.092 m）→ `artifacts/fab/` + `manifest.json`；**DOWNLOADED / 待接入**（未进 UE）。台账 `docs/FAB_SCANS.md`、`docs/ASSET_SOURCES.md` §2e。Fab 无匿名下载接口：登录窗口 Download → 选 glb High 直接落 `Downloads`；公开 `/i/listings/search` 接口仅用于筛免费候选。
+- 无法接入原因/边界：整栋江南民居/中国古镇均为付费（¥300–2000，不买）；Megascans 免费件是**建筑构件/门窗/瓦/植物/道具扫描**，需拼装成扫描立面后才替换山海城楼体。下一棒：继续下 Old Wooden Window / Shrine Roof / Base Kit / Chinese Fan Palm / Freepoly 砖墙扫描（免费）→ Blender 拼装 2–3 款扫描临街楼 → UE 落位 → 重拍 + bench（干净机）→ 再重打包。
+- 遗留：打包版 bench 干净机复测；release 文档（STORE_PAGE/CHANGELOG/QA_*/RELEASE_*/PERF_*）尚未同步 r25 与 Fab 扫描件；上架验收仍 No-Go（安装器/签名/法务/上架物料/干净机验证/人工 QA/内容扩充）。
+
 ## 7. 上架差距审计（2026-12-21 21:50，对照 §1 验收标准）
+
+- **2026-12-21 22:55 更新（r25 重打包 + Fab 免费扫描件下载；真实资产已全部进包）**：**r25** Dev 54 文件 / 1469.5 MB、Shipping 39 文件 / 1257.9 MB，均品牌化 0.9.0 + 图标（verify_brand 4/4 PASS）；新包实跑 `city`（Dev 58 s / Shipping 54 s，各 11 张）：车辆 41/41、建筑 139/139、行人 35/35=40 人、道具 44/44（78 组件）全部在包内正常呈现，0 Fatal。→ **「打包 exe 仍是旧内容」缺口关闭**（M3.2 视觉三轮均已进 exe）。**Fab 扫描件**：已下 3 个 Megascans 免费扫描 GLB（Modular Building Wall Kit / Roof Tile / Old Wooden Door，90.5 MB，Fab Standard License，非 AI 生成）→ `artifacts/fab/`，**尚未接入游戏**（拼装/替换/重拍/bench 是下一棒）；用户明确**用免费的、不买付费包**。**性能**：仍以 `sl-bench.csv` 为准（High 6/6 过线；city High 89.2/97.5 fps 受同机 `jkchess_hd` 争用），打包版/干净机 bench 待补。**上架差距不变**：安装器/代码签名/法务与 EULA、商店素材（胶囊/16:9/预告片）、雪原与更多地貌、红绿灯/路权/碰撞惩罚、多停靠点/随机事件、LOD/暖窗对齐/其余程序化主角、人工 QA、干净机验证 → **仍 No-Go（可内测/Coming Soon）**；本轮未改 release 文档。
+
+
 
 - **2026-12-21 21:50 更新（M3.2 体验升级 · 街景生活：真实 CC0 行人 + Poly Haven 实拍街具；用户 18:20 指示延续）**：山海城补 **40 个真实行人**（23 个 mint.gg CC0 GLB / 35.65 MiB → `public/models/people/`；35 实例 = 四口之家 4 + 情侣×2 4 + 30 单人：大道 12 / 公交站 3 / 广场 8 / 滨江 8 / 市场店前 9 / 中心仓 1）+ **44 件 Poly Haven CC0 实拍街具**（6 种 / 63.17 MiB → `public/models/props/`：长椅 20 / 花箱 7 / 垃圾桶 6 / 消防栓 4 / 防撞墩 3 / 配电箱 4；78 组件），替换旧程序化长椅/花箱/蓝铁皮桶；inl 223 组 / 1342 网格。`city` 11 张（`3236`）、`lines` 9 张（`4224`/`4314`）、`citytour` 6 张、`veh` 4 张重拍，0 Fatal/Assertion，原档 `72ABABD9…` 还原；`docs/screenshots` 92 → **96 张**（新增 92–95 街景展示）。**bench 6/6 仍达门槛**（city High 89.2/97.5 fps、1% low 57.0/70.1、p99 15.5/13.6 ms；Medium 99.3–116.1、Low 138.6–149.2），但 bench 期间同机 `jkchess_hd` 占用 ≈25–39% GPU 使未改动的 highway 也 −27% → 数据为保守下界，city/highway 比 1.33–1.34（基线 1.38），干净读数待补。→ 「城市只有车与楼、街道空荡无生活感」缺口关闭；**街景残项**：行人静态无骨骼动画/碰撞/交互、同模型多处复用、夜间不发光仅靠场景光；道具无碰撞/LOD、锈蚀/做旧款未用；未重打包（lead 统一）；干净机 bench 复测；其余上架缺口不变（雪原/更多地貌、红绿灯/路权/交通碰撞惩罚、多停靠点/随机事件、建筑暖窗对齐/程序化主角、M4 收尾、M5 重打包/上架物料/法务/安装器）。
 
