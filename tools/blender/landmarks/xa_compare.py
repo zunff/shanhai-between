@@ -30,15 +30,16 @@ CARDS = {
      ref_cap='参考：LocationScout 鼓楼夜景实拍（金灯、宽体量三重檐）',
      rep_cap='复刻（第 2 轮）：鼓楼 36.6 m · 52×38 m 灰砖台基 + 大鼓/红柱回廊/三道灰绿瓦檐/平座栏杆/金宝顶 + 「鼓楼」匾 + 环岛',
      inset_cap='夜景 Night'),
- 'xa_huiminjie': dict(ref=('xa_muslim_street_ref_night_market.jpg', 'xa_muslim_street_ref.jpg', 'xa_muslim_street_ref_1.jpg'), preview='xa_huiminjie_f34.png', inset='xa_huiminjie_night.png',
+ 'xa_huiminjie': dict(ref=('xa_muslim_street_ref_night_market.jpg', 'xa_muslim_street_ref.jpg', 'xa_muslim_street_ref_1.jpg'), preview='xa_huiminjie_night.png', inset='xa_huiminjie_f34.png',
      title='回民街 · 钟鼓楼夜市（Xi\'an Muslim Quarter / Huimin Street）· 参考图 vs 复刻',
-     ref_cap='参考：TripAdvisor 夜市街口实拍 + Alamy 摊位预览（KW4EX1 / ANGP2J，仅构图/灯光参考；详见 SOURCES.md）',
-     rep_cap='复刻：112 m 夜市街 · 回民街牌坊 + 扫描 S2 铺面（减面）+ 10 栋 mint 铺面 + 发光中文店招（横14/竖14）+ 22 红灯笼灯串 + 摊位/扫描道具 + 石狮',
-     inset_cap='夜景 Night'),
- 'xa_bingmayong': dict(ref=('xa_terracotta_ref.jpg', 'xa_terracotta_ref_1.jpg', 'xa_terracotta_ref_2.jpg'), preview='xa_bingmayong_f34.png',
+     ref_cap='参考：TripAdvisor 夜市街口实拍 + Alamy 摊位预览（KW4EX1 / ANGP2J，仅构图/灯光参考）',
+     rep_cap='复刻（第 2 轮夜景）：回民街重檐牌坊 + 两侧 11 栋铺面（扫描 S2 + CC0）+ 密集发光中文店招 + 红灯笼灯串 + 5 辆小吃摊车（蒸汽/蒸笼）+ 19 位食客 + 回坊照壁',
+     inset_cap='3/4 夜景 Night 3/4'),
+ 'xa_bingmayong': dict(ref=('xa_terracotta_ref.jpg', 'xa_terracotta_ref_1.jpg', 'xa_terracotta_ref_2.jpg'), preview='xa_bingmayong_f34.png', inset='xa_bingmayong_interior.png',
      title='兵马俑 · 秦始皇帝陵博物院（Terracotta Army, Lintong）· 参考图 vs 复刻',
      ref_cap='参考：Wikimedia Commons《51714-Terracota-Army.jpg》一号坑全景 + National Geographic 陶俑面部特写 + Alamy 坑道近景',
-     rep_cap='复刻：大跨度钢木桁架展厅（采光带/立柱）+ 夯土坑道隔梁 + 陶俑军阵 + 入口广场/石碑/石狮/闸机（Blender 预览）'),
+     rep_cap='复刻：90×44 m 钢桁架展厅（天窗带/高侧窗/钢柱）+ 76×32 m 夯土坑（5 纵 4 横隔梁）+ 52 尊陶俑（5 立俑/2 跪射俑/45 陶土俑）+ 广场石碑闸机',
+     inset_cap='展厅内：夯土隔梁 + 陶俑军阵'),
 }
 
 
@@ -92,8 +93,12 @@ def build(slug):
         ix, iy = x1 + img_w - iw - 14, y0 + img_h - ih - 14
         card.paste(ins, (ix, iy))
         d.rectangle([ix - 3, iy - 3, ix + iw + 2, iy + ih + 2], outline=(196, 152, 70), width=3)
-        lbl = c.get('inset_cap', '夜景 Night'); fl = ImageFont.truetype(FONT_S, 20); lw = d.textlength(lbl, font=fl)
-        d.rectangle([ix, iy + ih - 34, ix + lw + 24, iy + ih], fill=(20, 22, 28)); d.text((ix + 12, iy + ih - 31), lbl, font=fl, fill=(244, 226, 186))
+        lbl = c.get('inset_cap', '夜景 Night'); fs_l = 20
+        while fs_l > 11:
+            fl = ImageFont.truetype(FONT_S, fs_l); lw = d.textlength(lbl, font=fl)
+            if lw <= iw - 26: break
+            fs_l -= 1
+        d.rectangle([ix, iy + ih - fs_l - 15, ix + lw + 24, iy + ih], fill=(20, 22, 28)); d.text((ix + 12, iy + ih - fs_l - 12), lbl, font=fl, fill=(244, 226, 186))
     # frames
     d.rectangle([x0 - 2, y0 - 2, x0 + img_w + 1, y0 + img_h + 1], outline=(196, 152, 70), width=2)
     d.rectangle([x1 - 2, y0 - 2, x1 + img_w + 1, y0 + img_h + 1], outline=(196, 152, 70), width=2)
@@ -102,9 +107,9 @@ def build(slug):
     for xx, tag, col in ((x0, '参考图 · REFERENCE', (30, 30, 34)), (x1, '复刻预览 · REPLICA (Blender)', (30, 30, 34))):
         tw = d.textlength(tag, font=fg); d.rectangle([xx + 10, y0 + 10, xx + 10 + tw + 20, y0 + 44], fill=col); d.text((xx + 20, y0 + 14), tag, font=fg, fill=(244, 226, 186))
     # captions
-    def fitfont(txt, maxw, start=20):
+    def fitfont(txt, maxw, start=19):
         fs = start
-        while fs > 12:
+        while fs > 10:
             f = ImageFont.truetype(FONT_S, fs)
             if d.textlength(txt, font=f) <= maxw: return f
             fs -= 1

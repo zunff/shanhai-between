@@ -51,5 +51,14 @@ oof_tiles_14 贴图。自发光材质：店招/匾（emissive texture）、灯�
 - 生成脚本：	ools/blender/landmarks/xa_muslim_street.py。
 - 备注：S1/S3 原始 56–71 万 tris 未入库（仅 S2 减面收编）；参考里的蒸汽/人流为引擎动态氛围，未烘焙。
 
-### （后续）xa_bingmayong.glb / xa_datangu.glb
+### xa_bingmayong.glb（别名 xa_terracotta.glb）— 兵马俑 · 秦始皇帝陵博物院
+- bbox 116.0 × 82.0 × 18.46 m；**277,225 tris**；34.1 MB；**1 mesh node / 25 primitives**；21 张 ≤1024² 贴图（Fab 俑贴图 1024²、mint 陶土俑 1024²、Poly Haven PBR 等）。
+- **原点（front-edge，重要）**：底 z=0；原点在正面广场前缘中心，正面朝 −Y→glTF +Z/UE +Y（近路侧），几何自原点向 −Y_UE（Blender +Y）纵深 82 m、X 居中（±58 m）。旧版居中 bbox（±41 m）已废弃，落位请按 front-edge 重算（建议 `Lat ≈ roadHalf+sidewalk+1~2 m`，`Gap≈0`）。
+- **扫描/外部实模**：Fab `artifacts/fab_m4/terracotta_warrior_pixol3d.glb`（Pixol3d，CC-BY，见 `docs/FAB_SCANS.md`）→ Decimate 148,080→12,586 tris ×5 尊（前排主立俑）；Fab `artifacts/fab_m4/chinese_kneeling_archer_qin_raw_scan.glb`（Fab 免费扫描，4096² 贴图经 downsample）→ 29,842→12,533 tris ×2（跪射俑）；mint.gg CC0 `ancient-chinese-warrior` 重着色陶土 `artifacts/m4_pool/xa_tex/ancient_warrior_clay.glb` → 19.6k→3,539 tris ×45 尊（过洞成列）；旧套件 `ARCH_StoneLion` ×2。
+- **CC0 材质（Poly Haven）**：`brick_wall_13`、`granite_tile`、`brick_pavement_02`、`brown_mud_dry`（重着色 `loess_rammed_earth.jpg`）、`brown_mud_02`、`dark_wooden_planks`、`roof_tiles_14`。
+- **生成/程序化（结构件，允许）**：Pillow+楷体 `plaque_museum.jpg`（「秦始皇帝陵博物院」馆名匾）、`stele_museum.jpg`（石碑）；96×48×2.42 m 砖石台基+19.2 m 宽 10 级台阶+花岗岩栏杆；90×44 m 展厅（6 榀 14 节间钢桁架、12 钢柱、檩条、双坡金属屋面、脊部 5.6×40 m 发光天窗带、4 条顶棚采光带、砖墙+壁柱+腰线+高侧窗光带、入口门廊/雨棚/金边）；76×32 m 夯土坑（5 纵 4 横隔梁、坑底砖、散土、观景钢栏杆）；闸机 5 立柱 4 通道（绿 LED、玻璃闸翼）、售票亭、石碑座、灯柱 ×6。自发光：天窗/采光带/高侧窗（冷白）、门廊内暖光、售票亭窗、灯柱暖白。
+- 生成脚本：`tools/blender/landmarks/xa_terracotta.py`；材质/贴图：`tools/blender/landmarks/xa_tex_prep.py`（loess 重着色、plaque/stele 生成）。
+- 备注：一号坑真实约 6,000 尊、展厅 230×62 m；本件 52 尊（5+2+45）、展厅 90×44 m（含台基/广场 116×82 m），未做战马/战车。参考见 `docs/landmark_refs/xian/xa_bingmayong_review.md`。
+
+### （可选/后续）xa_datangu.glb（大唐不夜城）
 见各件构建脚本头注释与 `docs/landmark_refs/xian/<slug>_plan.md`；素材映射同上表。每件来源/许可最终以本节扩写为准。

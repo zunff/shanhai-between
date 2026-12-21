@@ -519,12 +519,12 @@
    "title": "回民街 · 钟鼓楼夜市 (Xi'an Muslim Quarter / Huimin Street night market)",
    "bbox_m": [
     36.0,
-    112.0,
+    98.0,
     12.281
    ],
-   "tris": 409373,
-   "verts": 405459,
-   "bytes": 26009124,
+   "tris": 385282,
+   "verts": 419462,
+   "bytes": 29607908,
    "materials": [
     "XA_StreetPave",
     "XA_Granite",
@@ -541,22 +541,38 @@
     "Material_0",
     "XA_ShopGlow",
     "Material_0.001",
-    "XA_WallBrick",
-    "XA_RoofTile",
-    "XA_PlaqueHuiminjie",
     "M_Brass",
     "M_Lantern",
     "M_FabricRed",
+    "XA_WallBrick",
+    "XA_RoofTile",
+    "XA_PlaqueHuiminjie",
     "Material_0.002",
     "M_Stone",
     "M_StoneSculpt",
     "M_RoofDark",
     "M_Brass.001",
     "XA_WarmGlow",
+    "XA_CartWood",
+    "XA_AwningGold",
+    "XA_LacquerRed",
+    "XA_CartIron",
+    "XA_RoastMeat",
+    "XA_Steam",
+    "XA_BambooSteamer",
     "Material_0.003",
     "Mat_Scan_Stove",
     "Mat_Scan_Barrel",
-    "Mat_Scan_ClayPitcher"
+    "Mat_Scan_ClayPitcher",
+    "Mat_Scan_Crate",
+    "Material_0.004",
+    "Material_0.005",
+    "Material_0.006",
+    "Material_0.007",
+    "Material_0.008",
+    "Material_0.009",
+    "Material_0.010",
+    "Material_0.011"
    ],
    "sources": [
     "Megascans scan S2_OldShopfront (public/models/scanned, Fab Standard License) — decimated 650,941 -> ~44k tris, used as the hero scanned shopfront at the entrance-left",
@@ -567,6 +583,7 @@
     "Reference photos: TripAdvisor traveler photo (night market), Alamy previews KW4EX1 / ANGP2J (see docs/landmark_refs/xian/SOURCES.md)"
    ],
    "note": "112 m night food street along Y, entrance paifang at -Y (plaque 回民街). 14 shopfronts both sides: 1 decimated Megascans scan S2 + 13 mint CC0 shophouses/restaurants; 14 emissive horizontal signs + 14 vertical hanging banners + end plaque 回坊; 28 red lanterns + warm bulbs on 7 strings; 4 wooden market stalls + scanned stove/barrel/crate/pitcher/fish props; stone lions; blue-stone paving with granite centre slabs.",
+   "origin": "front-edge: front faces UE +Y at Y=0; geometry extends to -Y (Blender +Y)",
    "previews": [
     "previews/xa_huiminjie_front.png",
     "previews/xa_huiminjie_f34.png",
@@ -574,6 +591,65 @@
    ],
    "aliases": [
     "xa_muslim_street"
+   ]
+  },
+  {
+   "file": "public/models/landmarks/xian/xa_bingmayong.glb",
+   "key": "landmark/xian/xa_bingmayong",
+   "slug": "xa_bingmayong",
+   "title": "兵马俑 · 秦始皇帝陵博物院（Terracotta Army, Lintong）",
+   "bbox_m": [
+    116.0,
+    82.0,
+    18.46
+   ],
+   "tris": 277225,
+   "verts": 2094301,
+   "bytes": 34090496,
+   "materials": [
+    "XA_PlazaPave",
+    "XA_Granite",
+    "XA_HallBrick",
+    "XA_StoneTrim",
+    "XA_LoessWall",
+    "XA_SteelDark",
+    "XA_SkyGlow",
+    "XA_SteelTruss",
+    "XA_Gold",
+    "XA_BoardDark",
+    "XA_PlaqueMuseum",
+    "XA_WarmGlow",
+    "XA_RoofMetal",
+    "XA_LoessEarth",
+    "Material.001",
+    "poly_poly_0",
+    "Material_0",
+    "XA_SteleMuseum",
+    "XA_BoothWindow",
+    "XA_SignGreen",
+    "XA_PortalDark",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_RoofDark",
+    "M_Brass"
+   ],
+   "sources": [
+    "Fab / Pixol3d \"terracotta_warrior_pixol3d.glb\" (CC-BY per lead; see docs/FAB_SCANS.md) — standing terracotta warrior, decimated 148,080 -> ~12k tris, instanced x5 at the pit front",
+    "Fab \"chinese_kneeling_archer_qin_raw_scan.glb\" (free Fab scan, lead download) — kneeling Qin archer scan, decimated 29,842 -> ~12k tris x2",
+    "mint.gg CC0 ancient-chinese-warrior (recoloured to fired clay: ancient_warrior_clay.glb), decimated 19.6k -> ~3.5k tris, 52 instances in the corridor array",
+    "ARCH_StoneLion.glb (project self-built arch kit); Poly Haven CC0 PBR: brick_wall_13, granite_tile, brick_pavement_02, brown_mud_dry / brown_mud_02 (loess rammed earth), dark_wooden_planks, roof_tiles_14",
+    "Generated: plaques/stele \"秦始皇帝陵博物院\" (plaque_museum.jpg, stele_museum.jpg via Pillow + KaiTi). Procedural structure: 96x48 m brick terrace + 10-step stair, 90x44 m steel-truss hall (6 Warren trusses, 12 columns, purlins, gable metal roof, glowing ridge skylight monitor + 4 ceiling light bands, brick walls with steel pilasters/clerestory glow), 76x32 m loess excavation with 5 longitudinal + 4 transverse rammed-earth partition walls, viewing rails, ticket gates/booth, stele, lamps, stone lions",
+    "Reference photos: Wikimedia Commons 51714-Terracota-Army.jpg (Pit 1), National Geographic 02face-molds, Alamy 3EM25P3 (see docs/landmark_refs/xian/SOURCES.md)"
+   ],
+   "note": "Pit-1 inspired exhibition hall: 90x44x17.9 m steel Warren-truss hall on a 96x48x2.42 m brick terrace; glowing ridge skylight monitor + ceiling light bands; open brick portal 26x7.3 m with canopy + plaque 秦始皇帝陵博物院; forecourt stele, ticket gates/booth, stone lions, lamp bollards; 76x32 m loess excavation with rammed-earth partition walls (5 longitudinal + 4 transverse) and 65 terracotta figures (5 Fab standing + 2 Fab kneeling archers + 58 clay-CC0 instanced).",
+   "origin": "front-edge: front faces UE +Y at Y=0; geometry extends to -Y (Blender +Y)",
+   "previews": [
+    "previews/xa_bingmayong_front.png",
+    "previews/xa_bingmayong_f34.png",
+    "previews/xa_bingmayong_night.png"
+   ],
+   "aliases": [
+    "xa_terracotta"
    ]
   }
  ]

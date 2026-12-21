@@ -350,7 +350,7 @@ def _tri_count(ob):
     ob.data.calc_loop_triangles(); return len(ob.data.loop_triangles)
 
 
-def finalize(slug, title, sources, note='', do_downsample=True, keep_mats=None):
+def finalize(slug, title, sources, note='', do_downsample=True, keep_mats=None, origin='center'):
     """Join all meshes, centre X/Y, set bottom z=0, export raw GLB, downsample textures to <=1024, write manifest entry."""
     bpy.context.view_layer.update()
     meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.get('_tpl')]
@@ -365,7 +365,7 @@ def finalize(slug, title, sources, note='', do_downsample=True, keep_mats=None):
     bpy.ops.object.material_slot_remove_unused()
     vs = ob.data.vertices
     xs = [v.co.x for v in vs]; ys = [v.co.y for v in vs]; zs = [v.co.z for v in vs]
-    dx = -0.5 * (min(xs) + max(xs)); dy = -0.5 * (min(ys) + max(ys)); dz = -min(zs)
+    dx = -0.5 * (min(xs) + max(xs)); dy = (-min(ys) if origin == 'front' else -0.5 * (min(ys) + max(ys))); dz = -min(zs)
     for v in vs:
         v.co.x += dx; v.co.y += dy; v.co.z += dz
     ob.data.update(); bpy.context.view_layer.update()
@@ -386,7 +386,7 @@ def finalize(slug, title, sources, note='', do_downsample=True, keep_mats=None):
     mats = [m.name for m in ob.data.materials if m]
     rec = dict(file='public/models/landmarks/xian/' + slug + '.glb', key='landmark/xian/' + slug, slug=slug, title=title,
                bbox_m=bbox, tris=_tri_count(ob), verts=len(vs), bytes=os.path.getsize(out), materials=mats, sources=list(sources),
-               note=note, previews=['previews/%s_front.png' % slug, 'previews/%s_f34.png' % slug, 'previews/%s_night.png' % slug])
+               note=note, origin=('front-edge: front faces UE +Y at Y=0; geometry extends to -Y (Blender +Y)' if origin == 'front' else 'bbox centre'), previews=['previews/%s_front.png' % slug, 'previews/%s_f34.png' % slug, 'previews/%s_night.png' % slug])
     mp = os.path.join(XA_OUT, 'manifest.json')
     old = {}
     if os.path.exists(mp):
@@ -450,6 +450,12 @@ def render_previews(slug, cfg, title=None):
         w = bpy.data.worlds.new('W'); w.use_nodes = True
         bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (*c.get('sky', (0.52, 0.64, 0.82)), 1.0); bg.inputs[1].default_value = c.get('sky_strength', 1.0)
         sc.world = w
+        if c.get('fog'):
+            fg_ = c['fog']; nt_ = w.node_tree
+            vs_ = nt_.nodes.new('ShaderNodeVolumeScatter'); vs_.location = (-300, -160)
+            vs_.inputs['Color'].default_value = (*fg_.get('color', (0.8, 0.75, 0.7)), 1.0); vs_.inputs['Density'].default_value = fg_.get('density', 0.004); vs_.inputs['Anisotropy'].default_value = fg_.get('anisotropy', 0.45)
+            out_ = [n for n in nt_.nodes if n.type == 'OUTPUT_WORLD'][0]
+            nt_.links.new(vs_.outputs['Volume'], out_.inputs['Volume'])
         sd = bpy.data.lights.new('Sun', 'SUN'); sd.energy = c.get('sun_energy', 4.0); sd.color = c.get('sun_color', (1.0, 0.9, 0.78)); sd.angle = math.radians(c.get('sun_angle', 2.5))
         so = bpy.data.objects.new('Sun', sd); sc.collection.objects.link(so)
         r = c.get('sun_rot', (50, 0, -35)); so.rotation_euler = tuple(math.radians(a) for a in r)
@@ -459,11 +465,17 @@ def render_previews(slug, cfg, title=None):
         b = gm.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*gcol, 1); b.inputs['Roughness'].default_value = c.get('ground_rough', 0.86)
         bpy.ops.mesh.primitive_plane_add(size=1, location=(ctr.x, ctr.y, mn.z - 0.015)); gp = bpy.context.active_object
         gp.scale = (3200, 3200, 1); gp.data.materials.append(gm)
-        for L in c.get('lights', []): _add_light(sc, L)
+        # anchor helpers: camera / light / target coordinates are given relative to the model's bbox CENTRE in X/Y
+        # (z absolute above the model's z=0 base). This keeps specs identical for centred-origin and front-edge-origin GLBs.
+        shift = Vector((ctr.x, ctr.y, 0.0))
+        for L in c.get('lights', []):
+            L2 = dict(L); L2['loc'] = tuple(Vector(L['loc']) + shift)
+            if 'target' in L: L2['target'] = tuple(Vector(L['target']) + shift)
+            _add_light(sc, L2)
         cd = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
         cd.clip_start = 0.2; cd.clip_end = 5000
         for (vn, loc, tgt, lens) in c['views']:
-            cam.location = Vector(loc); _look_at(cam, tgt); cd.lens = lens
+            cam.location = Vector(loc) + shift; _look_at(cam, Vector(tgt) + shift); cd.lens = lens
             fp = os.path.join(PREV, '%s_%s.png' % (slug, vn)); sc.render.filepath = fp
             t0 = time.time(); bpy.ops.render.render(write_still=True)
             print('RENDERED', os.path.basename(fp), '%.0fs' % (time.time() - t0), flush=True)

@@ -101,9 +101,9 @@ def prep_bricks():
     Image.merge('RGB', (r, g, b)).save(os.path.join(OUT, 'wood_red_lacquer.jpg'), quality=90)
     # rammed earth (yellow-brown loess) for terracotta pits
     m = Image.open(os.path.join(PH, 'brown_mud_dry_diff.jpg')).convert('RGB')
-    m = ImageEnhance.Brightness(m).enhance(1.08); m = ImageEnhance.Color(m).enhance(1.2)
+    m = ImageEnhance.Brightness(m).enhance(1.30); m = ImageEnhance.Color(m).enhance(0.72)
     r, g, b = m.split()
-    r = r.point(lambda v: int(min(255, v * 1.08 + 6))); g = g.point(lambda v: int(v * 0.95 + 2)); b = b.point(lambda v: int(v * 0.74))
+    r = r.point(lambda v: int(min(255, v * 1.02 + 8))); g = g.point(lambda v: int(min(255, v * 1.00 + 6))); b = b.point(lambda v: int(v * 0.90 + 2))
     Image.merge('RGB', (r, g, b)).save(os.path.join(OUT, 'loess_rammed_earth.jpg'), quality=90)
     # roof tiles: deepen to Xi'an dark green-grey glazed tile
     t = Image.open(os.path.join(PH, 'roof_tiles_14_diff.jpg')).convert('RGB')
