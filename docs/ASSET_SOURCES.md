@@ -158,7 +158,9 @@
 - **已删除的旧程序化件**：`ShanhaiCity.cpp` `BuildFurniture` 的 `CityBench`×9（及挂桶）、4 个店前花箱循环、`BuildRiverside` 的江边长椅循环；其余程序化街景（路灯/竖招横幅/路牌/护栏/树池/候车亭/喷泉/花坛/kiosk/月台/游船）保留。
 
 
-## 2e. Fab / Quixel Megascans 免费扫描件（2026-12-21 23:04 下载 6 件 / 208.1 MiB · DOWNLOADED，待接入）
+## 2e. Fab / Quixel Megascans 免费扫描件（2026-12-21 23:04 / 23:29 两批共 19 件 / ≈1.0 GB · DOWNLOADED；山海城扫描临街楼接入中）
+
+> **批次 2（23:29 追加 13 件 / 795.6 MiB，海岸渔村/码头 + 山道茶驿/山集素材）**：`Painted Wooden Door`（`d2f56968-…`，3 mesh 1.54×3.32×0.17 m）、`Framed Wooden Window`（`cf797310-…`，1.61×2.54×0.33）、`Modular Building Base Kit`（`e010baca-…`，4 mesh 4.00×4.00×0.355）、`Wooden Boat`（`44ddaeb1-…`，0.99×0.40×4.02）、`Rope Coil`（`8ec7aab4-…`，0.18×0.24×0.18）、`Wooden Barrel`（`a9d0d237-…`，0.70×0.97×0.69）、`Old Wooden Crate`（`c94e4a8b-…`，0.48×0.23×0.26）、`Smoked Fish`（`e0b85907-…`，0.30×0.04×0.05）、`Modular Wooden Wall Kit`（`6f7b244d-…`，5 mesh 2.25×2.25×0.75）、`Japanese Stone Lantern`（`df421cf4-…`，0.58×1.52×0.60）、`Japanese Decorative Lantern`（`07f8fd7d-…`，raw，0.30×0.79×0.29）、`Old Stove`（`dc16c790-…`，0.35×0.83×0.37）、`Clay Pitcher`（`bfce80f1-…`，raw，0.19×0.32×0.19）——全部 Quixel Megascans，Free / Fab Standard License / `Generated with AI: No`；文件在 `artifacts/fab/`（gitignore）+ `manifest2.json` + `previews/`，清单/链接/用途详见 [`FAB_SCANS.md`](FAB_SCANS.md)，选材与拼装规划见 [`SCAN_SCENE_PLAN.md`](SCAN_SCENE_PLAN.md)。**尚未接入**（下一棒 `scene-scans`：海岸渔村/码头、山道茶驿）。
 > 用户指示：用 Edge 已登录的 Fab（Epic Games）账号下载**免费**扫描件、不买付费包。通过网页 **Download → converted files → glb → High quality** 下载到 `Downloads` 后复制到 `artifacts/fab/`（gitignore）+ `manifest.json`；**目前未进 UE、未在场景使用**。完整台账（SHA-256 / 实测 bbox / 拼装计划）见 [`docs/FAB_SCANS.md`](FAB_SCANS.md)。
 > 许可：**Fab Standard License**（页面列 Personal + Professional；Free；Allows usage with AI: Yes；**Generated with AI: No**）——可作游戏资产，不得单独转售/再分发原始素材。
 
@@ -172,7 +174,7 @@
 | 6 | Modular Shrine Roof Bottom（下层瓦面+檐口） | Quixel Megascans · https://www.fab.com/listings/81ee97bf-979a-447d-8fd4-ea76a6ae9dff | 同上 | `modular_shrine_roof_bottom_wkkmej0dw_high.glb` 44,019,712 B · SHA-256 `ff74641c…a948f9` | 2.377×1.194×2.334 m | DOWNLOADED · 待接入 |
 
 - 已在库未下：`Industrial Miscellaneous Plank Bar Wood Weathered 04`（Quixel Megascans）。
-- 候选（未下载）：Modular Building Base Kit、Chinese Fan Palm（仅 fbx/gltf）/ Evergreen、Freepoly `Scan Door Brick Wall Building`（免费档）；KHS/KCISA 韩国宫阙扫描（CC-BY，1–14 GB）未下。
+- 候选（未下载）：Chinese Fan Palm（仅 fbx/gltf）/ Evergreen、Wooden Wheel、Old Wooden Bucket、Large Clay Jug、Historic Bazaar Kettle/Basket/Sack/Lamp 系列、Freepoly `Scan Door Brick Wall Building`（免费档）；KHS/KCISA 韩国宫阙扫描（CC-BY，1–14 GB）未下。
 - 不买：Fab 上整栋江南/中国古镇包（Ancient Chinese City Environment、Modular Chinese Canal Town、ChineseWaterTownPack、Chinese Rural Housing、Arcade streets shophouse Building 等，¥300–2000）。
 
 ## 3. Fab 免费区候选（需登录；未下载、未使用）
