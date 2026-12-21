@@ -43,9 +43,13 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		if (Mode == EShanhaiMode::Truck && bAutoDrive)
 		{
 			const FShanhaiRouteFrame F = TruckRoute.FrameAt(FMath::Min(Truck.S + 11.f, TruckRoute.Length - 4.f));
-			const float DesiredYaw = F.Yaw - (Truck.Lateral - (bHighwayScene ? 2.35f : 1.85f)) * 0.050f;
+			// M3.1 traffic self-test: only the `traffic` script overrides the lane / target speed (chase a slow car in its
+			// lane, or drive in the oncoming lane). Every other script keeps the exact original lane-assist targets.
+			const float LaneTarget = bAutoTrafficTest ? AutoTrafficLane : (bHighwayScene ? 2.35f : 1.85f);
+			const float SpeedTarget = bAutoTrafficTest ? AutoTrafficSpeed : ((bHighwayScene ? 21.0f : 12.5f) + 1.0f * (float)Career.UpPower);
+			const float DesiredYaw = F.Yaw - (Truck.Lateral - LaneTarget) * 0.050f;
 			AutoSteer = FMath::Clamp(FMath::UnwindRadians(DesiredYaw - Truck.Yaw) * 3.2f - Truck.Steer * 0.35f, -0.9f, 0.9f);
-			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((((bHighwayScene ? 21.0f : 12.5f) + 1.0f * (float)Career.UpPower) - Truck.Speed) * 0.45f, 0.f, 1.f);
+			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((SpeedTarget - Truck.Speed) * 0.45f, 0.f, 1.f);
 			AutoBrake = bCompiling ? 0.55f : 0.f;
 			// M3 cargo 测试覆盖（仅 cargo 脚本把开关置 true；默认 false 时不改变上面任何行为）
 			if (bAutoScriptedBrake) { AutoThrottle = 0.f; AutoBrake = 1.f; }
@@ -901,6 +905,136 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			AutoWait = 0.9f;
 			break;
 		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
+	// ============================== M3.1 AI TRAFFIC SELF-TEST ==============================
+	// -ShanhaiScript=traffic : 4 deterministic phases, each starts from a fresh scene (same seeded traffic layout every
+	// run). UpdateTraffic collects per-tick stats while bAutoTrafficTest is true; the script resets them per phase and
+	// prints one `[Shanhai][Traffic] TrafficCheck phase=...` line per phase + an ALL verdict line. Never writes the save.
+	// This branch drives AutoStep itself -> NO trailing "++AutoStep;" here.
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("traffic"))
+	{
+		auto SetTrafficPhase = [&](const TCHAR* Name, float Wait)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] TrafficPhase phase=%s startS=%.1f startLat=%.2f targetSpeed=%.2f cars=%d"), Name, Truck.S, Truck.Lateral, AutoTrafficSpeed, TrafficCars.Num());
+			TrafficCheckTicks = 0; TrafficOverlapsPlayer = 0; TrafficOverlapsCarCar = 0; TrafficOverlapsOncoming = 0;
+			TrafficYields = 0; TrafficEvades = 0;
+			TrafficMinGapPlayer = 999.f; TrafficMinGapCarCar = 999.f; TrafficMinLatPlayer = 999.f; TrafficMinGapOncoming = 999.f;
+			TrafficMaxYieldLat = 0.f; TrafficMaxEvadeOffset = 0.f; TrafficTraceT = 0.f;
+			AutoWait = Wait;
+		};
+		auto LogTrafficCheck = [&](const TCHAR* Phase)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] TrafficCheck phase=%s ticks=%d minGapPlayer=%.2f minLatPlayer=%.2f overlapsPlayer=%d minGapCarCar=%.2f overlapsCarCar=%d minGapOncoming=%.2f overlapsOncoming=%d yields=%d evades=%d maxYieldLat=%.2f maxEvadeOffset=%.2f"),
+				Phase, TrafficCheckTicks, TrafficMinGapPlayer, TrafficMinLatPlayer, TrafficOverlapsPlayer, TrafficMinGapCarCar, TrafficOverlapsCarCar, TrafficMinGapOncoming, TrafficOverlapsOncoming, TrafficYields, TrafficEvades, TrafficMaxYieldLat, TrafficMaxEvadeOffset);
+			TrafficAllTicks += TrafficCheckTicks;
+			TrafficAllOverlapsPlayer += TrafficOverlapsPlayer; TrafficAllOverlapsCarCar += TrafficOverlapsCarCar; TrafficAllOverlapsOncoming += TrafficOverlapsOncoming;
+			TrafficAllYields += TrafficYields; TrafficAllEvades += TrafficEvades;
+			TrafficAllMinGapPlayer = FMath::Min(TrafficAllMinGapPlayer, TrafficMinGapPlayer);
+			TrafficAllMinGapCarCar = FMath::Min(TrafficAllMinGapCarCar, TrafficMinGapCarCar);
+			TrafficAllMinLatPlayer = FMath::Min(TrafficAllMinLatPlayer, TrafficMinLatPlayer);
+			TrafficAllMinGapOncoming = FMath::Min(TrafficAllMinGapOncoming, TrafficMinGapOncoming);
+		};
+		auto TrafficTo = [&](float S, float Lat, float Speed)
+		{
+			const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
+			Truck.Pos = F.Pos + F.Right * Lat;
+			Truck.Yaw = F.Yaw; Truck.TrailerYaw = F.Yaw;
+			Truck.S = S; Truck.Lateral = Lat; Truck.Speed = Speed; Truck.Steer = 0.f;
+			Truck.Shake = 0.f; Truck.BodyRoll = 0.f; Truck.BodyPitch = 0.f;
+			AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			bCamInit = false;
+		};
+		switch (AutoStep)
+		{
+		// ---- A: highway, outer slow lane (6.2), target 22 m/s -> catch the first slow car; it must yield and hold a safe gap ----
+		case 0:
+		{
+			bAutoTrafficTest = true;
+			bAutoDrive = true;
+			TrafficAllTicks = 0; TrafficAllOverlapsPlayer = 0; TrafficAllOverlapsCarCar = 0; TrafficAllOverlapsOncoming = 0;
+			TrafficAllYields = 0; TrafficAllEvades = 0;
+			TrafficAllMinGapPlayer = 999.f; TrafficAllMinGapCarCar = 999.f; TrafficAllMinLatPlayer = 999.f; TrafficAllMinGapOncoming = 999.f;
+			StartHighway();
+			AutoTrafficLane = 6.2f; AutoTrafficSpeed = 22.f;
+			const float S0 = FMath::Max(40.f, TrafficCars[1].S - 32.f);
+			TrafficTo(S0, 6.2f, 20.f);
+			SetTrafficPhase(TEXT("highway-chase"), 14.f);
+			break;
+		}
+		case 1:
+			LogTrafficCheck(TEXT("highway-chase"));
+			TakeShot(TEXT("ue-tf-00-highway-chase.png"));
+			AutoWait = 0.6f;
+			break;
+		// ---- B: highway, player drives in the oncoming lane (lat -3.0, 16 m/s): oncoming cars must swerve outward ----
+		case 2:
+		{
+			StartHighway();
+			AutoTrafficLane = -2.6f; AutoTrafficSpeed = 16.f;
+			TrafficTo(60.f, -2.6f, 16.f);
+			SetTrafficPhase(TEXT("highway-oncoming"), 10.35f);
+			break;
+		}
+		case 3:
+			TakeShot(TEXT("ue-tf-01-highway-oncoming.png"));
+			AutoWait = 1.65f;
+			break;
+		case 4:
+			LogTrafficCheck(TEXT("highway-oncoming"));
+			AutoWait = 0.6f;
+			break;
+		// ---- C: mountain road, same lane 1.85, target V0+3.2 -> catch the first slow car; sustained yield at a safe gap ----
+		case 5:
+		{
+			StartMode(EShanhaiMode::Truck);
+			Career.ActiveContract.Reset(); // in-memory only (never saved): no cargo overspeed alert during the 16+ m/s speed probe
+			AutoTrafficLane = 1.85f;
+			const float V0 = TrafficCars[0].BaseSpeed;
+			AutoTrafficSpeed = V0 + 3.2f;
+			TrafficTo(FMath::Max(36.f, TrafficCars[0].S - 26.f), 1.85f, V0 + 0.5f);
+			SetTrafficPhase(TEXT("mountain-chase"), 11.f);
+			break;
+		}
+		case 6:
+			LogTrafficCheck(TEXT("mountain-chase"));
+			TakeShot(TEXT("ue-tf-02-mountain-chase.png"));
+			AutoWait = 0.6f;
+			break;
+		// ---- D: mountain road, player in the oncoming lane (lat -1.9, 14 m/s): oncoming car squeezes to the road edge ----
+		case 7:
+		{
+			StartMode(EShanhaiMode::Truck);
+			Career.ActiveContract.Reset(); // in-memory only (never saved)
+			AutoTrafficLane = -1.55f; AutoTrafficSpeed = 14.f;
+			TrafficTo(30.f, -1.55f, 14.f);
+			SetTrafficPhase(TEXT("mountain-oncoming"), 5.0f);
+			break;
+		}
+		case 8:
+			TakeShot(TEXT("ue-tf-03-mountain-oncoming.png"));
+			AutoWait = 3.4f;
+			break;
+		case 9:
+			LogTrafficCheck(TEXT("mountain-oncoming"));
+			AutoWait = 0.4f;
+			break;
+		case 10:
+		{
+			const bool bOk = TrafficAllOverlapsPlayer == 0 && TrafficAllOverlapsCarCar == 0 && TrafficAllOverlapsOncoming == 0 && TrafficAllYields > 0 && TrafficAllEvades > 0;
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] TrafficCheck phase=ALL ticks=%d minGapPlayer=%.2f minLatPlayer=%.2f overlapsPlayer=%d minGapCarCar=%.2f overlapsCarCar=%d minGapOncoming=%.2f overlapsOncoming=%d yields=%d evades=%d verdict=%s"),
+				TrafficAllTicks, TrafficAllMinGapPlayer, TrafficAllMinLatPlayer, TrafficAllOverlapsPlayer, TrafficAllMinGapCarCar, TrafficAllOverlapsCarCar, TrafficAllMinGapOncoming, TrafficAllOverlapsOncoming, TrafficAllYields, TrafficAllEvades, bOk ? TEXT("PASS") : TEXT("FAIL"));
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] TrafficCheck done"));
+			bAutoTrafficTest = false; bAutoDrive = false;
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		default:
+			bAutoTrafficTest = false; bAutoDrive = false;
 			FPlatformMisc::RequestExit(false);
 			break;
 		}

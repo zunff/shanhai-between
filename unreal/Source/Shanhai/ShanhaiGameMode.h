@@ -198,10 +198,17 @@ struct FCanalSim
 struct FTrafficCar
 {
 	float S = 80.f;
-	float Speed = 14.f;
-	float Lat = 1.85f;
+	float Speed = 14.f;       // base cruise speed (m/s) — the car's own lane speed
+	float Lat = 1.85f;        // base lane centre (m; + = our side / right of the route)
 	bool bOncoming = false;
 	float ScaleX = 1.f, ScaleY = 1.f, ScaleZ = 1.f;
+	// ---- M3.1 traffic AI: base values vs smoothed runtime values driven by UpdateTraffic ----
+	float BaseSpeed = 14.f, CurSpeed = 14.f;
+	float BaseLat = 1.85f, CurLat = 1.85f;
+	float TargetSpeed = 14.f; // per-frame desired speed (base cruise, yield / follow / brake-down-to-0)
+	float LatTarget = 1.85f;  // per-frame desired lateral offset (lane return / road-side yield offset / oncoming evade)
+	bool bYield = false;      // same-direction car making room for the player (ahead of the truck)
+	bool bEvade = false;      // oncoming car swerving outward for the player in its lane
 };
 
 UCLASS()
@@ -474,6 +481,21 @@ private:
 	bool bAutoScriptedBrake = false;
 	// ---- M5.2 DEF-01 cruise self-test: only the `cruise` script sets this; lane assist keeps steering while the pedals stay neutral (0) so the cruise controllers own speed.
 	bool bAutoCruiseTest = false;
+	// ---- M3.1 traffic self-test: only the `traffic` script sets bAutoTrafficTest; lane assist then steers to AutoTrafficLane and
+	// aims for AutoTrafficSpeed (chase a slow car in its lane / drive in the oncoming lane). Default false = no change at all.
+	bool bAutoTrafficTest = false;
+	float AutoTrafficLane = 1.85f;
+	float AutoTrafficSpeed = 12.5f;
+	// per-phase instrumentation filled inside UpdateTraffic only while bAutoTrafficTest is true (reset by the script)
+	int32 TrafficCheckTicks = 0;
+	int32 TrafficOverlapsPlayer = 0, TrafficOverlapsCarCar = 0, TrafficOverlapsOncoming = 0;
+	int32 TrafficYields = 0, TrafficEvades = 0;
+	float TrafficMinGapPlayer = 999.f, TrafficMinGapCarCar = 999.f, TrafficMinLatPlayer = 999.f, TrafficMinGapOncoming = 999.f;
+	float TrafficMaxYieldLat = 0.f, TrafficMaxEvadeOffset = 0.f, TrafficTraceT = 0.f;
+	// running totals across the traffic-test phases (final ALL summary line)
+	int32 TrafficAllTicks = 0, TrafficAllOverlapsPlayer = 0, TrafficAllOverlapsCarCar = 0, TrafficAllOverlapsOncoming = 0;
+	int32 TrafficAllYields = 0, TrafficAllEvades = 0;
+	float TrafficAllMinGapPlayer = 999.f, TrafficAllMinGapCarCar = 999.f, TrafficAllMinLatPlayer = 999.f, TrafficAllMinGapOncoming = 999.f;
 
 	// ---- M4.1 performance bench (-ShanhaiScript=bench; only used by the Auto bench branch)
 	FShanhaiBench Bench;

@@ -1171,12 +1171,23 @@ void AShanhaiGameMode::BuildTraffic()
 		C.ScaleX = 0.96f + Rnd.FRand() * 0.09f;
 		C.ScaleY = (bVan ? 0.98f : 0.94f) + Rnd.FRand() * 0.10f;
 		C.ScaleZ = (bVan ? 1.12f : 0.93f) + Rnd.FRand() * 0.10f;
+		// M3.1: remember the base lane/speed; Cur* are what UpdateTraffic actually drives with
+		C.BaseSpeed = C.Speed; C.CurSpeed = C.Speed; C.TargetSpeed = C.Speed;
+		C.BaseLat = C.Lat; C.CurLat = C.Lat; C.LatTarget = C.Lat;
 		UProceduralMeshComponent* Proc = MakeProc(FString::Printf(TEXT("TrafficCar_%02d"), i), TrafficRoot);
 		Buf.Build(Proc, 0, MatVP);
 		Proc->SetCastShadow(false); // M4.2: low-poly traffic shadows are barely readable and cost 8-12 extra CSM draws
 		TrafficCars.Add(C);
 		TrafficComps.Add(Proc);
+		if (bAutoTrafficTest)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] spawn car=%d oncoming=%d s=%.1f lat=%.2f speed=%.2f scale=%.2f/%.2f/%.2f"), i, C.bOncoming ? 1 : 0, C.S, C.Lat, C.Speed, C.ScaleX, C.ScaleY, C.ScaleZ);
+		}
 	}
+	TrafficCheckTicks = 0; TrafficOverlapsPlayer = 0; TrafficOverlapsCarCar = 0; TrafficOverlapsOncoming = 0;
+	TrafficYields = 0; TrafficEvades = 0;
+	TrafficMinGapPlayer = 999.f; TrafficMinGapCarCar = 999.f; TrafficMinLatPlayer = 999.f; TrafficMinGapOncoming = 999.f;
+	TrafficMaxYieldLat = 0.f; TrafficMaxEvadeOffset = 0.f; TrafficTraceT = 0.f;
 	UpdateTraffic(0.f);
 }
 
@@ -1187,42 +1198,320 @@ void AShanhaiGameMode::UpdateTraffic(float Dt)
 		return;
 	}
 	const float L = TruckRoute.Length;
-	for (int32 i = 0; i < TrafficCars.Num(); ++i)
+	const int32 N = TrafficCars.Num();
+	auto PlaceCar = [&](int32 i)
 	{
 		FTrafficCar& C = TrafficCars[i];
-		const float Dir = C.bOncoming ? -1.f : 1.f;
-		C.S += Dir * C.Speed * Dt;
-		if (bHighwayScene)
-		{
-			if (!C.bOncoming)
-			{
-				if (C.S > L - 22.f) C.S = 26.f + i * 23.f;
-			}
-			else
-			{
-				if (C.S < 20.f) C.S = L - 30.f - (float)((i * 31) % 180);
-			}
-		}
-		else
-		{
-			if (!C.bOncoming)
-			{
-				if (C.S > L - 18.f) C.S = 34.f + (float)((i * 31) % 130);
-			}
-			else
-			{
-				if (C.S < 18.f) C.S = L - 26.f - (float)((i * 47) % 280);
-			}
-		}
-		C.S = FMath::Clamp(C.S, 8.f, L - 12.f);
 		const FShanhaiRouteFrame F = TruckRoute.FrameAt(C.S);
-		const FVector2D P = F.Pos + F.Right * C.Lat;
+		const FVector2D P = F.Pos + F.Right * C.CurLat;
 		const float Z = TerrainHeight(P.X, P.Y) + 0.245f;
 		const float Yaw = F.Yaw + (C.bOncoming ? PI : 0.f);
 		if (TrafficComps.IsValidIndex(i) && TrafficComps[i])
 		{
 			TrafficComps[i]->SetRelativeLocationAndRotation(FVector(P.X * 100.f, P.Y * 100.f, Z * 100.f), FQuat(FVector(0, 0, 1), Yaw));
 			TrafficComps[i]->SetRelativeScale3D(FVector(C.ScaleX, C.ScaleY, C.ScaleZ));
+		}
+	};
+
+	// ---- init pass (BuildTraffic -> UpdateTraffic(0.f)): base values only; no AI, no division by Dt ----
+	if (Dt <= 0.f)
+	{
+		for (int32 i = 0; i < N; ++i)
+		{
+			FTrafficCar& C = TrafficCars[i];
+			C.CurSpeed = C.BaseSpeed;
+			C.CurLat = C.BaseLat;
+			C.TargetSpeed = C.BaseSpeed;
+			C.LatTarget = C.BaseLat;
+			C.bYield = false;
+			C.bEvade = false;
+			PlaceCar(i);
+		}
+		return;
+	}
+
+	const float DtC = FMath::Clamp(Dt, 0.f, 0.05f);
+	const float PlayerS = Truck.S;
+	const float PlayerLat = Truck.Lateral;
+	const float PlayerSpeed = FMath::Max(0.f, Truck.Speed);
+	const bool bPlayerOncomingSide = PlayerLat < -0.4f;
+	// road edges for lateral offsets: asphalt half-width 10.2 (highway) / 5.0 (other roads), lane paint at 8.25 / 4.52
+	const float OncomingLatMin = bHighwayScene ? -8.8f : -4.8f;
+	const float OncomingLatMax = bHighwayScene ? -1.2f : -0.8f;
+	const float OurLatMax = bHighwayScene ? 8.6f : 4.4f;
+
+	TArray<bool> WasYield, WasEvade;
+	WasYield.SetNumZeroed(N);
+	WasEvade.SetNumZeroed(N);
+	for (int32 i = 0; i < N; ++i)
+	{
+		WasYield[i] = TrafficCars[i].bYield;
+		WasEvade[i] = TrafficCars[i].bEvade;
+		TrafficCars[i].TargetSpeed = TrafficCars[i].BaseSpeed;
+		TrafficCars[i].LatTarget = TrafficCars[i].BaseLat;
+		TrafficCars[i].bYield = false;
+		TrafficCars[i].bEvade = false;
+	}
+
+	// ---------------- 1a) oncoming cars: smooth lateral evade when the player is on their side of the road ----------------
+	for (int32 i = 0; i < N; ++i)
+	{
+		FTrafficCar& C = TrafficCars[i];
+		if (!C.bOncoming)
+		{
+			continue;
+		}
+		const float dS = C.S - PlayerS;
+		const float Range = (C.BaseLat < -4.f) ? 84.f : 72.f; // outer lane reacts earlier so the inner lane has room
+		if (bPlayerOncomingSide && dS > -26.f && dS < Range)
+		{
+			const float Offset = bHighwayScene ? ((C.BaseLat < -4.f) ? 2.4f : 3.75f) : 2.95f;
+			float LT = FMath::Clamp(C.BaseLat - Offset, OncomingLatMin, OncomingLatMax);
+			// never swerve into an oncoming car in the lane further out that is not evading itself
+			for (int32 j = 0; j < N; ++j)
+			{
+				if (j == i) continue;
+				const FTrafficCar& O = TrafficCars[j];
+				if (!O.bOncoming || O.BaseLat > C.BaseLat - 0.1f) continue;
+				if (FMath::Abs(O.S - C.S) < 12.f && !WasEvade[j])
+				{
+					LT = FMath::Max(LT, O.CurLat + 2.0f);
+				}
+			}
+			C.LatTarget = FMath::Clamp(LT, OncomingLatMin, OncomingLatMax);
+			C.bEvade = true;
+		}
+	}
+
+	// ---------------- 1b) same-direction lanes: yield / follow targets ----------------
+	// lane 0 = inner/only lane, lane 1 = highway outer slow lane; both sorted by S ascending (rear -> front)
+	TArray<int32> LaneIdx[2];
+	for (int32 i = 0; i < N; ++i)
+	{
+		if (TrafficCars[i].bOncoming) continue;
+		LaneIdx[(bHighwayScene && TrafficCars[i].BaseLat > 4.f) ? 1 : 0].Add(i);
+	}
+	for (int32 Lane = 0; Lane < 2; ++Lane)
+	{
+		TArray<int32>& Idx = LaneIdx[Lane];
+		if (Idx.Num() == 0) continue;
+		Idx.Sort([this](int32 A, int32 B) { return TrafficCars[A].S < TrafficCars[B].S; });
+		const bool bPlayerLane = FMath::Abs(TrafficCars[Idx[0]].BaseLat - PlayerLat) < 1.9f;
+		// (A) push chain: the car ahead of the player yields (matches the player's speed, opens the gap back to ~16 m);
+		//     when it closes on the next car ahead in the lane, that car is pulled into the chain too.
+		if (bPlayerLane)
+		{
+			bool bChain = true;
+			float PrevS = PlayerS, PrevSpeed = PlayerSpeed;
+			int32 Ahead = 0;
+			for (int32 k = 0; k < Idx.Num(); ++k)
+			{
+				FTrafficCar& C = TrafficCars[Idx[k]];
+				if (C.S <= PlayerS) continue;
+				const float Gap = C.S - PrevS;
+				bool bOk = false;
+				if (bChain && Gap < 40.f)
+				{
+					if (WasYield[Idx[k]]) bOk = (Gap < 38.f) && (PrevSpeed + 3.0f > C.CurSpeed);
+					else bOk = (Gap < 30.f) && (PrevSpeed + 0.5f > C.CurSpeed);
+				}
+				if (!bOk) { bChain = false; continue; }
+				const float Desired = (Ahead == 0) ? 16.f : 14.f;
+				C.bYield = true;
+				C.TargetSpeed = FMath::Max(C.BaseSpeed, PrevSpeed + FMath::Clamp((Desired - Gap) * 0.7f, 0.f, 7.f));
+				if (Gap < 34.f)
+				{
+					// ease toward the road side while being tailgated (0.9 m max, stays inside the lane paint)
+					C.LatTarget = FMath::Min(C.BaseLat + 0.9f * FMath::Clamp((34.f - Gap) / 14.f, 0.f, 1.f), OurLatMax);
+				}
+				PrevS = C.S; PrevSpeed = C.TargetSpeed; ++Ahead;
+			}
+		}
+		// (B) front -> back: normal car-car following + the car behind the player follows the truck (never pushes into it)
+		for (int32 k = Idx.Num() - 1; k >= 0; --k)
+		{
+			FTrafficCar& C = TrafficCars[Idx[k]];
+			const int32 Front = (k + 1 < Idx.Num()) ? Idx[k + 1] : -1;
+			if (Front >= 0)
+			{
+				const FTrafficCar& F = TrafficCars[Front];
+				const float GapA = F.S - C.S;
+				const bool bPlayerBetween = bPlayerLane && C.S < PlayerS && PlayerS < F.S;
+				if (!bPlayerBetween && GapA > 0.f && GapA < 34.f)
+				{
+					C.TargetSpeed = FMath::Min(C.TargetSpeed, F.TargetSpeed + FMath::Clamp((GapA - 12.f) * 0.5f, -4.f, 2.5f));
+				}
+			}
+			if (bPlayerLane && C.S < PlayerS)
+			{
+				const bool bCarBetween = (Front >= 0) && TrafficCars[Front].S < PlayerS;
+				if (!bCarBetween)
+				{
+					// follow the truck at ~17 m behind the tractor origin (the trailer is ~13 m long; hard floor 15.5 m)
+					const float RearGap = PlayerS - C.S;
+					if (RearGap < 32.f)
+					{
+						C.TargetSpeed = FMath::Min(C.TargetSpeed, PlayerSpeed + FMath::Clamp((RearGap - 17.f) * 0.6f, -7.f, 4.f));
+					}
+				}
+			}
+			C.TargetSpeed = FMath::Clamp(C.TargetSpeed, 0.f, 36.f);
+		}
+	}
+
+	// ---------------- 2) integrate speeds & positions (limited acceleration; speed never negative) ----------------
+	for (int32 i = 0; i < N; ++i)
+	{
+		FTrafficCar& C = TrafficCars[i];
+		C.CurSpeed = FMath::FInterpConstantTo(C.CurSpeed, C.TargetSpeed, DtC, C.TargetSpeed > C.CurSpeed ? 4.5f : 6.5f);
+		C.CurSpeed = FMath::Clamp(C.CurSpeed, 0.f, 36.f);
+		C.S += (C.bOncoming ? -1.f : 1.f) * C.CurSpeed * DtC;
+	}
+
+	// ---------------- 3) longitudinal safety nets (hard floors; the controllers above make these rare) ----------------
+	for (int32 Lane = 0; Lane < 2; ++Lane)
+	{
+		TArray<int32>& Idx = LaneIdx[Lane];
+		if (Idx.Num() == 0) continue;
+		Idx.Sort([this](int32 A, int32 B) { return TrafficCars[A].S > TrafficCars[B].S; }); // front -> back
+		const bool bPlayerLane = FMath::Abs(TrafficCars[Idx[0]].BaseLat - PlayerLat) < 1.9f;
+		int32 Split = 0;
+		if (bPlayerLane)
+		{
+			while (Split < Idx.Num() && TrafficCars[Idx[Split]].S > PlayerS) ++Split;
+			// cars ahead of the player: nearest stays >= 9.2 m ahead, each next one >= 7.2 m ahead of its leader
+			float Floor = PlayerS + 9.2f;
+			float LeaderSpeed = PlayerSpeed;
+			for (int32 k = Split - 1; k >= 0; --k)
+			{
+				FTrafficCar& C = TrafficCars[Idx[k]];
+				if (C.S < Floor) { C.S = Floor; C.CurSpeed = FMath::Max(C.CurSpeed, LeaderSpeed); }
+				Floor = C.S + 7.2f;
+				LeaderSpeed = C.CurSpeed;
+			}
+			// cars behind the player: nearest stays >= 15.5 m behind the tractor origin (trailer + margin), then 7.2 m apart
+			float Ceil = PlayerS - 15.5f;
+			float FollowerSpeed = PlayerSpeed;
+			for (int32 k = Split; k < Idx.Num(); ++k)
+			{
+				FTrafficCar& C = TrafficCars[Idx[k]];
+				if (C.S > Ceil) { C.S = Ceil; C.CurSpeed = FMath::Min(C.CurSpeed, FollowerSpeed); }
+				Ceil = C.S - 7.2f;
+				FollowerSpeed = C.CurSpeed;
+			}
+			// remaining car-car pairs (skip the one pair that straddles the player)
+			for (int32 k = 1; k < Idx.Num(); ++k)
+			{
+				if (k == Split) continue;
+				FTrafficCar& Rear = TrafficCars[Idx[k]];
+				const FTrafficCar& Front = TrafficCars[Idx[k - 1]];
+				if (Rear.S > Front.S - 7.2f) { Rear.S = Front.S - 7.2f; Rear.CurSpeed = FMath::Min(Rear.CurSpeed, Front.CurSpeed); }
+			}
+		}
+		else
+		{
+			for (int32 k = 1; k < Idx.Num(); ++k)
+			{
+				FTrafficCar& Rear = TrafficCars[Idx[k]];
+				const FTrafficCar& Front = TrafficCars[Idx[k - 1]];
+				if (Rear.S > Front.S - 7.2f) { Rear.S = Front.S - 7.2f; Rear.CurSpeed = FMath::Min(Rear.CurSpeed, Front.CurSpeed); }
+			}
+		}
+	}
+
+	// ---------------- 4) wrap-around (same thresholds / destinations as the old visual-only traffic) + state reset ----------------
+	for (int32 i = 0; i < N; ++i)
+	{
+		FTrafficCar& C = TrafficCars[i];
+		float NewS = C.S;
+		bool bW = false;
+		if (bHighwayScene)
+		{
+			if (!C.bOncoming) { if (C.S > L - 22.f) { NewS = 26.f + i * 23.f; bW = true; } }
+			else { if (C.S < 20.f) { NewS = L - 30.f - (float)((i * 31) % 180); bW = true; } }
+		}
+		else
+		{
+			if (!C.bOncoming) { if (C.S > L - 18.f) { NewS = 34.f + (float)((i * 31) % 130); bW = true; } }
+			else { if (C.S < 18.f) { NewS = L - 26.f - (float)((i * 47) % 280); bW = true; } }
+		}
+		if (bW)
+		{
+			// a recycled car must not pop out right on top of the player
+			if (FMath::Abs(NewS - PlayerS) < 32.f)
+			{
+				NewS = C.bOncoming ? FMath::Max(30.f, NewS - 70.f) : FMath::Min(L - 40.f, NewS + 55.f);
+			}
+			C.S = NewS;
+			C.CurLat = C.BaseLat; C.LatTarget = C.BaseLat;
+			C.CurSpeed = C.BaseSpeed; C.TargetSpeed = C.BaseSpeed;
+			C.bYield = false; C.bEvade = false;
+			WasYield[i] = false; WasEvade[i] = false;
+		}
+	}
+
+	// ---------------- 5) lateral smoothing + clamp to route + place meshes ----------------
+	for (int32 i = 0; i < N; ++i)
+	{
+		FTrafficCar& C = TrafficCars[i];
+		C.CurLat = FMath::FInterpTo(C.CurLat, C.LatTarget, DtC, C.bOncoming ? 3.4f : 2.6f);
+		C.S = FMath::Clamp(C.S, 8.f, L - 12.f);
+		PlaceCar(i);
+	}
+
+	// ---------------- 6) traffic self-test instrumentation (only the `traffic` script sets bAutoTrafficTest) ----------------
+	if (bAutoTrafficTest)
+	{
+		TrafficCheckTicks++;
+		for (int32 i = 0; i < N; ++i)
+		{
+			const FTrafficCar& C = TrafficCars[i];
+			const float dS = FMath::Abs(C.S - PlayerS);
+			const float dLat = FMath::Abs(C.CurLat - PlayerLat);
+			if (dLat < 1.9f) TrafficMinGapPlayer = FMath::Min(TrafficMinGapPlayer, dS);
+			if (dS < 7.5f) TrafficMinLatPlayer = FMath::Min(TrafficMinLatPlayer, dLat);
+			if (dS < 7.5f && dLat < 1.6f) TrafficOverlapsPlayer++;
+			if (C.bYield) TrafficMaxYieldLat = FMath::Max(TrafficMaxYieldLat, C.CurLat - C.BaseLat);
+			if (C.bEvade) TrafficMaxEvadeOffset = FMath::Max(TrafficMaxEvadeOffset, C.BaseLat - C.CurLat);
+			if (C.bYield && !WasYield[i])
+			{
+				TrafficYields++;
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] yield car=%d s=%.1f gap=%.2f playerS=%.1f playerSpeed=%.2f carSpeed=%.2f baseSpeed=%.2f"), i, C.S, C.S - PlayerS, PlayerS, PlayerSpeed, C.CurSpeed, C.BaseSpeed);
+			}
+			if (C.bEvade && !WasEvade[i])
+			{
+				TrafficEvades++;
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] evade car=%d s=%.1f dS=%.2f baseLat=%.2f curLat=%.2f playerLat=%.2f"), i, C.S, C.S - PlayerS, C.BaseLat, C.CurLat, PlayerLat);
+			}
+		}
+		for (int32 i = 0; i < N; ++i)
+		{
+			for (int32 j = i + 1; j < N; ++j)
+			{
+				const FTrafficCar& A = TrafficCars[i];
+				const FTrafficCar& B = TrafficCars[j];
+				if (A.bOncoming != B.bOncoming) continue;
+				const float dS = FMath::Abs(A.S - B.S);
+				const float dLat = FMath::Abs(A.CurLat - B.CurLat);
+				if (!A.bOncoming)
+				{
+					if (FMath::Abs(A.BaseLat - B.BaseLat) > 1.2f) continue; // different lanes
+					if (dS < 40.f) TrafficMinGapCarCar = FMath::Min(TrafficMinGapCarCar, dS);
+					if (dS < 6.5f) TrafficOverlapsCarCar++;
+				}
+				else
+				{
+					if (dS < 40.f) TrafficMinGapOncoming = FMath::Min(TrafficMinGapOncoming, dS);
+					if (dS < 6.5f && dLat < 1.6f) TrafficOverlapsOncoming++;
+				}
+			}
+		}
+		TrafficTraceT += DtC;
+		if (TrafficTraceT >= 1.f)
+		{
+			TrafficTraceT = 0.f;
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Traffic] trace ticks=%d playerS=%.1f playerLat=%.2f playerSpeed=%.2f minGapPlayer=%.2f minLatPlayer=%.2f overlapsPlayer=%d minGapCarCar=%.2f yields=%d evades=%d"),
+				TrafficCheckTicks, PlayerS, PlayerLat, PlayerSpeed, TrafficMinGapPlayer, TrafficMinLatPlayer, TrafficOverlapsPlayer, TrafficMinGapCarCar, TrafficYields, TrafficEvades);
 		}
 	}
 }
