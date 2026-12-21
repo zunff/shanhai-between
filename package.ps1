@@ -1,7 +1,7 @@
 ﻿# 山海之间 · UE 5.9 Windows 打包脚本（BuildCookRun → artifacts\package\Windows\Shanhai.exe）
 # 用法: .\package.ps1            （Development，默认）
 # 说明: 首次打包在 4 核 i3 上约 13 分钟（SM5+SM6 着色器 + 3471 个包 cook）；增量打包会快一些。
-param([string]$Config = 'Development')
+param([string]$Config = 'Development', [string]$Out = '')
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Proj = Join-Path $Root 'unreal\Shanhai.uproject'
@@ -29,7 +29,7 @@ foreach ($f in $FontAssets) {
 # 清理旧的原型字体资产（早期导入的 UFont 位于 /Game/Shanhai 下，会被 AlwaysCook 暂存进包；当前运行时只用 Content\Fonts 的 OFL TTF）
 $LegacyFontDir = Join-Path $Root 'unreal\Content\Shanhai\UI\Fonts'
 if (Test-Path $LegacyFontDir) { Remove-Item $LegacyFontDir -Recurse -Force }
-$Out = Join-Path $Root 'artifacts\package'
+if (-not $Out) { $Out = Join-Path $Root 'artifacts\package' } elseif (-not [System.IO.Path]::IsPathRooted($Out)) { $Out = Join-Path $Root $Out }
 & (Join-Path $UE 'Engine\Build\BatchFiles\RunUAT.bat') BuildCookRun "-project=$Proj" -noP4 -platform=Win64 "-clientconfig=$Config" -build -cook -stage -pak -archive "-archivedirectory=$Out" -utf8output -unattended -nocompileeditor -skipbuildeditor -nodebuginfo
 if ($LASTEXITCODE -ne 0) { throw "打包失败（exit $LASTEXITCODE）" }
 # 打包后合规：OFL 文本随包（1) 已在 Shanhai/Content/Fonts/ 内；(2) 顶层再放一份 Licenses\Fonts\；(3) 追加进 NOTICES.txt
