@@ -12,7 +12,7 @@
 | 玩法数据层（v4） | ✅ 编译通过并提交 | 存档 v4 全新（旧 v3 归档 `shanhai_career_legacy_v3.json` 不迁移）；`ShanhaiMarket`（16 动态单 + 3 每日挑战 + 15 特色）、`ShanhaiExplore`（探索度/到访/城市 mastery）、23 成就、经营（多车/3 城车库/司机/贷款/信用/公司）；见 [`GAMEPLAY_M4_DESIGN.md`](docs/GAMEPLAY_M4_DESIGN.md) |
 | 玩法 UI 接线 | 🟡 进行中 | 合同板/货运市场/每日挑战/多停靠 HUD/探索/车库经营页与自检脚本 `market`/`multistop`/`explore`/`career` 由 `gameplay-core` 接入 |
 | 城市 XL-A 内容 | 🟡 原型 → 扩充中 | 重庆/西安/成都街楼/路网/停靠点/行人车流原型已入世界；目标 20–30 km 路网、6–8 街区、250–400 栋、8–10 地标、25–40 停靠点/城；3 个独有机制/城见 [`MULTICITY_MASTER_PLAN.md`](docs/MULTICITY_MASTER_PLAN.md) |
-| 地标复刻（SOP） | 🟡 2/19 交付 | 洪崖洞 ✅、大雁塔 ✅（见下节）；来福士 lead 复审 FAIL 重做中；城墙/宽窄巷子/熊猫基地等拼装中；审计 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md) |
+| 地标复刻（SOP） | 🟡 4/19 交付 | 洪崖洞 ✅、来福士 ✅（lead 首轮 FAIL→夜景重做后 PASS）、解放碑 ✅、大雁塔 ✅（见下节）；城墙模型 PASS 待修对比图；成都 8 件 review/compare 生成中；审计 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md) |
 | 去船/运河 + 去 Web 原型 | 🟡 资产/文档已清 | 已删 Three.js 旧版（`src/`/`node_modules/`/…）、`public/models/ship`、船工具/UE 船资产、旧截图；代码级运河/旧山海城清理随 world-core/gameplay-core 本轮提交（`ShanhaiCareer/Market/Explore` 已去运河） |
 | bench 6/6、重打包、发布文档 | ⬜ 待 M4 功能齐后 | 旧 r25 包已随旧世界废弃（gitignore 产物已删）；新包/bench 用 M4 脚本（`world` 已可、`chongqing`/`xian`/`chengdu`/`corridor` + bench 组合待接） |
 
@@ -42,6 +42,44 @@
 - **拼装**：Megascans 扫描楼 S1–S3（减面）+ mint.gg CC0 酒楼/骑楼/木屋/町屋 24 栋 + 程序化翘角瓦顶 7 座/金脊金顶/24 栋暖窗/红灯笼串 12 组/「洪崖洞·重庆老火锅·巴渝人家·山城小面」招牌/木吊脚廊 19 柱/granite 崖壁 4 块/条石堡坎/滨江步道；江面倒影为预览场景，不入 GLB。
 - **已披露简化**：真实 11 层压为 5 级台地、高 79→38.6 m 便于城市落位；夜景灯光偏均匀（对比参考的暖金层次仍有差距，后续可再迭代）。
 
+### 重庆 · 来福士 / 朝天门（Raffles City · Chaotianmen）— SOP PASS ✅（第 2 轮整改通过）
+![来福士 / 朝天门：参考图 vs 复刻（夜景）](docs/landmark_refs/chongqing/cq_raffles_compare.png)
+
+**参考图（Pexels #32630841 等 4 张 → [`SOURCES.md`](docs/landmark_refs/chongqing/SOURCES.md)）**
+
+| 夜景（Pexels） | 日景 |
+|---|---|
+| ![来福士参考夜景](docs/landmark_refs/chongqing/cq_raffles_ref_night.jpg) | ![来福士参考日景](docs/landmark_refs/chongqing/cq_raffles_ref_day.jpg) |
+
+**复刻预览**：`previews/cq_raffles_{front,f34,night}.png`
+
+| 夜景（暖橙红通体灯 + 江面倒影） | 45° |
+|---|---|
+| ![来福士复刻夜景](public/models/landmarks/chongqing/previews/cq_raffles_night.png) | ![来福士复刻45°](public/models/landmarks/chongqing/previews/cq_raffles_f34.png) |
+
+- **交付**（`75000e3`，取代 `a6df1e9` 第 1 版）：`cq_raffles.glb` 7.2 MB / 133,952 tris / 112×92.08×222.85 m；4 栋帆形收分玻璃主塔（222/210/218/208 m）+ 2 副塔（163/169 m）+ 97 m 水晶连廊 + mint.gg CC0 商业裙楼；自生成幕墙 PBR（`glass_base`/夜间自发光 `glass_emit`，1024²）+ 游船/码头/滨江广场/灯杆/树；贴图 ≤1024²，底 z=0、正面 +Y。
+- **lead 两次验收（真 FAIL→重做）**：第 1 轮 agent 自评 PASS（`a6df1e9`）→ **lead 看图复审 FAIL**：参考夜景是通体暖橙红/金色灯光，复刻却是蓝白冷色塔 + 白色连廊，色温/氛围相反；连廊偏厚方、主塔偏直。→ 整改：重写夜间自发光（整面暖橙红/琥珀金渐变 + 逐层亮橙水平带 + 24% 暖窗）、连廊 13.8→11 m 收薄/24 白肋/暖金内透、主塔收分 43/36%→54/46% + 弧线内收、相机下移纳入江面暖橙倒影 → 第 2 轮 **PASS**（review 记录完整轮次）。
+- **简化**：真实 ~350 m 塔/250 m 连廊压到 ~220 m/97 m；近看幕墙分格/结构细部简化。
+
+### 重庆 · 解放碑 / 观音桥商圈（人民解放纪念碑）— SOP PASS ✅
+![解放碑 / 观音桥商圈：参考图 vs 复刻（夜景）](docs/landmark_refs/chongqing/cq_jiefangbei_compare.png)
+
+**参考图（Pexels #6729148 等 4 张 → [`SOURCES.md`](docs/landmark_refs/chongqing/SOURCES.md)）**
+
+| 黄昏碑体近景（Pexels） | 夜景 |
+|---|---|
+| ![解放碑参考黄昏](docs/landmark_refs/chongqing/cq_jiefangbei_ref_dusk.jpg) | ![解放碑参考夜景](docs/landmark_refs/chongqing/cq_jiefangbei_ref_evening.jpg) |
+
+**复刻预览**：`previews/cq_jiefangbei_{front,f34,night}.png`（下图：45° / 夜景）
+
+| 45° | 夜景 |
+|---|---|
+| ![解放碑复刻45°](public/models/landmarks/chongqing/previews/cq_jiefangbei_f34.png) | ![解放碑复刻夜景](public/models/landmarks/chongqing/previews/cq_jiefangbei_night.png) |
+
+- **交付**：`cq_jiefangbei.glb` 11.6 MB / 166,003 tris / 98×77×78.3 m；**28.3 m 八角石质人民解放纪念碑**（三段基座 + 收分碑身 + 四面钟 + 八角金冠/顶珠/旗杆 + 竖排金色「人民解放纪念碑」）+ 61 m 步行广场（石铺地/8 球灯柱/4 花坛/长椅/6 树）+ 5 栋 mint.gg CC0 商圈玻璃/办公楼（30–68 m）+ 3 面 LED 大屏（「解放碑步行街」「重庆火锅」）+ 入口招牌；贴图 ≤1024²。
+- **验收**：轮廓（八角碑+钟+顶冠+楼群+大屏）、碑高 28.3 m≈真实 27.5 m、细节（钟面/金字/球灯柱/花坛）、夜景灯光 PASS。
+- **lead 备注（不阻断，可迭代）**：周边 5 栋为 CC0 楼体块 + 稀疏暖窗，近看偏简；参考黄昏粉红泛光 vs 复刻暖金/石材本色——第一眼可辨为解放碑，但氛围不如参考浓烈，列为后续打磨项。
+
 ### 西安 · 大雁塔（Giants Wild Goose Pagoda）— SOP PASS ✅
 ![大雁塔：参考图 vs 复刻](docs/landmark_refs/xian/xa_giant_pagoda_compare.png)
 
@@ -61,10 +99,10 @@
 - **按参考图纠偏**：mint.gg 的 `big-wild-goose-pagoda` 是红木楼阁+外挑栏杆，**不采用**；按参考实拍做 7 层方形砖塔（25.0→12.8 m 逐层收分、叠涩砖檐、四面半圆券门+石券脸、暖灰砖扫描 PBR、灰瓦攒尖+鎏金塔刹 5 m、蓝底金字「大雁塔」匾），砖石用扫描 PBR，塔刹/石狮/石灯用旧套件与免费素材。
 - **验收**：第 1 轮 FAIL（叠涩/墙角共面 z-fight 黑带、砖缝过密、夜景上射灯不足上部全黑、总高偏高）→ 整改后第 2 轮 PASS。**lead 复审 PASS**（轮廓/层数/叠涩/券门/塔刹/夜景灯光与参考一致）；备注：砖面比真实更干净、缺风化斑驳，远景砖缝偏细，可后续追加旧化。
 
-**其余 17 件**：参考图、SOURCES 与 `_plan.md` 已全部入库（`docs/landmark_refs/{chongqing,xian,chengdu}/`）；拼装/验收进行中，完成后逐件追加到本节——进度与门禁见 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md)。
-- 重庆余 5：来福士/朝天门（**lead 复审 FAIL，重做夜景暖橙红+帆形中**）、解放碑/观音桥、李子坝轻轨穿楼、长江索道/东水门大桥、盘龙/黄桷湾立交
-- 西安余 4：城墙/永宁门（**建模中**）、钟楼+鼓楼、回民街夜市、兵马俑（临潼）
-- 成都 8：宽窄巷子（**GLB 已出，待 previews/review/compare**）、熊猫基地、安顺廊桥、锦里/武侯祠、春熙路/太古里、天府广场/双子塔、杜甫草堂/浣花溪、环球中心
+**其余 15 件**：参考图、SOURCES 与 `_plan.md` 已全部入库（`docs/landmark_refs/{chongqing,xian,chengdu}/`）；拼装/验收进行中，完成后逐件追加到本节——进度与门禁见 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md)。
+- 重庆余 3：李子坝轻轨穿楼（**拼装中**）、长江索道/东水门大桥、盘龙/黄桷湾立交
+- 西安余 4：城墙/永宁门（**模型/验收 PASS，compare 标题重叠修图中**）、钟楼+鼓楼（拼装中）、回民街夜市、兵马俑（临潼）
+- 成都 8：宽窄巷子、熊猫基地、安顺廊桥、锦里/武侯祠（**GLB + review/compare 已出，待入库复审**）、春熙路/太古里、天府广场/双子塔、杜甫草堂/浣花溪、环球中心
 
 ## 实机画面（M4 · `docs/screenshots/`）
 
