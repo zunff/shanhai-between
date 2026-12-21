@@ -361,8 +361,9 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 		// journey shortcuts (inter-city corridor prototype sessions)
 		{
-			Text(L0 + 3, TEXT("城 际 线 路   ·   J O U R N E Y S"), 778, 332, 11.f, WithA(Amber, 0.92f), FontBold);
-			Text(L0 + 3, TEXT("直接从一座城开到另一座城 · 同一路线无缝穿越"), 1004, 332, 10.5f, WithA(Cream, 0.60f), FontRegular, 1.f);
+			Box(L0 + 2, 776, 324, 586, 28, 9.f, SR(5, 8, 14, 0.74f));
+			Text(L0 + 3, TEXT("城 际 线 路   ·   J O U R N E Y S"), 788, 331, 11.f, Amber, FontBold);
+			Text(L0 + 3, TEXT("直接从一座城开到另一座城 · 同一路线无缝穿越"), 1360, 331, 10.5f, WithA(Cream, 0.74f), FontRegular, 1.f);
 			for (int32 j = 0; j < 2 && j < Corrs.Num(); ++j)
 			{
 				const FShanhaiCorridorRecipe& K = (j == 0) ? Corrs[0] : Corrs[1];
@@ -381,8 +382,8 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 		// side entries: 每日挑战 / 继续 / 车库 / 设置
 		{
-			const TCHAR* Labels[4] = { TEXT("L · 每日挑战"), TEXT("C · 继续上次行程"), TEXT("G · 联运车库"), TEXT("O · 设置（画质 / 音量）") };
-			const TCHAR* Subs[4] = { TEXT("每日 3 单 · 按日期生成"), TEXT("回到上次出发的城市"), TEXT("合同板 · 车辆 · 经营"), TEXT("画质 / 音量 / 视角") };
+			const TCHAR* Labels[4] = { TEXT("L · 每日挑战"), TEXT("C · 继续上次行程"), TEXT("G · 联运车库"), TEXT("O · 设置") };
+			const TCHAR* Subs[4] = { TEXT("每日 3 单"), TEXT("回到上次城市"), TEXT("合同 · 经营"), TEXT("画质 · 音量") };
 			const bool bHasSave = (U.WorldSavedCity >= 0);
 			for (int32 k = 0; k < 4; ++k)
 			{
@@ -419,14 +420,14 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 				float MX = X + 28.f;
 				for (int32 m = 0; m < C.Mechanics.Num() && m < 3; ++m)
 				{
-					const FSlateFontInfo FI = FontOf(FontBold, 10.f);
-					const float CW2 = FMath::Min(TextW(C.Mechanics[m], FI) + 18.f, 112.f);
-					Box(L0 + 7, MX, Y + 170, CW2, 24, 12.f, WithA(C.Accent, 0.12f), WithA(C.Accent, 0.45f), 1.f);
-					Text(L0 + 8, C.Mechanics[m], MX + CW2 * 0.5f, Y + 175, 10.f, WithA(Cream, 0.90f), FontBold, 0.5f);
-					MX += CW2 + 6.f;
+					const FSlateFontInfo FI = FontOf(FontBold, 9.5f);
+					const float CW2 = FMath::Min(TextW(C.Mechanics[m], FI) + 16.f, 104.f);
+					Box(L0 + 7, MX, Y + 172, CW2, 23, 11.5f, WithA(C.Accent, 0.12f), WithA(C.Accent, 0.45f), 1.f);
+					Text(L0 + 8, C.Mechanics[m], MX + CW2 * 0.5f, Y + 177, 9.5f, WithA(Cream, 0.90f), FontBold, 0.5f);
+					MX += CW2 + 5.f;
 				}
 			}
-			Text(L0 + 8, bHov ? TEXT("启程  →") : TEXT("点击启程  →"), X + W - 24, Y + 176, 12.5f, bHov ? C.Accent : WithA(Cream, 0.62f), FontBold, 1.f);
+			Text(L0 + 8, bHov ? TEXT("启程  →") : TEXT("点击启程  →"), X + W - 24, Y + 140, 12.5f, bHov ? C.Accent : WithA(Cream, 0.62f), FontBold, 1.f);
 			(void)bSel;
 		}
 

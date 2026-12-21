@@ -1,0 +1,174 @@
+# WORLD_CORE_NOTES — M4 连续世界核心（world-core）
+
+> 状态：**P1 已实跑**（`0221732` + 后续打磨）。单条 `TruckRoute` 拼接「A 城主干道 + 城际走廊 + B 城入口干道」，按 `Truck.S` 预建/卸载 zone，同一 `/Engine/Maps/Entry` World 内从重庆街区一路开到西安，无传送、无加载屏。
+> 截图：`docs/screenshots/114-world-*` … `128-world-*`（1440×900，`-ShanhaiScript=world` 实拍）。日志：`artifacts/ue/wc-world.log`。
+
+## 1. 文件清单
+
+| 文件 | 职责 |
+|---|---|
+| `unreal/Source/Shanhai/ShanhaiWorld.h` | 配方 & 运行时数据结构：`FShanhaiRoadSpline`、`FShanhaiStopDef`、`FShanhaiLandmarkDef`、`FShanhaiDistrictDef`、`FShanhaiThemeBand`、`FShanhaiCorridorFeatureDef`、`FCityRecipe`、`FCorridorRecipe`、`FShanhaiActiveZone`、`FShanhaiWorldPoi`、`FShanhaiWorldLandmark`、`FShanhaiWorldRuntime`；`namespace ShanhaiWorld` 查询接口 |
+| `unreal/Source/Shanhai/ShanhaiCityRecipes.inl` | **唯一数据表**：重庆 / 西安 / 成都 + 渝陕高速 / 成渝高速。加城 = 在这里加一条 recipe |
+| `unreal/Source/Shanhai/ShanhaiWorld.cpp` | 配方注册表 + `FindCity/FindCorridor/CityLandmarks/CityStops/FindStop/ResolveLandmarkGroup` 等查询 |
+| `unreal/Source/Shanhai/ShanhaiWorldGen.cpp` | **通用生成器** `FShanhaiWorldGen`（无任何城市专属几何）+ 会话合成 `ComposeWorldRoute` + zone 流式 `BuildWorldZone/ClearWorldZone/UpdateWorldStreaming` + `EnterWorldMenu/City/Journey/Corridor` + `TickWorld` 探索事件 |
+| `unreal/Source/Shanhai/ShanhaiWorldAuto.cpp` | 自动脚本：`world`、`chongqing`、`xian`、`chengdu`、`corridor`（`-ShanhaiScript=<name>`） |
+| `ShanhaiGameMode.h/.cpp` | 接线：`bWorldMode/bWorldMenu`、`WorldRt`、`FShanhaiUi::World*`、`ReadInput` 世界菜单键鼠、`RefreshUi` 世界 HUD 文案、`EnterGarage/StartContract/FinishRun/CycleWeather` 的 world 分支 |
+| `ShanhaiUI.h/.cpp` | `ShanhaiUi::FWorldMenuLayout` 命中盒 + OnPaint 的 M4 城市选择主菜单块（旧菜单保留 dormant） |
+| `ShanhaiTruck.cpp` | `BuildTruckWorld()` 顶部 `if (bWorldMode) { BuildWorldTruckAndTraffic(); return; }`（仅此 7 行） |
+| `ShanhaiAuto.cpp` | `UpdateAuto` 分派链最前 `if (UpdateWorldAuto(Dt)) return;`（+4 行）+ `BeginPlay` 脚本白名单 |
+| `unreal/scripts/import_assets.py` | `EXTRA_GLOBS` 增 `("landmark","landmarks")` 并递归子目录：`public/models/landmarks/<city>/<slug>.glb` → asset group `landmark/<city>/<slug>` |
+
+## 2. 坐标与路线模型
+
+- 所有**道路控制点**为世界米制坐标（`FVector2D`），城市与走廊在 portal 处复用同一个控制点 → 拼接后 C1 连续、路面同一网格无缝。`FShanhaiRoute`（Catmull-Rom→2 m 等弧长）驱动 `Truck.S`。
+- 其余配方内容（地块主题带、停靠点、地标、服务区/隧道/大桥、河带）用**路线局部坐标** `(localS 米, Lat 米)`；`Lat > 0` = 行进方向右侧。
+- 会话类型（`WorldRt.SessionKind`）：
+  - `city`：`TruckRoute = 城市 Roads[0]`；1 个 zone。重庆 `bExitDirection=true`（中心仓→出城口）；西安/成都 `false`（入城口→中心仓/物流园）。
+  - `corridor`：`TruckRoute = 走廊 Roads[0]`；1 个 zone。
+  - `journey`：`[出发城干道] + [走廊] + [到达城干道]`；3 个 zone。出发城按 `hub→portal` 方向（必要时反向控制点），到达城按 `portal→hub`，走廊按 `FromCity→ToCity`（反向时倒序控制点）。zone 的 `bReversed` 记录是否反向；`Fr(localS)` 自动换算为合成 S。
+- 一次 journey 的合成 S 示例（重庆→西安）：`city:chongqing [0..1772.9]` · `corridor:chongqing_xian [1772.9..6363.7]` · `city:xian [6363.7..7603.4]`，总长 7,603 m。
+
+### Zone 流式（`AShanhaiGameMode::UpdateWorldStreaming(float S, bool bForce)`，`TickWorld` 每 ~0.12 s 调一次）
+
+```
+Prebuild = 320 m（进入 zone 起点前 320 m 预建），UnloadLag = 130 m（离开 zone 终点 130 m 后卸载）
+bWanted    = (S >= Z.S0 - 320) && (S <= Z.S1 + 130)
+if (!built && bWanted) BuildWorldZone(i)
+else if (built && (S > Z.S1 + 130 || S < Z.S0 - 320 - 30)) ClearWorldZone(i)
+```
+- 同时活跃 ≤ 2 zones（当前区 + 相邻走廊段），典型：`activeZones=2 → 1`。
+- 实测（`wc-world.log`）：`BUILD corridor:chongqing_xian [1773..6364] in 58 ms (activeZones=2)` → `UNLOAD city:chongqing (activeZones=1)` → `BUILD city:xian [6364..7603] in 124 ms (activeZones=2)`；重庆 206–337 ms / 西安 124–217 ms / 成都 97–157 ms / 走廊 58–83 ms（构建后二次进入更快；首次含资源加载 ~1.1 s）。
+- 每个 zone 的组件挂在 `ZoneRoot_*` 下并登记在 `WorldRt.Zones[i].Comps`；`ClearWorldZone` 逐个 `DestroyComponent` 并从 `StageComps` 移除。`ClearStage()` 仍统一清理全部。
+- 走廊预建完成后，进走廊 `TickWorld` 记录 `[World] player entered zone ...` 并调用 `NotifyVisit/NotifyRoad`。
+
+## 3. 生成器做了什么（`FShanhaiWorldGen`，全部数据驱动）
+
+**城市 zone**（`BuildCity`）：
+- 路面：沥青 4 车道（`M_Road`，UV 6 m）、人行道+路缘（`M_Concrete`，+0.17 m）、双黄中线/虚线分道/边线/停车位刻线、斑马线+停止线+信号灯（红灯亮/对向绿灯）+ 行人安全岛（`recipe.Crossings`）。
+- 路灯（程序化灯杆+灯臂+自发光灯头；每 2 盏 1 盏真实点光，城市 ≤34 盏 + 枢纽 3 盏 ≈ 37）、行道树（HISM：camphor/ginkgo/maple/willow/bamboo，按城市/坐标随机）、花箱、长椅、配电箱、垃圾桶等道具。
+- 左侧河带（可选，`RiverS0/S1/RiverLat/RiverWidth`）：水面 z=-2.35（`M_Water`）、草坡、石砌堤岸+栏杆（重庆 S 790–1745 宽 110 m；成都 S 690–1005 锦江段；西安全程 14 m 护城河）。
+- **沿街建筑 = 真实 GLB**（`ShanhaiBuildings.h` StreetCatalog 15 款 mint.gg + TowerCatalog 5 款塔楼 + Fab/Megascans 扫描老街 `scan/S1..S3`）：
+  - 主题 `dense`（重庆高楼街）/ `modern`（商圈）/ `tang`（古都：院落、中式餐馆、町屋、韩屋、牌楼式低层 + 檐下红灯笼）/ `mixed`（成都混合）/ `old`（扫描老街连排）。
+  - 每个地块按主题选模型 → 按目标高度等比缩放（宽 ≤25 m、深 ≤15.6 m）→ 贴人行道立面；`DressMint` 额外画：底层暖色橱窗自发光、上层随机亮窗、店招底板 + 招牌图集（现有 `city_signs` 图集 generic 店招：火锅/小面/超市/生鲜/茶馆/书店/咖啡/烘焙…，不含「山海城」字样）、部分楼竖招、古都带红灯笼串。
+  - 天际线塔楼：街楼后方 1–2 排（`TowerChance/TowerMinH/MaxH`），带楼顶红灯/暖光冠；`< 48 m` 且 `<80 m` 才投影。
+  - 老街：`old` 带内用 `S1_OldPlasterHouse/S2_OldShopfront/S3_NarrowTownhouse` 实米制连排；立面木底招牌板+图集招牌+暖橱窗+部分二/三层亮窗；`LocalOff` 与 `bReversed` 已兼容。
+- **枢纽/仓库**（每个城市起点右侧 S 8–92，`BuildCityHub`）：混凝土场坪 + 2 栋真实 GLB 仓库楼 + 装卸雨棚（柱/顶板/暖光条）+ `城配月台`/`滨江生鲜` 招牌 + 集装箱/托盘（程序化结构件）+ 冷链车/厢车 + 搬运工/店员/职员 + 3 盏暖光。
+- **地标**：按 `FCityRecipe::Landmarks[]` 预留街面缺口（`Gap` 半宽）并在 `(S, Lat, Z)` 处放 GLB（`landmark/<CityFolder>/<Slug>`，多部件组自动拆 StaticMesh）。**缺件跳过 + `[World][Landmark] missing GLB for <slug>` 日志，不崩**；地标前人行道始终画暖色光带标记。`DiscoverRadius` 内 2D 距离触发 `NotifyLandmark`（与 GLB 是否已导入无关）。
+- **停靠点**：`recipe.Stops[]` 在右侧路缘画发光停靠位（取货琥珀 / 送货玫红 / 仓库青 / 服务绿）+ 黄黑斜纹 + 路缘信标柱 + 导向牌 + 长椅；`FShanhaiWorldPoi` 写入 `WorldRt.Pois`（含合成长度、世界坐标、半径），供 HUD/探索/多停靠用。
+- 行人（mint.gg 23 人按密度/主题挑选，HISM 无关，单 StaticMeshComponent）、路边停放车辆（21 款 veh GLB，按车流/密度/停靠点避让）、公交。
+- 点光：城市 37 盏（灯/橱窗暖光/信号灯）；所有自发光走 `M_CityGlow` 无光晕开销。
+
+**走廊 zone**（`BuildCorridor`）：
+- 双向四车道高速（每向 2 车道 8.6 m + 硬路肩）：沥青、中央 New Jersey 护栏（`M_Concrete`）、波形护栏（梁+柱，每 6 m）、反光道钉、虚线/边线。
+- 地形：两侧草坡 + 低多边形起伏山丘（`hills` 重庆段高 58 m / `basin` 成渝段 20 m），HISM 松/冷杉/樟/银杏/枫 + 灌木/岩石，路侧稀疏高杆灯。
+- `FCorridorRecipe::Features[]`：
+  - `gantry`：跨路钢桁架 + 绿底指路牌（白色图例条+下箭头；无需新贴图）、服务区蓝牌。
+  - `tunnel`：侧墙+顶板（净高 9.0 m，追尾相机 7.6–7.85 m 不穿顶）、洞门框/绿牌/轮廓灯、每 12 m 暖光灯带、每 2 组 1 盏点光。
+  - `bridge`：混凝土护栏+灯柱、桥面系梁、每 36 m 桥墩（z −9→0）、桥下水面（`M_Water`，z −9）。
+  - `service`：加减速车道线、场坪、加油/充电雨棚、2 栋 GLB 便利店/餐馆（带店招+暖窗）、货车/大巴/SUV、行人、长椅、树、入口蓝色立牌、`城配月台` 招牌、3 盏点光；服务区停靠点（绿光带）。
+  - `landmark`：走廊地标位（`xa_bingmayong` 临潼兵马俑，GLB 缺件则跳过）。
+
+**实测规模（P1 原型）**：重庆 1.77 km · 201 栋（扫描 26）+39 塔；西安 1.24 km · 159 栋（扫描 29）+17 塔；成都 1.46 km · 173 栋（扫描 36）+31 塔；渝陕 4.59 km（2 服务区 + 隧道 220 m + 大桥 260 m + 2 龙门架 + 1 地标位）；成渝 7.2 km（1 服务区 + 大桥 270 m + 隧道 240 m + 2 龙门架）。当前为 **P1 测试区/入城段**，XL-A（每城 20–30 km / 250–400 栋 / 25–40 停靠点）由配方扩容 + 多路网生成在 P2–P4 完成。
+
+## 4. 配方速查（`ShanhaiCityRecipes.inl`）
+
+### 城市 / 坐标 / 关键参数
+| 城市 | id | 干道 RoadId | 长度 | 方向 | 主题带 | 默认天气 | 起点 S |
+|---|---|---|---|---|---|---|---|
+| 重庆 | `chongqing` | `cq_jiefangbei_ave` | 1,773 m | hub→portal（出城） | 左 432–648 `old`（磁器口/洪崖洞老街），其余 `dense` | 0 黄昏 | 24 |
+| 西安 | `xian` | `xa_changan_ave` | 1,240 m | portal→hub（入城） | 右 556–726 / 930–1040 `old`；700–860 双向 `modern`；其余 `tang` | 0 黄昏 | 24 |
+| 成都 | `chengdu` | `cd_tianfu_ave` | 1,457 m | portal→hub（入城） | 右 470–640 `old`、左 700–840 `old`；1000–1330 双向 `modern`；其余 `mixed` | 0 黄昏 | 24 |
+
+### 地标 slug（= `NotifyLandmark` 参数；GLB `public/models/landmarks/<city>/<slug>.glb`；`ShanhaiWorld::ResolveLandmarkGroup` 另含常用别名）
+- 重庆（chongqing）：`cq_jiefangbei`、`cq_hongyadong`、`cq_libazi`、`cq_chaotianmen`（来福士/朝天门）、`cq_suodao`（长江索道/东水门大桥）、`cq_panlong`（盘龙/黄桷湾立交）
+- 西安（xian）：`xa_yongningmen`、`xa_zhonglou`、`xa_gulou`、`xa_huiminjie`、`xa_dayanta`、`xa_bingmayong`（临潼，位于渝陕走廊）
+- 成都（chengdu）：`cd_panda`、`cd_caotang`、`cd_kuanzhai`、`cd_jinli`、`cd_anshun`、`cd_chunxi`、`cd_tianfu`、`cd_global`
+- 别名（文件可用旧名）：`xa_yongningmen≈xa_citywall`、`xa_zhonglou≈xa_belltower`、`xa_gulou≈xa_drumtower`、`xa_huiminjie≈xa_muslimquarter`、`xa_dayanta≈xa_biggoosepagoda / xa_giant_pagoda`、`xa_datangu≈xa_datang`、`xa_bingmayong≈xa_terracotta`、`cq_chaotianmen≈cq_raffles`、`cq_suodao≈cq_cablecar`、`cq_panlong≈cq_huangjuewan`、`cd_anshun≈cd_anlan`。
+
+### 停靠点 POI id（`FCityRecipe::Stops[].Id` → `FShanhaiWorldPoi::Id`；合同 `Stops[].PoiId` 用这些）
+- 重庆：`cq_warehouse`(depot) `cq_jiefangbei` `cq_ciqikou` `cq_hongyadong` `cq_libazi` `cq_chaotianmen` `cq_guanyinqiao` `cq_ranch` `cq_nanbinlu`（城市模式终点 = `cq_nanbinlu`）
+- 西安：`xa_yongningmen` `xa_zhonglou` `xa_gulou` `xa_huiminjie` `xa_dayanta` `xa_datangu` `xa_warehouse`(depot，城市模式终点) `xa_linTong`（临潼，位于渝陕走廊 S=3708）
+- 成都：`cd_panda` `cd_caotang` `cd_ranch` `cd_kuanzhai` `cd_jinli` `cd_anshun` `cd_jiuyanqiao` `cd_chunxi` `cd_tianfu` `cd_warehouse`(depot，城市模式终点)
+- 走廊：`cor_yushan_sa`（渝北服务区 S=604）、`cor_yushan_lintong`（临潼服务区 S=3690）、`cor_chengyu_sa`（大足服务区 S=2204，成渝线）
+- 停靠点全部在右侧（`Lat>0`），保证 `TickTruck` 的 `bAtBay`（`|S−DropS|<13 && Lat>0.7`）可用；`DropS` = 城市模式 `DropStopId` / journey = 到达城 `DropStopId` / corridor = 最后一个停靠点。
+
+### 走廊
+| id | 名称 | 方向 | 长度（已建/规划） | 走廊 RoadId | 特色 |
+|---|---|---|---|---|---|
+| `chongqing_xian` | 渝陕高速 G65 | chongqing → xian | 4.59 / 22 km | `yx_expressway` | 渝北服务区、华蓥山隧道 220 m、嘉陵江特大桥 260 m、临潼服务区 + 兵马俑地标位、陕界龙门架 |
+| `chengdu_chongqing` | 成渝高速 G85 | chengdu → chongqing | 7.2 / 20 km | `cy_expressway` | 大足服务区、沱江特大桥 270 m、缙云山隧道 240 m |
+
+## 5. 如何扩展
+
+### 加/改一座城 → 改 `ShanhaiCityRecipes.inl` 的 `ShanhaiBuildCityRecipes()`
+1. 新 `FShanhaiCityRecipe C`：`Id/Name/EnName/Badge/Tagline/...`，`bExitDirection`、`SpawnS`、`DropStopId`、`Seed`、`DefaultWeather`、`SignSet(0/1/2)`、`MapPos`。
+2. `Roads.Add(MkRoad(Id, Name, {世界控制点…}))`：填 `Theme/HalfWidth/Sidewalk/Lanes/BuildDensity/BuildMinH/BuildMaxH/Setback(≈HalfWidth+Sidewalk)/SkylineDensity/LampSpacing/TreeSpacing/PedDensity/VehDensity`。**Setback 必须 ≥ HalfWidth+Sidewalk**，建筑立面才贴人行道。
+3. `Crossings={localS…}`、`ThemeBands={MkBand(Side, S0, S1, Theme)}`、`RiverS0/S1/RiverLat/RiverWidth`（可选）。
+4. `Districts`（会影响 HUD 副标题/菜单信息卡）、`Landmarks`（`S<0` 表示不在城生成器落位，仅登记给探索/走廊宿主）、`Stops`（`depot/pickup/delivery/service/landmark`）、`LocalCargo`、`Mechanics`、`Blurb`。
+5. 自动进入：`ShanhaiWorld::Cities()` 表驱动菜单/生成器/POI；`world` 自动脚本里的 3 城是硬编码 id（新增第 4 城时改脚本 + `EnterWorldCity` 无需改）。城市规模 XL-A：把控制点扩到 20–30 km 或后续支持 `Roads[1..N]` 支路（当前生成器只用 `Roads[0]` 作可驾驶干道；支路/路网在 P2 扩展）。
+6. 自动脚本/截图：`-ShanhaiScript=chongqing|xian|chengdu`；`ShanhaiWorldAuto.cpp` 里 `CQSpots/XASpots/CDSpots` 可加机位。
+
+### 加/改地标
+1. Landmark agent 产出 `public/models/landmarks/<city>/<slug>.glb`（米制、底 z=0、正面 +Y、贴图 ≤1024²）。`slug` 用上表；不同名则加到 `ShanhaiWorld.cpp::LandmarkAliases()`。
+2. 导入（增量）：`SHANHAI_IMPORT_ONLY=landmark UnrealEditor-Cmd.exe Shanhai.uproject -run=pythonscript -script=import_assets.py -unattended -nosplash -nopause` → key `landmark/<city>/<slug>` 写入 `ShanhaiAssets.generated.inl` / `imported_assets.json`，需重编 C++（inl 被编译进 `ShanhaiAssets.cpp`）。
+3. 在 recipe 的 `Landmarks` 配 `(S, Lat, Yaw, Gap, Scale, Z)`：`Lat<0` 左侧/`>0` 右侧（自动面向道路，`Yaw` 为附加角）；`Gap` = 街楼让位半宽；`DiscoverRadius` 默认 60 m。
+4. 走廊地标：在 `FCorridorRecipe::Features` 加 `Kind="landmark"`（`LandmarkSlug/CityFolder/Lat/S0/Yaw/Scale`），同时在到达城 `Landmarks` 登记 `S<0` 的占位条目（供探索列表）。
+5. 验证：`-ShanhaiScript=chongqing|xian|chengdu|corridor|world`，日志看 `[World][Landmark] placed <slug> group=... parts=N`；缺件只有 Warning + 跳过。
+
+### 加/改走廊
+1. `ShanhaiBuildCorridorRecipes()` 新增/编辑 `FCorridorRecipe`：`Roads[0]` 控制点首尾必须**精确等于**两端城市干道的 portal 控制点（重庆干道末点 `(22,1780)`；西安干道首点 `(1450,6000)`；成都干道首点 `(-3800,900)`）。
+2. `Features`（`gantry/tunnel/bridge/service/landmark`）用 local S 区间；`Stops` 服务区 POI；`BuiltKm/TargetKm` 仅文案。
+3. `journey` 自动配 `FindCorridorBetween(A,B)`；新走廊无需改生成器。
+
+### 脚本
+```
+UnrealEditor.exe C:\code\driver\unreal\Shanhai.uproject -game -windowed -ResX=1440 -ResY=900 -nosplash -log -abslog=C:\code\driver\artifacts\ue\wc-world.log -ShanhaiScript=world -DisableAllScreenMessages
+```
+- `world`：菜单 3 态（重庆 hover / 西安选中 / 渝陕线 hover）→ 重庆 解放碑/洪崖洞 → 西安 永宁门/大雁塔 → 成都 宽窄巷子/春熙路 → 渝陕走廊 大桥(近景)/隧道/临潼 → `EnterWorldJourney("chongqing","xian")` 从出城口 S≈1693 自动行驶跨过 zone 边界（真流式）→ 同一会话传送到西安入城口驶入。输出 `artifacts/ue/ue-wc-01..15-*.png`，约 100 s。
+- `chongqing` / `xian` / `chengdu`：城市机位巡拍（`ue-wc-<city>-NN-<tag>.png`）。
+- `corridor`：渝陕 服务区/隧道/大桥/临潼 + 成渝 沱江大桥（`ue-wc-corridor-NN-*.png`）。
+- 世界脚本只设 `AutoName` 白名单中的名字（`ShanhaiAuto.cpp`）；旧 `shots/city/citytour/highway/...` 仍走 legacy（`bWorldMenu=false`）。
+
+## 6. 接口（给 gameplay-core / 其他模块）
+
+```cpp
+// ShanhaiWorld.h — 配方查询（无需 AShanhaiGameMode 实例）
+const TArray<FShanhaiCityRecipe>& ShanhaiWorld::Cities();          const FShanhaiCityRecipe* FindCity(Id);
+const TArray<FShanhaiCorridorRecipe>& ShanhaiWorld::Corridors();   const FShanhaiCorridorRecipe* FindCorridor(Id) / FindCorridorBetween(A,B);
+TArray<const FShanhaiLandmarkDef*> CityLandmarks(CityId);          TArray<const FShanhaiStopDef*> CityStops(CityId);  const FShanhaiStopDef* FindStop(PoiId);
+FString ResolveLandmarkGroup(CityFolder, Slug);  FVector2D RoadPointWorld(Road, S, Lat);  float RoadLength(Road);
+
+// AShanhaiGameMode — 运行时（会话）
+const TArray<FShanhaiWorldPoi>& GetWorldPois() const;              // Id,Name,Type,CityId("chongqing"|"xian"|"chengdu"|"corridor"),LandmarkSlug,CorridorId,
+                                                                   // CompS,Lat,Radius,WorldPos(米),bCorridor,bVisited,Segment
+const TArray<FShanhaiWorldLandmark>& GetWorldLandmarks() const;    // Slug,Name,CityId,CompS,Lat,Radius,WorldPos,bAssetPresent,bDiscovered,...
+const FShanhaiWorldRuntime& GetWorldRuntime() const;               // SessionKind,Zones[{Key,Kind,Id,S0,S1,bReversed,bBuilt,Comps}],Pois,Landmarks,StartCompS,DropCompS,CurrentCityId,DestCityId,CorridorId
+void EnterWorldCity(CityId, bool bMenuBackdrop=false);             void EnterWorldJourney(FromCity, ToCity);
+void EnterWorldCorridor(CorridorId);                               void EnterWorldMenu();   // 菜单背景（重庆夜景）
+```
+- **探索事件**（`ShanhaiWorldGen.cpp`，`#define SHANHAI_WORLD_HAVE_CAREER_NOTIFY 1`）：进入城市 zone → `NotifyVisit(Career, cityId)` + `NotifyRoad(Career, cityId, Roads[0].Id)`；地标 2D 距离 < `DiscoverRadius` → `NotifyLandmark(Career, slug)`；POI < `Radius+8` → `NotifyStop(Career, bCorridor?"corridor":CityId, Id)`。返回 true 时 `SaveCareer("world_*")` + toast。走廊道路 `NotifyRoad(Career,"corridor", corridorRoadId)` 暂未调用（可加）。
+- `StartContract(Id)` 的 world 分支（`ShanhaiGameMode.cpp`）：当前按 Id 前缀路由到城市/走廊；gameplay-core 可替换为 `ShanhaiMarket::ResolveContract` + `Out.CityId` 后调 `EnterWorldCity/Journey`。
+- 菜单命中盒：`ShanhaiUi::FWorldMenuLayout`：`Card[3]`、`Route[2]`、`Side[4]`（0 每日挑战 / 1 继续 / 2 车库 / 3 设置）、`Info`。`ReadInput` world 分支在 `AShanhaiGameMode::ReadInput` 的 `if (State == Menu)` 内最前；`Ui.World*` 由 `RefreshUi` 填。新页面（Market/Explore/GarageOps）由 gameplay-core 以新 `EShanhaiState` 值叠加绘制；返回菜单用 `ReturnToMenu()`/`EnterMenu(Truck)`（world 模式自动回 `EnterWorldMenu()`）。
+- 主菜单当前入口：`Enter`/点击卡片 = 进选中城市；`1/2/3` = 重庆/西安/成都；`A/D` 选卡；`W/S` 移动侧栏光标（仅高亮）；`C` 继续（上次城市）；`G` 车库；`O` 设置；`L` 每日挑战（占位 toast，待接 `EnterMarket(1)`）；点击城际线路行 = `EnterWorldJourney("chongqing","xian")` / `EnterWorldJourney("chengdu","chongqing")`。
+
+## 7. 已知问题 / 下一步
+
+- **地标 GLB**：P1 首跑时 21 个地标全缺（日志逐条 Warning，街面缺口 = 空地）。`public/models/landmarks/` 已有 `chongqing/cq_hongyadong.glb`、`chengdu/cd_kuanzhai.glb`、`xian/xa_giant_pagoda.glb` → 待导入后自动落位（`xa_giant_pagoda` 已加入 `xa_dayanta` 别名）。地标尺寸/朝向/`Scale/Gap/Lat/Z` 需按各 GLB 实拍微调。
+- **XL-A 规模**：城市目前为 1.2–1.8 km 单干道测试区（P1 目标），距 20–30 km / 6–8 街区 / 250–400 栋 / 25–40 停靠点尚需 P2–P4 扩配方（多干道+支路路网、街区填充、把 `Roads[1..]` 接入生成器/导航/探索）。走廊 4.59 km + 7.2 km 为原型段，P5 扩到 20–25 km（秦岭山区段/更多服务区）。
+- **双向行驶**：`ComposeWorldRoute` 已支持反向（如 `EnterWorldJourney("chengdu","chongqing")`），但 `ShanhaiWorldAuto.cpp` 只演示重庆→西安；西安/成都作为出发城的 journey 未实跑；城市作为到达城反向（CQ 作为终点）未实拍。
+- **招牌图集**：P1 复用旧 `city_signs` 图集里的通用中文店招（不含山海城字样的那批）；各城专属招牌图集（重庆火锅/小面/轻轨站、西安回民街/钟楼、成都宽窄巷子/熊猫…）与高速绿色指路牌文字（当前是白条/箭头示意）待做。
+- **车道/路口**：斑马线+信号灯是装饰，无横向支路车流；行人静止（沿用现有资产）；交通车辆沿用 `BuildTraffic()`（8 辆城市混编，走廊上也是这套）。
+- **性能**：单城 559–756 组件（其中 ~370 个为建筑/人/车 StaticMeshComponent），走廊 61 组件 + 1278 HISM 树；构建 58–430 ms。未做 bench（P1 后按 lead 方案把 bench 改接 重庆主城 / 渝陕走廊）；走廊/城市同时活跃 2 zones 时点光 ≈ 50–60（<90）。建筑合批/实例化（HISM 重复楼）与贴图 ≤1024 审计未做。
+- **桥**：大桥水面/桥墩在 z=−9，追尾/近景机位基本看不到水面（`123-world-corridor-bridge.png` 是近景卡车+护栏+桥灯）；如需“跨江感”可把桥面抬升或加观景机位。
+- **隧道**：净高 9.0 m 后追尾相机正常；内壁为单色混凝土 PBR，灯带较简；P5 可加瓷砖腰线/紧急停车带。
+- **truck-only 清理**（lead 新指令）：本文件描述的 world 路径完全卡车专用；`ShanhaiCanal.cpp`/`EShanhaiMode::Canal`/旧场景（山海城/山路/高速/海岸）与旧 auto 脚本的移除在 P1 之后单独提交（见提交日志 `truck-only`）。
+
+## 8. 验证记录
+
+| 项 | 结果 |
+|---|---|
+| `Build.bat ShanhaiEditor Win64 Development` | `Result: Succeeded`（`artifacts/ue/wc-build.log`） |
+| `-ShanhaiScript=world` | exit 0，~100 s，15 张 `ue-wc-*.png`，0 Fatal/Assertion/Ensure/Save failed |
+| 流式 | journey：`BUILD city:chongqing (activeZones=1)` → `BUILD corridor:chongqing_xian [1773..6364] 58 ms (activeZones=2)` → `UNLOAD city:chongqing (activeZones=1)` → `[World][Auto] journey boundary crossed: S=1951.6 ... activeZones=1` → `BUILD city:xian [6364..7603] 124 ms (activeZones=2)` |
+| 探索事件 | `NotifyVisit(chongqing/xian/chengdu)`、`NotifyRoad(cq_jiefangbei_ave/xa_changan_ave/cd_tianfu_ave)`、`NotifyStop(cq_hongyadong/xa_yongningmen/cd_kuanzhai/cd_chunxi)` 均返回新发现并写档；地标发现 `[World] landmark discovered: ... [GLB pending]` |
+| 截图 | `docs/screenshots/114-world-menu-chongqing.png` … `128-world-journey-xian-arrival.png`（1440×900） |

@@ -27,7 +27,7 @@
 // Career discovery hooks (gameplay-core): ShanhaiCareer::NotifyVisit / NotifyLandmark / NotifyRoad / NotifyStop.
 // Flip to 1 once the Career implementation is committed; the world runs fine either way (the block is a no-op when 0).
 #ifndef SHANHAI_WORLD_HAVE_CAREER_NOTIFY
-#define SHANHAI_WORLD_HAVE_CAREER_NOTIFY 0
+#define SHANHAI_WORLD_HAVE_CAREER_NOTIFY 1
 #endif
 
 namespace
@@ -1155,7 +1155,8 @@ struct FShanhaiWorldGen
 	void BuildTunnel(float S0, float S1)
 	{
 		const float Half = 8.6f;
-		const float ZTop = 6.7f, ZRoof = 7.0f;
+		// tall enough for the chase camera (7.6–7.85 m) to stay below the ceiling: clear height 9.0 m
+		const float ZTop = 9.0f, ZRoof = 9.2f;
 		const float Thick = 1.0f;
 		// side walls
 		for (float S = S0; S < S1; S += 6.f)
@@ -1178,16 +1179,17 @@ struct FShanhaiWorldGen
 		for (int32 End = 0; End < 2; ++End)
 		{
 			const float SP = End == 0 ? S0 - 0.7f : S1 + 0.7f;
-			Box(Paint, SP, 0.f, 8.55f, 0.85f, Half + Thick + 2.6f, 1.95f, C_Portal, 3.f);
+			Box(Paint, SP, 0.f, 11.05f, 0.85f, Half + Thick + 2.6f, 2.05f, C_Portal, 3.f);                 // header 9.0 .. 13.1
 			for (int32 Side = -1; Side <= 1; Side += 2)
 			{
-				Box(Paint, SP, Side * (Half + Thick + 1.55f), 3.45f, 0.85f, 1.05f, 3.45f, C_Portal, 3.f);
-				Box(Paint, SP + (End == 0 ? -0.88f : 0.88f), Side * (Half + Thick + 1.55f), 5.0f, 0.05f, 0.65f, 0.28f, C_GreenSign * 1.3f, 1.f);
+				Box(Paint, SP, Side * (Half + Thick + 1.55f), 4.50f, 0.85f, 1.05f, 4.50f, C_Portal, 3.f); // pillars 0 .. 9.0
+				Box(Paint, SP + (End == 0 ? -0.88f : 0.88f), Side * (Half + Thick + 1.55f), 6.4f, 0.05f, 0.65f, 0.30f, C_GreenSign * 1.3f, 1.f);
 			}
-			Box(Paint, SP + (End == 0 ? -0.88f : 0.88f), 0.f, 7.75f, 0.05f, 5.4f, 0.52f, C_GreenSign * 1.15f, 1.f);
-			Box(Paint, SP + (End == 0 ? -0.92f : 0.92f), 0.f, 7.24f, 0.05f, 5.4f, 0.06f, CW, 1.f);
-			Box(Paint, SP + (End == 0 ? -0.92f : 0.92f), 0.f, 8.30f, 0.05f, 5.4f, 0.06f, CW, 1.f);
-			Box(Glow, SP + (End == 0 ? -0.95f : 0.95f), 0.f, 8.95f, 0.10f, 1.7f, 0.30f, G_Amber);
+			Box(Paint, SP + (End == 0 ? -0.88f : 0.88f), 0.f, 10.55f, 0.05f, 5.4f, 0.62f, C_GreenSign * 1.15f, 1.f); // tunnel name board
+			Box(Paint, SP + (End == 0 ? -0.92f : 0.92f), 0.f, 9.88f, 0.05f, 5.4f, 0.07f, CW, 1.f);
+			Box(Paint, SP + (End == 0 ? -0.92f : 0.92f), 0.f, 11.22f, 0.05f, 5.4f, 0.07f, CW, 1.f);
+			Box(Glow, SP + (End == 0 ? -0.95f : 0.95f), 0.f, 9.35f, 0.10f, 1.7f, 0.16f, G_Amber);   // clearance strip
+			Box(Glow, SP + (End == 0 ? -0.95f : 0.95f), 0.f, 12.55f, 0.10f, 6.2f, 0.14f, G_WarmC * 0.8f); // top edge marker
 		}
 		// ceiling lamps every 12 m (warm strip pairs) + real lights every ~48 m (max 4)
 		int32 LightIdx = 0;
@@ -1195,10 +1197,10 @@ struct FShanhaiWorldGen
 		{
 			for (int32 Side = -1; Side <= 1; Side += 2)
 			{
-				Box(Glow, S, Side * 3.2f, ZRoof - 0.10f, 0.55f, 0.16f, 0.035f, G_WarmC);
-				Box(Paint, S, Side * 3.2f, ZRoof - 0.04f, 0.70f, 0.24f, 0.06f, C_Pole);
+				Box(Glow, S, Side * 3.2f, ZRoof - 0.12f, 0.55f, 0.16f, 0.035f, G_WarmC);
+				Box(Paint, S, Side * 3.2f, ZRoof - 0.05f, 0.70f, 0.24f, 0.06f, C_Pole);
 			}
-			if ((LightIdx % 2) == 0 && Lights.Num() < 44) { AddLight(S, 0.f, 6.2f, FLinearColor(1.0f, 0.76f, 0.50f), 150.f, 1250.f); }
+			if ((LightIdx % 2) == 0 && Lights.Num() < 44) { AddLight(S, 0.f, 8.4f, FLinearColor(1.0f, 0.76f, 0.50f), 170.f, 1400.f); }
 			++LightIdx;
 		}
 		UE_LOG(LogTemp, Display, TEXT("[World][Build] tunnel S=%.0f..%.0f (%.0f m)"), S0, S1, S1 - S0);
@@ -1804,13 +1806,16 @@ int32 AShanhaiGameMode::CountBuiltWorldZones() const
 void AShanhaiGameMode::UpdateWorldStreaming(float S, bool bForce)
 {
 	if (!bWorldMode || WorldRt.Zones.Num() == 0) { return; }
+	// Hysteresis: pre-build a zone up to 320 m before its start; unload the zone we just left once we are 130 m past its end.
+	// A pre-built zone ahead is never unloaded until the truck backs away past its pre-build window (otherwise it would
+	// rebuild/unload on every streamer tick while the truck is still in the previous zone).
 	const float Prebuild = 320.f, UnloadLag = 130.f;
 	for (int32 i = 0; i < WorldRt.Zones.Num(); ++i)
 	{
 		const FShanhaiActiveZone& Z = WorldRt.Zones[i];
-		const bool bWanted = (S >= Z.S0 - Prebuild) && (S <= Z.S1 + Prebuild);
+		const bool bWanted = (S >= Z.S0 - Prebuild) && (S <= Z.S1 + UnloadLag);
 		if (!Z.bBuilt && bWanted) { BuildWorldZone(i); }
-		else if (Z.bBuilt && (S > Z.S1 + UnloadLag || S < Z.S0 - UnloadLag)) { ClearWorldZone(i); }
+		else if (Z.bBuilt && (S > Z.S1 + UnloadLag || S < Z.S0 - Prebuild - 30.f)) { ClearWorldZone(i); }
 	}
 	if (bForce)
 	{
@@ -1953,16 +1958,16 @@ void AShanhaiGameMode::ApplyWorldStartUi(const FShanhaiCityRecipe* A, const FSha
 	if (Kind == TEXT("journey") && A && B)
 	{
 		ShowToast(FString::Printf(TEXT("%s → %s · 连续世界出发"), *A->Name, *B->Name),
-			FString::Printf(TEXT("%s → %s  ·  约 %.1f km  ·  途经 %s"), *A->Name, *B->Name, Km, WorldRt.CorridorId == TEXT("chongqing_xian") ? TEXT("渝陕高速") : TEXT("成渝高速")), Amber, 4.2f);
+			FString::Printf(TEXT("%s → %s  ·  约 %.1f km  ·  途经 %s"), *A->Name, *B->Name, Km, WorldRt.CorridorId == TEXT("chongqing_xian") ? TEXT("渝陕高速") : TEXT("成渝高速")), Amber, 2.8f);
 	}
 	else if (Kind == TEXT("corridor"))
 	{
 		const FShanhaiCorridorRecipe* K = ShanhaiWorld::FindCorridor(WorldRt.CorridorId);
-		ShowToast(K ? K->Name + TEXT(" · 城际走廊") : FString(TEXT("城际走廊")), FString::Printf(TEXT("%s  →  %s  ·  约 %.1f km"), A ? *A->Name : TEXT(""), B ? *B->Name : TEXT(""), Km), FLinearColor(0.38f, 0.82f, 0.90f), 4.0f);
+		ShowToast(K ? K->Name + TEXT(" · 城际走廊") : FString(TEXT("城际走廊")), FString::Printf(TEXT("%s  →  %s  ·  约 %.1f km"), A ? *A->Name : TEXT(""), B ? *B->Name : TEXT(""), Km), FLinearColor(0.38f, 0.82f, 0.90f), 3.0f);
 	}
 	else if (A)
 	{
-		ShowToast(FString::Printf(TEXT("%s · %s"), *A->Name, *A->Tagline), FString::Printf(TEXT("%s → %s  ·  约 %.1f km  ·  靠右行驶，沿途留意金色停靠位"), *A->Name, Dp ? *Dp->Name : TEXT("目的地"), Km), A->Accent, 4.0f);
+		ShowToast(FString::Printf(TEXT("%s · %s"), *A->Name, *A->Tagline), FString::Printf(TEXT("%s → %s  ·  约 %.1f km  ·  靠右行驶，沿途留意金色停靠位"), *A->Name, Dp ? *Dp->Name : TEXT("目的地"), Km), A->Accent, 3.0f);
 	}
 	(void)Sub;
 }
@@ -2059,8 +2064,8 @@ void AShanhaiGameMode::NotifyWorldEventLandmark(const FShanhaiWorldLandmark& M)
 	bNew = ShanhaiCareer::NotifyLandmark(Career, M.Slug, &NewAch);
 	if (bNew) { SaveCareer(TEXT("world_landmark")); }
 #endif
-	ShowToast(FString::Printf(TEXT("发现地标 · %s"), *M.Name), bNew ? FString(TEXT("已记入探索图鉴")) : FString(TEXT("城市地标")), FLinearColor(0.98f, 0.80f, 0.42f), 3.2f);
-	if (NewAch.Num() > 0) { ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *NewAch[0]), FString::Printf(TEXT("发现地标 · %s"), *M.Name), Amber, 3.6f); }
+	ShowToast(FString::Printf(TEXT("发现地标 · %s"), *M.Name), bNew ? FString(TEXT("已记入探索图鉴")) : FString(TEXT("城市地标")), FLinearColor(0.98f, 0.80f, 0.42f), 2.0f);
+	if (NewAch.Num() > 0) { ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *NewAch[0]), FString::Printf(TEXT("发现地标 · %s"), *M.Name), Amber, 2.6f); }
 }
 
 void AShanhaiGameMode::NotifyWorldEventStop(const FShanhaiWorldPoi& P)

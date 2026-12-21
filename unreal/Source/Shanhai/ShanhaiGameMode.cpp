@@ -2192,11 +2192,12 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		const FShanhaiCityRecipe* WA = ShanhaiWorld::FindCity(WorldRt.CurrentCityId);
 		const FShanhaiCityRecipe* WB = ShanhaiWorld::FindCity(WorldRt.DestCityId);
 		const FShanhaiWorldPoi* Dp = nullptr;
-		FString HubName;
+		FString HubName, JourneyHub;
 		for (const FShanhaiWorldPoi& P : WorldRt.Pois)
 		{
 			if (FMath::Abs(P.CompS - Truck.DropS) < 0.5f) { Dp = &P; }
 			if (P.Type == TEXT("depot") && P.CityId == Z.Id && HubName.IsEmpty()) { HubName = P.Name; }
+			if (P.Type == TEXT("depot") && P.CityId == WorldRt.CurrentCityId && JourneyHub.IsEmpty()) { JourneyHub = P.Name; }
 		}
 		const bool bJourney = (WorldRt.SessionKind == TEXT("journey"));
 		const TCHAR* WeatherNow = ShanhaiCareer::WeatherName((WorldWeatherOverride >= 0) ? WorldWeatherOverride : WorldDefaultWeather);
@@ -2210,7 +2211,9 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			Ui.ModeTag = bJourney
 				? FString::Printf(TEXT("连续世界  ·  %s → %s  ·  %s"), WA ? *WA->Name : TEXT(""), WB ? *WB->Name : TEXT(""), WeatherNow)
 				: FString::Printf(TEXT("M4 城市篇  ·  %s  ·  %s"), *WC->EnName, WeatherNow);
-			Ui.StartLabel = HubName.IsEmpty() ? WC->Name : HubName;
+			// journey: origin hub -> destination bay; city-only: hub -> delivery (CQ exits from its hub) or 入城口 -> hub (XA / CD enter the city)
+			if (bJourney) { Ui.StartLabel = JourneyHub.IsEmpty() ? (WA ? WA->Name : WC->Name) : JourneyHub; }
+			else { Ui.StartLabel = WC->bExitDirection ? (HubName.IsEmpty() ? WC->Name : HubName) : (WC->Name + TEXT(" · 入城口")); }
 			Ui.EndLabel = Dp ? Dp->Name : (bJourney && WB ? WB->Name : WC->Tagline);
 		}
 		else if (WK)
@@ -2227,18 +2230,18 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 				: FString::Printf(TEXT("M4 城际走廊  ·  %s  ·  %s"), *WK->Name, WeatherNow);
 			const FShanhaiCityRecipe* KF = ShanhaiWorld::FindCity(WK->FromCity);
 			const FShanhaiCityRecipe* KT = ShanhaiWorld::FindCity(WK->ToCity);
-			Ui.StartLabel = HubName.IsEmpty() ? (KF ? KF->Name : WK->Name) : HubName;
+			Ui.StartLabel = bJourney ? (JourneyHub.IsEmpty() ? (WA ? WA->Name : WK->Name) : JourneyHub) : (KF ? KF->Name : WK->Name);
 			Ui.EndLabel = Dp ? Dp->Name : (KT ? KT->Name : WK->Name);
 		}
 		Ui.WorldZoneLabel = Where;
 		Ui.WorldJourneyLabel = bJourney && WA && WB
 			? FString::Printf(TEXT("%s → %s  ·  约 %.1f km  ·  %s"), *WA->Name, *WB->Name, FMath::Max(0.f, TruckRoute.Length / 1000.f), WeatherNow)
 			: FString::Printf(TEXT("%s  ·  %s"), *Where, WeatherNow);
-		// world-aware driving hint
+		// world-aware driving hint (kept short: the same line is also drawn inside the top-left progress panel next to "剩余 km")
 		if (Truck.bCanInteract) { Ui.Hint = FString::Printf(TEXT("已停靠 %s · 按 E 结算"), Dp ? *Dp->Name : TEXT("停靠位")); }
-		else if (Truck.S > Truck.DropS - 150.f && Truck.S <= Truck.DropS + 30.f) { Ui.Hint = FString::Printf(TEXT("即将抵达 %s · 靠右驶入发光停靠位"), Dp ? *Dp->Name : TEXT("目的地")); }
-		else if (WK) { Ui.Hint = FString::Printf(TEXT("沿 %s 前行 · 留意隧道、特大桥与服务区 · 靠右行驶"), *WK->Name); }
-		else if (WC) { Ui.Hint = FString::Printf(TEXT("%s · 沿 %s 行驶 · 右侧金色停靠位可装卸"), *WC->Tagline, *WC->Roads[0].Name); }
+		else if (Truck.S > Truck.DropS - 150.f && Truck.S <= Truck.DropS + 30.f) { Ui.Hint = FString::Printf(TEXT("即将抵达 %s · 靠右停靠"), Dp ? *Dp->Name : TEXT("目的地")); }
+		else if (WK) { Ui.Hint = FString::Printf(TEXT("沿 %s 前行 · 靠右行驶"), *WK->Name); }
+		else if (WC) { Ui.Hint = FString::Printf(TEXT("%s · 靠右停靠位装卸"), *WC->Tagline); }
 		Ui.InteractText = TEXT("按 E 靠台卸货  ·  结算运费");
 	}
 }

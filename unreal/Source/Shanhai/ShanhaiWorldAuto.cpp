@@ -61,7 +61,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			WorldMenuHoverRoute = -1; WorldMenuHover = -1;
 			EnterWorldCity(TEXT("chongqing"));
 			bAutoDrive = false; WorldPlaceTruck(118.f, 1.85f, 0.f);
-			NextStep(2.8f);
+			NextStep(4.6f); // let the start toast fade before the screenshot
 			break;
 		case 7:
 			TakeShot(TEXT("ue-wc-04-chongqing-jiefangbei.png"));
@@ -80,7 +80,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			WorldMenuSel = 1;
 			EnterWorldCity(TEXT("xian"));
 			bAutoDrive = false; WorldPlaceTruck(112.f, 1.85f, 0.f);
-			NextStep(3.2f);
+			NextStep(4.8f);
 			break;
 		case 11:
 			TakeShot(TEXT("ue-wc-06-xian-yongningmen.png"));
@@ -99,7 +99,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			WorldMenuSel = 2;
 			EnterWorldCity(TEXT("chengdu"));
 			bAutoDrive = false; WorldPlaceTruck(566.f, 1.85f, 0.f);
-			NextStep(3.2f);
+			NextStep(4.8f);
 			break;
 		case 15:
 			TakeShot(TEXT("ue-wc-08-chengdu-kuanzhai.png"));
@@ -116,14 +116,17 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		// ---- 渝陕 corridor prototype
 		case 18:
 			EnterWorldCorridor(TEXT("chongqing_xian"));
-			bAutoDrive = false; WorldPlaceTruck(2255.f, 2.15f, 0.f);
-			NextStep(3.2f);
+			bAutoDrive = false; WorldPlaceTruck(2185.f, 2.15f, 0.f);
+			View = EShanhaiView::Close; // side-rear 3/4 over the bridge parapet: deck, piers and river below
+			bCamInit = false;
+			NextStep(4.6f);
 			break;
 		case 19:
 			TakeShot(TEXT("ue-wc-10-corridor-bridge.png"));
 			NextStep(0.8f);
 			break;
 		case 20:
+			View = EShanhaiView::Chase; bCamInit = false;
 			WorldPlaceTruck(1390.f, 2.15f, 0.f);
 			NextStep(2.6f);
 			break;
@@ -146,7 +149,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			bAutoDrive = false;
 			WorldPlaceTruck(WorldRt.Zones[0].S1 - 80.f, 1.85f, 10.f);
 			bAutoDrive = true;
-			NextStep(2.3f);
+			NextStep(3.0f);
 			break;
 		case 25:
 			TakeShot(TEXT("ue-wc-13-journey-leaving-chongqing.png"));
@@ -169,7 +172,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			// continue the same session: jump to the 西安 portal side and drive into the city (zone 2 pre-builds)
 			bAutoDrive = true;
 			WorldPlaceTruck(WorldRt.Zones[2].S0 + 30.f, 1.85f, 12.f);
-			NextStep(3.0f);
+			NextStep(3.4f);
 			break;
 		case 28:
 			TakeShot(TEXT("ue-wc-15-journey-xian-arrival.png"));
