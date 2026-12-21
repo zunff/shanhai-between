@@ -1,9 +1,9 @@
 # 《山海之间 · 中国公路模拟》M4 商店页文案包（0.9.0 原型版）
 
-> **版本口径**：**0.9.0**（M4 原型版；**非上架稿 / 非 1.0 正式发售**）｜ 事实基线：`main` @ `869d750`（2026-12-22 05:35 HKT；M4 内容冻结，走廊扩容与 r26 打包收尾中）
+> **版本口径**：**0.9.0**（M4 原型版；**非上架稿 / 非 1.0 正式发售**）｜ 事实基线：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 05:50 HKT；三城/走廊/19 地标/玩法/bench 均已实跑；r26 打包收尾中）
 > **状态**：**非商业原型 / 试玩阶段，暂不售卖、未发售、未上架**。本页对外口径在 lead 与用户确认「可售卖」前不得直接发布。
 > **英文名（暂定）**：*Shanhai Between: China Trucking*（工程/包名仍为 `Shanhai Between`、`Shanhai`；英文商店文案与英文 UI 未实装）
-> **使用说明**：§1–§7 为可直接复制的商店页文案草稿；`〔TBD-CORRIDOR〕`（走廊机位/截图终版刷新）、`〔TBD-PKG〕`（r26 打包/校验结果）、`〔TBD：highway final rerun〕`（走廊扩容后高速 bench 复测）由 lead 在打包前 patch；§8「内部备注」只供团队核对，粘贴到商店后台前删除。
+> **使用说明**：§1–§7 为可直接复制的商店页文案草稿；`〔TBD-PKG〕`（r26 打包/校验结果）由 lead 打包后 patch；三城/走廊/地标/玩法/bench/截图数据均已定稿。§8「内部备注」只供团队核对，粘贴到商店后台前删除。
 > **旧版**：M3 山海城 / 山路 / 高速 / 海岸 / 运河版商店页已归档 [`docs/legacy/STORE_PAGE.md`](legacy/STORE_PAGE.md)（tag `legacy-shanhai-r25` = `95d1ac3`），不再代表当前产品。
 
 ---
@@ -55,7 +55,7 @@
 | **渝陕走廊（G65）** | 重庆 ↔ 西安：渝北服务区、华蓥山隧道、嘉陵江特大桥、临潼服务区/兵马俑地标位 | 跨城长途运单、服务区停靠、夜间/限时 |
 | **成渝走廊（G85）** | 成都 ↔ 重庆：大足服务区、沱江特大桥、缙云山隧道 | 成渝双城直达、跨城长途运单 |
 
-> **规模实测（XL-A，三城均 `PASS (XL-A)`）**：重庆 23.27 km / 8 区 / **616 栋**（246 扫描 + 370 mint）/ 121 塔 / 6 地标 / 35 停靠（9 旧 + 26 新）；西安 24.77 km / 8 区 / **556 栋**（147 扫描）/ 98 塔 / 5 城内落位地标（+ 临潼兵马俑）/ 32 停靠（8 旧 + 24 新；`xa_linTong` 为走廊宿主）；成都 26.89 km / 8 区 / **642 栋**（197 扫描）/ 130 塔 / 8 地标 / 32 停靠（10 旧 + 22 新）。三城合计 74.93 km。**走廊（扩容后 `PASS (full corridor)`，`5f4b4ac`）**：渝陕 G65 **17.04 km**（3 服务区：渝北/华蓥山/临潼；华蓥山隧道 260 m；嘉陵江特大桥 280 m；2 龙门架；临潼兵马俑地标位；3 停靠）；成渝 G85 **16.38 km**（2 服务区：大足/内江；缙云山隧道 260 m；沱江特大桥 280 m；2 龙门架；2 停靠）。详见 `docs/CORRIDOR_M4.md`；走廊机位/截图终版刷新 `〔TBD-CORRIDOR〕`。
+> **规模实测（XL-A，三城均 `PASS (XL-A)`）**：重庆 23.27 km / 8 区 / **616 栋**（246 扫描 + 370 mint）/ 121 塔 / 6 地标 / 35 停靠（9 旧 + 26 新）；西安 24.77 km / 8 区 / **556 栋**（147 扫描）/ 98 塔 / 5 城内落位地标（+ 临潼兵马俑）/ 32 停靠（8 旧 + 24 新；`xa_linTong` 为走廊宿主）；成都 26.89 km / 8 区 / **642 栋**（197 扫描）/ 130 塔 / 8 地标 / 32 停靠（10 旧 + 22 新）。三城合计 74.93 km。**走廊（扩容后 `PASS (full corridor)`，`5f4b4ac`）**：渝陕 G65 **17.04 km**（3 服务区：渝北/华蓥山/临潼；华蓥山隧道 260 m；嘉陵江特大桥 280 m；2 龙门架；临潼兵马俑地标位；3 停靠）；成渝 G85 **16.38 km**（2 服务区：大足/内江；缙云山隧道 260 m；沱江特大桥 280 m；2 龙门架；2 停靠）。详见 `docs/CORRIDOR_M4.md`；走廊机位/截图已定稿（114–128 为扩容后 `cb-world` 终拍；136/137 见 §3.2 说明）。
 
 #### 真实地标，按参考照片一件件拼出来
 
@@ -132,7 +132,7 @@ WASD/方向键驾驶，`Space` 手刹，`F` 定速巡航，`C` 切换视角，`H
 | 129–131 | `129-chongqing-libazi-monorail.png`、`130-chongqing-ciqikou-oldstreet.png`、`131-chongqing-chaotianmen-dock.png` | 重庆：李子坝轻轨 / 磁器口老街 / 朝天门码头 |
 | 132 | `132-xian-zhonglou-street.png` | 西安：钟楼街景 |
 | 133–135 | `133-chengdu-caotang-thatch.png`、`134-chengdu-dufu-oldstreet.png`、`135-chengdu-global-center.png` | 成都：草堂茅屋 / 杜甫老街 / 环球中心 |
-| 136–137 | `136-corridor-lintong-terracotta.png`、`137-corridor-chengyu-bridge.png` | 走廊：临潼兵马俑 / 成渝大桥 |
+| 136–137 | `136-corridor-lintong-terracotta.png`、`137-corridor-chengyu-bridge.png` | 走廊：临潼服务区旁（`ue-wc-corridor-07-cor_lintong_terracotta`，S0−12 机位只见高速/松林——**临潼地标在走廊服务区旁、此机位未入画**；外景见 `world` 12 / 馆体被树挡一角；坑内军阵见 previews/compare）/ 成渝沱江特大桥（`ue-wc-corridor-11-cor_chengyu_bridge`）；走廊 14 张 `ue-wc-corridor-01..14` 在 `artifacts/ue/`（不入 docs/screenshots 名额） |
 | 138–139 | `138-chengdu-kuanzhai-alley.png`、`139-chongqing-panlong-street.png` | 成都宽窄巷 / 重庆盘龙街景 |
 
 ### 3.3 玩法 UI（140–149，10 张）
@@ -165,7 +165,7 @@ WASD/方向键驾驶，`Space` 手刹，`F` 定速巡航，`C` 切换视角，`H
 
 ## 4. 系统需求与性能
 
-> 实测机：**Intel Core i3-14100F / 16 GB / NVIDIA GeForce RTX 3050（独显，DirectX 12）/ Windows Server 2022 26H2（干净机）**；bench 为 1440×900 窗口、25 s 采样 × 2 repeats（warm-up 4.5 s）。系统需求以该实测与最终打包为准；`〔TBD-PKG〕` 为 r26 打包体积/文件数/校验结果。
+> 实测机：**Intel Core i3-14100F / 16 GB / NVIDIA GeForce RTX 3050（独显，DirectX 12）/ Windows Server 2022 26H2（干净机）**；bench 为 1440×900 窗口、25 s 采样 × 2 repeats（warm-up 4.5 s）。`city` 取 `wc-bench-clean.log`（05:21–05:28）；`highway` 取走廊扩容后 `wc-bench-highway-final.log`（05:45–05:48，最终 17.04 km 渝陕走廊二进制、单进程）。系统需求以该实测与最终打包为准；`〔TBD-PKG〕` 为 r26 打包体积/文件数/校验结果。
 
 | 项 | 最低（参考实测机） | 推荐（草案） |
 |---|---|---|
@@ -186,11 +186,11 @@ WASD/方向键驾驶，`Space` 手刹，`F` 定速巡航，`C` 切换视角，`H
 | city / High | run1 / run2 | **99.3 / 96.2** | **60.6 / 50.3** | **14.35 / 15.68** | ✅ |
 | city / Medium | run1 / run2 | **106.2 / 105.8** | **60.9 / 67.6** | **13.85 / 13.13** | ✅ |
 | city / Low | run1 / run2 | **133.7 / 128.3** | **59.2 / 69.3** | **11.58 / 11.86** | ✅ |
-| highway / High | run2（clean） | **106.0** | **46.0** | **15.69** | ✅（扩容前） |
-| highway / Medium | run2（clean） | **115.1** | **56.6** | **12.69** | ✅（扩容前） |
-| highway / Low | run2（clean） | **143.3** | **90.9** | **10.17** | ✅（扩容前） |
+| highway / High | run1 / run2 | **114.1 / 106.3** | **99.8 / 55.3** | **9.77 / 14.28** | ✅ |
+| highway / Medium | run1 / run2 | **110.0 / 115.0** | **44.0 / 71.2** | **16.78 / 12.26** | ✅ |
+| highway / Low | run1 / run2 | **137.9 / 140.8** | **66.2 / 57.4** | **11.64 / 12.30** | ✅ |
 
-> `wc-bench-clean.log`（05:21–05:28）：highway run1 受一次外部收尾 run 并发污染而无效（High 65.9 / Medium 69.6 / Low 115.0），**不计入**；上表 highway 引用干净的 run2。**走廊扩容后的高速公路 bench 复测：`〔TBD：highway final rerun〕`**（lead 打包前用最终数字 patch 此表）。
+> `wc-bench-highway-final.log`（05:45–05:48）：走廊扩容后 17.04 km 渝陕走廊布局、单进程、最终二进制；High/Med/Low × run1/run2 全部达门槛。旧 `wc-bench-clean.log`（05:21–05:28）的 highway 数据为扩容前布局（run1 又受外部并发污染而无效），**均不再计入终版**，仅作历史参考；`city` 数字仍取 `wc-bench-clean.log`（99.3/106.2/133.7 与 96.2/105.8/128.3）。
 
 ---
 
@@ -209,21 +209,21 @@ WASD/方向键驾驶，`Space` 手刹，`F` 定速巡航，`C` 切换视角，`H
 
 ## 6. 内部备注（**勿粘贴到商店后台**）
 
-- **事实基线**：`main` @ `869d750`（2026-12-22 05:35 HKT）。**当前仍为 No-Go（非商业原型，未达可上架；暂不售卖）**；不能宣称「已上架」「已商业发行」「已 1.0 正式发售」。
+- **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 05:50 HKT）。**当前仍为 No-Go（非商业原型，未达可上架；暂不售卖）**；不能宣称「已上架」「已商业发行」「已 1.0 正式发售」。
 - **已实跑通过（同一二进制 + 最终 inl）**：
   - 三城 XL-A `PASS`：重庆 `cc-chongqing2.log` / `wc-chongqing-v3.log`：23.27 km / 8 区 / 616 栋（246 扫描 + 370 mint）/ 121 塔 / 6 地标 / 35 停靠 / placed=6/6；西安 `cx-xian2.log` / `cx-xian3.log`：24.77 km / 8 区 / 556 栋（147 扫描）/ 98 塔 / 5 地标 / 32 停靠 / placed=5/5；成都 `cc-chengdu-final.log` / `cc-chengdu-final2.log`：26.89 km / 8 区 / 642 栋（197 扫描）/ 130 塔 / 8 地标 / 32 停靠 / placed=8/8；0 Fatal/Ensure/Save failed。
   - 玩法 4 脚本 `RESULT: ALL PASS`：`gc-market5.log`（39 s，43 PASS/0 FAIL）、`gc-explore3.log`（72 s，47/0）、`gc-career3.log`（104 s，50/0）、`gc-multistop5.log`（61 s，22/0）。
   - 地标 19/19 PASS（`SOP_STATUS.md` 05:24）；compare 22 张；21 个 landmark 组已导入（含别名）。
-  - 截图 51 张（114–164，1440×900）；bench：city 3 档 × 2 轮 + highway run2 全过门槛；highway run1 因外部并发无效。
-- **仍待完成 / 由 lead patch**：走廊机位/截图终版刷新 `〔TBD-CORRIDOR〕`；r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 `〔TBD-PKG〕`；走廊扩容后 highway bench 复测 `〔TBD：highway final rerun〕`；16:9 商店截图、Logo/胶囊/Key Art/预告片/Press Kit 未制作；README 顶部进度表仍为旧快照待 lead 更新；无安装器/签名/法律复核/联机；真实键鼠人工 QA 未做。
+  - 截图 51 张（114–164，1440×900；114–128 为扩容后 `cb-world` 终拍；136 = `ue-wc-corridor-07-cor_lintong_terracotta`、137 = `ue-wc-corridor-11-cor_chengyu_bridge`；走廊 14 张在 `artifacts/ue/` 不入库）；bench：city 3 档 × 2 轮（`wc-bench-clean.log`）+ highway 3 档 × 2 轮（走廊扩容后 `wc-bench-highway-final.log`，17.04 km 布局）全部过门槛。
+- **仍待完成 / 由 lead patch**：r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 `〔TBD-PKG〕`；16:9 商店截图、Logo/胶囊/Key Art/预告片/Press Kit 未制作；README 顶部进度表仍为旧快照待 lead 更新；无安装器/签名/法律复核/联机；真实键鼠人工 QA 未做。
 - **禁止写入商店页的已删 / 未做内容**：船 / 运河 / 枫桥号 / 乌篷船 / 旧山海城 / 山路 / 海岸 / 多地貌（雪原、高原等）/ 联机 / Co-op / 手柄 / 英文 UI / 移动端 / 主机 / 创意工坊 / 拍照模式 / 电台音乐；`xa_datangu` 未做不在清单。旧 M3 内容已归档 tag `legacy-shanhai-r25`。
-- **不要使用**「已上架 / 已商业发行 / 1.0 正式版 / 可购买」等表述；`〔TBD-*〕` 由 lead 统一替换后本页方可对外。
+- **不要使用**「已上架 / 已商业发行 / 1.0 正式版 / 可购买」等表述；`〔TBD-PKG〕` 由 lead 替换后本页方可对外。
 
 ---
 
 ## 7. 发布前待办（商店页相关）
 
-- [ ] lead patch：`〔TBD-CORRIDOR〕`、`〔TBD-PKG〕`、`〔TBD：highway final rerun〕`
+- [ ] lead patch：`〔TBD-PKG〕`（r26 打包体积/文件数/校验/新包实跑）
 - [ ] 确定定价/发售日（当前：未定，原型阶段不售卖）、英文名定稿与英文商店文案/英文 UI 决策
 - [ ] 16:9 1920×1080 商店截图与 Key Art / Logo / 胶囊图 / 预告片（见 [`RELEASE_MATERIALS.md`](RELEASE_MATERIALS.md)）
 - [ ] 商业发行前法务复核：素材许可 / Pixol3d CC-BY 署名 / 真实建筑与商标 / 参考图不随包

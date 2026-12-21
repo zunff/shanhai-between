@@ -1,14 +1,14 @@
 # M4 发布物料清单 / Release Materials
 
 > **项目**：《山海之间 · 中国公路模拟》（英文名暂定 *Shanhai Between: China Trucking*）｜ M4「连续世界重构」｜ **0.9.0 原型版**｜ Windows PC · Unreal Engine 5.9
-> **事实基线**：`main` @ `5f4b4ac`（2026-12-22 05:40 HKT；三城 XL-A + 19/19 地标 + 玩法 v4 + 两走廊扩容已实跑；r26 打包收尾中）
-> **状态**：**非商业原型 / 试玩阶段，未发售、暂不售卖（No-Go，未达可上架）**。本清单是**内部盘点 + 待做清单**，不是对外 Press Kit 成品；`〔TBD-PKG〕`/`〔TBD：highway final rerun〕`/`〔TBD-CORRIDOR〕` 由 lead 打包前 patch。
+> **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 05:50 HKT；三城 XL-A + 19/19 地标 + 玩法 v4 + 两走廊扩容 + highway 终版 bench 已实跑；r26 打包收尾中）
+> **状态**：**非商业原型 / 试玩阶段，未发售、暂不售卖（No-Go，未达可上架）**。本清单是**内部盘点 + 待做清单**，不是对外 Press Kit 成品；仅 `〔TBD-PKG〕`（r26 打包/校验结果）由 lead 打包后 patch。
 > **配套**：[`STORE_PAGE.md`](STORE_PAGE.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`QA_CHECKLIST.md`](QA_CHECKLIST.md)、[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md)、[`CORRIDOR_M4.md`](CORRIDOR_M4.md)、[`landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md)
 > **旧版**：M3 发布物料已归档 [`docs/legacy/RELEASE_MATERIALS.md`](legacy/RELEASE_MATERIALS.md)（tag `legacy-shanhai-r25`）。
 
 ---
 
-## 0. 一页总览（截至 2026-12-22 05:40 HKT）
+## 0. 一页总览（截至 2026-12-22 05:50 HKT）
 
 | 物料 | 状态 | 现有 / 待做 |
 |---|---|---|
@@ -22,7 +22,7 @@
 | 16:9 商店截图（1920×1080） | ⬜ **未制作** | 现有 51 张为 1440×900（16:10）；商店用 16:9 需重拍/裁切 |
 | 预告片 / GIF / 短视频 | ⬜ **暂无** | 待录制/剪辑（见 §7）；仅有截图 + Blender 预览 |
 | Press Kit（Fact Sheet / Credits / 联系方式） | ⬜ 待做 | 本文 §6 为 Fact Sheet 终稿底稿；联系人/邮箱**未定**（原型阶段不对外） |
-| 硬件 / bench 数据 | 🟡 已实测 | city 3 档 × 2 轮 + highway run2 全过门槛（§5）；highway 扩容后复测 `〔TBD：highway final rerun〕` |
+| 硬件 / bench 数据 | ✅ 已实测 | city 3 档 × 2 轮（`wc-bench-clean.log`）+ highway 扩容后 3 档 × 2 轮（`wc-bench-highway-final.log`，17.04 km 布局）全过门槛（§5） |
 | 版本 / 定价 / 发售日 | ✅ 版本 / ⬜ 价格日期 | **版本 0.9.0**（M4 原型版，非 1.0 正式发售）；定价**未定**（原型阶段不售卖）；发售日**未定**（原型阶段不公布） |
 | 打包产物 / 体积 | ⬜ 待做 | r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 → `〔TBD-PKG〕` |
 | 法务 / Credits / 许可 | 🟡 台账齐全 / 未法务复核 | `ASSET_SOURCES.md`、`FAB_SCANS.md`、各城 `SOURCES.md` 齐全；CC-BY 署名（Pixol3d）、真实建筑/商标复核、EULA/隐私政策待商业发行前完成 |
@@ -100,7 +100,7 @@
 
 ### 2.5 补充：`artifacts/ue/` 中未入库的实拍（供选图）
 
-- `ue-wc-corridor-01..14-*.png`（05:33–05:34，扩容后 corridors 14 个数据驱动机位：渝陕 8 + 成渝 6）；`ue-wc-chongqing-01..16/…`、`ue-wc-xian-*`、`ue-wc-chengdu-*`（各城巡拍）；`ue-wc-01..15-*.png`（cb-world 重拍）。`artifacts/` 不入库；由 lead 选号入库。走廊机位/截图最终刷新 `〔TBD-CORRIDOR〕`。
+- `ue-wc-corridor-01..14-*.png`（05:33–05:34，扩容后 corridors 14 个数据驱动机位：渝陕 8 + 成渝 6）；`ue-wc-chongqing-01..16/…`、`ue-wc-xian-*`、`ue-wc-chengdu-*`（各城巡拍）；`ue-wc-01..15-*.png`（`cb-world` 05:35–05:37 终拍，对应 `docs/screenshots/114–128`）。`artifacts/` 不入库；走廊 14 张不入 `docs/screenshots` 51 张名额。**机位/截图已定稿**：136 = `ue-wc-corridor-07-cor_lintong_terracotta`（S0−12 机位只见高速/松林——临潼地标在走廊服务区旁、此机位未入画；外景见 `world` 12 / 馆体被树挡一角；坑内军阵见 previews/compare）；137 = `ue-wc-corridor-11-cor_chengyu_bridge`。
 
 ---
 
@@ -164,7 +164,7 @@
 ## 5. 硬件 / bench 数据
 
 **测试机（干净机）**：Intel Core i3-14100F（4 核）/ **16 GB** / NVIDIA GeForce RTX 3050（独显，D3D12）/ Windows Server 2022 26H2（10.0.26300.10253）。
-**采集**：`wc-bench-clean.log`（05:21–05:28；仅 bench 单进程）；`-ShanhaiScript=bench`；1440×900 窗口；25 s × 2 repeats（6 tasks/repeat × 2 = 12 runs）；warm-up 4.5 s；固定天气 0、追尾视角；不截图不存档。
+**采集**：`city` = `wc-bench-clean.log`（05:21–05:28，仅 bench 单进程）；`highway` = `wc-bench-highway-final.log`（05:45–05:48，走廊扩容后 17.04 km 渝陕走廊布局、最终二进制、单进程）；`-ShanhaiScript=bench`；1440×900 窗口；25 s × 2 repeats；warm-up 4.5 s；固定天气 0、追尾视角；不截图不存档。
 **门槛**（`MULTICITY_MASTER_PLAN.md` §2.7）：High avg≥60 / 1% low≥30 / p99≤40 ms；Medium avg≥90；Low avg≥120。
 
 | 场景 / 档位 | run | 平均 fps | 1% low fps | p99 ms | 判定 |
@@ -172,12 +172,11 @@
 | city / High | run1 / run2 | **99.3 / 96.2** | **60.6 / 50.3** | **14.35 / 15.68** | ✅ / ✅ |
 | city / Medium | run1 / run2 | **106.2 / 105.8** | **60.9 / 67.6** | **13.85 / 13.13** | ✅ / ✅ |
 | city / Low | run1 / run2 | **133.7 / 128.3** | **59.2 / 69.3** | **11.58 / 11.86** | ✅ / ✅ |
-| highway / High | run2（clean） | **106.0** | **46.0** | **15.69** | ✅（扩容前布局） |
-| highway / Medium | run2（clean） | **115.1** | **56.6** | **12.69** | ✅（扩容前布局） |
-| highway / Low | run2（clean） | **143.3** | **90.9** | **10.17** | ✅（扩容前布局） |
-| highway / High·Med·Low | run1 | 65.9 / 69.6 / 115.0 | 36.8 / 14.2 / 32.2 | 22.75 / 45.74 / 22.38 | ❌ **无效**（被外部收尾 run 并发污染，不计入） |
+| highway / High | run1 / run2 | **114.1 / 106.3** | **99.8 / 55.3** | **9.77 / 14.28** | ✅ / ✅ |
+| highway / Medium | run1 / run2 | **110.0 / 115.0** | **44.0 / 71.2** | **16.78 / 12.26** | ✅ / ✅ |
+| highway / Low | run1 / run2 | **137.9 / 140.8** | **66.2 / 57.4** | **11.64 / 12.30** | ✅ / ✅ |
 
-- **未完成**：走廊扩容（渝陕 17.04 km / 成渝 16.38 km）后 highway 需干净复测 → **`〔TBD：highway final rerun〕`**；`city` 数据在扩容后同一二进制下采集、达标。
+- **highway 终版**：走廊扩容后（渝陕 17.04 km / 成渝 16.38 km）的 17.04 km 渝陕走廊布局、最终二进制、单进程，3 档 × 2 轮全部过门槛（`wc-bench-highway-final.log`，05:45–05:48）。旧 `wc-bench-clean.log` 的 highway 数据为扩容前布局（run1 又受外部并发污染无效），**不再计入终版**，仅历史参考。
 - **包体/安装空间**：`〔TBD-PKG〕`（r26 打包后补 Dev/Shipping 文件数、字节、耗时、SHA-256）。
 
 ---
@@ -205,7 +204,7 @@
 | 每城 3 独有机制 | 重庆：山城坡道、两江夜景急送、火锅生鲜冷链；西安：古城墙环线、文物易碎专运、文旅夜游线；成都：川西平原绿道环线、川味美食专送、熊猫文旅线 |
 | 存档 | 全新 **v4**；旧 v1/v2/v3 自动归档 `shanhai_career_legacy_v{1,2,3}.json` 不迁移、不崩；损坏→`.corrupt`；v4 `.bak` 可恢复 |
 | 输入 | 键盘 + 鼠标（WASD/方向键、`E` 装卸、`F` 巡航、`C` 视角、`H` 鸣笛、`Esc` 暂停等）；无手柄/方向盘 |
-| 画面 / 性能 | 1440×900 设计基准；目标 1080p；bench：city High 99.3/96.2 avg、1% low 60.6/50.3、p99 14.35/15.68 ms，Medium 106.2/105.8、Low 133.7/128.3；highway clean run2 High 106.0 / 46.0 / 15.69（扩容前；终版 `〔TBD：highway final rerun〕`） |
+| 画面 / 性能 | 1440×900 设计基准；目标 1080p；bench：city High 99.3/96.2 avg、1% low 60.6/50.3、p99 14.35/15.68 ms，Medium 106.2/105.8、Low 133.7/128.3；highway（扩容后 17.04 km 布局）High 114.1/106.3 avg、99.8/55.3 1% low、9.77/14.28 ms p99，Medium 110.0/115.0、Low 137.9/140.8（`wc-bench-highway-final.log`；3 档 × 2 轮全过门槛） |
 | 素材许可 | Megascans/Fab Standard（旧 19 件 + M4 11 件中采用 3 件）、mint.gg CC0、Poly Haven CC0、Pixol3d CC-BY（需署名）、项目自建/OFL 字体；详见 `ASSET_SOURCES.md` / `FAB_SCANS.md` / 各城 `SOURCES.md` |
 | 真实地标提示 | 真实城市名与真实地标仅用于原型；商业发行前需复核图像/建筑/商标；参考图不入 GLB、不随包 |
 | 联系方式 / 社媒 | **未定**（原型阶段不对外） |
@@ -234,11 +233,10 @@
 | 优先级 | 物料 | 依赖 | 负责人 |
 |---|---|---|---|
 | P0 | r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 → `〔TBD-PKG〕` | 代码/内容冻结 | lead |
-| P0 | 走廊扩容后 highway bench 干净复测 → `〔TBD：highway final rerun〕` | 最终 `ShanhaiCorridors.inl` | lead + world-core |
-| P0 | README 顶部进度表同步终版；`〔TBD-*〕` patch（本文/STORE/CHANGELOG/QA/RELEASE） | r26 包 + highway rerun | lead |
+| P0 | README 顶部进度表同步终版；`〔TBD-PKG〕` patch（本文/STORE/CHANGELOG/QA/RELEASE） | r26 包 | lead |
 | P1 | 16:9 商店截图（1920×1080）+ Key Art/页眉 | 终版实拍 | 美术·物料 + lead |
 | P1 | Logo / 字标 / 胶囊图 | 英文名定稿 + 品牌设计 | 美术·物料 |
-| P1 | 终版 corridor 机位/截图刷新（兵马俑入镜） | corridor-builder 机位调整（可选） | world-core + lead |
+| P2 | 走廊机位可选再打磨（兵马俑入镜） | 机位调整（可选；当前已定稿，S0−12 未入画已如实注明） | world-core + lead |
 | P2 | 预告片 60–90 s + GIF/短视频 | 终版画面 + 录制/剪辑 | lead + 美术 |
 | P2 | Press Kit zip（Fact Sheet/Logo/截图/对比图/Credits/联系） | 以上齐备 + 联系人确定 | lead |
 | P2 | 法务/Credits：Pixol3d CC-BY 署名、Fab Standard、真实建筑/商标、EULA/隐私 | 商业发行前 | 发布负责人 + 法务 |
@@ -250,4 +248,4 @@
 - **不得**出现：「已上架」「已商业发行」「1.0 正式版」「可购买 / 立即购买 / 售价 ¥…」「已商业发行」「已支持联机」「已支持手柄 / 英文 / 主机」「全地标已导入」（现为 19/19 已 PASS 并已导入，但勿写「全 20 件」——`xa_datangu` 未做不在清单）。
 - **必须**保留：**0.9.0 非商业原型 · 试玩阶段 · 暂不售卖 · No-Go 未达可上架**；定价/发售日**未定**；真实地标/参考图仅内部原型、商业发行前复核；CC-BY 署名（Pixol3d，公开发行时）。
 - 不得宣传已删/未做内容：船 / 运河 / 枫桥号 / 旧山海城 / 山路 / 海岸 / 多地貌 / 联机 / 英文 UI / 手柄 / `xa_datangu`。
-- 所有数字以最终 `[World][Assert]`、`wc-bench-clean.log`、GLB `manifest.json`、`SOP_STATUS.md`、`docs/CORRIDOR_M4.md` 为准；`〔TBD-*〕` 由 lead patch 后再对外。
+- 所有数字以最终 `[World][Assert]`、`wc-bench-clean.log`（city）、`wc-bench-highway-final.log`（highway）、GLB `manifest.json`、`SOP_STATUS.md`、`docs/CORRIDOR_M4.md` 为准；`〔TBD-PKG〕` 由 lead patch 后再对外。

@@ -1,10 +1,10 @@
 # M4 QA 矩阵与验收清单（QA_CHECKLIST）
 
 > **项目**：《山海之间 · 中国公路模拟》M4「连续世界重构」（**0.9.0 原型版**）｜ **状态：非商业原型，未达可上架（No-Go），暂不售卖**
-> **事实基线**：`main` @ `5f4b4ac`（2026-12-22 05:40 HKT；三城 XL-A + 19/19 地标 + 玩法 v4 + 走廊扩容已实跑；r26 打包/校验进行中）
+> **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch；2026-12-22 05:50 HKT（三城 XL-A + 19/19 地标 + 玩法 v4 + 走廊扩容 + highway 终版 bench 已实跑；r26 打包/校验进行中）
 > **配套**：[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`STORE_PAGE.md`](STORE_PAGE.md)、[`GAMEPLAY_M4_DESIGN.md`](GAMEPLAY_M4_DESIGN.md)、[`WORLD_CORE_NOTES.md`](WORLD_CORE_NOTES.md)、[`CORRIDOR_M4.md`](CORRIDOR_M4.md)、[`landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md)
 > **旧版**：M3 QA 清单已归档 [`docs/legacy/QA_CHECKLIST.md`](legacy/QA_CHECKLIST.md)（tag `legacy-shanhai-r25`），不适用于 M4。
-> **图例**：✅ 已执行且通过（有证据）｜ 🟡 进行中/部分证据 ｜ ⬜ 未执行/未验证 ｜ ❌ 不通过 ｜ `〔TBD-CORRIDOR〕`/`〔TBD-PKG〕`/`〔TBD：highway final rerun〕` = lead 打包前 patch
+> **图例**：✅ 已执行且通过（有证据）｜ 🟡 进行中/部分证据 ｜ ⬜ 未执行/未验证 ｜ ❌ 不通过 ｜ `〔TBD-PKG〕` = lead 打包后 patch
 
 ---
 
@@ -32,7 +32,7 @@
 - **品牌校验**：`.\tools\win\verify_brand.ps1 -Out artifacts\package, artifacts\package_shipping -ExtractDir artifacts\ue\brand-verify`（只读；`-Version 0.9.0`）；打包：`.\package.ps1` 与 `.\package.ps1 -Config Shipping -Out artifacts\package_shipping`（**r26 尚未执行 → `〔TBD-PKG〕`**）。
 - **验收口径**：每脚本 0 Fatal / 0 Assertion / 0 Ensure / 0 Save failed；`[World][Assert] ... => PASS` / `[GC][x] RESULT: ALL PASS` 与 `DONE fails=0`。
 
-### 1.2 脚本 → 证据 → 状态速查（截至 2026-12-22 05:40 HKT）
+### 1.2 脚本 → 证据 → 状态速查（截至 2026-12-22 05:50 HKT）
 
 | 脚本 | 最新日志 | 结果 | 状态 |
 |---|---|---|---|
@@ -45,7 +45,7 @@
 | `explore` | `gc-explore3.log`（04:11，72 s） | **ALL PASS**，47 PASS / 0 FAIL，0 critical | ✅ |
 | `career` | `gc-career3.log`（04:13，104 s） | **ALL PASS**，50 PASS / 0 FAIL，0 critical | ✅ |
 | `multistop` | `gc-multistop5.log`（04:05，61 s） | **ALL PASS**，22 PASS / 0 FAIL，0 critical | ✅ |
-| `bench` | `wc-bench-clean.log`（05:21–05:28） | city 3 档 × run1/run2 全过；highway clean run2 全过；highway run1 无效；走廊扩容后 highway 复测 `〔TBD：highway final rerun〕` | ✅（city/run2）/ 🟡 |
+| `bench` | `wc-bench-clean.log`（05:21–05:28，city）+ `wc-bench-highway-final.log`（05:45–05:48，走廊扩容后 highway） | city 3 档 × run1/run2 全过；highway（17.04 km 布局）3 档 × run1/run2 全过；旧扩容前 highway 数据不再计入 | ✅ |
 | 打包 + `verify_brand` + 新包实跑 | r26 未执行 | — | ⬜ `〔TBD-PKG〕` |
 
 ---
@@ -127,30 +127,30 @@
 
 | ID | 检查项 | 执行方式 / 证据 | 状态 |
 |---|---|---|---|
-| P-01 | bench 矩阵 6 组合（city/highway × High/Medium/Low；2 repeats × 25 s 采样；warm-up 4.5 s） | `-ShanhaiScript=bench`；`wc-bench-clean.log`（05:21–05:28，干净机、仅 bench 单进程）；1440×900 窗口 | ✅（city + highway run2）；highway 复测 `〔TBD：highway final rerun〕` |
-| P-02 | 门槛：**High avg≥60 / 1% low≥30 / p99≤40 ms；Medium avg≥90；Low avg≥120**（`MULTICITY_MASTER_PLAN.md` §2.7） | 见下表；city 与 highway run2 全部达标 | ✅（所列结果） |
-| P-03 | bench 场景 = 重庆主城（city S=120）+ 渝陕走廊（highway S=2480） | 代码 `ShanhaiAuto.cpp`；`wc-bench-clean.log` `world=city:chongqing s=120.0` / `highway ... s=2599.3`（run2）；S=2480 位于扩容后渝北服务区之后、华蓥山隧道之前的开放高速段 | ✅ |
+| P-01 | bench 矩阵 6 组合（city/highway × High/Medium/Low；2 repeats × 25 s 采样；warm-up 4.5 s） | `-ShanhaiScript=bench`；`wc-bench-clean.log`（05:21–05:28，city，干净机）；`wc-bench-highway-final.log`（05:45–05:48，highway，走廊扩容后 17.04 km 布局、最终二进制、单进程）；1440×900 窗口 | ✅ city + highway 全过 |
+| P-02 | 门槛：**High avg≥60 / 1% low≥30 / p99≤40 ms；Medium avg≥90；Low avg≥120**（`MULTICITY_MASTER_PLAN.md` §2.7） | 见下表；city 与 highway（17.04 km 布局）共 12 行全部达标 | ✅ |
+| P-03 | bench 场景 = 重庆主城（city S=120）+ 渝陕走廊（highway S=2480） | 代码 `ShanhaiAuto.cpp`；`wc-bench-clean.log` `world=city:chongqing s=120.0`；`wc-bench-highway-final.log` `-ShanhaiBenchScene=highway`，S=2480 位于扩容后渝北服务区之后、华蓥山隧道之前的开放高速段 | ✅ |
 | P-04 | zone 构建/点光/塔楼预算；三城 `maxBuildMs` | 终版：重庆 681–1222 ms、西安 1108–1755 ms、成都 2952–4039 ms（首建/含加载），均 8 zones、lights=275；走廊 50–70 ms | ✅ |
 | P-05 | 1080p 实机观感与高画质默认 | bench 为 1440×900 窗口（16:10）；1080p 全屏与 16:9 观感未单独测 | 🟡 `〔TBD-PKG〕`/发布前可测 |
 
-**bench 终版数据（`wc-bench-clean.log`，05:21–05:28；测试机：Intel Core i3-14100F / 16 GB / NVIDIA GeForce RTX 3050 / Windows Server 2022 26H2（干净机））**
+**bench 终版数据**（测试机：Intel Core i3-14100F / 16 GB / NVIDIA GeForce RTX 3050 / Windows Server 2022 26H2（干净机）；1440×900 窗口、25 s × 2 repeats、warm-up 4.5 s）
 
-| 场景 / 档位 | run | 平均 fps | 1% low fps | p99 ms | 门槛判定 |
-|---|---|---|---|---|---|
-| city / High | run1 | **99.3** | **60.6** | **14.35** | ✅（≥60 / ≥30 / ≤40） |
-| city / High | run2 | **96.2** | **50.3** | **15.68** | ✅ |
-| city / Medium | run1 | **106.2** | **60.9** | **13.85** | ✅（≥90） |
-| city / Medium | run2 | **105.8** | **67.6** | **13.13** | ✅ |
-| city / Low | run1 | **133.7** | **59.2** | **11.58** | ✅（≥120） |
-| city / Low | run2 | **128.3** | **69.3** | **11.86** | ✅ |
-| highway / High | run2（clean） | **106.0** | **46.0** | **15.69** | ✅（扩容前布局） |
-| highway / Medium | run2（clean） | **115.1** | **56.6** | **12.69** | ✅（扩容前布局） |
-| highway / Low | run2（clean） | **143.3** | **90.9** | **10.17** | ✅（扩容前布局） |
-| highway / High | run1 | 65.9 | 36.8 | 22.75 | ❌ **无效**（05:21 开头被一次外部收尾 run 并发污染） |
-| highway / Medium | run1 | 69.6 | 14.2 | 45.74 | ❌ **无效**（同上） |
-| highway / Low | run1 | 115.0 | 32.2 | 22.38 | ❌ **无效**（同上） |
+| 场景 / 档位 | run | 平均 fps | 1% low fps | p99 ms | 门槛判定 | 日志 |
+|---|---|---|---|---|---|---|
+| city / High | run1 | **99.3** | **60.6** | **14.35** | ✅（≥60 / ≥30 / ≤40） | `wc-bench-clean.log` |
+| city / High | run2 | **96.2** | **50.3** | **15.68** | ✅ | `wc-bench-clean.log` |
+| city / Medium | run1 | **106.2** | **60.9** | **13.85** | ✅（≥90） | `wc-bench-clean.log` |
+| city / Medium | run2 | **105.8** | **67.6** | **13.13** | ✅ | `wc-bench-clean.log` |
+| city / Low | run1 | **133.7** | **59.2** | **11.58** | ✅（≥120） | `wc-bench-clean.log` |
+| city / Low | run2 | **128.3** | **69.3** | **11.86** | ✅ | `wc-bench-clean.log` |
+| highway / High | run1 | **114.1** | **99.8** | **9.77** | ✅ | `wc-bench-highway-final.log` |
+| highway / High | run2 | **106.3** | **55.3** | **14.28** | ✅ | `wc-bench-highway-final.log` |
+| highway / Medium | run1 | **110.0** | **44.0** | **16.78** | ✅ | `wc-bench-highway-final.log` |
+| highway / Medium | run2 | **115.0** | **71.2** | **12.26** | ✅ | `wc-bench-highway-final.log` |
+| highway / Low | run1 | **137.9** | **66.2** | **11.64** | ✅ | `wc-bench-highway-final.log` |
+| highway / Low | run2 | **140.8** | **57.4** | **12.30** | ✅ | `wc-bench-highway-final.log` |
 
-> 说明：highway run1 的 3 行**不计入**（并发污染）；highway 引用干净 run2（扩容前布局）。**走廊扩容（17.04 km / 16.38 km，服务区/隧道/桥重排）后 world-core 需干净重跑 highway：`〔TBD：highway final rerun〕`**；lead 打包前用最终数字 patch 本表与 STORE_PAGE §4。city 数据为扩容后同一二进制下采集，稳定达标。
+> 说明：`highway` 为**走廊扩容后 17.04 km 渝陕走廊布局**、最终二进制、单进程、正常 1440×900 窗口采集（`wc-bench-highway-final.log`，05:45–05:48）；全部过门槛。旧 `wc-bench-clean.log`（05:21–05:28）的 highway 数据为扩容前布局（且 run1 受外部收尾 run 并发污染无效），**均不计入终版**、仅作历史参考；`city` 数字仍取 `wc-bench-clean.log`。`qa` 无需再 patch 本表。
 
 ### 2.7 UI / 截图（UI）
 
@@ -193,11 +193,11 @@
 
 ## 3. 已知未验证 / 未完成 / 不在本轮范围（**不得写成已通过**）
 
-| 项 | 事实（05:40 HKT） | 关闭条件 / 备注 |
+| 项 | 事实（05:50 HKT） | 关闭条件 / 备注 |
 |---|---|---|
 | r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 | **未执行**（lead 05:45–06:15 做）；包体/文件数/校验/新包实跑 = `〔TBD-PKG〕` | 打包 → verify_brand → 新包实跑 → patch `〔TBD-PKG〕` |
-| 走廊扩容后 highway bench 复测 | `wc-bench-clean` 的 highway 数据为扩容前布局（run2）；扩容后需 clean 重跑 = `〔TBD：highway final rerun〕`；highway run1 无效 | world-core 复测后 patch 本表/STORE_PAGE |
-| 走廊扩容后机位/截图 refresh | `cb-world` / `cb-corridor` 已产新图（14 张 corridor + 15 张 world）；`docs/screenshots` 123–125/136–137 已随改；`corridor` 的 S0−12 兵马俑机位未拍到馆体、`world` 13632 仅右上 — 已知局限 | 可选：调机位（S0−70 等）再拍；不阻断 |
+| 走廊扩容后 highway bench 复测 | ✅ **已完成**：`wc-bench-highway-final.log`（05:45–05:48，17.04 km 最终布局、单进程、最终二进制）3 档 × run1/run2 全过门槛（High 114.1/106.3、Med 110.0/115.0、Low 137.9/140.8 avg；1% low 99.8/55.3、44.0/71.2、66.2/57.4；p99 9.77/14.28、16.78/12.26、11.64/12.30）。旧 `wc-bench-clean` 的 highway 不再计入 | 已关闭（不再列未验证） |
+| 走廊机位/截图（已定稿） | 114–128 = 扩容后 `cb-world` 终拍（05:35–05:37）；136 = `ue-wc-corridor-07-cor_lintong_terracotta`（S0−12 只见高速/松林——临潼地标在服务区旁、此机位未入画；外景见 world 12 / 馆体被树挡一角；坑内军阵见 previews/compare）；137 = `ue-wc-corridor-11-cor_chengyu_bridge`；走廊 14 张 `ue-wc-corridor-01..14` 在 `artifacts/ue/`（不入 docs/screenshots 名额，51 张定稿） | 已定稿；临潼未入画为已知局限 |
 | README 顶部进度表 | 仍为 02:30 旧快照（地标章节 19/19 已更新）；`CITY_*_M4.md` 以各城最终文档为准；不在我的写入范围 | lead 收尾同步 README |
 | 三城独有机制（坡道物理/时段/货损等） | 仅有配方 `Mechanics` + 文案 + 特色单；无独立自动断言；真实手玩未验收 | 列为后续迭代/手玩 QA |
 | 反向旅程 / 成渝出发/到达实跑 | `corridor` 双向 `EnterWorldCorridor` 已实跑；`journey` 只演示 重庆→西安（脚本在西安 portal 传送入城）；成渝作为 journey 两端未单独实跑 | 可选补验 |
@@ -214,8 +214,8 @@
 
 | 角色 | 签收项 | 结论 |
 |---|---|---|
-| lead（发布负责人） | 三城 XL-A/走廊/19 地标/玩法 4 脚本/bench/打包/品牌校验/新包实跑 | **尚未完成 Go 复签**；当前 **No-Go（非商业原型，未达可上架；暂不售卖）**；待 r26 打包 + highway rerun 后 patch `〔TBD-*〕` 并复签 |
-| QA | §2 矩阵证据核对、§3 已知问题确认 | 自动实跑/截图证据已就绪；人工 QA 未做；`〔TBD-PKG〕` 待补 |
-| 发布负责人 | 文档 `〔TBD-*〕` 全部 patch；定价/发售日/联系人（均未定）；用户同意可售卖方 | 未完成 |
+| lead（发布负责人） | 三城 XL-A/走廊/19 地标/玩法 4 脚本/bench/打包/品牌校验/新包实跑 | **尚未完成 Go 复签**；当前 **No-Go（非商业原型，未达可上架；暂不售卖）**；三城/走廊/19 地标/玩法/bench（含 highway 终版）已通过；待 r26 打包 + `〔TBD-PKG〕` patch 并复签 |
+| QA | §2 矩阵证据核对、§3 已知问题确认 | 自动实跑/截图/bench 证据已就绪；人工 QA 未做；`〔TBD-PKG〕` 待补 |
+| 发布负责人 | 文档 `〔TBD-PKG〕` patch；定价/发售日/联系人（均未定）；用户同意可售卖方 | 未完成 |
 
-**当前结论（2026-12-22 05:40 HKT）**：**0.9.0 非商业原型；No-Go（未达可上架；暂不售卖）**。✅ 项为开发态实跑/审图/实测证据；⬜/🟡 项（r26 打包与校验、走廊扩容后 highway 复测、16:9 商店物料、人工 QA、安装器/签名/法务等）关闭前不得宣称已通过或对外发售。
+**当前结论（2026-12-22 05:50 HKT）**：**0.9.0 非商业原型；No-Go（未达可上架；暂不售卖）**。✅ 项为开发态实跑/审图/实测证据（三城 XL-A、两走廊、19/19 地标、玩法 4 脚本、bench city + highway 终版、51 张截图、存档 v4）；⬜/🟡 项（r26 打包与校验、16:9 商店物料、人工 QA、安装器/签名/法务等）关闭前不得宣称已通过或对外发售。
