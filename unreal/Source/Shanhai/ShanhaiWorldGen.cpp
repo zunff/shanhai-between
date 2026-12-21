@@ -407,6 +407,14 @@ struct FShanhaiWorldGen
 				}
 			}
 		}
+		// ---- urban ground fill: paved forecourt apron behind both sidewalks (runs under the street-front buildings and across
+		// the gaps between them, so the city reads as paving + facades instead of bare soil / grass at road level).
+		for (float S = SBeg; S < SEnd; S += 10.f)
+		{
+			const float E = FMath::Min(S + 10.f, SEnd);
+			Up(Conc, S, E, Half + WalkW - 0.1f, Half + WalkW + 13.f, 0.025f, CW, 6.f);
+			Up(Conc, S, E, -(Half + WalkW + 13.f), LeftEdge, 0.025f, CW, 6.f);
+		}
 		// quay wall + promenade railing along every river band
 		for (const FShanhaiRiverBand& R : Rivers)
 		{

@@ -35,9 +35,12 @@ namespace
 			{ TEXT("cq_chaotianmen"), TEXT("cq_raffles_city") },
 			{ TEXT("cq_suodao"), TEXT("cq_cablecar") },
 			{ TEXT("cq_panlong"), TEXT("cq_huangjuewan") },
+			{ TEXT("cq_panlong"), TEXT("cq_panlong_interchange") },
 			{ TEXT("cd_anshun"), TEXT("cd_anlan") },
 			{ TEXT("cd_anshun"), TEXT("cd_anlan_bridge") },
 			{ TEXT("cd_anshun"), TEXT("cd_anshun_bridge") },
+			{ TEXT("xa_huiminjie"), TEXT("xa_muslim_street") },
+			{ TEXT("xa_gulou"), TEXT("xa_drum_tower") },
 		};
 		return A;
 	}

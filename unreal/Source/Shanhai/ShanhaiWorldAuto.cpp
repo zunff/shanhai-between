@@ -79,14 +79,16 @@ namespace
 			for (const FWorldAutoSpot& E : Out) { if (FMath::Abs(E.S - CS) < 25.f) { return; } } // keep teleports >= 25 m apart
 			FWorldAutoSpot& N = Out.AddDefaulted_GetRef(); N.Tag = Tag; N.S = CS; N.Settle = Settle;
 		};
-		// one street-level shot just inside each district (tag = district id)
-		for (const FShanhaiDistrictDef& D : C.Districts) { Add(D.Id, D.S0 + FMath::Min(110.f, 0.30f * (D.S1 - D.S0)), 3.2f); }
-		// one forecourt shot 12 m before every landmark that has an imported GLB (tag = canonical slug)
+		// Landmarks first: truck placed `approach` metres before the landmark centre so the landmark sits inside the chase
+		// camera's forward view (approach grows with |Lat|: a forecourt 30 m off the road is in frame ~45 m ahead, one 90 m
+		// off the road needs ~105 m). tag = canonical slug. Only landmarks with an imported GLB are photographed.
 		for (const FShanhaiLandmarkDef& L : C.Landmarks)
 		{
 			if (L.S < 0.f || ShanhaiWorld::ResolveLandmarkGroup(L.CityFolder, L.Slug).IsEmpty()) { continue; }
-			Add(L.Slug, L.S - 12.f, 5.0f);
+			Add(L.Slug, L.S - FMath::Max(36.f, FMath::Abs(L.Lat) + 16.f), 5.0f);
 		}
+		// one street-level shot at the core of each district (tag = district id); skipped if a landmark spot is within 25 m
+		for (const FShanhaiDistrictDef& D : C.Districts) { Add(D.Id, 0.5f * (D.S0 + D.S1), 3.4f); }
 		Out.Sort([](const FWorldAutoSpot& A, const FWorldAutoSpot& B) { return A.S < B.S; });
 		return Out;
 	}
@@ -106,7 +108,7 @@ namespace
 				if (C.Districts.Num() > 0) { Map.Add(C.Id + TEXT("/entry"), FMath::Clamp(C.Districts[0].S0 + 110.f, 30.f, Len - 60.f)); }
 				for (const FShanhaiLandmarkDef& L : C.Landmarks)
 				{
-					if (L.S >= 0.f) { Map.Add(C.Id + TEXT("/") + L.Slug, FMath::Clamp(L.S - 12.f, 30.f, Len - 60.f)); }
+					if (L.S >= 0.f) { Map.Add(C.Id + TEXT("/") + L.Slug, FMath::Clamp(L.S - FMath::Max(36.f, FMath::Abs(L.Lat) + 16.f), 30.f, Len - 60.f)); }
 				}
 			}
 		}
@@ -179,7 +181,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		case 6:
 			WorldMenuHoverRoute = -1; WorldMenuHover = -1;
 			EnterWorldCity(TEXT("chongqing"));
-			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("chongqing"), TEXT("jiefangbei"), 118.f), 1.85f, 0.f);
+			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("chongqing"), TEXT("cq_jiefangbei"), 118.f), 1.85f, 0.f);
 			NextStep(5.2f); // let the start toast fade + landmark textures stream before the screenshot
 			break;
 		case 7:
@@ -187,7 +189,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			NextStep(0.8f);
 			break;
 		case 8:
-			WorldPlaceTruck(GWorldSpots.Get(TEXT("chongqing"), TEXT("hongyadong"), 566.f), 1.85f, 0.f);
+			WorldPlaceTruck(GWorldSpots.Get(TEXT("chongqing"), TEXT("cq_hongyadong"), 566.f), 1.85f, 0.f);
 			NextStep(4.6f);
 			break;
 		case 9:
@@ -198,7 +200,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		case 10:
 			WorldMenuSel = 1;
 			EnterWorldCity(TEXT("xian"));
-			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("xian"), TEXT("yongningmen"), 112.f), 1.85f, 0.f);
+			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("xian"), TEXT("xa_yongningmen"), 112.f), 1.85f, 0.f);
 			NextStep(5.2f);
 			break;
 		case 11:
@@ -206,7 +208,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			NextStep(0.8f);
 			break;
 		case 12:
-			WorldPlaceTruck(GWorldSpots.Get(TEXT("xian"), TEXT("dayanta"), 870.f), 1.85f, 0.f);
+			WorldPlaceTruck(GWorldSpots.Get(TEXT("xian"), TEXT("xa_dayanta"), 870.f), 1.85f, 0.f);
 			NextStep(4.6f);
 			break;
 		case 13:
@@ -217,7 +219,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		case 14:
 			WorldMenuSel = 2;
 			EnterWorldCity(TEXT("chengdu"));
-			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("chengdu"), TEXT("kuanzhai"), 566.f), 1.85f, 0.f);
+			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("chengdu"), TEXT("cd_kuanzhai"), 566.f), 1.85f, 0.f);
 			NextStep(5.2f);
 			break;
 		case 15:
@@ -225,7 +227,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			NextStep(0.8f);
 			break;
 		case 16:
-			WorldPlaceTruck(GWorldSpots.Get(TEXT("chengdu"), TEXT("chunxi"), 1074.f), 1.85f, 0.f);
+			WorldPlaceTruck(GWorldSpots.Get(TEXT("chengdu"), TEXT("cd_chunxi"), 1074.f), 1.85f, 0.f);
 			NextStep(4.6f);
 			break;
 		case 17:

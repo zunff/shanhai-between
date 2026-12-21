@@ -157,7 +157,7 @@ struct FShanhaiCityRecipe
 	// XL-A acceptance targets (reported by the city auto-script assertions; not enforced by the generator)
 	float TargetRoadKm = 20.f;
 	int32 TargetDistricts = 6;
-	int32 TargetBuildingsMin = 250, TargetBuildingsMax = 400;
+	int32 TargetBuildingsMin = 250, TargetBuildingsMax = 650; // lead 04:08: XL-A street wall may go to 500-650; assert reports actual count
 	int32 TargetStopsMin =25, TargetStopsMax = 40;
 	float SpawnS = 24.f;              // local S where the truck spawns in city-only mode
 	FString DropStopId;               // stop used as the delivery bay (DropS) in city-only mode

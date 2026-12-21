@@ -293,14 +293,16 @@ def make_water():
     mel.connect_material_expressions(ts2, 'RGB', lerp, 'B')
     lerp.set_editor_property('const_alpha', 0.55)
     mel.connect_material_property(lerp, '', unreal.MaterialProperty.MP_NORMAL)
-    # deep jade-green canal water with glossy reflection
-    base = const3(mat, (0.018, 0.085, 0.075), -200, -160)
+    # Deep river-teal water with a BROAD, soft sheen (M4 P0 fix: the old roughness 0.055 / specular 0.85 mirror blew out to
+    # a white sheet under the golden-hour sky at grazing angles). Roughness 0.34 + specular 0.28 keeps the sky reflection as
+    # a faint warm sheen while the base colour / emissive read as dark jade-blue water from any distance.
+    base = const3(mat, (0.012, 0.058, 0.072), -200, -160)
     mel.connect_material_property(base, '', unreal.MaterialProperty.MP_BASE_COLOR)
-    mel.connect_material_property(const(mat, 0.055, -200, -60), '', unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(const(mat, 0.34, -200, -60), '', unreal.MaterialProperty.MP_ROUGHNESS)
     mel.connect_material_property(const(mat, 0.0, -200, 20), '', unreal.MaterialProperty.MP_METALLIC)
-    mel.connect_material_property(const(mat, 0.85, -200, -20), '', unreal.MaterialProperty.MP_SPECULAR)
-    # subtle depth tint in emissive to keep shadows from going pitch black
-    em = const3(mat, (0.006, 0.030, 0.026), -200, 80)
+    mel.connect_material_property(const(mat, 0.28, -200, -20), '', unreal.MaterialProperty.MP_SPECULAR)
+    # gentle depth tint in emissive so the river still reads as water in the shaded foreground / at dusk
+    em = const3(mat, (0.010, 0.042, 0.056), -200, 80)
     mel.connect_material_property(em, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     finish(mat)
     log("MATERIAL", name)
