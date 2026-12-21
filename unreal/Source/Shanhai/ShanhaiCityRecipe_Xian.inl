@@ -17,6 +17,8 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeXian()
 	C.Seed = 20261223; C.DefaultWeather = 0; C.SignSet = 1; C.bExitDirection = false; C.SpawnS = 24.f;
 	C.DropStopId = TEXT("xa_warehouse"); C.StartStopId = TEXT("xa_gaoxinlu"); C.HubStopId = TEXT("xa_warehouse");
 	C.Accent = FLinearColor(0.96f, 0.78f, 0.42f);
+	// XL-A 验收目标 (assert 读取; 观感轮: 街楼上限放宽到 650, 目标 ~520-600)。
+	C.TargetRoadKm = 20.f; C.TargetDistricts = 6; C.TargetBuildingsMin = 250; C.TargetBuildingsMax = 650; C.TargetStopsMin = 25; C.TargetStopsMax = 40;
 	{
 		FShanhaiRoadSpline R = MkRoad(TEXT("xa_changan_ave"), TEXT("长安大道 · 环城八区"), {
 			{1450,6000},{1463.2,6179.3},{1515.2,6351},{1625.4,6491.4},{1784,6574.4},{1960,6610.7},{2139.6,6621.7},
@@ -52,34 +54,37 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeXian()
 		MkRiver(20950.0f, 22750.0f, -70.0f, 90.0f)
 	};
 	C.Crossings = { 800.0f, 2100.0f, 4200.0f, 5700.0f, 7250.0f, 8150.0f, 9750.0f, 12300.0f, 13550.0f, 15250.0f, 16600.0f, 17900.0f, 19550.0f, 20450.0f, 22000.0f, 23200.0f };
-	// 夜市长带：回民街 (右 550 m + 左 200 m 扫描老街) 与书院门 (右 400 m 扫描老街)；大雁塔/大唐不夜城用 tang 唐灯带。
+	// 夜市长带：回民街 (右 600 m + 左 250 m 扫描老街) 与书院门 (右 500 m 扫描老街)；大雁塔/大唐不夜城用 tang 唐灯带。
 	C.ThemeBands = {
-		MkBand(+1, 11350.0f, 11900.0f, TEXT("old")),
-		MkBand(-1, 11500.0f, 11700.0f, TEXT("old")),
-		MkBand(+1, 14400.0f, 14800.0f, TEXT("old")),
+		MkBand(+1, 11300.0f, 11900.0f, TEXT("old")),
+		MkBand(-1, 11450.0f, 11700.0f, TEXT("old")),
+		MkBand(+1, 14350.0f, 14850.0f, TEXT("old")),
 		MkBand(-1, 17650.0f, 18500.0f, TEXT("tang")),
 		MkBand(+1, 18300.0f, 18950.0f, TEXT("tang"))
 	};
 	// 8 街区：S 区间连续覆盖 [0, 24768]；每区 3.0–3.2 km (一区一 zone)。参数: Theme, BuildDensity, Setback, MinH, MaxH, Skyline, LotGap, Ped, Veh。
+	// 观感轮：核心区 Setback 11.0–11.6 (立面贴近人行道，树/灯/停靠仍在立面前)、Density 上调、LotGap 2–5；校核见 docs/CITY_XIAN_M4.md。
 	C.Districts = {
-		MkDistrictT(TEXT("xa_gaoxin"), TEXT("高新 · 入城现代段"), 0.0f, 3000.0f, FLinearColor(0.44f, 0.72f, 0.94f), TEXT("入城现代段：玻璃塔楼与高新园区，从渝陕高速口驶入长安城。"), TEXT("modern"), 0.095f, 15.2f, 14.0f, 48.0f, 0.48f, 8.0f, 0.55f, 0.45f),
-		MkDistrictT(TEXT("xa_yongning"), TEXT("城墙 · 永宁门"), 3000.0f, 6100.0f, FLinearColor(0.94f, 0.72f, 0.40f), TEXT("灰砖城墙、永宁门城楼与护城河，环城慢行的第一眼。"), TEXT("tang"), 0.13f, 14.6f, 8.0f, 18.0f, 0.16f, 8.0f, 0.65f, 0.35f),
-		MkDistrictT(TEXT("xa_zhonglou"), TEXT("钟楼 · 鼓楼"), 6100.0f, 9200.0f, FLinearColor(1.0f, 0.62f, 0.30f), TEXT("晨钟暮鼓：钟楼、鼓楼与环岛夜色，古城中轴。"), TEXT("tang"), 0.095f, 14.1f, 9.0f, 20.0f, 0.22f, 8.0f, 0.8f, 0.35f),
-		MkDistrictT(TEXT("xa_huimin"), TEXT("回民街 · 钟鼓楼夜市"), 9200.0f, 12400.0f, FLinearColor(1.0f, 0.50f, 0.28f), TEXT("回民街扫描老街与夜市长带：肉夹馍、泡馍与红灯笼。"), TEXT("tang"), 0.028f, 14.0f, 8.0f, 17.0f, 0.08f, 3.0f, 0.85f, 0.22f),
-		MkDistrictT(TEXT("xa_shuyuan"), TEXT("书院门 · 碑林"), 12400.0f, 15600.0f, FLinearColor(0.92f, 0.68f, 0.38f), TEXT("书院门与碑林：笔墨纸砚、青石古街，文物易碎专运段。"), TEXT("tang"), 0.045f, 14.0f, 8.0f, 18.0f, 0.16f, 4.0f, 0.7f, 0.3f),
-		MkDistrictT(TEXT("xa_dayanta"), TEXT("大雁塔 · 大唐不夜城"), 15600.0f, 18800.0f, FLinearColor(1.0f, 0.80f, 0.46f), TEXT("大雁塔与大唐不夜城：塔影、唐灯与夜游停靠。"), TEXT("modern"), 0.085f, 15.0f, 10.0f, 32.0f, 0.32f, 8.0f, 0.8f, 0.3f),
-		MkDistrictT(TEXT("xa_qujiang"), TEXT("曲江池 · 大唐芙蓉园"), 18800.0f, 21800.0f, FLinearColor(0.56f, 0.82f, 0.72f), TEXT("曲江池与大唐芙蓉园：芙蓉湖景与园林水岸。"), TEXT("mixed"), 0.085f, 15.0f, 10.0f, 30.0f, 0.26f, 8.0f, 0.65f, 0.3f),
-		MkDistrictT(TEXT("xa_qujiang_hub"), TEXT("曲江 · 出城段/中心仓"), 21800.0f, 24768.0f, FLinearColor(0.96f, 0.78f, 0.42f), TEXT("曲江出城段与长安物流园：中心仓终点，装车返程。"), TEXT("modern"), 0.085f, 15.0f, 10.0f, 30.0f, 0.26f, 8.0f, 0.45f, 0.35f)
+		MkDistrictT(TEXT("xa_gaoxin"), TEXT("高新 · 入城现代段"), 0.0f, 3000.0f, FLinearColor(0.44f, 0.72f, 0.94f), TEXT("入城现代段：玻璃塔楼与高新园区，从渝陕高速口驶入长安城。"), TEXT("modern"), 0.14f, 12.8f, 14.0f, 48.0f, 0.56f, 6.0f, 0.55f, 0.45f),
+		MkDistrictT(TEXT("xa_yongning"), TEXT("城墙 · 永宁门"), 3000.0f, 6100.0f, FLinearColor(0.94f, 0.72f, 0.40f), TEXT("灰砖城墙、永宁门城楼与护城河，环城慢行的第一眼。"), TEXT("tang"), 0.19f, 12.2f, 8.0f, 18.0f, 0.16f, 5.0f, 0.65f, 0.35f),
+		MkDistrictT(TEXT("xa_zhonglou"), TEXT("钟楼 · 鼓楼"), 6100.0f, 9200.0f, FLinearColor(1.0f, 0.62f, 0.30f), TEXT("晨钟暮鼓：钟楼、鼓楼与环岛夜色，古城中轴。"), TEXT("tang"), 0.115f, 11.2f, 9.0f, 20.0f, 0.22f, 5.0f, 0.8f, 0.35f),
+		MkDistrictT(TEXT("xa_huimin"), TEXT("回民街 · 钟鼓楼夜市"), 9200.0f, 12400.0f, FLinearColor(1.0f, 0.50f, 0.28f), TEXT("回民街扫描老街与夜市长带：肉夹馍、泡馍与红灯笼。"), TEXT("tang"), 0.045f, 11.0f, 8.0f, 17.0f, 0.08f, 2.0f, 0.85f, 0.22f),
+		MkDistrictT(TEXT("xa_shuyuan"), TEXT("书院门 · 碑林"), 12400.0f, 15600.0f, FLinearColor(0.92f, 0.68f, 0.38f), TEXT("书院门与碑林：笔墨纸砚、青石古街，文物易碎专运段。"), TEXT("tang"), 0.06f, 11.2f, 8.0f, 18.0f, 0.16f, 2.0f, 0.7f, 0.3f),
+		MkDistrictT(TEXT("xa_dayanta"), TEXT("大雁塔 · 大唐不夜城"), 15600.0f, 18800.0f, FLinearColor(1.0f, 0.80f, 0.46f), TEXT("大雁塔与大唐不夜城：塔影、唐灯与夜游停靠。"), TEXT("modern"), 0.115f, 11.6f, 10.0f, 32.0f, 0.36f, 5.0f, 0.8f, 0.3f),
+		MkDistrictT(TEXT("xa_qujiang"), TEXT("曲江池 · 大唐芙蓉园"), 18800.0f, 21800.0f, FLinearColor(0.56f, 0.82f, 0.72f), TEXT("曲江池与大唐芙蓉园：芙蓉湖景与园林水岸。"), TEXT("mixed"), 0.13f, 12.8f, 10.0f, 30.0f, 0.3f, 5.0f, 0.65f, 0.3f),
+		MkDistrictT(TEXT("xa_qujiang_hub"), TEXT("曲江 · 出城段/中心仓"), 21800.0f, 24768.0f, FLinearColor(0.96f, 0.78f, 0.42f), TEXT("曲江出城段与长安物流园：中心仓终点，装车返程。"), TEXT("modern"), 0.115f, 12.8f, 10.0f, 30.0f, 0.3f, 5.0f, 0.45f, 0.35f)
 	};
 	// 5 个城内真实地标 (GLB: public/models/landmarks/xian/<slug>.glb; 缺件自动跳过并计入 missing)。
-	// Gap = 沿街让位半宽; Lat 按各 GLB 实际 bbox 留足前广场: 城墙 340x150 -> 右 +90/Gap170; 钟楼 127 -> 右 +80/Gap64;
-	// 鼓楼 144 -> 右 +86/Gap73; 回民街 ~120x28 -> 右 +31/Gap62; 大雁塔 124x104 -> 左 -68/Gap63 (约为右缘/广场贴人行道)。
+	// Lat 按 GLB 实际 bbox (中心对齐, 本地 +Y = 正面朝路) 收到路缘: 城墙 340x150 -> 右 +89/Gap170 (城楼端距中线 14 m);
+	// 钟楼 125x125 -> 右 +74/Gap68 (环岛缘 11.5 m); 鼓楼 146x146 -> 右 +82/Gap76 (缘 9 m);
+	// 回民街 36 宽 x 112 深 (回民街牌坊在 +Y 端, 街段向街区纵深 112 m) -> 右 +70/Gap46 (牌坊端距中线 14 m, 不跨路不压人行道);
+	// 大雁塔 124x104 -> 左 -62/Gap65 (前广场缘距中线 10 m, 不占车道)。
 	C.Landmarks = {
-		MkLm(TEXT("xa_yongningmen"), TEXT("西安城墙 · 永宁门"), TEXT("xian"), 5200.0f, 90.0f, 0.f, 170.0f),
-		MkLm(TEXT("xa_zhonglou"), TEXT("钟楼"), TEXT("xian"), 7900.0f, 80.0f, 0.f, 64.0f),
-		MkLm(TEXT("xa_gulou"), TEXT("鼓楼"), TEXT("xian"), 8500.0f, 86.0f, 0.f, 73.0f),
-		MkLm(TEXT("xa_huiminjie"), TEXT("回民街 · 钟鼓楼夜市"), TEXT("xian"), 11650.0f, 31.0f, 0.f, 62.0f),
-		MkLm(TEXT("xa_dayanta"), TEXT("大雁塔"), TEXT("xian"), 18350.0f, -68.0f, 0.f, 63.0f)
+		MkLm(TEXT("xa_yongningmen"), TEXT("西安城墙 · 永宁门"), TEXT("xian"), 5200.0f, 89.0f, 0.f, 170.0f),
+		MkLm(TEXT("xa_zhonglou"), TEXT("钟楼"), TEXT("xian"), 7900.0f, 74.0f, 0.f, 68.0f),
+		MkLm(TEXT("xa_gulou"), TEXT("鼓楼"), TEXT("xian"), 8500.0f, 82.0f, 0.f, 76.0f),
+		MkLm(TEXT("xa_huiminjie"), TEXT("回民街 · 钟鼓楼夜市"), TEXT("xian"), 11650.0f, 70.0f, 0.f, 46.0f),
+		MkLm(TEXT("xa_dayanta"), TEXT("大雁塔"), TEXT("xian"), 18350.0f, -62.0f, 0.f, 65.0f)
 	};
 	// 大型前广场地标距中心线 68–90 m：发现半径 = |Lat| + 28 m (默认 60 m 行车路过够不到)；小地标仍为 60 m。
 	for (FShanhaiLandmarkDef& L : C.Landmarks) { L.DiscoverRadius = FMath::Max(60.f, FMath::Abs(L.Lat) + 28.f); }
