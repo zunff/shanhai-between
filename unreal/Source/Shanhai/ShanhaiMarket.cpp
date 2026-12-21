@@ -46,10 +46,19 @@ namespace
 				{ TEXT("cq_haitang"), TEXT("海棠烟雨") }, { TEXT("cq_jiujie"), TEXT("九街") }, { TEXT("cq_huaxinjie"), TEXT("华新街") },
 				{ TEXT("cq_wulidian"), TEXT("五里店") }, { TEXT("cq_yubei"), TEXT("渝北空港") }, { TEXT("cq_huangjuewan"), TEXT("黄桷湾") },
 				{ TEXT("cq_panlong"), TEXT("盘龙立交") }, { TEXT("cq_cuntan"), TEXT("寸滩") },
-				{ TEXT("xa_warehouse"), TEXT("长安物流园") }, { TEXT("xa_yongningmen"), TEXT("永宁门") },
+				{ TEXT("xa_warehouse"), TEXT("长安物流园") }, { TEXT("xa_yongningmen"), TEXT("永宁门 · 城墙") },
 				{ TEXT("xa_zhonglou"), TEXT("钟楼") }, { TEXT("xa_gulou"), TEXT("鼓楼") },
-				{ TEXT("xa_huiminjie"), TEXT("回民街") }, { TEXT("xa_dayanta"), TEXT("大雁塔") },
-				{ TEXT("xa_datangu"), TEXT("大唐不夜城") }, { TEXT("xa_linTong"), TEXT("临潼·兵马俑") },
+				{ TEXT("xa_huiminjie"), TEXT("回民街 · 钟鼓楼夜市") }, { TEXT("xa_dayanta"), TEXT("大雁塔 · 北广场") },
+				{ TEXT("xa_datangu"), TEXT("大唐不夜城") }, { TEXT("xa_linTong"), TEXT("临潼 · 兵马俑") },
+				// Xi'an XL-A expansion (24.77 km / 31 city stops, city-xian): 24 new xa_* stops
+				{ TEXT("xa_gaoxinlu"), TEXT("高新路 · 科技园") }, { TEXT("xa_kejilu"), TEXT("科技路 · 软件园") }, { TEXT("xa_jinyelu"), TEXT("锦业路 · 金融中心") },
+				{ TEXT("xa_gaoxinqu"), TEXT("高新 · 创业街区") }, { TEXT("xa_nanmen"), TEXT("南门 · 环城公园") }, { TEXT("xa_changlemen"), TEXT("长乐门 · 东门") },
+				{ TEXT("xa_hepingmen"), TEXT("和平门 · 顺城巷") }, { TEXT("xa_beiyuanmen"), TEXT("北院门 · 回坊牌楼") }, { TEXT("xa_hanguangmen"), TEXT("含光门 · 城墙遗址") },
+				{ TEXT("xa_sajinqiao"), TEXT("洒金桥 · 美食街") }, { TEXT("xa_yuxiangmen"), TEXT("玉祥门 · 城墙西") }, { TEXT("xa_dapiyuan"), TEXT("大皮院 · 回坊") },
+				{ TEXT("xa_qiaozi"), TEXT("桥梓口 · 回坊西") }, { TEXT("xa_defuxiang"), TEXT("德福巷 · 咖啡街") }, { TEXT("xa_xiaoyanta"), TEXT("小雁塔 · 西安博物院") },
+				{ TEXT("xa_shuyuanmen"), TEXT("书院门 · 古文化街") }, { TEXT("xa_beilin"), TEXT("西安碑林博物馆") }, { TEXT("xa_wenchangmen"), TEXT("文昌门 · 城墙南") },
+				{ TEXT("xa_shaanxi_museum"), TEXT("陕西历史博物馆") }, { TEXT("xa_daciensi"), TEXT("大慈恩寺") }, { TEXT("xa_dayanwest"), TEXT("大雁塔西 · 音乐喷泉") },
+				{ TEXT("xa_qujiangchi"), TEXT("曲江池遗址公园") }, { TEXT("xa_datangfurongyuan"), TEXT("大唐芙蓉园") }, { TEXT("xa_qujiang"), TEXT("曲江新区 · 创意谷") },
 				{ TEXT("cd_warehouse"), TEXT("蓉城配送中心") }, { TEXT("cd_ranch"), TEXT("蓉城火锅仓") },
 				{ TEXT("cd_chunxi"), TEXT("春熙路 · 太古里") }, { TEXT("cd_kuanzhai"), TEXT("宽窄巷子") },
 				{ TEXT("cd_jinli"), TEXT("锦里 · 武侯祠") }, { TEXT("cd_jiuyanqiao"), TEXT("九眼桥") },
@@ -133,7 +142,8 @@ namespace
 		{
 			// Chongqing XL-A (city-chongqing, 23.27 km): all 35 stops in ascending S (old 9 ids kept, 26 new)
 			Cq = { TEXT("cq_warehouse"), TEXT("cq_jiaochangkou"), TEXT("cq_linjiangmen"), TEXT("cq_baixiangjie"), TEXT("cq_jiefangbei"), TEXT("cq_hongyadong"), TEXT("cq_jiabinlu"), TEXT("cq_daxigou"), TEXT("cq_huanghuayuan"), TEXT("cq_chaotianmen"), TEXT("cq_chaotianmen_dock"), TEXT("cq_dongshuimen"), TEXT("cq_tanziqiao"), TEXT("cq_eling"), TEXT("cq_libazi"), TEXT("cq_lianglukou"), TEXT("cq_caiyuanba"), TEXT("cq_ciqikou"), TEXT("cq_cqk_chenmabu"), TEXT("cq_cqk_tea"), TEXT("cq_shapingba"), TEXT("cq_ranch"), TEXT("cq_longmenhao"), TEXT("cq_suodao"), TEXT("cq_nanbinlu"), TEXT("cq_nanshan"), TEXT("cq_haitang"), TEXT("cq_guanyinqiao"), TEXT("cq_jiujie"), TEXT("cq_huaxinjie"), TEXT("cq_wulidian"), TEXT("cq_yubei"), TEXT("cq_huangjuewan"), TEXT("cq_panlong"), TEXT("cq_cuntan") };
-			Xa = { TEXT("xa_yongningmen"), TEXT("xa_zhonglou"), TEXT("xa_gulou"), TEXT("xa_huiminjie"), TEXT("xa_dayanta"), TEXT("xa_datangu"), TEXT("xa_warehouse") };
+			// Xi'an XL-A (city-xian, 24.77 km): 31 city stops in ascending S (xa_linTong at 3708 is a corridor-only landmark stop -> not a city POI)
+			Xa = { TEXT("xa_gaoxinlu"), TEXT("xa_kejilu"), TEXT("xa_jinyelu"), TEXT("xa_gaoxinqu"), TEXT("xa_yongningmen"), TEXT("xa_nanmen"), TEXT("xa_changlemen"), TEXT("xa_hepingmen"), TEXT("xa_zhonglou"), TEXT("xa_gulou"), TEXT("xa_beiyuanmen"), TEXT("xa_hanguangmen"), TEXT("xa_sajinqiao"), TEXT("xa_yuxiangmen"), TEXT("xa_dapiyuan"), TEXT("xa_qiaozi"), TEXT("xa_huiminjie"), TEXT("xa_defuxiang"), TEXT("xa_xiaoyanta"), TEXT("xa_shuyuanmen"), TEXT("xa_beilin"), TEXT("xa_wenchangmen"), TEXT("xa_shaanxi_museum"), TEXT("xa_daciensi"), TEXT("xa_dayanta"), TEXT("xa_datangu"), TEXT("xa_dayanwest"), TEXT("xa_qujiangchi"), TEXT("xa_datangfurongyuan"), TEXT("xa_qujiang"), TEXT("xa_warehouse") };
 			// Chengdu XL-A (city-chengdu, 26.89 km): all 32 stops in ascending S (old 10 ids kept, 22 new appended in S order)
 			Cd = { TEXT("cd_panda"), TEXT("cd_panda_visitor"), TEXT("cd_panda_bamboo"), TEXT("cd_ranch"), TEXT("cd_taikooli"), TEXT("cd_ifs"), TEXT("cd_chunxi"), TEXT("cd_chunxi_food"), TEXT("cd_taikoo"), TEXT("cd_hotpot"), TEXT("cd_tianfu_square"), TEXT("cd_tianfu"), TEXT("cd_renminpark"), TEXT("cd_teahouse"), TEXT("cd_shaocheng"), TEXT("cd_kuanzhai"), TEXT("cd_kuanzhai_lane"), TEXT("cd_xichun"), TEXT("cd_wuhouci"), TEXT("cd_jinli"), TEXT("cd_jinli_street"), TEXT("cd_hejiangting"), TEXT("cd_jiuyanqiao"), TEXT("cd_anshun"), TEXT("cd_jiuyanqiao_bar"), TEXT("cd_jingjiang"), TEXT("cd_dufu_cottage"), TEXT("cd_caotang"), TEXT("cd_huanhuaxi"), TEXT("cd_gaoxin"), TEXT("cd_global_mall"), TEXT("cd_warehouse") };
 		}
@@ -151,7 +161,7 @@ namespace
 		if (Cq.Num() == 0)
 		{
 			Cq = { 46.f, 760.f, 1300.f, 1900.f, 2250.f, 3780.f, 4300.f, 4800.f, 5100.f, 6760.f, 7120.f, 7500.f, 7900.f, 8850.f, 9600.f, 10400.f, 10850.f, 11700.f, 12150.f, 12600.f, 13100.f, 13750.f, 13950.f, 14260.f, 14450.f, 15150.f, 16550.f, 18100.f, 18600.f, 19000.f, 19420.f, 20150.f, 20750.f, 21950.f, 22500.f };
-			Xa = { 104.f, 396.f, 464.f, 588.f, 870.f, 988.f, 1146.f };
+			Xa = { 430.f, 1180.f, 1980.f, 2740.f, 5010.f, 5520.f, 5880.f, 6350.f, 7885.f, 8480.f, 8850.f, 9120.f, 9450.f, 9950.f, 10550.f, 11050.f, 11660.f, 12100.f, 13000.f, 14680.f, 15050.f, 15400.f, 17000.f, 17450.f, 18330.f, 18720.f, 19100.f, 20850.f, 21450.f, 22150.f, 24670.f };
 			Cd = { 151.8f, 1047.9f, 1303.2f, 3717.4f, 4012.5f, 4298.6f, 4594.2f, 4872.5f, 5167.3f, 5462.7f, 7754.4f, 8137.5f, 8415.8f, 8693.1f, 11305.5f, 11679.7f, 11888.4f, 12244.2f, 14901.7f, 15214.8f, 15501.8f, 18479.1f, 18617.9f, 18748.6f, 18940.1f, 19200.6f, 22065.9f, 22291.9f, 22543.9f, 25296.2f, 25826.3f, 26774.8f };
 		}
 		if (City == TEXT("chongqing")) return Cq;
@@ -573,16 +583,16 @@ namespace ShanhaiMarket
 			// ---------------- 西安 4 ----------------
 			Add(TEXT("feat_xa_ruins"), TEXT("城墙文物专运 · 永宁门"), TEXT("xian"), TEXT(""), TEXT(""),
 				{ { TEXT("xa_yongningmen"), TEXT("pickup"), 1 }, { TEXT("xa_zhonglou"), TEXT("transfer"), 3 }, { TEXT("xa_gulou"), TEXT("dropoff"), 1 } },
-				TEXT("文物箱"), EShanhaiCargoType::Ceramic, 1.10f, 0.0f, 0.0f, 5.8f, 4, 9.8f, 3700, 880, 0.f, 0, TEXT("dusk"));
+				TEXT("文物箱"), EShanhaiCargoType::Ceramic, 1.10f, 0.0f, 0.0f, 5.8f, 4, 3.5f, 3700, 880, 0.f, 0, TEXT("dusk"));
 			Add(TEXT("feat_xa_huimin"), TEXT("回民街 · 长安夜宴"), TEXT("xian"), TEXT(""), TEXT(""),
 				{ { TEXT("xa_gulou"), TEXT("pickup"), 1 }, { TEXT("xa_huiminjie"), TEXT("transfer"), 3 }, { TEXT("xa_datangu"), TEXT("dropoff"), 1 } },
-				TEXT("夜宴食材"), EShanhaiCargoType::ColdChain, 0.0f, 1.00f, 16.0f, 7.8f, 2, 8.4f, 2550, 600, 1067.f, 420, TEXT("night"));
+				TEXT("夜宴食材"), EShanhaiCargoType::ColdChain, 0.0f, 1.00f, 16.0f, 7.8f, 2, 10.2f, 2550, 600, 1295.f, 420, TEXT("night"));
 			Add(TEXT("feat_xa_bingmayong"), TEXT("兵马俑 · 临潼专线"), TEXT("corridor"), TEXT("chongqing"), TEXT("xian"),
 				{ { TEXT("cq_warehouse"), TEXT("pickup"), 1 }, { TEXT("cor_yushan_lintong"), TEXT("transfer"), 3 }, { TEXT("xa_yongningmen"), TEXT("dropoff"), 1 } },
 				TEXT("陶俑文创"), EShanhaiCargoType::HighValue, 1.15f, 0.20f, 16.0f, 9.6f, 5, 22.0f, 4300, 980, 2545.f, 600, TEXT("dusk"));
 			Add(TEXT("feat_xa_dayanta"), TEXT("大雁塔 · 不夜城灯彩"), TEXT("xian"), TEXT(""), TEXT(""),
 				{ { TEXT("xa_zhonglou"), TEXT("pickup"), 1 }, { TEXT("xa_dayanta"), TEXT("transfer"), 3 }, { TEXT("xa_datangu"), TEXT("dropoff"), 1 } },
-				TEXT("灯彩展板"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 4.2f, 1, 7.8f, 1950, 480, 992.f, 380, TEXT("night"));
+				TEXT("灯彩展板"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 4.2f, 1, 10.8f, 1950, 480, 1368.f, 380, TEXT("night"));
 			// ---------------- 成都 4 ----------------
 			Add(TEXT("feat_cd_panda"), TEXT("熊猫基地 · 文创早班"), TEXT("chengdu"), TEXT(""), TEXT(""),
 				{ { TEXT("cd_panda"), TEXT("pickup"), 1 }, { TEXT("cd_kuanzhai"), TEXT("dropoff"), 1 } },

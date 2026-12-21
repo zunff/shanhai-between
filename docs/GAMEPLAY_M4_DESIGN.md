@@ -432,6 +432,7 @@ namespace ShanhaiCareer {
 
 ## 12. 变更记录
 
+- **2026-12-22 04:30 · XL-A 三城 POI 对齐（Chengdu 32 停靠 / Chongqing 35 停靠 / Xi'an 31 城停靠）**：`CityPoiOrder(City)` 与 `CityPoiS(City)` 改为按 `ShanhaiCityRecipe_*.inl` 的真实停靠点 S 升序全量表；`PoiTable()` 补齐三城新 `cd_*`(22) / `cq_*`(26) / `xa_*`(24) 名称（旧 id 全保留）。所有动态/每日/特色合同 `Stops` 一律按 S 升序 = 取货 →（中转）→ 卸货；走廊单方向跟随 recipe（成渝 G85：成都→重庆；渝陕 G65：重庆→西安）。featured 距离/限时按新 S 重算（见 §1.3 表）。动态城单的限时不再用展示用的 `DistanceKm`，改用真实 POI 跨度 `SpanM`：`round(SpanM/12.5*1.55 + 25 + rand(0,14) s)`（重庆/西安街区 0.2–23 km；成都 26.9 km）；走廊仍用声明 km（18.5–21.9 km）。特色单中只有 `corridor` 城市单 `bLongHaul=true`（成渝冷链、渝陕兵马俑/文物线）；城市内单不再因 km 长而算长途。验证：`multistop4`（重庆 XL-A，3 站 S=3780/6760/18100）+ `market4` ALL PASS。
 - **2026-12-22 02:50 · P1 实跑修正**：市场城市袋（保证每批 16 条的城市分布：Lv1–2 6/5/5，Lv3+ 5/4/4/3）；限时公式单位修正（km→m；5 km 城单 ≈11 分钟、20 km 走廊 ≈39 分钟）；每日单额外奖励仅当日首次完成发放（重跑不再重复发 bonus）；倒计时显示 `H:MM:SS`。
 - **2026-12-22 02:10 · 用户新指令「只做卡车，删掉船/运河」**：Career 数据层移除 `canal_tea` 合同、`RouteCanal` 路线组、`corridor` 以外无运河路线、`canal_clean` 成就；`ApplyRun` 的 `bCanal` 参数保留仅为旧调用点兼容（内部忽略，全部按卡车单结算）；`LegacyContracts()` = 23 单（6/6/6/5）；成就 23（旧 11 + 新 12）。GameMode/UI/Auto 里遗留的船/运河场景与文案由 world-core/lead 的「去船」清理一并删除，本文件的新页面/脚本不带任何运河文案。
 - **P1 数据层落地**：`ShanhaiCareer.*` v4（存档/经营/Notify*/23 成就）+ `ShanhaiMarket.*` + `ShanhaiExplore.*` + 本设计文档；`market`/`explore`/`career`/`multistop` 自检与 UI 接线见 `docs/GAMEPLAY_M4_ACCEPTANCE.md`（实跑结果另附）。
