@@ -82,7 +82,10 @@ def prep_bricks():
     r = r.point(lambda v: int(min(255, v * 0.74 + 2)))
     g = g.point(lambda v: int(min(255, v * 0.77 + 3)))
     b = b.point(lambda v: int(min(255, v * 0.80 + 5)))
-    Image.merge('RGB', (r, g, b)).save(os.path.join(OUT, 'brick_xian_grey.jpg'), quality=90)
+    grey_rgb = Image.merge('RGB', (r, g, b))
+    grey_rgb.save(os.path.join(OUT, 'brick_xian_grey.jpg'), quality=90)
+    dr, dg, db = ImageEnhance.Brightness(grey_rgb).enhance(0.66).split()
+    Image.merge('RGB', (dr, dg, db)).save(os.path.join(OUT, 'brick_xian_dark.jpg'), quality=90)
     # Big Wild Goose Pagoda: warm weathered grey-tan brick with strong course contrast
     grey2 = ImageEnhance.Color(src).enhance(0.62)
     r, g, b = grey2.split()

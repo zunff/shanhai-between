@@ -16,14 +16,20 @@ CARDS = {
      title='大雁塔（Giant Wild Goose Pagoda）· 参考图 vs 复刻',
      ref_cap='参考：Wikimedia Commons《Giant Wild Goose Pagoda.jpg》(Alex Kwok) + Trip.com 实拍（详见 SOURCES.md）',
      rep_cap='复刻：7 层方形收分砖塔 65.98 m · 叠涩砖檐 + 券门 + 鎏金塔刹 + 唐灯石碑广场（Blender 预览）'),
- 'xa_citywall': dict(ref=('xa_citywall_ref_aerial.jpg', 'xa_citywall_ref_night.jpg', 'xa_citywall_ref_night2.jpg'), preview='xa_citywall_f34.png',
+ 'xa_citywall': dict(ref=('xa_citywall_ref_aerial.jpg', 'xa_citywall_ref_night.jpg', 'xa_citywall_ref_night2.jpg'), preview='xa_citywall_f34.png', inset='xa_citywall_night.png',
      title='西安城墙 · 永宁门（Xi\'an City Wall / Yongning Gate）· 参考图 vs 复刻',
      ref_cap='参考：Klook 永宁门航拍（瓮城/护城河）+ Pexels 夜拍永宁门城楼/砖券洞实拍',
      rep_cap='复刻：灰砖城墙 300 m + 永宁门重檐城楼/瓮城箭楼 + 穿行券洞 + 护城河（扫描件拼装预览）'),
- 'xa_bell_drum_tower': dict(ref=('xa_bell_drum_tower_ref.jpg', 'xa_bell_drum_tower_ref_night.jpg'), preview='xa_bell_drum_tower_f34.png',
-     title='西安钟楼 · 鼓楼（Bell & Drum Tower）· 参考图 vs 复刻',
-     ref_cap='参考：intoTravelChina 钟楼日景 + Odynovo 钟楼夜景',
-     rep_cap='复刻：35 m 灰砖台基四面券洞 + 重檐楼阁（灰绿琉璃瓦/红柱/金宝顶）+ 环岛（Blender 预览）'),
+ 'xa_bell_drum_tower': dict(ref=('xa_bell_drum_tower_ref.jpg', 'xa_bell_drum_tower_ref_night.jpg', 'xa_bell_drum_tower_ref_drum_night.jpg'), preview='xa_bell_drum_tower_f34.png', inset='xa_bell_drum_tower_night.png',
+     title='西安钟楼（Bell Tower of Xi\'an）· 参考图 vs 复刻',
+     ref_cap='参考：intoTravelChina 钟楼日景 + Odynovo 钟楼夜景 + LocationScout 鼓楼夜景（详见 SOURCES.md）',
+     rep_cap='复刻（第 2 轮）：钟楼 36.4 m · 35 m 灰砖台基十字券洞 + 红柱回廊/三道灰绿瓦檐/彩画斗拱/平座栏杆/金宝顶 + 「钟楼」匾 + 环岛',
+     inset_cap='夜景 Night'),
+ 'xa_drum_tower': dict(ref=('xa_bell_drum_tower_ref_drum.jpg',), preview='xa_drum_tower_f34.png', inset='xa_drum_tower_night.png',
+     title='西安鼓楼（Drum Tower of Xi\'an）· 参考图 vs 复刻',
+     ref_cap='参考：LocationScout 鼓楼夜景实拍（金灯、宽体量三重檐）',
+     rep_cap='复刻（第 2 轮）：鼓楼 36.6 m · 52×38 m 灰砖台基 + 大鼓/红柱回廊/三道灰绿瓦檐/平座栏杆/金宝顶 + 「鼓楼」匾 + 环岛',
+     inset_cap='夜景 Night'),
  'xa_muslim_street': dict(ref=('xa_muslim_street_ref_night_market.jpg', 'xa_muslim_street_ref.jpg'), preview='xa_muslim_street_f34.png',
      title='回民街 · 钟鼓楼夜市（Muslim Quarter Night Market）· 参考图 vs 复刻',
      ref_cap='参考：TripAdvisor 旅行者夜市实拍 + Alamy 摊位预览（仅构图/灯光参考）',
@@ -78,6 +84,15 @@ def build(slug):
     right = fit_cover(rep, img_w, img_h, (0.5, 0.5))
     x1 = PAD + img_w + GAP
     card.paste(right, (x1, y0))
+    # optional night-render inset (bottom-right of the replica panel) so day + night are compared at once
+    if c.get('inset') and os.path.exists(os.path.join(PREV, c['inset'])):
+        iw, ih = 320, 256
+        ins = fit_cover(Image.open(os.path.join(PREV, c['inset'])).convert('RGB'), iw, ih, (0.5, 0.5))
+        ix, iy = x1 + img_w - iw - 14, y0 + img_h - ih - 14
+        card.paste(ins, (ix, iy))
+        d.rectangle([ix - 3, iy - 3, ix + iw + 2, iy + ih + 2], outline=(196, 152, 70), width=3)
+        lbl = c.get('inset_cap', '夜景 Night'); fl = ImageFont.truetype(FONT_S, 20); lw = d.textlength(lbl, font=fl)
+        d.rectangle([ix, iy + ih - 34, ix + lw + 24, iy + ih], fill=(20, 22, 28)); d.text((ix + 12, iy + ih - 31), lbl, font=fl, fill=(244, 226, 186))
     # frames
     d.rectangle([x0 - 2, y0 - 2, x0 + img_w + 1, y0 + img_h + 1], outline=(196, 152, 70), width=2)
     d.rectangle([x1 - 2, y0 - 2, x1 + img_w + 1, y0 + img_h + 1], outline=(196, 152, 70), width=2)

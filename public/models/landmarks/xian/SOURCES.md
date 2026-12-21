@@ -35,5 +35,12 @@
 - 文字：Pillow 生成 `plaque_yongningmen.jpg`（蓝底金字楷体"永宁门"）。
 - 生成脚本：`tools/blender/landmarks/xa_citywall.py`（依赖 `xa_tex_prep.py` 预处理砖贴图/大殿重着色/匾额）。
 
-### （后续）xa_bell_drum_tower.glb / xa_drum_tower.glb / xa_muslim_street.glb / xa_terracotta.glb / xa_tang_street.glb
+### xa_bell_drum_tower.glb（别名 `xa_zhonglou.glb`）— 西安钟楼；xa_drum_tower.glb（别名 `xa_gulou.glb`）— 西安鼓楼（第 2 轮重做）
+- 钟楼：bbox 125.0 × 125.0 × 36.43 m（塔基 35×35×8.6 m；含环岛铺地/沥青）；101,238 tris；8.88 MB。鼓楼：bbox 146.0 × 146.0 × 36.63 m（塔基 52×38×8.6 m）；113,326 tris；9.55 MB。正面（匾额/券洞）−Y；底 z=0。
+- **实模**：上层重檐楼阁（中檐+上檐）= mint.gg CC0 `chinese-palace-hall` 重着色 `palace_hall_xian.glb`（黄琉璃瓦→灰绿琉璃瓦、汉白玉→青灰石、红柱/彩画保留）；鎏金塔刹 `ARCH_Pagoda_Finial`、石狮 `ARCH_StoneLion`、红灯笼 `ARCH_Lantern_Red`、灯柱 `ARCH_LanternPost`（旧自建套件）。
+- **程序化结构（声明）**：台基砖墙/十字券洞/石券脸/深色旧砖壁柱与腰线/檐口/花岗岩压顶/石栏/柱网回廊（32/40 根红柱）/下檐四坡瓦顶（含绿金檐口、翘角、soffit）/红漆平座挑台与栏杆/斗拱块与彩画额枋/发光格窗/抱厦门廊/大鼓/环岛铺地——均为结构件与装饰件，用 Poly Haven 扫描 PBR（灰砖、深色旧砖、花岗岩、石板、深绿灰瓦、红漆木）+ 纯色髹漆/金箔材质，非"色块盒楼"。
+- 文字：Pillow 生成 `plaque_zhonglou.jpg`、`plaque_gulou.jpg`（蓝底金字楷体）。
+- 生成脚本：`tools/blender/landmarks/xa_tower.py`（`bell` / `drum` 参数化）；第 1 轮因比例/檐口被 lead FAIL，第 2 轮重写（详见 `docs/landmark_refs/xian/xa_bell_drum_tower_review.md`、`xa_drum_tower_review.md`）。
+
+### （后续）xa_huiminjie.glb / xa_bingmayong.glb / xa_datangu.glb
 见各件构建脚本头注释与 `docs/landmark_refs/xian/<slug>_plan.md`；素材映射同上表。每件来源/许可最终以本节扩写为准。
