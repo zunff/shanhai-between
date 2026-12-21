@@ -50,6 +50,12 @@
 
 ---
 
+### 0.3 去运河化后的 6 组合复测（2026-12-21 13:30–13:33，同口径 1×25 s）
+
+- **产品口径变更（用户 2026-12-21）**：运河/船篇暂停迭代（保留支线），自动验收与性能基准改为卡车内容（山路/高速/海岸/城市）；`-ShanhaiScript=bench` 矩阵 = **highway / city × 3 档 = 6 组合**，`-ShanhaiBenchScene=canal` 已移除（不再匹配任务）。canal 的负载数据（§0.1/§0.2/§4.1 等）仍具静态参考价值，但**不纳入本轮验收**；相关优化（三桥合批、船/建筑 LOD、canal 冷加载）标「保留支线，暂不投入」。
+- **复测结果：6/6 达 §5 建议门槛**——High highway **91.3 / 79.8 / 12.39 ms**、city **138.4 / 119.5 / 8.14 ms**（门槛 60/30/40）；Medium 138.1–160.1（门槛 90）、Low 201.4–202.2（门槛 120）；`skippedLongFrames=0`、0 Fatal/Assertion/Ensure。与 11:00 的 9 组合历史值同量级（highway High 90.8 / city High 138.8）。构建：highway 47.2/44.5/43.6 ms、city 68.8/52.2/51.5 ms；`STATE` 全部 `mode=0 Truck`、`state=4 Playing`。原始日志 `artifacts/ue/decanal-bench.log`、CSV `artifacts/ue/bench-6combo-1080p.csv`；完整表见 `PERF_BENCH.md` §8.7。
+- **当前验收口径**：山路（`shots` 8 张 + `highway`/`coast`/`garage`/`cargo`/`city`/`weather`/`cockpit` 均卡车）+ 高速 + 海岸 + 城市；原 canal 行不参与任何「达标/不达标」统计。**仍待**：正式 2 repeats 均值 + 打包版 bench；后视镜/TSR/HISM 密度等 §5 遗留项按卡车场景优先级保留（canal 专属项降级）。
+
 ## 1. 数据来源与可信度
 
 | 来源 | 用途 | 可信度 |

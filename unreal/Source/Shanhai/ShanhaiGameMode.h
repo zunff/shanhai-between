@@ -457,14 +457,14 @@ private:
 
 	// ---- M4.1 performance bench (-ShanhaiScript=bench; only used by the Auto bench branch)
 	FShanhaiBench Bench;
-	int32 BenchTask = 0;              // 0..(9*BenchRepeats-1): (run, scene, preset)
+	int32 BenchTask = 0;              // 0..(6*BenchRepeats-1): (run, scene in highway|city, preset) — canal removed 2026-12-21
 	int32 BenchRun = 1;               // 1-based repeat index
 	int32 BenchSavedWeather = 0;      // restored in memory when the script exits
 	float BenchSampleSeconds = 25.f;  // optional: -ShanhaiBenchSampleSeconds=25
 	int32 BenchRepeats = 2;           // optional: -ShanhaiBenchRepeats=2
 	FString BenchPendingLabel;        // e.g. "highway/High/run1"
 	FString BenchPendingPreset;       // "High" / "Medium" / "Low"
-	FString BenchOnlyScene;           // optional A/B filter: -ShanhaiBenchScene=highway|city|canal
+	FString BenchOnlyScene;           // optional A/B filter: -ShanhaiBenchScene=highway|city (canal removed 2026-12-21: retained side route)
 	FString BenchOnlyPreset;          // optional A/B filter: -ShanhaiBenchPreset=high|medium|low
 	int32 QualityPreset = 0;          // M4.2: shipped default tier = High (0); -ShanhaiQuality=low|medium|high
 };

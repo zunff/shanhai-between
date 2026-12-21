@@ -37,7 +37,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 
 	const bool bCompiling = GShaderCompilingManager && GShaderCompilingManager->IsCompiling();
 
-	// -------- lane assist while playing (both chapters) --------
+	// -------- lane assist while playing (truck scripts; the canal branch is kept only for the paused side route) --------
 	if (State == EShanhaiState::Playing)
 	{
 		if (Mode == EShanhaiMode::Truck && bAutoDrive)
@@ -55,13 +55,15 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		}
 		else if (Mode == EShanhaiMode::Canal && bAutoDrive)
 		{
+			// 运河为「保留支线 · 暂停迭代」（用户 2026-12-21 决定）：shots / cruise / bench 均已去运河化，当前没有任何自动脚本
+			// 会进入 Canal；这段循线只为将来恢复支线时复用，不影响任何卡车脚本。
 			const float Len = CanalRoute.Length;
 			const FShanhaiRouteFrame F = CanalRoute.FrameAt(FMath::Min(Canal.S + 12.f, Len - 6.f));
 			const float DesiredYaw = F.Yaw - Canal.Lateral * 0.055f;
 			AutoSteer = FMath::Clamp(FMath::UnwindRadians(DesiredYaw - Canal.Yaw) * 2.8f - Canal.Steer * 0.3f, -0.75f, 0.75f);
 			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((5.6f - Canal.Speed) * 0.7f, 0.f, 1.f);
 			AutoBrake = bCompiling ? 0.6f : 0.f;
-			// M5.2 DEF-01 cruise self-test（仅 cruise 脚本置 true）：循线只负责转舵，油门/刹车交回 TickCanal 的巡航闭环。
+			// M5.2 DEF-01: 若将来自动巡航恢复运河，同样由 bAutoCruiseTest 把油门/刹车交回 TickCanal 的巡航闭环。
 			if (bAutoCruiseTest) { AutoThrottle = 0.f; AutoBrake = 0.f; }
 		}
 		else if (bCompiling)
@@ -96,22 +98,6 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		Truck.WheelSpin = 0.f; Truck.BodyRoll = 0.f; Truck.BodyPitch = 0.f; Truck.Shake = 0.f;
 		Truck.TrailerYaw = TruckRoute.FrameAt(Truck.DropS).Yaw;
 	};
-	auto CanalTo = [&](float S, float Lat, float Speed, const FString& ViewName)
-	{
-		const FShanhaiRouteFrame F = CanalRoute.FrameAt(S);
-		Canal.Pos = F.Pos + F.Right * Lat;
-		Canal.Yaw = F.Yaw;
-		Canal.S = S;
-		Canal.Lateral = Lat;
-		Canal.LateralVel = 0.f;
-		Canal.Speed = Speed;
-		Canal.Steer = 0.f;
-		Canal.Shake = 0.f;
-		Canal.Wake = 0.f;
-		bCamInit = false;
-		AutoSteer = 0.f;
-		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Canal seeks S=%.1f (%s)"), S, *ViewName);
-	};
 	// M3 cargo 测试：把车横向甩到护栏外（下一帧 TickTruck 的 |Lat|>Limit 触发既有 Hit）
 	auto ScrapeTruckOnPurpose = [&]()
 	{
@@ -122,6 +108,8 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 
 	if (AutoScript == EAutoScript::Shots)
 	{
+		// 2026-12-21（用户决定：运河/船先不做）：shots 只跑**卡车山路 8 张** ue-01-menu … ue-08-menu-again；原运河段
+		// （ue-09…ue-16 + CanalTo 瞬移）已删除，docs/screenshots/09–16 仅作「保留支线」历史图留存，不再由脚本生成。
 		switch (AutoStep)
 		{
 		// ============================== MENU ==============================
@@ -194,75 +182,6 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		case 14:
 			TakeShot(TEXT("ue-08-menu-again.png"));
 			AutoWait = 0.9f;
-			break;
-		// ============================== CANAL ==============================
-		case 15:
-			StartMode(EShanhaiMode::Canal);
-			bAutoDrive = true;
-			AutoWait = 13.0f; // let async mesh-card builds settle before the first canal screenshot
-			break;
-		case 16:
-			TakeShot(TEXT("ue-09-canal-start.png"));
-			AutoWait = 0.9f;
-			break;
-		case 17:
-			AutoWait = 2.8f;
-			break;
-		case 18:
-			TakeShot(TEXT("ue-10-canal-chase.png"));
-			AutoWait = 0.9f;
-			break;
-		case 19:
-			CanalTo(Canal.StageS[0] - 13.f, 0.f, 5.4f, TEXT("tongji"));
-			AutoWait = 2.8f;
-			break;
-		case 20:
-			TakeShot(TEXT("ue-11-canal-tongji.png"));
-			AutoWait = 0.9f;
-			break;
-		case 21:
-			CycleView(); // chase -> close
-			CanalTo(Canal.StageS[1] - 26.f, 0.f, 5.4f, TEXT("yanyu-close"));
-			AutoWait = 2.6f;
-			break;
-		case 22:
-			TakeShot(TEXT("ue-12-canal-yanyu.png"));
-			AutoWait = 0.9f;
-			break;
-		case 23:
-			CycleView(); // close -> first person
-			CanalTo(Canal.StageS[1] - 8.f, 0.f, 5.2f, TEXT("yanyu-fp"));
-			AutoWait = 2.6f;
-			break;
-		case 24:
-			TakeShot(TEXT("ue-13-canal-fp-yanyu.png"));
-			AutoWait = 0.9f;
-			break;
-		case 25:
-			CycleView(); // first person -> chase
-			CanalTo(Canal.StageS[2] - 13.f, 0.f, 5.4f, TEXT("hongqiao"));
-			AutoWait = 2.8f;
-			break;
-		case 26:
-			TakeShot(TEXT("ue-14-canal-hongqiao.png"));
-			AutoWait = 0.9f;
-			break;
-		case 27:
-			bAutoDrive = false; AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
-			CanalTo(Canal.DockS, 0.f, 0.f, TEXT("dock"));
-			AutoWait = 1.8f;
-			break;
-		case 28:
-			TakeShot(TEXT("ue-15-canal-dock.png"));
-			AutoWait = 0.9f;
-			break;
-		case 29:
-			FinishRun();
-			AutoWait = 1.25f;
-			break;
-		case 30:
-			TakeShot(TEXT("ue-16-canal-result.png"));
-			AutoWait = 0.7f;
 			break;
 		default:
 			UE_LOG(LogTemp, Display, TEXT("[Shanhai] Autopilot finished, exiting."));
@@ -877,23 +796,17 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		++AutoStep;
 	}
 
-	// ============================== M5.2 DEF-01 CRUISE SELF-TEST ==============================
-	// -ShanhaiScript=cruise：验证 F 巡航接到 Truck.bCruise / Canal.bCruise 之后的闭环（脚本不走 ReadInput，
-	// 由脚本直接置 bCruise=true 模拟「按键已切换」；按键边沿→ToggleCruise 的映射见 ReadInput 代码审查/README）。
-	// 卡车：高速起步 13.5 m/s 开巡航 → 应稳定在 ~14 m/s（≈50 km/h）→ 置 bCruise=false → 2 s 内明显减速；
-	// 运河：从 0 给巡航 → 应稳定在 5.2–5.6 m/s → 置 bCruise=false → 2 s 内明显减速。循线只保方向（bAutoCruiseTest）。
+	// ============================== M5.2 DEF-01 CRUISE SELF-TEST (TRUCK ONLY) ==============================
+	// -ShanhaiScript=cruise：只验证**卡车** F 巡航闭环（2026-12-21 起运河为「保留支线 · 暂停迭代」，不再纳入自动验收；
+	// 原 Canal 巡航段 canal_engage … canal_released 已删除）。脚本不走 ReadInput，直接置 Truck.bCruise=true 模拟
+	// 「按键已切换」；按键边沿→ToggleCruise 的映射见 ReadInput 代码审查/README。
+	// 高速起步 13.5 m/s 开巡航 → 应稳定在 ~14 m/s（≈50–52 km/h）→ 置 bCruise=false → 2 s 内明显减速。
+	// 循线只保方向（bAutoCruiseTest），油门/刹车交回 TickTruck 的巡航闭环。
 	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("cruise"))
 	{
 		auto LogCruise = [&](const TCHAR* Tag)
 		{
-			if (Mode == EShanhaiMode::Truck)
-			{
-				UE_LOG(LogTemp, Display, TEXT("[Shanhai] CruiseCheck mode=Truck tag=%s speed=%.2f kmh=%.1f cruise=%d hits=%d s=%.1f"), Tag, Truck.Speed, Truck.Speed * 3.6f, Truck.bCruise ? 1 : 0, Truck.Hits, Truck.S);
-			}
-			else
-			{
-				UE_LOG(LogTemp, Display, TEXT("[Shanhai] CruiseCheck mode=Canal tag=%s speed=%.2f kmh=%.1f cruise=%d hits=%d s=%.1f"), Tag, Canal.Speed, Canal.Speed * 3.6f, Canal.bCruise ? 1 : 0, Canal.Hits, Canal.S);
-			}
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] CruiseCheck mode=Truck tag=%s speed=%.2f kmh=%.1f cruise=%d hits=%d s=%.1f"), Tag, Truck.Speed, Truck.Speed * 3.6f, Truck.bCruise ? 1 : 0, Truck.Hits, Truck.S);
 		};
 		switch (AutoStep)
 		{
@@ -911,21 +824,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			AutoWait = 2.0f;
 			break;
 		case 4: LogCruise(TEXT("truck_released_2.0s")); AutoWait = 1.0f; break;
-		case 5: LogCruise(TEXT("truck_released_3.0s"));
-			StartMode(EShanhaiMode::Canal); // resets Canal (bCruise=false), then engage from rest
-			bAutoDrive = true; bAutoCruiseTest = true;
-			Canal.Speed = 0.f; Canal.bCruise = true;
-			LogCruise(TEXT("canal_engage"));
-			AutoWait = 7.0f;
-			break;
-		case 6: LogCruise(TEXT("canal_hold_7.0s")); AutoWait = 1.5f; break;
-		case 7: LogCruise(TEXT("canal_hold_8.5s")); AutoWait = 1.5f; break;
-		case 8: LogCruise(TEXT("canal_hold_10.0s"));
-			Canal.bCruise = false; // release: boat must slow down on water drag
-			AutoWait = 2.0f;
-			break;
-		case 9: LogCruise(TEXT("canal_released_2.0s")); AutoWait = 1.0f; break;
-		case 10: LogCruise(TEXT("canal_released_3.0s")); AutoWait = 0.4f; break;
+		case 5: LogCruise(TEXT("truck_released_3.0s")); AutoWait = 0.4f; break;
 		default:
 			UE_LOG(LogTemp, Display, TEXT("[Shanhai] CruiseCheck done"));
 			FPlatformMisc::RequestExit(false);
@@ -934,8 +833,10 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		++AutoStep;
 	}
 
-	// ============================== M4.1 BENCH ==============================
-	// -ShanhaiScript=bench : 3 scenes x 3 presets x BenchRepeats, BenchSampleSeconds sample after a 2.5 s warm-up.
+	// ============================== M4.1 BENCH (TRUCK SCENES ONLY) ==============================
+	// -ShanhaiScript=bench : highway/city x 3 presets (High/Medium/Low) x BenchRepeats = 6 tasks per repeat,
+	// BenchSampleSeconds sample after a 2.5 s warm-up. 2026-12-21: canal removed (retained side route, paused) — it is
+	// no longer a benchmark scene and -ShanhaiBenchScene=canal matches no task (BeginPlay logs a warning).
 	// AutoStep carries the phase; this branch drives AutoStep itself -> NO trailing "++AutoStep;" here.
 	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("bench"))
 	{
@@ -943,14 +844,14 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		{
 		case 0:
 		{
-			static const TCHAR* const SceneNames[3] = { TEXT("highway"), TEXT("city"), TEXT("canal") };
+			static const TCHAR* const SceneNames[2] = { TEXT("highway"), TEXT("city") };
 			// Optional A/B filter (-ShanhaiBenchScene=highway -ShanhaiBenchPreset=high): skip non-matching tasks.
 			int32 SceneIdx = 0;
 			int32 Preset = 0;
 			for (;;)
 			{
-				if (BenchTask >= 9 * BenchRepeats) { AutoStep = 4; break; }
-				SceneIdx = (BenchTask / 3) % 3; // 0 highway, 1 city, 2 canal
+				if (BenchTask >= 6 * BenchRepeats) { AutoStep = 4; break; }
+				SceneIdx = (BenchTask / 3) % 2; // 0 highway, 1 city
 				Preset = BenchTask % 3;         // 0 High, 1 Medium, 2 Low
 				const bool bSceneOk = BenchOnlyScene.IsEmpty() || FString(SceneNames[SceneIdx]).Equals(BenchOnlyScene, ESearchCase::IgnoreCase);
 				const bool bPresetOk = BenchOnlyPreset.IsEmpty() || FShanhaiBench::PresetName(Preset).Equals(BenchOnlyPreset, ESearchCase::IgnoreCase);
@@ -966,7 +867,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 					UE_LOG(LogTemp, Display, TEXT("[Shanhai][Bench] VIEWPORT res=%dx%d"), ViewSize.X, ViewSize.Y);
 				}
 			}
-			BenchRun = BenchTask / 9 + 1;               // repeat 1..BenchRepeats
+			BenchRun = BenchTask / 6 + 1;               // repeat 1..BenchRepeats
 			const FString SceneName(SceneNames[SceneIdx]);
 			BenchPendingPreset = FShanhaiBench::PresetName(Preset);
 			BenchPendingLabel = FString::Printf(TEXT("%s/%s/run%d"), *SceneName, *BenchPendingPreset, BenchRun);
@@ -977,13 +878,12 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			bAutoDrive = true;
 			const double BuildStart = FShanhaiBench::NowSeconds();
 			if (SceneIdx == 0) { StartHighway(); }
-			else if (SceneIdx == 1) { StartCity(); }
-			else { StartMode(EShanhaiMode::Canal); }
+			else { StartCity(); }
 			const double BuildMs = (FShanhaiBench::NowSeconds() - BuildStart) * 1000.0;
 
-			// Fixed weather 0 (truck/city: golden hour; canal: afternoon), chase camera, no screenshots.
+			// Fixed weather 0 (highway / city: golden hour), chase camera, no screenshots.
 			Career.Weather = 0;
-			ApplyMood(Mode);
+			ApplyMood(EShanhaiMode::Truck);
 			View = EShanhaiView::Chase;
 			bCamInit = false;
 
@@ -1011,10 +911,9 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 				Bench.LogSummary();
 				Bench.WriteReport();
 				{
-					const float SNow = (Mode == EShanhaiMode::Truck) ? Truck.S : Canal.S;
-					const float VNow = (Mode == EShanhaiMode::Truck) ? Truck.Speed : Canal.Speed;
+					// Both benchmark scenes are truck scenes (Mode is always Truck here).
 					UE_LOG(LogTemp, Display, TEXT("[Shanhai][Bench] STATE label=%s mode=%d s=%.1f speedMs=%.1f state=%d"),
-						*BenchPendingLabel, (int32)Mode, SNow, VNow, (int32)State);
+						*BenchPendingLabel, (int32)Mode, Truck.S, Truck.Speed, (int32)State);
 				}
 				AutoWait = 0.75f;
 				AutoStep = 3;
@@ -1022,7 +921,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			break;
 		case 3:
 			++BenchTask;
-			AutoStep = (BenchTask >= 9 * BenchRepeats) ? 4 : 0;
+			AutoStep = (BenchTask >= 6 * BenchRepeats) ? 4 : 0;
 			break;
 		default:
 			Career.Weather = BenchSavedWeather; // in-memory only (no Save); process exits below

@@ -100,12 +100,18 @@ void AShanhaiGameMode::BeginPlay()
 	else AutoScript = EAutoScript::None;
 
 	// M4.1 bench: optional quick-smoke overrides (defaults: 25 s sample, 2 repeats).
+	// 2026-12-21: benchmark matrix = highway/city x 3 presets = 6 tasks per repeat; canal is a retained side route (paused)
+	// and is no longer benchmarked. -ShanhaiBenchScene=highway|city; an explicit "canal" filter matches no task (warned below).
 	if (AutoName == TEXT("bench"))
 	{
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchSampleSeconds="), BenchSampleSeconds);
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchRepeats="), BenchRepeats);
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchScene="), BenchOnlyScene);
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchPreset="), BenchOnlyPreset);
+		if (BenchOnlyScene.Equals(TEXT("canal"), ESearchCase::IgnoreCase))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[Shanhai][Bench] scene 'canal' is no longer benchmarked (retained side route, paused) — valid scenes: highway | city; no task will run"));
+		}
 		BenchSampleSeconds = FMath::Clamp(BenchSampleSeconds, 3.f, 120.f);
 		BenchRepeats = FMath::Clamp(BenchRepeats, 1, 10);
 		BenchSavedWeather = Career.Weather;
