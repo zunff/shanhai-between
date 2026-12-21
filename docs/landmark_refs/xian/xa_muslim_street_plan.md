@@ -29,3 +29,10 @@
 - S1/S3 原始 56–71 万 tris，未入库；仅 S2_OldShopfront 减面 65 万→3.25 万 tris 收编（入口左侧），其余 10 栋铺面用 mint CC0 asian-shophouse-row / chinese-restaurant 实例。
 - 店招：横招 10 款/14 块（signs_h.jpg）+ 竖招 8 款/14 面（signs_v.jpg）+ 牌坊回民街匾 + 街尾回坊照壁；红灯笼 25 只（7 排灯串×3+入口/街尾各 2）+ 暖黄灯泡 4/排；木摊 2 + 扫描炉/木桶/陶壶；石狮 2。
 - 输出 1 mesh node / 31 primitives（place_asset 改为模板缓存共享网格）；26 MB、40.9 万 tris；previews front/f34/night、compare（f34+夜景小图）、review PASS。
+
+## 第 2 轮整改（lead 第 1 轮 FAIL → R2）
+- **原点/尺寸**：front-edge origin（牌坊前缘为原点，向 −Y_UE 纵深）；裁掉牌坊前 12 m 空场 → **bbox 36×98×12.281 m**（原 112 m 作废）。
+- **全夜渲 + 主视觉近景**：`night/front/f34` 三张均夜景；`night` 主 hero（牌坊+回民街大匾前景 1/3），compare 右主图=`night`，inset=`f34` 夜景 3/4；白天灰场版弃用。
+- **烟火气**：5 辆自建摊车（红柳烤肉/肉夹馍/麻酱凉皮/甑糕/biangbiang面；炭槽烤串、蒸笼叠层、汤锅、暖灯、蒸汽面片、发光小横招）+ 19 位 mint 人物（8 模型 ×减面 ~1.6k）+ 扫描道具 4 种 5 件（减面 ~1.3k）+ 27 红灯笼 + 20 暖黄灯泡 + 43 面发光招牌（横 19/竖 24）+ 回坊照壁。
+- 曝光/灯光：初版过曝（曝光 1.45、牌坊 16k W）→ 曝光 0.72、牌坊主光 4200 W、洗墙 3000 W、灯串 300 W、摊车 220–260 W；机位移近消除前景黑边；体积雾因渲染耗时（>15 min）弃用，改蒸汽面片。
+- GLB：385,282 tris / 29.6 MB / 1 mesh node / 47 primitives / 76 张 ≤1024² 贴图；manifest 已 sync；别名 xa_muslim_street 全套同步。

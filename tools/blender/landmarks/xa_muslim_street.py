@@ -411,26 +411,26 @@ if 'norender' in sys.argv:
 # ---------------------------------------------------------------- previews (all night: warm lanterns / signs / steam / crowd)
 night_lights = []
 for yy in ROW_Y:
-    night_lights.append(dict(type='POINT', loc=(0.0, yy, 4.1), energy=700, color=(1.0, 0.56, 0.25), radius=0.6))
+    night_lights.append(dict(type='POINT', loc=(0.0, yy, 4.1), energy=300, color=(1.0, 0.56, 0.25), radius=0.6))
 for sx in (-1, 1):
     for yy in (-33.0, -21.0, -9.0, 3.0, 15.0):
-        night_lights.append(dict(type='SPOT', loc=(sx * 1.3, yy, 0.9), target=(sx * 8.0, yy, 4.2), energy=7500, color=(1.0, 0.60, 0.30), angle=80, blend=0.85, radius=0.7))
+        night_lights.append(dict(type='SPOT', loc=(sx * 1.3, yy, 0.9), target=(sx * 8.0, yy, 4.2), energy=3000, color=(1.0, 0.60, 0.30), angle=80, blend=0.85, radius=0.7))
     for yy in (-25.0, -34.0, -36.0, 18.0):
-        night_lights.append(dict(type='POINT', loc=(sx * 5.0, yy, 2.5), energy=650, color=(1.0, 0.58, 0.28), radius=0.55))
+        night_lights.append(dict(type='POINT', loc=(sx * 5.0, yy, 2.5), energy=240, color=(1.0, 0.58, 0.28), radius=0.55))
 # cart / stall warm cooking lights
-for (cx_, cy_, cz_, ce) in [(9.6, -42.4, 2.0, 700), (-4.15, -31.6, 2.2, 650), (4.0, -20.2, 2.2, 600), (-3.9, -8.2, 2.2, 600), (3.8, 3.2, 2.2, 500), (-3.2, 14.5, 2.2, 500)]:
+for (cx_, cy_, cz_, ce) in [(9.6, -42.4, 2.0, 260), (-4.15, -31.6, 2.2, 260), (4.0, -20.2, 2.2, 240), (-3.9, -8.2, 2.2, 240), (3.8, 3.2, 2.2, 220), (-3.2, 14.5, 2.2, 220)]:
     night_lights.append(dict(type='POINT', loc=(cx_, cy_, cz_), energy=ce, color=(1.0, 0.52, 0.22), radius=0.5))
 # paifang / entrance key lights + foreground fill
-night_lights.append(dict(type='SPOT', loc=(0.0, -52.5, 1.0), target=(0.0, -46.0, 7.8), energy=16000, color=(1.0, 0.70, 0.40), angle=72, blend=0.85, radius=0.8))
+night_lights.append(dict(type='SPOT', loc=(0.0, -52.5, 1.0), target=(0.0, -46.0, 7.8), energy=4200, color=(1.0, 0.70, 0.40), angle=72, blend=0.85, radius=0.8))
 for sx in (-1, 1):
-    night_lights.append(dict(type='SPOT', loc=(sx * 7.0, -51.0, 1.0), target=(sx * 6.8, -44.0, 4.5), energy=6500, color=(1.0, 0.68, 0.38), angle=70, blend=0.85, radius=0.7))
-night_lights.append(dict(type='SPOT', loc=(-2.0, -55.0, 1.0), target=(-6.0, -44.5, 3.0), energy=5000, color=(1.0, 0.66, 0.36), angle=75, blend=0.9, radius=0.8))
+    night_lights.append(dict(type='SPOT', loc=(sx * 7.0, -51.0, 1.0), target=(sx * 6.8, -44.0, 4.5), energy=1900, color=(1.0, 0.68, 0.38), angle=70, blend=0.85, radius=0.7))
+night_lights.append(dict(type='SPOT', loc=(-2.0, -55.0, 1.0), target=(-6.0, -44.5, 3.0), energy=1500, color=(1.0, 0.66, 0.36), angle=75, blend=0.9, radius=0.8))
 cfg = {
-    'night': dict(sun_energy=0.05, sun_rot=(55, 0, 150), sun_color=(0.55, 0.66, 1.0), sky=(0.010, 0.020, 0.052), sky_strength=0.6, exposure=1.45, samples=40,
+    'night': dict(sun_energy=0.05, sun_rot=(55, 0, 150), sun_color=(0.55, 0.66, 1.0), sky=(0.012, 0.022, 0.058), sky_strength=0.7, exposure=0.72, samples=44,
                   ground=(0.032, 0.033, 0.04), lights=night_lights,
-                  views=[('front', (2.2, -60.5, 5.7), (0.0, -13.0, 4.7), 24),
-                         ('f34', (15.0, -55.5, 12.8), (0.0, -8.0, 4.0), 25),
-                         ('night', (1.2, -58.6, 4.9), (0.0, -12.0, 4.3), 23)]),
+                  views=[('front', (2.2, -56.5, 5.8), (0.0, -13.0, 4.4), 22),
+                         ('f34', (15.0, -54.5, 12.5), (0.0, -8.0, 3.6), 25),
+                         ('night', (1.2, -56.8, 5.4), (0.0, -11.0, 3.6), 23)]),
 }
 C.render_previews(SLUG, cfg)
 print('ALL DONE in %.0fs' % (time.time() - T0))

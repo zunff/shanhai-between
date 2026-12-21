@@ -42,14 +42,14 @@
 - 文字：Pillow 生成 `plaque_zhonglou.jpg`、`plaque_gulou.jpg`（蓝底金字楷体）。
 - 生成脚本：`tools/blender/landmarks/xa_tower.py`（`bell` / `drum` 参数化）；第 1 轮因比例/檐口被 lead FAIL，第 2 轮重写（详见 `docs/landmark_refs/xian/xa_bell_drum_tower_review.md`、`xa_drum_tower_review.md`）。
 
-### xa_huiminjie.glb（别名 xa_muslim_street.glb）— 回民街 · 钟鼓楼夜市
-- bbox 36.0 × 112.0 × 12.28 m（街段约 100 m 沿 Y，入口牌坊在 −Y 正面）；409,373 tris；26.0 MB；1 mesh node / 31 primitives；47 张贴图（9 张 Megascans 扫描/CC0 实模 1024 贴图 + 生成图集 + Poly Haven PBR）。
-- **扫描件**：S2_OldShopfront.glb（Megascans 扫描，public/models/scanned/）— Decimate Collapse 650,941 → 32,547 tris，入口左侧主铺面；扫描道具 P_Stove、P_Barrel、P_ClayPitcher（public/models/scanned/）。
-- **CC0 实模**：mint sian-shophouse-row ×5、chinese-restaurant ×5 实例（public/models/city_assets/，共享网格）；chinese-paifang-archway 重着色 paifang_xian.glb 作入口牌坊；wooden-market-stall ×2 小吃摊；旧套件 ARCH_Lantern_Red ×25、ARCH_StoneLion ×2。
-- **生成/程序化（允许）**：店招图集 signs_h.jpg（10 款横招：回民街/老孙家羊肉泡馍/肉夹馍/麻酱凉皮/甑糕/biangbiang面/红柳烤肉/酸梅汤/黄桂柿子饼/腊牛肉）、signs_v.jpg（8 款竖招）、plaque_huiminjie.jpg（回民街红底金字匾），脚本 	ools/blender/landmarks/xa_signs_prep.py；灯串吊绳/灯泡/街尾回坊照壁/排水沟/路缘 为程序化结构件；Poly Haven rick_pavement_02/granite_tile/rick_wall_13/
-oof_tiles_14 贴图。自发光材质：店招/匾（emissive texture）、灯笼、暖黄灯泡、店面内透光板。
-- 生成脚本：	ools/blender/landmarks/xa_muslim_street.py。
-- 备注：S1/S3 原始 56–71 万 tris 未入库（仅 S2 减面收编）；参考里的蒸汽/人流为引擎动态氛围，未烘焙。
+### xa_huiminjie.glb（别名 xa_muslim_street.glb）— 回民街 · 钟鼓楼夜市（第 2 轮夜景版）
+- bbox **36.0 × 98.0 × 12.28 m**（街段约 90 m；**原点 = 「回民街」牌坊前缘中心，front-edge**：正面朝 −Y→glTF +Z/UE +Y 近路侧，几何向 −Y_UE 纵深 98 m，X 居中 ±18 m；旧居中原点/112 m 版已作废）；**385,282 tris**；**29.6 MB**；**1 mesh node / 47 primitives / 76 张 ≤1024² 贴图**；底 z=0。
+- **扫描件**：`S2_OldShopfront.glb`（Megascans 扫描，`public/models/scanned/`）— Decimate Collapse 650,941 → 32,547 tris，入口左侧主铺面；扫描道具 `P_Stove`（12,530→1,253）、`P_Barrel`（→1,237）、`P_ClayPitcher`（→1,499）、`P_Crate`（→1,697），`public/models/scanned/`。
+- **CC0 实模**：mint `asian-shophouse-row` ×5、`chinese-restaurant` ×5（`public/models/city_assets/`，共享网格实例）；`chinese-paifang-archway` 重着色 `paifang_xian.glb` 作入口牌坊；`wooden-market-stall` ×1；**人物人群 19 位** = `public/models/people/` 的 8 个 mint.gg CC0 模型（tourist-with-camera、student-with-backpack、elderly-asian-man、chinese-woman-in-casual-clothes、chinese-man-in-casual-clothes、shopkeeper-in-apron、walking-pedestrian-man、walking-pedestrian-woman；每个减面 19k→1.6–1.7k tris，按 1.58–1.78 m 高摆在牌坊前/摊前/街心/街边）；旧套件 `ARCH_Lantern_Red` ×27、`ARCH_StoneLion` ×2。
+- **生成/程序化（允许）**：店招图集 `signs_h.jpg`（10 款横招：回民街/老孙家羊肉泡馍/肉夹馍/麻酱凉皮/甑糕/biangbiang面/红柳烤肉/酸梅汤/黄桂柿子饼/腊牛肉）、`signs_v.jpg`（8 款竖招）、`plaque_huiminjie.jpg`（回民街红底金字匾），脚本 `tools/blender/landmarks/xa_signs_prep.py`；**5 辆小吃摊车**（红柳烤肉/肉夹馍/麻酱凉皮/甑糕/biangbiang面：木身+金红条纹棚+铁锅/炭槽烤串/蒸笼叠层/汤锅/暖灯/半透明蒸汽面片/发光小横招）、灯串吊绳/暖黄灯泡、街尾「回坊」照壁、排水沟/路缘、石狮花台 为程序化结构件；Poly Haven CC0 `brick_pavement_02`/`granite_tile`/`brick_wall_13`/`roof_tiles_14`/`dark_wooden_planks`。自发光材质：店招/匾（emissive texture 2.1）、灯笼、暖黄灯泡、摊车暖灯、店面内透光板。
+- 生成脚本：`tools/blender/landmarks/xa_muslim_street.py`（第 1 轮 `2ac9b9d` → 第 2 轮夜景重做）。
+- 参考图：TripAdvisor 夜市街口实拍（主参考，干净无水印）+ Alamy KW4EX1/ANGP2J 摊位预览（带水印，仅内部构图/摊车细节参考，不进 README）；见 `docs/landmark_refs/xian/SOURCES.md` 与 `xa_huiminjie_review.md`。
+- 备注：S1/S3 原始 56–71 万 tris 未入库（仅 S2 减面收编）；人物为低模 CC0 人物；未做「西蜀第一街」（不符西安）；蒸汽为半透明面片、未做体积烟雾。
 
 ### xa_bingmayong.glb（别名 xa_terracotta.glb）— 兵马俑 · 秦始皇帝陵博物院
 - bbox 116.0 × 82.0 × 18.46 m；**277,225 tris**；34.1 MB；**1 mesh node / 25 primitives**；21 张 ≤1024² 贴图（Fab 俑贴图 1024²、mint 陶土俑 1024²、Poly Haven PBR 等）。
