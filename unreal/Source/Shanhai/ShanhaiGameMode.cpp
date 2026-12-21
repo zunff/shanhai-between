@@ -5,6 +5,9 @@
 #include "ShanhaiAssets.h"
 #include "ShanhaiMesh.h"
 #include "ShanhaiUI.h"
+#include "ShanhaiMarket.h"
+#include "ShanhaiExplore.h"
+#include "ShanhaiGameplayUI.h"
 
 #include "Camera/CameraActor.h"
 #include "Components/AudioComponent.h"
@@ -98,7 +101,7 @@ void AShanhaiGameMode::BeginPlay()
 	// M4 world auto scripts (world-core): world / chongqing / xian / chengdu / corridor
 	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor"));
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour") || AutoName == TEXT("scans") || AutoName == TEXT("villages") || AutoName == TEXT("ladder") || bWorldScript) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour") || AutoName == TEXT("scans") || AutoName == TEXT("villages") || AutoName == TEXT("ladder") || AutoName == TEXT("market") || AutoName == TEXT("explore") || AutoName == TEXT("career") || AutoName == TEXT("multistop") || bWorldScript) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 	// M4: the shipped main menu is the city-select world menu. Legacy showcase/bench auto scripts keep the legacy menu.
 	bWorldMenu = (AutoScript == EAutoScript::None) || bWorldScript;
@@ -231,7 +234,12 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 			UpdateTraffic(Dt);
 			UpdateTruckVisuals(Dt);
 			UpdateTruckCamera(Dt);
-			if (!bAuto && bInInteract && Truck.bCanInteract)
+			if (bMultiStop && State == EShanhaiState::Playing)
+			{
+				// M4 multi-stop: E is edge-triggered and owned by the stop state machine (low speed + inside stop circle).
+				if (!bAuto && PC && PC->WasInputKeyJustPressed(EKeys::E)) { TryInteractStop(); }
+			}
+			else if (!bAuto && bInInteract && Truck.bCanInteract)
 			{
 				FinishRun();
 			}
@@ -872,31 +880,39 @@ void AShanhaiGameMode::CycleBrand()
 // M1.3: launch a contract from the board (or restart the active one). Contract id survives into FinishRun settlement.
 void AShanhaiGameMode::StartContract(const FString& Id)
 {
-	const FShanhaiContractDef* D = ShanhaiCareer::FindContract(Id);
+	// M4: resolve featured / dynamic / daily offers (and the legacy 23 for old scripts). The resolved def drives both the
+	// world zone routing and the 1-3 stop E loading state machine.
+	FShanhaiContractDef M4Def;
+	const bool bM4 = ShanhaiMarket::ResolveContract(Career, Id, M4Def);
+	const FShanhaiContractDef* D = bM4 ? &M4Def : ShanhaiCareer::FindContract(Id);
 	if (!D)
 	{
 		StartMode(EShanhaiMode::Truck);
+		return;
+	}
+	if (bWorldMode || bWorldMenu)
+	{
+		FString Why;
+		if (!ShanhaiCareer::CanTakeContract(Career, *D, &Why))
+		{
+			ShowToast(TEXT("暂不可接单"), Why, Amber, 2.4f);
+			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.78f);
+			return;
+		}
+		if (bM4 && D->CityId == TEXT("corridor") && !D->FromCity.IsEmpty() && D->FromCity != D->ToCity) { EnterWorldJourney(D->FromCity, D->ToCity); }
+		else if (bM4 && D->CityId != TEXT("corridor")) { EnterWorldCity(D->CityId); }
+		else if (bM4) { EnterWorldCity(D->FromCity.IsEmpty() ? FString(TEXT("chongqing")) : D->FromCity); }
+		else { EnterWorldCity(TEXT("chongqing")); } // legacy 23 contracts -> deterministic chongqing session
+		Career.ActiveContract = Id;
+		BeginMultiStop(*D);
+		ShowToast(TEXT("已接单 · ") + D->Title, bM4 ? FString::Printf(TEXT("%s  ·  %d 站  ·  %s → %s  ·  低速停靠按 E 装卸"), *D->Cargo, D->Stops.Num(), *D->Origin, *D->Dest) : FString::Printf(TEXT("%s  ·  %s → %s"), *D->Cargo, *D->Origin, *D->Dest), Amber, 3.6f);
+		SaveCareer(TEXT("start_contract"));
 		return;
 	}
 	if (Career.Level < D->MinLevel)
 	{
 		ShowToast(TEXT("合同未解锁"), FString::Printf(TEXT("%s 需要联运等级 Lv.%d"), *D->Title, D->MinLevel), Amber, 2.4f);
 		if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.78f);
-		return;
-	}
-	if (bWorldMode || bWorldMenu)
-	{
-		// M4 continuous world: route the contract to its city / corridor. M4 contract ids carry the city prefix
-		// (cq_/xa_/cd_/cor_) — anything legacy falls back to 重庆.
-		const FString Lid = Id.ToLower();
-		if (Lid.StartsWith(TEXT("xa")) || Lid.Contains(TEXT("xian")) || Lid.Contains(TEXT("bingmayong")) || Lid.Contains(TEXT("huimin"))) { EnterWorldCity(TEXT("xian")); }
-		else if (Lid.StartsWith(TEXT("cd")) || Lid.Contains(TEXT("chengdu")) || Lid.Contains(TEXT("panda"))) { EnterWorldCity(TEXT("chengdu")); }
-		else if (Lid.StartsWith(TEXT("yx")) || Lid.StartsWith(TEXT("cor_yushan"))) { EnterWorldCorridor(TEXT("chongqing_xian")); }
-		else if (Lid.StartsWith(TEXT("cy")) || Lid.StartsWith(TEXT("cor_chengyu"))) { EnterWorldCorridor(TEXT("chengdu_chongqing")); }
-		else { EnterWorldCity(TEXT("chongqing")); }
-		Career.ActiveContract = Id;
-		ShowToast(TEXT("已接单 · ") + D->Title, FString::Printf(TEXT("%s  ·  %s → %s"), *D->Cargo, *D->Origin, *D->Dest), Amber, 3.6f);
-		SaveCareer(TEXT("start_contract"));
 		return;
 	}
 	if (D->bCanal) StartMode(EShanhaiMode::Canal);
@@ -1124,7 +1140,9 @@ void AShanhaiGameMode::FinishRun()
 	Grade = (FinalGrade == 0) ? FString(TEXT("S")) : (FinalGrade == 1 ? FString(TEXT("A")) : FString(TEXT("B")));
 	// M3.5: contracts appended at index >= 8 carry their own title / origin / dest copy on the HUD + result page; the original
 	// 8 (indices 0..7) keep their legacy hard-coded strings byte-identical.
-	const FShanhaiContractDef* ActiveDef = ShanhaiCareer::FindContract(Career.ActiveContract);
+	FShanhaiContractDef M4ActiveDef;
+	const bool bM4Active = ShanhaiMarket::ResolveContract(Career, Career.ActiveContract, M4ActiveDef);
+	const FShanhaiContractDef* ActiveDef = bM4Active ? &M4ActiveDef : ShanhaiCareer::FindContract(Career.ActiveContract);
 	int32 ActiveIdx = INDEX_NONE;
 	{
 		const TArray<FShanhaiContractDef>& AllDefs = ShanhaiCareer::Contracts();
@@ -1207,16 +1225,34 @@ void AShanhaiGameMode::FinishRun()
 			if (Out.TimeBonus > 0) Note += FString::Printf(TEXT(" + %d 时效"), Out.TimeBonus);
 			if (Out.EcoBonus > 0) Note += FString::Printf(TEXT(" + %d 节能"), Out.EcoBonus);
 			if (Out.StreakBonus > 0) Note += FString::Printf(TEXT(" + %d 连洁(%d连)"), Out.StreakBonus, Out.CleanStreak);
+			if (Out.StopBonus > 0) Note += FString::Printf(TEXT(" + %d 多站"), Out.StopBonus);
+			if (Out.SpecialBonus > 0) Note += FString::Printf(TEXT(" + %d %s"), Out.SpecialBonus, Out.bDaily ? TEXT("每日") : TEXT("招牌"));
+			if (Out.DailyClearBonus > 0) Note += FString::Printf(TEXT(" + %d 每日全清(连签%d)"), Out.DailyClearBonus, Out.DailyStreak);
+			if (Out.LongHaulBonus > 0) Note += FString::Printf(TEXT(" + %d 长途"), Out.LongHaulBonus);
 			if (Out.CargoPenalty > 0) Note += FString::Printf(TEXT(" − %d 货损"), Out.CargoPenalty);
 			if (Out.DriverIncome > 0) Note += FString::Printf(TEXT("  ·  司机 +%d"), Out.DriverIncome);
 			{
-				const FShanhaiContractDef* TimeDef = ShanhaiCareer::FindContract(Career.ActiveContract);
+				const FShanhaiContractDef* TimeDef = ActiveDef;
 				if (!Out.bTimeMet && Out.TimeBonus == 0 && TimeDef && TimeDef->TimeLimit > 0.f) Note += TEXT("  ·  超时未获时效奖");
 			}
 			Ui.LastRewardNote = Note;
 		}
 		Reward = Out.Reward;
 		Money = Career.Money;
+		// M4 result line: city / stops / multi-stop bonus / daily & clear bonus / long-haul / loan interest / reputation / drivers
+		if (!Out.CityId.IsEmpty())
+		{
+			FString M4 = FString::Printf(TEXT("%s  ·  站点 %d/%d"), *ShanhaiGameplayUi::CityLabel(Out.CityId), Out.StopsTotal, Out.StopsTotal);
+			if (Out.StopBonus > 0) M4 += FString::Printf(TEXT("  ·  多站 +¥%d"), Out.StopBonus);
+			if (Out.SpecialBonus > 0) M4 += FString::Printf(TEXT("  ·  %s +¥%d"), Out.bDaily ? TEXT("每日") : TEXT("招牌"), Out.SpecialBonus);
+			if (Out.DailyClearBonus > 0) M4 += FString::Printf(TEXT("  ·  每日全清 +¥%d · 连签 %d 天"), Out.DailyClearBonus, Out.DailyStreak);
+			if (Out.LongHaulBonus > 0) M4 += FString::Printf(TEXT("  ·  长途 +¥%d"), Out.LongHaulBonus);
+			if (Out.LoanInterest > 0) M4 += FString::Printf(TEXT("  ·  贷款利息 -¥%d"), Out.LoanInterest);
+			if (Out.ReputationAfter != Out.ReputationBefore) M4 += FString::Printf(TEXT("  ·  声望 +%d"), Out.ReputationAfter - Out.ReputationBefore);
+			if (Out.DriverIncome > 0) M4 += FString::Printf(TEXT("  ·  司机 +¥%d"), Out.DriverIncome);
+			ResultM4Line = M4;
+		}
+		else { ResultM4Line.Reset(); }
 		TruckRuns = Career.TruckRuns; CanalRuns = Career.CanalRuns;
 		BestTruck = Career.BestTruck; BestCanal = Career.BestCanal;
 		ResultSub += FString::Printf(TEXT("  ·  联运等级 Lv.%d"), Career.Level);
@@ -1284,6 +1320,11 @@ void AShanhaiGameMode::ReadInput()
 {
 	if (!PC)
 	{
+		return;
+	}
+	if (State == EShanhaiState::Market || State == EShanhaiState::Explore || State == EShanhaiState::GarageOps)
+	{
+		ReadInputGameplay();
 		return;
 	}
 	bInThrottle = PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up);
@@ -1434,7 +1475,7 @@ void AShanhaiGameMode::ReadInput()
 			if (bKD && !bPrevWorldDown) { WorldMenuSide = (WorldMenuSide + 1) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.26f * MasterVolume, 1.12f); }
 			bPrevWorldLeft = bKL; bPrevWorldRight = bKR; bPrevWorldUp = bKU; bPrevWorldDown = bKD;
 			if (bO || (bClick && WM.Side[3].IsInside(D))) { OpenSettings(); return; }
-			if (bG || (bClick && WM.Side[2].IsInside(D))) { EnterGarage(); return; }
+			if (bG || (bClick && WM.Side[2].IsInside(D))) { EnterGarageOps(0); return; }
 			if (bC || (bClick && WM.Side[1].IsInside(D)))
 			{
 				WorldMenuSel = FMath::Clamp(WorldVisitCity, 0, 2);
@@ -1444,7 +1485,7 @@ void AShanhaiGameMode::ReadInput()
 			if (bL || (bClick && WM.Side[0].IsInside(D)))
 			{
 				if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, 1.06f);
-				ShowToast(TEXT("每日挑战 · 即将开放"), TEXT("每日 3 单，按日期生成 —— 玩法系统接入后开放"), FLinearColor(0.95f, 0.78f, 0.42f), 2.8f);
+				EnterMarket(1); // M4: 每日挑战 tab (3 date-seeded offers)
 				return;
 			}
 			if (bClick)
@@ -1740,6 +1781,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 {
 	Ui.State = State;
 	Ui.Mode = Mode;
+	Ui.ResultM4Line = ResultM4Line;
+	if (bMultiStop) { UpdateMultiStopHud(); }
 	Ui.bHighway = bHighwayScene;
 	Ui.bCity = bCityScene;
 	// M4 world menu / world HUD mirrors

@@ -32,7 +32,7 @@ class UAudioComponent;
 class USoundBase;
 
 enum class EShanhaiMode : uint8 { Truck = 0, Canal = 1 };
-enum class EShanhaiState : uint8 { Menu, Garage, Ledger, Map, Playing, Paused, Result };
+enum class EShanhaiState : uint8 { Menu, Garage, Ledger, Map, Playing, Paused, Result, Market, Explore, GarageOps };
 enum class EShanhaiView : uint8 { Chase, Close, First };
 enum class EAutoScript : uint8 { None, Shots, Test };
 
@@ -156,6 +156,27 @@ struct FShanhaiUi
 	FString WorldWeatherLabel;       // 黄昏 / 正午 / 阴雨 / 夜晚
 	int32 WorldSavedCity = 0;        // last visited city index for the "继续" card
 	FString WorldSavedLine;          // "上次停在 重庆 · 解放碑商圈"
+	// ---- M4 gameplay pages (gameplay-core): market / explore / garage ops + multi-stop HUD ----
+	int32 MarketTab = 0;             // 0 货运市场 / 1 每日挑战 / 2 特色合同
+	int32 MarketSel = 0;             // selected index in the current tab's filtered list
+	int32 MarketScroll = 0;          // first visible row (0..max(0,count-6))
+	int32 MarketCity = 0;            // 0 全部 1 重庆 2 西安 3 成都 4 走廊
+	int32 MarketCargo = 0;           // 0 全部货类 1..12 = EShanhaiCargoType+1
+	int32 MarketSort = 0;            // 0 默认 1 价格↓ 2 距离↑ 3 等级↑
+	int32 MarketMaxOnly = 0;         // 1 = 仅可接单
+	int32 ExploreTab = 0;            // 0 城市名片 / 1 成就
+	int32 ExploreSel = 0;            // selected city card 0..2
+	int32 ExploreScroll = 0;         // achievement row-pair scroll
+	int32 GarageCity = 0;            // selected city garage 0 重庆 / 1 西安 / 2 成都
+	int32 GarageOpsSel = 0;          // focused action index (ShanhaiGameplayUi::BuildGarageActions)
+	bool bHudMultiStop = false;      // multi-stop contract active -> draw the stop strip
+	TArray<FString> HudStops;        // "①|取|山城火锅生鲜仓|2" (0 pending / 1 done / 2 current)
+	int32 HudStopNext = 0, HudStopTotal = 0;
+	bool bHudStopReady = false;      // in circle + slow -> E prompt
+	FString HudStopAction;           // "E 装货 · 山城火锅生鲜仓"
+	FString HudNextStop;             // "下一站 ② 中转 · 朝天门 · 距离 128 m"
+	FString HudMultiLine;            // "站点 1 / 3 · 多站奖励 +¥435"
+	FString ResultM4Line;            // result page M4 line: city / stops / multistop / daily / loan
 };
 
 struct FPivotRig
@@ -262,6 +283,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	const FShanhaiUi& GetUi() const { return Ui; }
+	const FShanhaiCareer& GetCareer() const { return Career; }
 	// M4 world accessors (gameplay-core: POI / landmark tables for the active session, world coordinates in metres).
 	const TArray<FShanhaiWorldPoi>& GetWorldPois() const { return WorldRt.Pois; }
 	const TArray<FShanhaiWorldLandmark>& GetWorldLandmarks() const { return WorldRt.Landmarks; }
@@ -378,6 +400,18 @@ private:
 	int32 CountBuiltWorldZones() const;
 	void UpdateWorldStreaming(float S, bool bForce);
 	void EnterWorldMenu();
+	// ---- M4 gameplay pages (ShanhaiAutoGameplay.cpp) ----
+	void EnterMarket(int32 Tab = 0);
+	void EnterExplore(int32 Tab = 0);
+	void EnterGarageOps(int32 CityIdx = 0);
+	void CloseGameplayPage();
+	void ApplyGarageAction(int32 Index);
+	void BeginMultiStop(const FShanhaiContractDef& D);
+	bool TryInteractStop();
+	void UpdateMultiStopHud();
+	bool ReadInputGameplay();
+	bool IsGameplayAutoScript(const FString& Name) const;
+	void UpdateAutoGameplay(float Dt);
 	void EnterWorldCity(const FString& CityId, bool bMenuBackdrop = false);
 	void EnterWorldJourney(const FString& FromCity, const FString& ToCity);
 	void EnterWorldCorridor(const FString& CorridorId);
@@ -513,6 +547,15 @@ private:
 	FShanhaiRoute TruckRoute;
 	FShanhaiRoute CanalRoute;
 	FShanhaiCareer Career;
+	// ---- M4 gameplay: active contract definition + multi-stop E loading state ----
+	FShanhaiContractDef ActiveContractDef; // resolved active contract (M4 featured/dynamic/daily; empty CityId = legacy)
+	bool bMultiStop = false;          // active contract serviced through the 1-3 stop E state machine
+	int32 MultiNextStop = 0;          // index of the stop that must be serviced next (== Stops.Num() -> all done)
+	TArray<float> MultiStopS;         // route arc position (composite S, metres) of each stop
+	float MultiStopRadius = 11.f;     // stop circle radius in metres
+	bool bMultiStopAllDone = false;
+	int32 MultiDiscoveries = 0;       // new stop discoveries during this run
+	FString ResultM4Line;             // M4 result page line (city / stops / multistop / daily / loan)
 	FTruckSim Truck;
 	FCanalSim Canal;
 

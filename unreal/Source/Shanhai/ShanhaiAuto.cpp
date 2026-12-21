@@ -95,6 +95,13 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		return;
 	}
 
+	// -------- M4 gameplay-core scripts (ShanhaiAutoGameplay.cpp): market / explore / career / multistop --------
+	if (AutoScript == EAutoScript::Test && IsGameplayAutoScript(AutoName))
+	{
+		UpdateAutoGameplay(Dt);
+		return;
+	}
+
 	// -------- helpers --------
 	auto TruckToBay = [&]()
 	{
