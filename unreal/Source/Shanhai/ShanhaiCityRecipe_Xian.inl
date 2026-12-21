@@ -78,13 +78,13 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeXian()
 	// Lat 按 GLB 实际 bbox (中心对齐, 本地 +Y = 正面朝路) 收到路缘: 城墙 340x150 -> 右 +89/Gap170 (城楼端距中线 14 m);
 	// 钟楼 125x125 -> 右 +74/Gap68 (环岛缘 11.5 m); 鼓楼 146x146 -> 右 +82/Gap76 (缘 9 m);
 	// 回民街 36 宽 x 98 深 (round-2 GLB: 原点=牌坊前缘, 几何沿 -Y 向街区纵深 98 m) -> 右 +15.5/Gap46 (原点距中线 15.5 m, 街段 Lat 15.5..113.5, 不跨路不压人行道);
-	// 大雁塔 124x104 -> 左 -62/Gap65 (前广场缘距中线 10 m, 不占车道)。
+	// 大雁塔 124x104 -> 右 +62/Gap65 (前广场缘距中线 10 m, 不占车道; 与大唐不夜城唐灯带同在右侧, 避开左上 HUD 挡塔)。
 	C.Landmarks = {
 		MkLm(TEXT("xa_yongningmen"), TEXT("西安城墙 · 永宁门"), TEXT("xian"), 5200.0f, 89.0f, 0.f, 170.0f),
 		MkLm(TEXT("xa_zhonglou"), TEXT("钟楼"), TEXT("xian"), 7900.0f, 74.0f, 0.f, 68.0f),
 		MkLm(TEXT("xa_gulou"), TEXT("鼓楼"), TEXT("xian"), 8500.0f, 82.0f, 0.f, 76.0f),
 		MkLm(TEXT("xa_huiminjie"), TEXT("回民街 · 钟鼓楼夜市"), TEXT("xian"), 11650.0f, 15.5f, 0.f, 46.0f),
-		MkLm(TEXT("xa_dayanta"), TEXT("大雁塔"), TEXT("xian"), 18350.0f, -62.0f, 0.f, 65.0f)
+		MkLm(TEXT("xa_dayanta"), TEXT("大雁塔"), TEXT("xian"), 18350.0f, 62.0f, 0.f, 65.0f)
 	};
 	// 大型前广场地标距中心线 68–90 m：发现半径 = |Lat| + 28 m (默认 60 m 行车路过够不到)；小地标仍为 60 m。
 	for (FShanhaiLandmarkDef& L : C.Landmarks) { L.DiscoverRadius = FMath::Max(60.f, FMath::Abs(L.Lat) + 28.f); }
