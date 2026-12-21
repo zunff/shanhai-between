@@ -177,6 +177,21 @@
 - 候选（未下载）：Chinese Fan Palm（仅 fbx/gltf）/ Evergreen、Wooden Wheel、Old Wooden Bucket、Large Clay Jug、Historic Bazaar Kettle/Basket/Sack/Lamp 系列、Freepoly `Scan Door Brick Wall Building`（免费档）；KHS/KCISA 韩国宫阙扫描（CC-BY，1–14 GB）未下。
 - 不买：Fab 上整栋江南/中国古镇包（Ancient Chinese City Environment、Modular Chinese Canal Town、ChineseWaterTownPack、Chinese Rural Housing、Arcade streets shophouse Building 等，¥300–2000）。
 
+## 2f. Fab/Megascans 扫描件拼装产物 · 山海城扫描临街楼（3 款 GLB · IN_USE，2026-12-22 00:40 新增；M3.2 体验升级 · task-27）
+
+> 本小节只登记 **task-27 的拼装产物**；源件 6 件（+lead 追加 13 件）的下载台账见上 §2e（由 lead 维护，未改既有行）。产物由 [`tools/blender/scanned/build_scanned.py`](../tools/blender/scanned/build_scanned.py) 用 5 个 Megascans 源件在 Blender 4.5 里拼装，[`downsample_glb.py`](../tools/blender/scanned/downsample_glb.py) 把 4096² 贴图降到 1024² JPEG q88 重打包；**没有新生成贴图**。
+
+| 产物（`public/models/scanned/`） | 拼装内容（源件 → 用法） | 尺寸 / 高度 | 顶点 / 三角 | GLB | 场景落位 |
+|---|---|---|---|---|---|
+| **S1_OldPlasterHouse.glb**（灰泥旧窗排屋） | 墙套件 `_004` 深框灰泥墙 ×4（正面 2 开间×2 层）+ `_003` 齐平墙板 ×6（侧/背）+ `_000` 灰泥柱 ×5；Old Wooden Window ×3（一层 1 + 二层 2）；Old Wooden Door ×1（一层）；Shrine Roof Bottom `_000` 单坡片 ×6（前 3 + 后 3）；山墙灰泥三角 ×2 | 墙体 5.8×5.6 m；总高 7.30 m（墙 6.00 + 瓦顶 1.35 m 坡高，檐出 0.35 m） | 323,501 / 564,687 | **19.43 MB**（4 材质 / 12 张 1024²） | 老街 4 栋：R1 S82.0–87.8；L2 S79.7–85.5、S93.9–99.7；R3 S156.2–162.0 |
+| **S2_OldShopfront.glb**（老街铺面 · 三开间） | 墙套件 `_004` ×6（正面 3 开间×2 层）+ `_003` ×6 + `_000` ×7（4 角 + 2 分间柱）；Old Wooden Window ×5（一层 2 + 二层 3）；Old Wooden Door ×1（居中）；单坡片 ×6；山墙 ×2 | 墙体 6.8×5.8 m；总高 7.30 m | 376,686 / 650,941 | **22.57 MB** | 老街 3 栋：R1 S88.5–95.3；L2 S71.2–78.0；R3 S165.6–172.4 |
+| **S3_NarrowTownhouse.glb**（三层窄楼） | 墙套件 `_004` ×6（正面 2 开间×3 层）+ `_003` ×9 + `_000` ×5；Old Wooden Window ×5（一层 1 + 二层 2 + 三层 2）；Old Wooden Door ×1（一层）；单坡片 ×6；山墙 ×2 | 墙体 5.0×5.6 m；总高 9.65 m（墙 8.46 + 瓦顶 1.25 m） | 408,112 / 707,916 | **24.26 MB** | 老街 3 栋：R1 S96.0–101.0；L2 S87.2–92.2；R3 S147.6–152.6 |
+
+- **统一规格**：米制；正面 = 局部 +Y（Blender −Y → glTF +Z → UE +Y）；X 居中、原点 = 灰泥墙体平面中心、底 z=0；含出檐 bbox `(W+0.5)×(D+0.7)×H`（S1 6.343×6.446×7.296、S2 7.350×6.648×7.296、S3 5.538×6.446×9.651）；材质 `Mat_ScanWall` / `Mat_ScanWindow` / `Mat_ScanDoor` / `Mat_ScanRoofBottom`（basecolor + normal + ORM，1024² JPEG q88，双面）；源件 SHA-256 / Fab 链接 / 许可（**Fab Standard License**，Free，`Generated with AI: No`；不得单独转售/再分发源素材）见 `public/models/scanned/SOURCES.md` 与 `docs/FAB_SCANS.md`。
+- **UE**：`import_assets.py` `EXTRA_GLOBS += ("scan","scanned")` → `/Game/Shanhai/scan/<Name>/`（3 组，各 1 StaticMesh + 4 材质 + 12 贴图；`imported_assets.json` **229 组 / 1348 静态网格**，`ShanhaiAssets.generated.inl` 同步）；`unreal/Content/Shanhai/scan/` 本地生成 ≈180 MB，gitignore 不入库。
+- **场景**：`ShanhaiCity.cpp` `ScanRows` 替换老街 3 个临街地块（R1/L2/R3）为 10 栋（S1×4、S2×3、S3×3；替换 5 个 mint.gg 临街子槽位 → 临街 60 mint + 10 扫描 = 70，天际线 74 不动，`City buildings: spawned=144/144`，`scanned=10`）；`ShanhaiBuildings.h` `namespace ShanhaiScanned` 表（尺寸 + 门位/窗位供夜窗）；`AddScannedBuilding` / `DressScannedFacade` / `ShopSignBoard(MaxH)` / `BladeSign(BaseZ)`；招牌/竖招/广告/行人/道具/车流/停车/UI/存档/合同未改。
+- **验证**：`city` 11（settle 3236）、`citytour` 6、`lines` 9（4224/4314）、`veh` 4、新 `scans` 5 全绿 0 Fatal/Assertion；`sc-bench.csv` 6/6 达门槛（干净机；city High 97.73/119.65，1% low 34.15/98.77，p99 19.97/9.89）；`docs/screenshots` 99 张（新增 96–98；重拍 44–54/75–83/84–87/88–91/92–95）。详见 README 新章「Fab 扫描件落地…」与「实机验收记录」置顶。
+
 ## 3. Fab 免费区候选（需登录；未下载、未使用）
 
 | 候选 | 来源 | 许可 | 说明 |

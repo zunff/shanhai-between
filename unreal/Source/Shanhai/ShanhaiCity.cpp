@@ -160,6 +160,13 @@ namespace
 			Buildings.Add(B);
 		}
 
+		// Fab / Quixel Megascans scanned street houses (山海城老街): assembled from real scans by tools/blender/scanned.
+		// Catalogue + window layout for the night glow: ShanhaiBuildings.h (namespace ShanhaiScanned). Mesh origin = wall
+		// footprint centre, bottom at z = 0, so the transform sits at ZBottom = 0 (no bbox-centre offset).
+		struct FScannedPlace { FString Key; FTransform Xf; int32 SpecIdx; float S; float LatAbs; int32 Side; };
+		TArray<FScannedPlace> Scanned;
+		void AddScannedBuilding(int32 SpecIdx, float SMid, int32 Side, float Fl);
+
 		// M3.2 street life: real CC0 PBR pedestrians (mint.gg) and Poly Haven photoscan street props. Filled by
 		// BuildStreetLife() and spawned as StaticMeshComponents in BuildCityDistrict (see the block above BackTower).
 		struct FPersonPlace { FString Key; FTransform Xf; bool bShadow; };
@@ -270,8 +277,9 @@ namespace
 		void Midrise(int32 Side, const FLot& D);
 		void PlaceStreetBuilding(int32 Side, float SA, float SB, float Fl, float TargetH, int32 SpecIdx, float& OutS0, float& OutS1, float& OutD, float& OutH, float& OutLatAbs);
 		void DressFacade(int32 Side, float S0, float S1, float H, float LatAbs, uint32 Seed);
-		void ShopSignBoard(int32 Id, float SMid, float MaxW, float Zc, int32 Side, float LatAbs);
-		void BladeSign(int32 Id, float BS, int32 Side, float Fl);
+		void DressScannedFacade(int32 Side, float S0, float S1, int32 SpecIdx, float Fl, uint32 Seed);
+		void ShopSignBoard(int32 Id, float SMid, float MaxW, float Zc, int32 Side, float LatAbs, float MaxH = 1.16f);
+		void BladeSign(int32 Id, float BS, int32 Side, float Fl, float BaseZ = 4.70f);
 		void BackTower(int32 Side, float S0, float S1, float Fl, float Depth, float H, const FLinearColor& Frame, const FLinearColor& Accent, uint32 Seed, bool bBeacon, bool bFar);
 		void DressTowerSide();
 		void BuildLots();
@@ -703,6 +711,25 @@ namespace
 		AddBuilding(Sp.Slug, 0.5f * (OutS0 + OutS1), (float)Side * (LatAbs + 0.5f * D), 0.0f, H, Sc, (Side < 0 ? HALF_PI : -HALF_PI), true);
 	}
 
+	// Place one scanned Megascans street house (S1/S2/S3) with its plaster front wall at |lat| = Fl + 0.02 (same 2 cm
+	// setback as the mint.gg buildings). The mesh is authored at real metre scale (scale 1.0) with its origin at the
+	// centre of the wall footprint and bottom at z = 0; the tiled roof overhangs 0.35 m in front (lat Fl - 0.33 at
+	// eave height ~5.9 m) and 0.25 m at the sides. Facade faces the road: right side yaw - 90 deg, left side yaw + 90 deg.
+	void FCityGeo::AddScannedBuilding(int32 SpecIdx, float SMid, int32 Side, float Fl)
+	{
+		const ShanhaiScanned::FSpec& Sp = ShanhaiScanned::Catalog()[SpecIdx];
+		const float WallFront = Fl + 0.02f;
+		const float LatC = (float)Side * (WallFront + 0.5f * Sp.D);
+		FScannedPlace P;
+		P.Key = FString(TEXT("scan/")) + Sp.Slug;
+		P.Xf = FTransform(FQuat(FVector(0, 0, 1), Fr(SMid).Yaw + (Side < 0 ? HALF_PI : -HALF_PI)), At(SMid, LatC, 0.0f), FVector(1.0f));
+		P.SpecIdx = SpecIdx; P.S = SMid; P.LatAbs = WallFront; P.Side = Side;
+		Scanned.Add(P);
+		FBuildingPlace B;
+		B.Key = P.Key; B.Xf = P.Xf; B.bShadow = true;
+		Buildings.Add(B);
+	}
+
 	// Warm window glow + lit soffit strip + a handful of lit ground-floor bays on a real building facade. The imported PBR
 	// textures do not emit, so this keeps the street alive at dusk / night without falling back to box buildings.
 	void FCityGeo::DressFacade(int32 Side, float S0, float S1, float H, float LatAbs, uint32 Seed)
@@ -752,11 +779,41 @@ namespace
 		}
 	}
 
+	// Night dressing for a scanned Megascans street house. The scanned PBR textures do not emit, so warm unlit quads are
+	// placed just inside the depth of the old wooden window / door frames (2 cm behind the wall plane, in front of the
+	// dark glass behind them). The 3D wooden mullions in front of the glow quads stay visible as dark bars. Plus a subtle
+	// warm strip under the scanned tile eave and one warm point light per lot (added by BuildLots, same as mint.gg lots).
+	void FCityGeo::DressScannedFacade(int32 Side, float S0, float S1, int32 SpecIdx, float Fl, uint32 Seed)
+	{
+		const ShanhaiScanned::FSpec& Sp = ShanhaiScanned::Catalog()[SpecIdx];
+		FRandomStream R((int32)(Seed * 2654435761u + 7u));
+		const float Lat = Fl - 0.02f; // 2 cm proud of the scanned wall plane (Fl + 0.02), inside the window depth
+		const float SMid = 0.5f * (S0 + S1);
+		for (int32 i = 0; i < Sp.NWin; ++i)
+		{
+			const bool bGround = Sp.WinZ0[i] < 3.0f;
+			if (R.FRand() > (bGround ? 0.58f : 0.46f)) continue;
+			const float C = SMid + Sp.WinX[i] * Sp.W;
+			const float Z0 = Sp.WinZ0[i] + 0.16f, Z1 = Sp.WinZ1[i] - 0.16f;
+			const FLinearColor GC = (R.FRand() < 0.80f) ? PickWarm(R) * (0.60f + 0.26f * R.FRand()) : (G_CoolA * 0.55f);
+			GlowFace(C - 0.43f, C + 0.43f, Side, Lat, Z0, Z1, GC);
+		}
+		// glazed double door: warm shop interior behind the upper glass panes (the wooden mullions stay in front)
+		if (Sp.DoorX < 9.f && R.FRand() < 0.82f)
+		{
+			const float C = SMid + Sp.DoorX * Sp.W;
+			const FLinearColor GC = PickWarm(R) * (0.50f + 0.22f * R.FRand());
+			GlowFace(C - Sp.DoorHalfW + 0.10f, C + Sp.DoorHalfW - 0.10f, Side, Lat, 1.40f, 2.20f, GC * 0.92f);
+		}
+		// warm eave strip just under the scanned tile roof (reads as eave lighting at dusk / night)
+		GlowFace(S0 + 0.45f, S1 - 0.45f, Side, Lat, Sp.WallH - 0.28f, Sp.WallH - 0.16f, G_LampWarm * 0.48f);
+	}
+
 	// Horizontal Chinese shop sign on a slim dark fascia board just proud of the real facade (with a small under-sign glow line).
-	void FCityGeo::ShopSignBoard(int32 Id, float SMid, float MaxW, float Zc, int32 Side, float LatAbs)
+	void FCityGeo::ShopSignBoard(int32 Id, float SMid, float MaxW, float Zc, int32 Side, float LatAbs, float MaxH)
 	{
 		const FCitySignDef& SD = GCitySignDefs[Id];
-		float H = 1.16f, W = H * SD.Aspect;
+		float H = MaxH, W = H * SD.Aspect;
 		if (W > MaxW) { W = MaxW; H = W / SD.Aspect; }
 		Box(Paint, SMid, (float)Side * (LatAbs - 0.12f), Zc, W * 0.5f + 0.26f, 0.12f, H * 0.5f + 0.14f, C_DarkTrim);
 		SignFacade(Id, SMid, W, Side, LatAbs - 0.27f, Zc - H * 0.5f);
@@ -764,18 +821,20 @@ namespace
 	}
 
 	// Protruding vertical blade sign at BS (both faces readable) — same silhouette as the old Midrise blades, dark neutral board.
-	void FCityGeo::BladeSign(int32 Id, float BS, int32 Side, float Fl)
+	// BaseZ = bottom of the blade (default 4.70 m, mint.gg lots); the scanned 2-storey houses use a lower base so the
+	// blade fits under the eave line.
+	void FCityGeo::BladeSign(int32 Id, float BS, int32 Side, float Fl, float BaseZ)
 	{
 		const FCitySignDef& SD = GCitySignDefs[Id];
 		const float BH = 2.95f, BW = BH * SD.Aspect;
 		const float SideF = (float)Side;
 		const float BLat = Fl - 1.42f;
-		Box(Paint, BS, SideF * BLat, 4.70f + BH * 0.5f, 0.14f, BW * 0.5f + 0.10f, BH * 0.5f + 0.10f, C_DarkTrim);
+		Box(Paint, BS, SideF * BLat, BaseZ + BH * 0.5f, 0.14f, BW * 0.5f + 0.10f, BH * 0.5f + 0.10f, C_DarkTrim);
 		const float Lat0 = SideF * BLat - BW * 0.5f, Lat1 = SideF * BLat + BW * 0.5f;
-		SignFront(Id, BS - 0.165f, Lat0, Lat1, 4.70f, true);
-		SignFront(Id, BS + 0.165f, Lat0, Lat1, 4.70f, false);
-		Box(Paint, BS, SideF * (Fl - 0.72f), 6.85f, 0.05f, 0.60f, 0.05f, C_Pole);
-		Box(Paint, BS, SideF * (Fl - 0.72f), 5.10f, 0.05f, 0.60f, 0.05f, C_Pole);
+		SignFront(Id, BS - 0.165f, Lat0, Lat1, BaseZ, true);
+		SignFront(Id, BS + 0.165f, Lat0, Lat1, BaseZ, false);
+		Box(Paint, BS, SideF * (Fl - 0.72f), BaseZ + 2.15f, 0.05f, 0.60f, 0.05f, C_Pole);
+		Box(Paint, BS, SideF * (Fl - 0.72f), BaseZ + 0.40f, 0.05f, 0.60f, 0.05f, C_Pole);
 	}
 
 	// =====================================================================================================================
@@ -895,9 +954,56 @@ namespace
 		int32 Pick = 0;
 		float LotSideS0[2][20]; float LotDepth[2][20]; float LotH[2][20];
 		for (int32 sd = 0; sd < 2; ++sd) for (int32 li = 0; li < 20; ++li) { LotSideS0[sd][li] = 0.f; LotDepth[sd][li] = 0.f; LotH[sd][li] = 0.f; }
+		// ---- Fab / Megascans scanned street houses (山海城老街, S 70..175): replace three mint.gg lots with rows of
+		// scanned plaster / old-wood / tile-roof houses. Each row fills the lot's street frontage (no overlap with the
+		// neighbouring mint.gg lots); the replaced lots no longer spawn their mint.gg sub-buildings. Signs, blade signs,
+		// warm lamps and night window glow are carried over. Model indices: 0 = S1 5.8 m, 1 = S2 6.8 m, 2 = S3 5.0 m.
+		struct FScanRow { int32 Side; int32 LotIdx; int32 Count; int32 Models[4]; float Gap; float Margin; };
+		static const FScanRow ScanRows[] = {
+			// RightLots[1]  S 82..101  (19.0 m): S1 + S2 + S3 = 17.6 m, 0.7 m gaps -> 82.00 .. 101.00 (roof eaves 0.25 m)
+			{ +1, 1, 3, { 0, 1, 2, 0 }, 0.70f, 0.00f },
+			// LeftLots[2]   S 70..101  (31.0 m): S2 + S1 + S3 + S1 = 23.4 m, 1.7 m gaps, 1.2 m margins -> 71.2 .. 99.8
+			{ -1, 2, 4, { 1, 0, 2, 0 }, 1.70f, 1.20f },
+			// RightLots[3]  S 145..175 (30.0 m): S3 + S1 + S2 = 17.6 m, 3.6 m gaps, 2.6 m margins -> 147.6 .. 172.4
+			{ +1, 3, 3, { 2, 0, 1, 0 }, 3.60f, 2.60f },
+		};
 		auto PlaceLot = [&](int32 Side, const FLot& D, int32 LotIdx)
 		{
 			const int32 Sd = Side > 0 ? 0 : 1;
+			for (const FScanRow& Row : ScanRows)
+			{
+				if (Row.Side != Side || Row.LotIdx != LotIdx) continue;
+				const TArray<ShanhaiScanned::FSpec>& SC = ShanhaiScanned::Catalog();
+				float Cur = D.S0 + Row.Margin;
+				float FirstS0 = Cur, FirstD = 0.f, FirstH = 0.f, LastS0 = Cur, LastW = 0.f;
+				for (int32 i = 0; i < Row.Count; ++i)
+				{
+					const int32 Model = Row.Models[i];
+					const ShanhaiScanned::FSpec& Sp = SC[Model];
+					AddScannedBuilding(Model, Cur + 0.5f * Sp.W, Side, D.Fl);
+					DressScannedFacade(Side, Cur, Cur + Sp.W, Model, D.Fl, D.Seed * 31u + (uint32)i * 7u + 3u);
+					if (i == 0) { FirstS0 = Cur; FirstD = Sp.D; FirstH = Sp.H; }
+					LastS0 = Cur; LastW = Sp.W;
+					Cur += Sp.W + Row.Gap;
+				}
+				LotSideS0[Sd][LotIdx] = FirstS0; LotDepth[Sd][LotIdx] = FirstD; LotH[Sd][LotIdx] = FirstH;
+				// shop signs: SignA on the first scanned house, SignB on the last one (mounted on the fascia band between
+				// the ground-floor window head and the upper-floor window sill: Zc 2.96 m, max height 0.74 m)
+				if (D.SignA >= 0)
+				{
+					const float WA = SC[Row.Models[0]].W;
+					ShopSignBoard(D.SignA, FirstS0 + 0.5f * WA, FMath::Min(WA - 1.4f, 8.6f), 2.96f, Side, D.Fl, 0.74f);
+				}
+				if (D.SignB >= 0)
+				{
+					ShopSignBoard(D.SignB, LastS0 + 0.5f * LastW, FMath::Min(LastW - 1.4f, 8.6f), 2.96f, Side, D.Fl, 0.74f);
+				}
+				// warm shopfront wash: one low-power point light per lot (same as the mint.gg lots)
+				AddLampLight(0.5f * (D.S0 + D.S1), (float)Side * (D.Fl - 2.1f), 4.3f, FLinearColor(1.0f, 0.74f, 0.46f), 175.f, 1500.f);
+				// protruding vertical blade sign near the upstream corner of the lot, lowered to fit under the scanned eave
+				if (D.Blade >= 0) BladeSign(D.Blade, FirstS0 + 1.25f, Side, D.Fl, 2.95f);
+				return;
+			}
 			const float W = D.S1 - D.S0;
 			const int32 Slots = (W >= 26.f) ? 2 : 1;
 			const float Gap = (Slots == 2) ? 0.9f : 0.f;
@@ -2398,7 +2504,9 @@ void AShanhaiGameMode::BuildCityDistrict()
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City vehicles: spawned=%d/%d (parked cars + city bus + dock van, real CC0 PBR meshes)"), VehCount, G.Vehicles.Num());
 
 	// M3.2 real PBR buildings: street-front lots + skyline towers (replaces the old vertex-coloured box Midrise / BackTower)
+	// + Fab/Megascans scanned street houses (老街 S 70..175: 3 assembled models, 10 placements replacing 5 mint.gg sub-slots)
 	int32 BldCount = 0;
+	int32 ScanCount = 0;
 	for (const FCityGeo::FBuildingPlace& B : G.Buildings)
 	{
 		UStaticMeshComponent* C = MakeMeshComp(B.Key, TEXT(""), StageRoot, B.Xf, B.bShadow);
@@ -2407,11 +2515,24 @@ void AShanhaiGameMode::BuildCityDistrict()
 			++BldCount;
 			const FVector Loc = B.Xf.GetLocation();
 			const FRotator Rot = B.Xf.Rotator();
-			UE_LOG(LogTemp, Display, TEXT("[Shanhai][CityBld] %-40s pos=(%.1f,%.1f,%.1f) yaw=%.1f scale=%.2f shadow=%d"), *B.Key, Loc.X, Loc.Y, Loc.Z, Rot.Yaw, B.Xf.GetScale3D().X, B.bShadow ? 1 : 0);
+			if (B.Key.StartsWith(TEXT("scan/")))
+			{
+				++ScanCount;
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai][CityScan] %-30s pos=(%.1f,%.1f,%.1f) yaw=%.1f scale=%.2f shadow=%d"), *B.Key, Loc.X, Loc.Y, Loc.Z, Rot.Yaw, B.Xf.GetScale3D().X, B.bShadow ? 1 : 0);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai][CityBld] %-40s pos=(%.1f,%.1f,%.1f) yaw=%.1f scale=%.2f shadow=%d"), *B.Key, Loc.X, Loc.Y, Loc.Z, Rot.Yaw, B.Xf.GetScale3D().X, B.bShadow ? 1 : 0);
+			}
 		}
 		else { UE_LOG(LogTemp, Warning, TEXT("[Shanhai][City] building mesh missing for %s"), *B.Key); }
 	}
-	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City buildings: spawned=%d/%d (real CC0 PBR mint.gg street lots + skyline towers)"), BldCount, G.Buildings.Num());
+	for (const FCityGeo::FScannedPlace& Sp : G.Scanned)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai][CityScan] key=%s S=%.1f side=%+d lat=%.2f (wall front; roof eave lat %.2f) yaw=%.1f"), *Sp.Key, Sp.S, Sp.Side, Sp.LatAbs, Sp.LatAbs - 0.35f, Sp.Xf.Rotator().Yaw);
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City scanned buildings: spawned=%d/%d (Fab/Megascans: S1_OldPlasterHouse + S2_OldShopfront + S3_NarrowTownhouse; old-street rows replace 5 mint.gg street sub-slots)"), ScanCount, G.Scanned.Num());
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City buildings: spawned=%d/%d (real CC0 PBR mint.gg street lots + skyline towers + Fab/Megascans scanned street houses)"), BldCount, G.Buildings.Num());
 
 	// M3.2 street life: real CC0 PBR pedestrians (mint.gg) on the pavements / plaza / riverside / market, plus Poly Haven
 	// photoscan street furniture (benches, planters, litter bins, hydrants, utility cabinets, concrete barriers).
@@ -2477,9 +2598,9 @@ void AShanhaiGameMode::BuildCityDistrict()
 		L->SetCastShadows(false);
 		StageComps.Add(L);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City district built: route=%.1f m dropS=%.1f | verts paint=%d glow=%d signs=%d road=%d conc=%d water=%d | lights=%d trees=%d | bldg=%d towers+street"),
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City district built: route=%.1f m dropS=%.1f | verts paint=%d glow=%d signs=%d road=%d conc=%d water=%d | lights=%d trees=%d | bldg=%d (incl. scanned=%d)"),
 		G.L, G.DropS, G.Paint.NumVerts(), G.Glow.NumVerts(), G.Signs.NumVerts(), G.RoadB.NumVerts(), G.Conc.NumVerts(), G.WaterB.NumVerts(),
-		G.ExtraLights.Num(), G.TreeCamphor.Num() + G.TreeGinkgo.Num() + G.TreeMaple.Num() + G.TreeWillow.Num(), G.Buildings.Num());
+		G.ExtraLights.Num(), G.TreeCamphor.Num() + G.TreeGinkgo.Num() + G.TreeMaple.Num() + G.TreeWillow.Num(), G.Buildings.Num(), G.Scanned.Num());
 }
 
 // M2.3: launch the 山海城 urban district (6th contract): the same truck / cockpit / mirrors / traffic / settlement code path.

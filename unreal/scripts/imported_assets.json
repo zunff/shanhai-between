@@ -1795,5 +1795,14 @@
  ],
  "ppl/office-worker-character": [
   "/Game/Shanhai/ppl/office_worker_character/office-worker-character/StaticMeshes/office_worker_character.office_worker_character"
+ ],
+ "scan/S1_OldPlasterHouse": [
+  "/Game/Shanhai/scan/S1_OldPlasterHouse/S1_OldPlasterHouse/StaticMeshes/S1_OldPlasterHouse.S1_OldPlasterHouse"
+ ],
+ "scan/S2_OldShopfront": [
+  "/Game/Shanhai/scan/S2_OldShopfront/S2_OldShopfront/StaticMeshes/S2_OldShopfront.S2_OldShopfront"
+ ],
+ "scan/S3_NarrowTownhouse": [
+  "/Game/Shanhai/scan/S3_NarrowTownhouse/S3_NarrowTownhouse/StaticMeshes/S3_NarrowTownhouse.S3_NarrowTownhouse"
  ]
 }

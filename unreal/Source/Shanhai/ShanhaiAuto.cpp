@@ -1281,6 +1281,78 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		++AutoStep;
 	}
 
+	// ============================== M3.2 SCANNED OLD-STREET SHOWCASE ==============================
+	// -ShanhaiScript=scans : read-only showcase of the Fab/Megascans scanned street houses (city scene, never calls
+	// FinishRun -> never writes the save). 5 screenshots: old-street rows at S 70..101, the S 145..175 row, and the
+	// warm-window / eave-light night views of the scanned facades.
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("scans"))
+	{
+		auto ScanTo = [&](float S, float Lat)
+		{
+			const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
+			Truck.Pos = F.Pos + F.Right * Lat;
+			Truck.Yaw = F.Yaw; Truck.TrailerYaw = F.Yaw;
+			Truck.S = S; Truck.Lateral = Lat; Truck.Speed = 0.f; Truck.Steer = 0.f;
+			Truck.Shake = 0.f; Truck.BodyRoll = 0.f; Truck.BodyPitch = 0.f;
+			AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			bCamInit = false;
+		};
+		switch (AutoStep)
+		{
+		case 0:
+			StartContract(TEXT("city_run"));
+			bAutoDrive = false; bAutoFullThrottle = false; bAutoScriptedBrake = false;
+			AutoWait = 4.4f; // let the scanned PBR textures finish preparing before the first capture
+			break;
+		case 1:
+			ScanTo(66.f, 1.85f); // 老街入口: left row S2+S1+S3+S1 (S 71..100) + right row S1+S2+S3 (S 82..101) + gate ahead
+			AutoWait = 1.5f;
+			break;
+		case 2:
+			TakeShot(TEXT("ue-scan-00-oldstreet.png"));
+			AutoWait = 0.6f;
+			break;
+		case 3:
+			ScanTo(146.f, 1.85f); // third scanned row at S 147.6..172.4 (S3 + S1 + S2) with 3.6 m alleys between the houses
+			AutoWait = 1.4f;
+			break;
+		case 4:
+			TakeShot(TEXT("ue-scan-01-row.png"));
+			AutoWait = 0.6f;
+			break;
+		case 5:
+			ScanTo(158.f, 1.85f); // closer look at the S1 + S2 pair (S 156.2..172.4)
+			AutoWait = 1.4f;
+			break;
+		case 6:
+			TakeShot(TEXT("ue-scan-02-row2.png"));
+			AutoWait = 0.6f;
+			break;
+		case 7:
+			Career.Weather = 3; ApplyMood(EShanhaiMode::Truck); // night: warm windows / glazed doors / eave strips on the scans
+			ScanTo(68.f, 1.85f);
+			AutoWait = 2.3f;
+			break;
+		case 8:
+			TakeShot(TEXT("ue-scan-03-night.png"));
+			AutoWait = 0.6f;
+			break;
+		case 9:
+			ScanTo(76.f, 1.85f);
+			AutoWait = 1.5f;
+			break;
+		case 10:
+			TakeShot(TEXT("ue-scan-04-night-close.png"));
+			AutoWait = 0.6f;
+			break;
+		default:
+			Career.Weather = 0;
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
 	// ============================== M4.1 BENCH (TRUCK SCENES ONLY) ==============================
 	// -ShanhaiScript=bench : highway/city x 3 presets (High/Medium/Low) x BenchRepeats = 6 tasks per repeat,
 	// BenchSampleSeconds sample after a 2.5 s warm-up. 2026-12-21: canal removed (retained side route, paused) — it is

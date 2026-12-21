@@ -96,7 +96,7 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour") || AutoName == TEXT("scans")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 
 	// M3.3 onboarding: existing auto scripts must never be blocked by the first-run welcome overlay. Unless the script is

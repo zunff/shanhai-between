@@ -74,3 +74,47 @@ namespace ShanhaiBuildings
 		return C;
 	}
 }
+
+// =====================================================================================================================
+//  Fab / Quixel Megascans scanned street houses (山海城老街; see public/models/scanned/SOURCES.md)
+// =====================================================================================================================
+// Assembled in Blender by tools/blender/scanned/build_scanned.py from five Megascans GLBs (modular plaster wall kit with
+// its built-in window openings, Old Wooden Window, Old Wooden Door, Modular Shrine Roof lower slope sheets with their
+// eave brackets). Metres; front = glTF +Z (UE local +Y, same convention as the mint.gg bld / vehicles / people assets).
+// The mesh origin is the centre of the PLASTER WALL footprint in X/Y and the bottom is at z = 0 (unlike the mint.gg
+// models, whose origin is the bbox centre), so placement uses ZBottom = 0 directly. The tiled roof overhangs the wall
+// by 0.25 m on each side and 0.35 m front/back, so the mesh bbox is (W + 0.5) x (D + 0.7) x H.
+// WinX / WinZ0 / WinZ1 describe the old wooden windows on the front facade for the night warm-window glow.
+namespace ShanhaiScanned
+{
+	struct FSpec
+	{
+		const TCHAR* Slug;
+		float W;        // plaster wall width along the street (m)
+		float D;        // plaster wall depth (m)
+		float H;        // total height incl. roof (m)
+		float WallH;    // top of the plaster wall / eave line (m)
+		float DoorX;    // door centre as a fraction of W (-0.5..0.5); 9 = no door
+		float DoorHalfW;
+		int32 NWin;
+		float WinX[6];  // window centre as a fraction of W
+		float WinZ0[6]; // old wooden window bottom (m)
+		float WinZ1[6]; // old wooden window top (m)
+	};
+
+	inline const TArray<FSpec>& Catalog()
+	{
+		static const TArray<FSpec> C = {
+			// S1 灰泥旧窗排屋: 5.8 m wide, 2 storeys, 2 upper old windows + 1 ground old window + door, 3.2 m tiled roof
+			{ TEXT("S1_OldPlasterHouse"), 5.8f, 5.6f, 7.30f, 6.00f, 0.25f, 0.70f, 3,
+			  { -0.25f, -0.25f, 0.25f }, { 0.53f, 3.53f, 3.53f }, { 2.56f, 5.56f, 5.56f } },
+			// S2 老街铺面: 6.8 m wide, 3-bay facade (2 pilasters), 2 storeys, 3 upper old windows + 2 ground old windows + centre door
+			{ TEXT("S2_OldShopfront"), 6.8f, 5.8f, 7.30f, 6.00f, 0.00f, 0.70f, 5,
+			  { -0.3333f, 0.3333f, -0.3333f, 0.0f, 0.3333f }, { 0.53f, 0.53f, 3.53f, 3.53f, 3.53f }, { 2.56f, 2.56f, 5.56f, 5.56f, 5.56f } },
+			// S3 三层窄楼: 5.0 m wide, 3 storeys, 4 upper old windows + 1 ground old window + door
+			{ TEXT("S3_NarrowTownhouse"), 5.0f, 5.6f, 9.65f, 8.46f, 0.25f, 0.70f, 5,
+			  { -0.25f, -0.25f, 0.25f, -0.25f, 0.25f }, { 0.53f, 3.35f, 3.35f, 6.17f, 6.17f }, { 2.56f, 5.38f, 5.38f, 8.20f, 8.20f } },
+		};
+		return C;
+	}
+}
