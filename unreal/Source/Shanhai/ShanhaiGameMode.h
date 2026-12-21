@@ -57,6 +57,7 @@ struct FShanhaiUi
 	bool bFirstPerson = false;
 	bool bCruise = false;
 	bool bCanInteract = false;
+	int32 HoverBtn = 0; // M5.2 DEF-02: top-right HUD hover highlight (0 none, 1 视角, 2 暂停)
 	FString Hint;
 	FString InteractText;
 	FString ToastText;
@@ -221,6 +222,7 @@ private:
 	void TakeShot(const FString& Name);
 	void SaveProgress();
 	void LoadProgress();
+	bool SaveCareer(const TCHAR* Where); // M5.2 DEF-04: Save() + "存档写入失败" toast on failure
 	void ShowToast(const FString& Text, const FString& Sub, const FLinearColor& Accent, float Seconds = 2.4f);
 	void EnterMenu(EShanhaiMode Backdrop);
 	void StartMode(EShanhaiMode InMode);
@@ -238,6 +240,7 @@ private:
 	void CycleWeather();
 	void TogglePause();
 	void ToggleView();
+	void ToggleCruise(); // M5.2 DEF-01: F edge → toggle Truck.bCruise / Canal.bCruise (+ toast/log)
 	void CycleView();
 	void FinishRun();
 	void ReturnToMenu();
@@ -405,6 +408,7 @@ private:
 	double ToastStart = 0.0;
 	FString HintOverride;
 	float HintUntil = 0.f;
+	bool bKeepLoadNotice = false; // M5.2 DEF-04: keep the startup save-recovery notice alive while the player stays on the main menu
 	double RealTime = 0.0;
 	int32 Money = 17156;
 	int32 TruckRuns = 0, CanalRuns = 0;
@@ -418,6 +422,7 @@ private:
 	APlayerController* PC = nullptr;
 	bool bInThrottle = false, bInBrake = false, bInLeft = false, bInRight = false;
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
+	bool bPrevCruise = false; // M5.2 DEF-01: previous F state for edge-triggered cruise toggle
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
 	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevT = false, bPrevFive = false, bPrevSix = false, bPrevGarageUp = false, bPrevGarageDown = false;
 	int32 GarageSel = 0;
@@ -447,6 +452,8 @@ private:
 	// ---- M3 cargo test overrides (only set true by the `cargo` script; default false = no behavior change)
 	bool bAutoFullThrottle = false;
 	bool bAutoScriptedBrake = false;
+	// ---- M5.2 DEF-01 cruise self-test: only the `cruise` script sets this; lane assist keeps steering while the pedals stay neutral (0) so the cruise controllers own speed.
+	bool bAutoCruiseTest = false;
 
 	// ---- M4.1 performance bench (-ShanhaiScript=bench; only used by the Auto bench branch)
 	FShanhaiBench Bench;

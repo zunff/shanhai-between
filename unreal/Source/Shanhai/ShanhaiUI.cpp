@@ -259,7 +259,21 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		// footer
 		Text(L0 + 3, TEXT("W A S D  驾驶"), 86, 878, 10.5f, WithA(Cream, 0.62f), FontBold);
 		Text(L0 + 3, TEXT("   ·   E  交互   ·   C  切换视角   ·   H  鸣笛   ·   Esc  暂停"), 196, 878, 10.5f, WithA(Cream, 0.62f), FontRegular);
-		Text(L0 + 3, TEXT("P R O L O G U E   B U I L D   0 . 2 . 0   ·   U N R E A L   E N G I N E   5 . 9"), 1356, 878, 9.f, WithA(Cream, 0.48f), FontRegular, 1.f);
+		Text(L0 + 3, TEXT("P R O L O G U E   B U I L D   0 . 9 . 0   ·   U N R E A L   E N G I N E   5 . 9"), 1356, 878, 9.f, WithA(Cream, 0.48f), FontRegular, 1.f);
+		// M5.2 DEF-04: startup save-recovery / corruption notice. Toasts raised in BeginPlay live in the Menu state,
+		// which has no other toast block, so without this the "存档异常，已从备份恢复" message would never be drawn.
+		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())
+		{
+			const float A = FMath::Clamp(U.ToastAlpha, 0.f, 1.f);
+			const float TY = 80.f - (1.f - A) * 8.f;
+			const bool bSub = !U.ToastSub.IsEmpty();
+			const float TH = bSub ? 58.f : 42.f;
+			const float TW = FMath::Clamp(440.f + (bSub ? 6.5f * (float)U.ToastSub.Len() : 0.f), 420.f, 760.f);
+			Box(L0 + 12, 720 - TW * 0.5f, TY, TW, TH, 16.f, SR(7, 10, 16, 0.94f * A), WithA(U.ToastAccent, 0.72f * A), 1.2f);
+			Box(L0 + 13, 720 - TW * 0.5f + 20, TY + 12, 3.5f, TH - 24, 1.5f, WithA(U.ToastAccent, A));
+			Text(L0 + 13, U.ToastText, 720, TY + 9, 14.5f, WithA(Cream, A), FontBold, 0.5f);
+			if (bSub) Text(L0 + 13, U.ToastSub, 720, TY + 32, 11.5f, WithA(U.ToastAccent, 0.95f * A), FontRegular, 0.5f);
+		}
 		return L0 + 4;
 	}
 
@@ -620,11 +634,15 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			Text(L0 + 2, U.ViewName, PX + 30, 30, 13.f, Cream, FontBold);
 		}
 
-		// ---- top-right small buttons
-		Box(L0 + 1, 1220, 22, 120, 38, 19.f, SR(8, 11, 17, 0.60f), SR(255, 255, 255, 0.10f), 1.f);
-		Text(L0 + 2, TEXT("C · 视角"), 1280, 31, 12.f, WithA(Cream, 0.9f), FontBold, 0.5f);
-		Box(L0 + 1, 1348, 22, 60, 38, 19.f, SR(8, 11, 17, 0.60f), SR(255, 255, 255, 0.10f), 1.f);
-		Text(L0 + 2, TEXT("Ⅱ"), 1378, 29, 14.f, WithA(Cream, 0.9f), FontBold, 0.5f);
+		// ---- top-right small buttons (M5.2 DEF-02: clickable while Playing — cursor visible; hover highlight via Ui.HoverBtn)
+		{
+			const bool bHoverView = (U.State == EShanhaiState::Playing && U.HoverBtn == 1);
+			const bool bHoverPause = (U.State == EShanhaiState::Playing && U.HoverBtn == 2);
+			Box(L0 + 1, 1220, 22, 120, 38, 19.f, SR(8, 11, 17, bHoverView ? 0.88f : 0.60f), bHoverView ? WithA(Accent, 0.90f) : SR(255, 255, 255, 0.10f), bHoverView ? 1.6f : 1.f);
+			Text(L0 + 2, TEXT("C · 视角"), 1280, 31, 12.f, bHoverView ? Accent : WithA(Cream, 0.9f), FontBold, 0.5f);
+			Box(L0 + 1, 1348, 22, 60, 38, 19.f, SR(8, 11, 17, bHoverPause ? 0.88f : 0.60f), bHoverPause ? WithA(Accent, 0.90f) : SR(255, 255, 255, 0.10f), bHoverPause ? 1.6f : 1.f);
+			Text(L0 + 2, TEXT("Ⅱ"), 1378, 29, 14.f, bHoverPause ? Accent : WithA(Cream, 0.9f), FontBold, 0.5f);
+		}
 
 		// ---- toast (top centre, under view pill)
 		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())

@@ -586,14 +586,19 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 	const FShanhaiContractDef* CargoDef = ShanhaiCareer::FindContract(Career.ActiveContract);
 	const float CargoFrag = CargoDef ? CargoDef->Fragility : 0.f;
 
-	// Cruise control (optional): holds a relaxed highway speed, cancelled by pedals.
+	// Cruise control (M5.2 DEF-01, engaged with F): holds ~14 m/s (50 km/h), cancelled by pedals (W/S/Space) or F again.
+	// 0.42 feed-forward covers rolling + aero drag at 14 m/s; the proportional trim settles at ~14.05 m/s for the stock
+	// truck (the old pure-P form sagged to ~13.0 m/s). bCruiseAutoBrake marks a deceleration produced by the governor
+	// itself when engaging above ~14.6 m/s: it must never count as a driver "hard brake" cargo event (DESIGN_M3_CARGO R13).
+	bool bCruiseAutoBrake = false;
 	if (T.bCruise)
 	{
 		if (Throttle > 0.05f || Brake > 0.05f || bHandbrake) { T.bCruise = false; }
 		else
 		{
-			Throttle = FMath::Clamp((14.f - T.Speed) * 0.35f, 0.f, 1.f);
-			Brake = T.Speed > 14.6f ? FMath::Clamp((T.Speed - 14.6f) * 0.5f, 0.f, 1.f) : 0.f;
+			Throttle = FMath::Clamp(0.42f + (14.f - T.Speed) * 0.35f, 0.f, 1.f);
+			Brake = T.Speed > 14.6f ? FMath::Clamp((T.Speed - 14.6f) * 0.6f, 0.f, 1.f) : 0.f;
+			bCruiseAutoBrake = Brake > 0.f;
 		}
 	}
 
@@ -727,7 +732,8 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 		if (CargoFrag > 0.f)
 		{
 			// (1) 急刹：接近踩死的制动 + 真实减速度 ≥7.5 m/s² + 连续 ≥0.30 s
-			const bool bHardBrake = (Brake >= ShanhaiCargo::BrakeInputMin) && (BrakeDecel >= ShanhaiCargo::BrakeDecelMin) && (T.CargoEventCooldown <= 0.f);
+			// M5.2 DEF-01: cruise-governor braking (decelerating to the 14 m/s set speed) is not a driver hard brake.
+			const bool bHardBrake = !bCruiseAutoBrake && (Brake >= ShanhaiCargo::BrakeInputMin) && (BrakeDecel >= ShanhaiCargo::BrakeDecelMin) && (T.CargoEventCooldown <= 0.f);
 			T.BrakeHold = bHardBrake ? (T.BrakeHold + Dt) : 0.f;
 			if (T.BrakeHold >= ShanhaiCargo::BrakeHoldSec)
 			{
@@ -1077,7 +1083,7 @@ void AShanhaiGameMode::StartHighway()
 	ResetTruckSim();
 	ShowToast(TEXT("山海高速 SH-EX · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  双向四车道  ·  留意车流"), Amber, 3.6f);
 	ApplyMood(EShanhaiMode::Truck);
-	if (PC) PC->bShowMouseCursor = false;
+	if (PC) PC->bShowMouseCursor = true; // M5.2 DEF-02: cursor stays visible while driving for the HUD buttons
 	HintOverride.Reset();
 }
 

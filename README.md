@@ -41,8 +41,8 @@
 | `S` / `↓` | 刹车 / 倒车 | 倒车 / 减速 |
 | `A D` / `← →` | 转向 | 转舵 |
 | `Space` | 手刹 | — |
-| `F` | 定速巡航（油门/刹车取消） | 定速巡航 |
-| `C` 或点右上角「视角」 | 追尾 → 侧后近景 → 第一人称驾驶室 | 追尾 → 高位全景（左后上方）→ 第一人称驾驶舱 |
+| `F` | **定速巡航开/关**（M5.2 已接线）：车速 >15 km/h 可按 `F` 开启，自动保持约 50 km/h（14 m/s，动力升级后略高）；HUD 速度表上方亮起「自动巡航」徽标；`W`/`S`/`Space` 手刹或再按 `F` 取消；低于 15 km/h 按 `F` 提示「车速过低」 | **定速巡航开/关**：航速 >6.5 km/h 可按 `F` 开启，自动保持约 19 km/h（5.4 m/s）；HUD 亮起「定速巡航」徽标；`W`/`S` 或再按 `F` 取消 |
+| `C` 或点右上角「C · 视角」按钮 | 追尾 → 侧后近景 → 第一人称驾驶室（驾驶中光标可见，按钮悬停高亮、可点） | 追尾 → 高位全景（左后上方）→ 第一人称驾驶舱（同上可点） |
 | 右键拖动（卡车第一人称） | 自由环视（松开自动回正） | — |
 | `F4`（卡车第一人称） | 驾驶座调节：FOV / 座椅前后·高低·左右 / 视线俯仰 / 水平锁定（`W S` 选择、`A D` 调整、`R` 恢复默认，自动保存） | — |
 | `3`（主菜单/结算页）或点卡车卡片「3 · 山海高速 →」 | 进入「山海高速」场景 | — |
@@ -53,13 +53,13 @@
 | 车库按 `T` 或点「时段 · … T」胶囊 | 循环切换天气/时段：黄昏（默认）→ 正午 → 阴雨 → 夜晚；立即改变车库与后续场景的光照，并存档 | — |
 | 车库按 `R` | 打开**航线网络图**（6 节点 / 5 线路 / 6 份合同及已完成次数、价格、等级限制）；`1–6` 或点站点/线路胶囊直接接单（未解锁会 Toast 提示）；`R`/`Esc`/`Tab`/点「返回车库」退出 | — |
 | 车库投资：`Z` 动力 · `X` 油箱 · `C` 座舱舒适 · `V` 第二车库/第二辆车 · `B` 雇司机（或点对应卡片） | 用营运资金升级：动力 +8%/级（极速/加速）、油箱油耗 -10%/级、舒适洁净奖励 +8%/级、第二车库运费 +8%、第二辆车 SH-0421 ¥22,000、司机每趟 +¥260 | — |
-| `R` / `Enter` / `Esc` | 结算页按当前合同再来一趟 / **回到车库** / 游戏中暂停 | 同左 |
+| `R` / `Enter` / `Esc`（驾驶中也可点右上「Ⅱ」） | 结算页按当前合同再来一趟 / **回到车库** / 游戏中暂停；点 HUD 右上「Ⅱ」或 `Esc` 暂停后，暂停页可点「继续旅程」「回到主菜单」 | 同左 |
 | `1` / `2` / `M` | 菜单切换公路/运河 / 驾驶中切换音量 0–35–70–100%（暂停/结算页 M 回主菜单） | |
 | 鼠标 | 菜单点击卡片、按钮、HUD 按钮 | |
 
 - 两章各约 **0.6–1.5 km**、单程 1–3 分钟；无倒计时、无超时惩罚。擦碰护栏/石驳岸只扣车况/船体并减速提示，不会强制失败。
-- 结算评级：`S` = 全程零剐蹭/零磕碰，`A` ≤2 次，`B` 其他；奖励 = 基础运费 + 零/少剐蹭加成。累计营运资金、完成趟数、最佳用时写入 `unreal/Saved/shanhai_save.txt`（下次启动保留）。
-- 自动演示：`-ShanhaiScript=shots`（即 `run-ue.ps1 -Shots`）会驱动真实输入跑完：菜单 → 卡车起步/追尾/近景/驾驶室/靠台/结算 → 回菜单 → 运河起步/追尾/通济桥/烟雨廊桥（高位+第一人称）/虹桥/靠泊/结算，并逐张保存 1440×900 截图，最后自动退出。
+- 结算评级：`S` = 全程零剐蹭/零磕碰，`A` ≤2 次，`B` 其他；奖励 = 基础运费 + 零/少剐蹭加成。累计营运资金、完成趟数、最佳用时写入 `unreal/Saved/shanhai_career.json`（旧档 `shanhai_save.txt` 仍兼容迁移；下次启动保留）。**存档加固（M5.2，DEF-04）**：原子写（同目录 `.tmp` 写完再替换主档；失败不改旧档并 Toast「存档写入失败」）；写前把上一份**有效**主档备份为 `shanhai_career.json.bak`；主档损坏/字段非法时先把原内容原样留存为 `shanhai_career.json.corrupt`，再从 `.bak` 自动恢复并在主菜单提示「存档异常，已从备份恢复」；主档缺失但 `.bak` 有效同样恢复；主档与备份都坏才按旧档/默认值重建并提示「存档损坏，已重置为新档」。
+- 自动演示：`-ShanhaiScript=shots`（即 `run-ue.ps1 -Shots`）会驱动真实输入跑完：菜单 → 卡车起步/追尾/近景/驾驶室/靠台/结算 → 回菜单 → 运河起步/追尾/通济桥/烟雨廊桥（高位+第一人称）/虹桥/靠泊/结算，并逐张保存 1440×900 截图，最后自动退出。另有 `-ShanhaiScript=cruise`（**巡航自检**，不写档）：高速 13.5 m/s 开巡航 → 稳定约 14 m/s → 置 `bCruise=false` 后减速；运河 0 起步开巡航 → 稳定 5.40 m/s → 松开后减速，日志前缀 `[Shanhai] CruiseCheck …`。
 
 ---
 
@@ -158,6 +158,12 @@
 | 结算 · 货损抵达 B / ¥1,975（−525） | 超速 · 87% 轻损 + 告警 pill | 结算 · 微损抵达 A / ¥2,092（−168） |
 |---|---|---|
 | ![重损结算](docs/screenshots/61-cargo-result-heavy.png) | ![超速 HUD](docs/screenshots/62-cargo-hud-overspeed.png) | ![超速结算](docs/screenshots/63-cargo-result-overspeed.png) |
+
+### 发布加固 · 巡航 / HUD 按钮 / 版本 / 存档（M5.2，2026-12-21 12:20 新增；修 QA 缺陷 DEF-01/02/04/05）
+- **`F` 定速巡航真正接线（DEF-01）**：`ReadInput` 在 `Playing` 状态对 `F` 做上升沿检测（`EdgePressed` + 新增 `bPrevCruise`）→ `ToggleCruise()`：卡车 `Truck.bCruise = !Truck.bCruise`（车速 ≤4 m/s 不可开，Toast「车速过低 · 无法开启巡航」；开/关 Toast「自动巡航 已开启 / 已取消」+ 点击音 + 日志 `[Shanhai] Cruise ON/OFF mode=Truck …`），运河 `Canal.bCruise`（航速 ≤1.8 m/s 不可开；「定速巡航 已开启 / 已取消」）。`TickTruck` 巡航支路补前馈（油门 `0.42 + (14 − v)×0.35`）与制动门限：原纯 P 只稳在 ~13.0 m/s，现原档（动力 Lv.3）稳在 **14.4 m/s（52 km/h）**、无升级约 14.1 m/s；`TickCanal` 新增对称巡航（`Throttle = clamp(0.50 + (5.40 − v)×0.9)`，稳态 **5.40 m/s（19.4 km/h）**，5.2–5.6 区间）。`W`/`S`（卡车含 `Space` 手刹）在 tick 内自动取消；**巡航调速自身产生的减速不计入「急刹/急停」货损**（`bCruiseAutoBrake` 排除，关闭 `DESIGN_M3_CARGO.md` §8.4 R13 风险）；自动演示脚本不经 `ReadInput`，行为不变。
+- **HUD 右上「C · 视角」「Ⅱ」按钮可点（DEF-02）**：驾驶中鼠标光标保持可见（`Tick` 按 State 统一收敛 `PC->bShowMouseCursor = (State != Playing)`，`StartMode/StartHighway/StartCoast/StartCity/TogglePause` 同步），`ReadInput` 在 `Playing` 命中 `FLayout.ViewBtn → CycleView()` / `PauseBtn → TogglePause()`（与 Slate 布局同一 1440×900 设计坐标；日志 `[Shanhai] HUD click: view button -> CycleView` / `pause button -> TogglePause`）；悬停时按钮描边/文字变琥珀色（`Ui.HoverBtn`，`RefreshUi` 按鼠标位置计算，仅手动游玩生效）。左键点 HUD 不影响右键拖动环视（`UpdateCockpitLook` 只读右键与鼠标位移）；自动脚本不调用 `ReadInput`，行为不变。
+- **版本号统一 0.9.0（DEF-05）**：`unreal/Config/DefaultGame.ini` `ProjectVersion=0.2.0 → 0.9.0`（按字节只改数字，UTF-8 无 BOM / CRLF 与其余全部字节不变）；主菜单右下角版本字样同步为 `PROLOGUE BUILD 0.9.0 · UNREAL ENGINE 5.9`（原为 `0 . 2 . 0`，字符间带空格，普通文本检索容易漏）。
+- **存档健壮性（DEF-04）**：`ShanhaiCareer::Save` 改为「序列化 → 严格回读校验 → 备份有效旧档到 `.bak` → 写 `.tmp` → 原子替换主档」，返回 `bool`；游戏内全部写档点改经 `SaveCareer(Where)`，失败时 `[Shanhai] Save failed at …` + Toast「存档写入失败 / 进度可能未保存 · 请检查 Saved 目录是否可写、磁盘空间是否充足」（结算/购买/切时段/改名/换品牌/接单/天气脚本）。`LoadOrMigrate` 恢复顺序：**主档 → `.bak` → 默认/旧档迁移**，新增 `FLoadReport`：主档 JSON 解析失败或字段非法（`money` 缺失/负数、`xp/level` 非法、`brand/weather/up*` 越界、数量字段为负、文本/数组类型错误等）→ 原内容另存 `.corrupt` → `.bak` 有效则原子还原主档并提示「存档异常，已从备份恢复」；两者都坏才按默认值 + `shanhai_save.txt` 迁移重建并提示「存档损坏，已重置为新档」；损坏数据永不轮转覆盖有效 `.bak`。主菜单新增 Toast 绘制（此前 Toast 只在车库/HUD/暂停/结算绘制，启动提示在主菜单不可见）；恢复/重置提示在主菜单常驻直到离开（首帧渲染慢或阅读时间不会错过）。
 
 ### 天气与时段（M2.1）
 - 车库左上「时段 · 黄昏 T」胶囊（或按 `T`）：在 **黄昏（默认：卡车金色黄昏 / 运河午后）→ 正午 → 阴雨 → 夜晚** 之间循环，Toast 显示时段名与一句描述，立即改变车库英雄背景并写入 `shanhai_career.json`（`weather`），之后进入山路/高速/运河都沿用。
@@ -303,6 +309,11 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 
 ## 实机验收记录
 
+- **M5.2 发布加固（2026-12-21 12:20，`main` 源码 + 本次改动，开发版 `UnrealEditor.exe -game` 1440×900，默认 High）**：
+  - **巡航自检 `-ShanhaiScript=cruise`**（约 53–57 s，0 Fatal/Assertion，不写存档）：`CruiseCheck mode=Truck`：`13.50 → 14.42 / 14.43 / 14.43 m/s（52.0 km/h）`（4 / 5.5 / 7 s，`hits=0`）→ 松开后 2 s `13.14`、3 s `12.52`；`mode=Canal`：`0 → 5.40 / 5.40 / 5.40 m/s（19.4 km/h）`（7 / 8.5 / 10 s，`hits=0`）→ 松开后 2 s `4.00–4.01`、3 s `3.44`。末版构建复跑结果一致且存档 SHA-256 未变；日志 `artifacts/ue/run_cruise.log`。
+  - **真机键鼠手动验证**（非脚本启动：`artifacts/ue/m52-manual.log` + 截图 `artifacts/ue/manual/m1–m8-*.png`）：按 `1` 山路起步 → 按住 `W` 约 5 s 提速 → 松开后按 `F`：日志 `[Shanhai] Cruise ON mode=Truck speed=14.46 minSpeed=4.00`，HUD 速度表上方出现「自动巡航」徽标、速度 52 km/h（`m3-cruise-on-52kmh.png`）；再按 `W` 给油 → 徽标消失（踏板取消巡航；本次未打方向，山路弯道随后蹭护栏触发既有 8 次 `Cargo hit` 与「鲜货重损」告警，属未转向的驾驶结果，非缺陷；HUD 告警 pill / 状态条如常显示）。鼠标悬停右上「C · 视角」→ 按钮变琥珀高亮（`m4-view-btn-hover.png`）；点击 → 日志 `[Shanhai] HUD click: view button -> CycleView`，视角切到「第三人称 · 侧后近景」（`m5-after-view-click.png`）；点击「Ⅱ」→ `HUD click: pause button -> TogglePause`，进入暂停页（`m6-after-pause-click.png`）；点击「继续旅程」→ 恢复驾驶、计时继续（`m7-after-resume.png`）。
+  - **存档异常实跑**（真实启动、非脚本；证据 `artifacts/ue/probe-{A,A2,B,C}.log`、`artifacts/ue/save-tests/`、`m52-saveprobes-summary.txt`；跑前备份原档、跑完已还原并校验 SHA-256）：① 主档写坏 `{bad` + 有效 `.bak`（原 Lv6 ¥210,680）→ `Save corrupt … (not valid JSON); original preserved -> …corrupt (ok)` → `Save recovered from backup … (ok)` → `Career loaded … money=210680 lv=6`，主档字节与 `.bak` 一致、`.corrupt` 保留 `{bad`；实机主菜单截图（`manual/m8-menu-recovery-toast.png`）显示 Toast「存档异常，已从备份恢复 / 主存档损坏 · 已自动还原 shanhai_career.json.bak 备份 · 进度未丢失」+ 营运资金 ¥210,680。② 主档为合法 JSON 但 `"money": -5` → `Save corrupt … (illegal or missing field: money)` → 同样从 `.bak` 恢复并载入 ¥210,680 / Lv.6。③ 主档 `{bad` 且 `.bak` 也写坏、保留旧档 txt → `Save backup unusable … : not valid JSON` → `Save corrupt and no usable backup; falling back to defaults/legacy` → 按旧档迁移 `money=214846 truckRuns=78 canalRuns=15 write=ok`（载入 Lv.1；损坏旧档不被轮转进 `.bak`）。④ 删除全部存档（含旧档 txt）→ `Save fresh career from defaults/legacy (no save yet): money=17156 truckRuns=0 canalRuns=0 write=ok`，载入新档 Lv.1 ¥17,156、1 车 1 库 0 司机。正常读/写档：`highway` 首跑 `Save backup: …json -> …json.bak`（与原始档 SHA-256 一致）+ `Save ok`；`cargo` 干净档 9 次写档全部 `Save backup` + `Save ok`，全程无 `Save failed`。
+  - **回归（每次先还原原 Lv6 存档，跑完已还原；全部 0 Fatal/Assertion、0 `Save failed`）**：`cargo`（干净档，9 张 `ue-cg-00…08`）4 条 settle 与 `DESIGN_M3_CARGO.md` §7.3 逐项一致：`reward=2260/3060/1975/2092`、`cargo=100/94/40/87`、`cargoGrade=0/0/2/1`、`cargoPenalty=0/0/525/168`、`cargoOver=0.0/0.0/0.0/4.2`；事件 `Cargo brake: dmg=6.0 integrity=94.0` ×1、`Cargo hit: dmg=20.0 integrity=80.0/60.0/40.0 hits=1/2/3`；`garage` 14 张、两次 settle `reward=3386`（`cargo=100`）、`Company brand -> 雾青 (2)`、`Company -> 云岭冷链`；`city` 11 张 `reward=3236`；`coast` 6 张 `reward=2804`；`highway` 6 张 `reward=3386`；`shots` 16 张 `reward=2588/1971`；全部 `cargo=100 cargoGrade=0 cargoPenalty=0 cargoOver=0.0`。另用 Lv6 原档（动力 Lv.3、2 车库、3 司机）试跑 `cargo` 也通过（`cargo=100/94/40/87`；因动力升级更快达到 58 km/h，超速档为 `cargo=77 cargoOver=7.8`，仍是轻损 A / 扣 168 —— 设计文档的 87/4.2 是干净档口径）。日志 `artifacts/ue/m52-{highway,cargo,cargo-clean,garage,city,coast,shots,manual}.log`；本轮重拍的 `ue-01…16`、`ue-cg-*`、`ue-hw-*`、`ue-gr-*/ue-lg-*/ue-map-*`、`ue-ct-*`、`ue-co-*` 已在 `artifacts/ue/`（1440×900、默认 High）；`docs/screenshots/` 对应编号留给发布物料统一同步（本轮未改 `docs/screenshots/`）。
 - **M3.2 货物完好度（2026-12-21 11:50，`main` 源码，开发版 `UnrealEditor.exe -game` 1440×900；先备份 `Saved` 原档、清档跑 `cargo` 后已还原）**：`-ShanhaiScript=cargo` **9 张**（`ue-cg-00…08` → `docs/screenshots/55–63-cargo-*.png`）；4 条 settle 与设计逐项一致：`reward=2260/3060/1975/2092`、`cargo=100/94/40/87`、`cargoGrade=0/0/2/1`、`cargoPenalty=0/0/525/168`、`cargoOver=0.0/0.0/0.0/4.2`；事件 `Cargo brake: dmg=6.0 integrity=94.0` ×1、`Cargo hit: dmg=20.0 integrity=80.0/60.0/40.0 hits=1/2/3`；页面 S 丝滑抵达 ¥2,260 / S 丝滑抵达（94% 完好）¥3,060 / B 货损抵达 ¥1,975（`− 525 货损`）/ A 微损抵达 ¥2,092（`− 168 货损`）。**同存档副本回归**（改前基线 `artifacts/ue/base-garage.log`、`base-city.log`）：`garage` 14 张、`reward=3386` ×2 与改前逐字段一致；`city` 11 张、`reward=3236` 一致；`highway` 6 张 `reward=3386`；`coast` 6 张 `reward=2804`；`shots` 16 张 `reward=2588/1971`（与 11:12 回归值一致）；`weather` 6 张；全部 `cargo=100 cargoGrade=0 cargoPenalty=0 cargoOver=0.0`、无 `Cargo` 事件、截图数不变、0 Fatal/Assertion。日志：`artifacts/ue/{cargo,reg-cargo-*,base-*}.log`。
 - **M2.3 山海城（2026-12-21 10:12，`main` 源码，开发版 `UnrealEditor.exe -game` 1440×900）**：`-ShanhaiScript=city` **11 张全部产出**（`ue-ct-00…10` → `docs/screenshots/44–54-city-*.png`），日志无 Fatal/Assertion（仅两条既有 `LogEnhancedInput` Null player input）；建城日志 `[Shanhai] City district built: route=924.7 m dropS=880.7 | verts paint=251648 glow=58012 signs=588 road=2880 conc=15720 water=922 | lights=49 trees=77`；结算 `reward=3236 base=2200 clean=500 garage=216 weather=0 time=0 eco=120 streak=200 drivers=780 xpGain=198 lv=6 to 6 ach=8 of 8`。同一构建回归：`-ShanhaiScript=garage` 14 张（用 Lv.1 / ¥30,000 / 1 车 1 库 0 司机的测试档：6 行合同板、`hw_night` 锁定 Toast、购买 动力 3200 + 第二车库 15000 + 司机 6000、结算 `reward=3020 → 3266 (garage=206 drivers=260)`、资金 30000→33020→8820→12346、成就 3/8、品牌 `Company brand -> 雾青 (1)` / `Company -> 云岭冷链`、`ue-map-01-routes.png` 6 节点 + P2 徽标 + 夜路建材「Lv.2 · 未解锁」）；`-ShanhaiScript=coast` 6 张（`reward=2804 base=1900 clean=400 garage=184 eco=120 streak=200 drivers=780 xpGain=199`，重拍 `37–42-coast-*.png`）。回归后已恢复原 Lv.6 存档；本轮 `garage`/`coast` 截图与 `23–30`、`43` 已同步到 `docs/screenshots/`。
 - **完整自动流程**（`.\run-ue.ps1 -Shots`，2026-12-20 23:50 最终版，含 ETS2 式第一人称与 toast 计时修复）：`ue-01`…`ue-16` 共 16 张 1440×900 实机截图（保存在 `artifacts/ue/`，并精选复制到 `docs/screenshots/`），两章均跑通菜单 → 驾驶 → 视角切换 → 靠台/靠泊 → 结算 → 返回菜单 → 另一章 → 退出。
@@ -321,6 +332,10 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 7. **运河“高位全景”相机穿进烟雨廊桥石墩**：原机位在船右前方 9.5 m，恰好落进桥墩；改为左后上方（9.8 m 后 / 8.8 m 左 / 6 m 高）回看船尾舱楼与前方桥梁，并顺延首次运河截图等待，避开引擎 “Preparing Mesh Cards” 调试叠字。
 8. **Toast 随机消失/半透明**：`FPlatformTime::Seconds()` 约 1.68e7（超过 2^24），`float` 计时被量化成 2 s 步长，提示经常刚出现就判过期；`ToastStart/ToastUntil` 与淡入淡出计算改用 `double` 后，「穿过通济桥 / 穿过虹桥 / 视角 / 结算」等提示稳定显示。
 9. **第一人称看不到路、太晃**：原机位坐在座椅靠背上平视正前方，30 cm 外的低顶棚横梁 + 仪表台 + 贴图假画面的电子后视镜把风挡切成一条窄缝；改成 ETS2 式刚体座舱机位（后移至 y=204 cm、俯角约 6.8°、FOV 80），只挂载驾驶相关内饰；取消 47/53 rad/s 的人工眼位抖动与随速度变化的 FOV；车身侧倾/俯仰上限从约 3.2°/2.9° 收敛到 1.3°/1.0°；高速舵角由 0.19 rad 收到 0.095 rad、打舵速率 2.4–4.6/s，避免第一人称下整幅画面跟着小幅修正左右甩动。
+10. **`F` 定速巡航按键是「空接」**（DEF-01）：`ReadInput` 只读了 `bInCruise`，全仓没有任何地方把 `Truck.bCruise/Canal.bCruise` 置 true，运河也没有巡航支路；`TickTruck` 原纯 P 控制器还会稳定在 ~13.0 m/s 而非 14 m/s。修复见上「发布加固」：`EdgePressed(F)` → `ToggleCruise()`，补前馈 + 运河对称巡航，并排除巡航自动减速被误判为急刹车损（R13）。
+11. **HUD 右上「C · 视角」「Ⅱ」画了却点不了**（DEF-02）：`Playing` 状态不处理点击且光标被隐藏。修复：驾驶中显示光标 + `FLayout.ViewBtn/PauseBtn` 命中 → `CycleView()/TogglePause()` + 悬停高亮；右键环视不受影响。
+12. **版本号不一致**（DEF-05）：`DefaultGame.ini` 为 0.2.0 而 CHANGELOG/商店页为 0.9.0；主菜单右下角还以带空格的 `0 . 2 . 0` 硬编码，普通文本检索容易漏。修复：ini 只改数字为 0.9.0（字节/编码/行尾不变），主菜单版本同步 `PROLOGUE BUILD 0.9.0`。
+13. **存档损坏即被静默覆盖 / 写入非原子**（DEF-04）：`Save` 直接覆盖主档、无备份；`LoadOrMigrate` 解析失败就按旧档/默认重建并立刻写盘，坏档内容丢失且玩家无感。修复：tmp + 原子替换、`.bak` 轮转（只备份有效旧档）、`.corrupt` 留证、`.bak` 自动恢复、主档/备份皆坏才回退；`Save` 返回 bool + 调用点 Toast；启动恢复/重置提示在主菜单可见。
 
 ---
 
@@ -364,8 +379,9 @@ RunUAT.bat BuildCookRun -project="<repo>\unreal\Shanhai.uproject" -noP4 -platfor
 - **打包**：已产出 Development 独立包（1.04 GB，见上节）；未做 Shipping/安装器/图标/签名/发布页；`artifacts/` 不入 git，克隆后需 `.\package.ps1` 自行打包。
 - **UE 安装与许可**：本会话中已按用户要求安装 UE 5.9.0（Epic Games Launcher 已登录）并代用户接受 EULA；UE 引擎本体和 DDC、编译中间产物均不在仓库内。
 - **Web 原型**：`src/` 等仍可 `pnpm dev` 运行，但不再修复其已知问题（第一人称黑块、建模粗糙、船尾穿模），仅作设计参考与对照。
-- **资金/存档（M1 生涯层已起步）**：旧档 `unreal/Saved/shanhai_save.txt` 仍兼容；新增 `unreal/Saved/shanhai_career.json`（公司名、资金、XP/等级、车辆/车库/司机、完成合同、8 个成就、里程/洁净/最佳用时等），首次启动自动从旧档迁移；结算按合同目录（`mtn_cold` 山路冷链 1680+420、`hw_express` 高速急件 2100+480、`canal_tea` 水乡茶货 1280+360、`hw_night` 夜路建材 2500+520 预留 Lv.2）计算酬劳/洁净奖励/司机被动收入并写回；结算日志形如 `[Shanhai] Career settle: reward=… base=… clean=… xpGain=… ach=…`。车库/合同/公司界面与消费闭环见 [`docs/ROADMAP_V2.md`](docs/ROADMAP_V2.md) M1.2–M1.6（下一轮继续）。
+- **资金/存档（M1 生涯层已起步）**：旧档 `unreal/Saved/shanhai_save.txt` 仍兼容；新增 `unreal/Saved/shanhai_career.json`（公司名、资金、XP/等级、车辆/车库/司机、完成合同、8 个成就、里程/洁净/最佳用时等），首次启动自动从旧档迁移；结算按合同目录（`mtn_cold` 山路冷链 1680+420、`hw_express` 高速急件 2100+480、`canal_tea` 水乡茶货 1280+360、`hw_night` 夜路建材 2500+520 预留 Lv.2）计算酬劳/洁净奖励/司机被动收入并写回；结算日志形如 `[Shanhai] Career settle: reward=… base=… clean=… xpGain=… ach=…`。车库/合同/公司界面与消费闭环见 [`docs/ROADMAP_V2.md`](docs/ROADMAP_V2.md) M1.2–M1.6（下一轮继续）。**M5.2 加固后**：主档原子写 + `.bak` 备份 + 损坏自动恢复（见上「发布加固」）；`shanhai_career.json.corrupt` 是最近一次损坏主档的原样留存（可删）；正常读档不会改写任何存档文件。
 - **货损与存档**：货物完好度（`CargoIntegrity`）只在 `FTruckSim/FCanalSim` 运行时存在，`CargoPct/CargoGrade/CargoPenalty` 只进结算与日志，**不新增存档字段、`Version` 仍 2**；旧档直接可用。结算日志在既有 `ach=… of …` 后追加 `cargo=%d cargoGrade=%d cargoPenalty=%d cargoOver=%.1f`（`reward=` 为净额），既有前缀可继续 grep。
+- **M5.2 发布加固的已知取舍 / 未覆盖**：① 本轮只把 HUD 右上「视角 / 暂停」两个按钮做成可点并加悬停高亮；`F4` 驾驶座面板鼠标可点、键位/鼠标设置、音量滑条、画质设置菜单、首次启动引导仍属 M3.3 / M5.1 未做（画质仍用 `-ShanhaiQuality=low|medium|high` 启动参数，默认 High）。② 启动的恢复/重置提示在主菜单常驻到离开主菜单（普通 Toasts 仍按秒淡出）；其顶部居中位置在 1440×900 下会临时压住主视觉英文眉题的右半段（仅存档异常时出现，离开菜单后消失）。③「存档写入失败」的 Toast 路径经代码审查 + `Save` 返回 false 的分支覆盖，未在真机人为制造磁盘只读/写满来实拍。④ 主档与 `.bak` 同时损坏时只能回退到旧档 `shanhai_save.txt`（仅资金/趟数/最佳用时；等级与车队重置为 Lv.1 / 1 车 1 库 0 司机 —— 旧档本身不含这些字段）或默认新档；`.corrupt` 只留存最近一次损坏内容（会被下一次损坏覆盖）。⑤ 手动驾驶验证里仅发送 `W`/`F`、未打方向，山路弯道按既有物理蹭护栏 8 次直至货损 0%，这是未转向的正常货损结果、不是新缺陷；巡航稳态 14.4 m/s 为原档动力 Lv.3 的值，无升级约 14.1 m/s，均属「约 50 km/h」。⑥ 本轮未重打包（`package.ps1` 由 lead 统一执行）；打包 exe 仍为旧版，重打包后需复验 `cruise`/`cargo`/`garage`/`city` 与 HUD 点击。
 
 ---
 

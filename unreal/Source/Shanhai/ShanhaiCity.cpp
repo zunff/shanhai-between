@@ -2122,6 +2122,6 @@ void AShanhaiGameMode::StartCity()
 	ResetTruckSim();
 	ShowToast(TEXT("山海城配 · 早班鲜达 · 出发"), TEXT("山海城中心仓 → 滨江生鲜门店  ·  城市干道约 0.9 km"), FLinearColor(1.f, 0.62f, 0.25f), 3.6f);
 	ApplyMood(EShanhaiMode::Truck);
-	if (PC) { PC->bShowMouseCursor = false; }
+	if (PC) { PC->bShowMouseCursor = true; } // M5.2 DEF-02: cursor stays visible while driving for the HUD buttons
 	HintOverride.Reset();
 }

@@ -72,13 +72,31 @@ void AShanhaiGameMode::BeginPlay()
 	PC = GetWorld()->GetFirstPlayerController();
 	LoadProgress();
 	LoadCockpitSettings();
-	Career = ShanhaiCareer::LoadOrMigrate(FPaths::ProjectSavedDir(), Money, TruckRuns, CanalRuns, BestTruck, BestCanal);
+	ShanhaiCareer::FLoadReport LoadReport; // M5.2 DEF-04: recovery notice for the player + [Shanhai] Save log lines
+	Career = ShanhaiCareer::LoadOrMigrate(FPaths::ProjectSavedDir(), Money, TruckRuns, CanalRuns, BestTruck, BestCanal, &LoadReport);
 	Money = Career.Money; TruckRuns = Career.TruckRuns; CanalRuns = Career.CanalRuns; BestTruck = Career.BestTruck; BestCanal = Career.BestCanal;
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career loaded: %s"), *ShanhaiCareer::DebugSummary(Career));
+	// M5.2 DEF-04: surface save recovery in-game. A plain first run (no main, no backup) stays silent.
+	if (LoadReport.bRecoveredFromBackup)
+	{
+		ShowToast(TEXT("存档异常，已从备份恢复"),
+			LoadReport.Note.Contains(TEXT("missing")) ? TEXT("主存档缺失 · 已自动还原 shanhai_career.json.bak 备份 · 进度未丢失")
+				: TEXT("主存档损坏 · 已自动还原 shanhai_career.json.bak 备份 · 进度未丢失"),
+			Amber, 10.f);
+		bKeepLoadNotice = true;
+	}
+	else if (LoadReport.bHadCorruptData)
+	{
+		ShowToast(TEXT("存档损坏，已重置为新档"),
+			LoadReport.bPreservedCorrupt ? TEXT("主存档与备份均无法读取 · 损坏文件已留存为 shanhai_career.json.corrupt")
+				: TEXT("主存档与备份均无法读取 · 已按默认值/旧档重建"),
+			Amber, 10.f);
+		bKeepLoadNotice = true;
+	}
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 
 	// M4.1 bench: optional quick-smoke overrides (defaults: 25 s sample, 2 repeats).
@@ -226,6 +244,32 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 		{
 			CameraActor->SetActorLocationAndRotation(CamPos, (CamLook - CamPos).Rotation());
 			CameraActor->GetCameraComponent()->SetFieldOfView(CamFov);
+		}
+	}
+
+	// M5.2 DEF-02: while driving the mouse cursor is visible too, so the top-right HUD buttons (C · 视角 / Ⅱ 暂停) can be
+	// clicked; menus, garage, pause and result keep their existing visible-cursor behaviour. Driven by State here so no
+	// Start*/TogglePause path can leave it stale (cockpit right-drag look only reads the right mouse button + delta).
+	if (PC)
+	{
+		const bool bWantCursor = (State != EShanhaiState::Playing);
+		if (PC->bShowMouseCursor != bWantCursor)
+		{
+			PC->bShowMouseCursor = bWantCursor;
+		}
+	}
+
+	// M5.2 DEF-04: the startup save-recovery notice stays on the main menu until the player leaves it (a slow first
+	// frame or reading time must not hide an important "save restored / reset" message); all other toasts are unaffected.
+	if (bKeepLoadNotice)
+	{
+		if (State == EShanhaiState::Menu)
+		{
+			ToastUntil = FMath::Max(ToastUntil, RealTime + 0.8);
+		}
+		else
+		{
+			bKeepLoadNotice = false;
 		}
 	}
 
@@ -460,7 +504,7 @@ void AShanhaiGameMode::ApplyWeather(int32 Weather, EShanhaiMode Mood)
 void AShanhaiGameMode::CycleWeather()
 {
 	Career.Weather = (Career.Weather + 1) % 4;
-	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	SaveCareer(TEXT("weather")); // M5.2 DEF-04: toasts on failure
 	ApplyMood(Mode);
 	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.36f * MasterVolume, 1.08f);
 	ShowToast(FString::Printf(TEXT("时段 · %s"), ShanhaiCareer::WeatherName(Career.Weather)), ShanhaiCareer::WeatherDesc(Career.Weather), Amber, 2.8f);
@@ -680,7 +724,7 @@ void AShanhaiGameMode::StartMode(EShanhaiMode InMode)
 		ShowToast(TEXT("水乡茶货 · 枫桥号解缆"), TEXT("穿过三座古桥  ·  靠泊枫桥码头  ·  约 0.65 km"), Teal, 3.6f);
 	}
 	ApplyMood(InMode);
-	if (PC) { PC->bShowMouseCursor = false; }
+	if (PC) { PC->bShowMouseCursor = true; } // M5.2 DEF-02: cursor stays visible while driving for the HUD buttons
 	HintOverride.Reset();
 }
 
@@ -748,7 +792,7 @@ void AShanhaiGameMode::CycleCompanyName()
 	int32 Next = 0;
 	for (int32 i = 0; i < 3; ++i) { if (Career.CompanyName == Names[i]) { Next = (i + 1) % 3; break; } }
 	Career.CompanyName = Names[Next];
-	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	SaveCareer(TEXT("company_name")); // M5.2 DEF-04
 	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.36f * MasterVolume, 1.02f);
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Company -> %s"), *Career.CompanyName);
 }
@@ -756,7 +800,7 @@ void AShanhaiGameMode::CycleCompanyName()
 void AShanhaiGameMode::CycleBrand()
 {
 	Career.Brand = (Career.Brand + 1) % 3;
-	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	SaveCareer(TEXT("brand")); // M5.2 DEF-04
 	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.36f * MasterVolume, 1.18f);
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Company brand -> %s (%d)"), ShanhaiCareer::BrandName(Career.Brand), Career.Brand);
 }
@@ -783,7 +827,7 @@ void AShanhaiGameMode::StartContract(const FString& Id)
 	else StartMode(EShanhaiMode::Truck);
 	Career.ActiveContract = Id;
 	ShowToast(TEXT("已接单 · ") + D->Title, FString::Printf(TEXT("%s  ·  %s → %s  ·  洁净抵达 +¥%d"), *D->Cargo, *D->Origin, *D->Dest, D->CleanBonus), D->bCanal ? Teal : Amber, 3.6f);
-	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	SaveCareer(TEXT("start_contract")); // M5.2 DEF-04
 }
 
 // M2.2: coastal road scene — golden-hour shoreline route with the sea on the left, same depots/bay/cockpit/traffic.
@@ -805,7 +849,7 @@ void AShanhaiGameMode::StartCoast()
 	ResetTruckSim();
 	ShowToast(TEXT("海岸专线 · 海风鲜运 · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  沿海岸线约 0.95 km"), Amber, 3.6f);
 	ApplyMood(EShanhaiMode::Truck);
-	if (PC) { PC->bShowMouseCursor = false; }
+	if (PC) { PC->bShowMouseCursor = true; } // M5.2 DEF-02: cursor stays visible while driving for the HUD buttons
 	HintOverride.Reset();
 }
 
@@ -860,7 +904,7 @@ void AShanhaiGameMode::BuyInvestment(int32 Kind)
 	else if (Kind == 4) Career.Drivers.Add(DriverNames[FMath::Clamp(Career.Drivers.Num(), 0, 2)]);
 	Money = Career.Money;
 	const TArray<FString> NewAch = ShanhaiCareer::EvaluateMeta(Career);
-	ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	SaveCareer(TEXT("purchase")); // M5.2 DEF-04
 	if (SndChime) UGameplayStatics::PlaySound2D(this, SndChime, 0.50f * MasterVolume, 1.08f);
 	ShowToast(Title, NewAch.Num() > 0 ? FString::Printf(TEXT("%s  ·  成就解锁：%s"), *Sub, *NewAch[0]) : Sub, Amber, 3.0f);
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Purchase kind=%d cost=%d | %s"), Kind, Cost, *ShanhaiCareer::DebugSummary(Career));
@@ -877,13 +921,67 @@ void AShanhaiGameMode::TogglePause()
 	else if (State == EShanhaiState::Paused)
 	{
 		State = EShanhaiState::Playing;
-		if (PC) PC->bShowMouseCursor = false;
+		if (PC) PC->bShowMouseCursor = true; // M5.2 DEF-02: HUD buttons stay clickable after resuming
 	}
 }
 
 void AShanhaiGameMode::ToggleView()
 {
 	CycleView();
+}
+
+// M5.2 DEF-01: F toggles cruise for the active vehicle. Truck: TickTruck's cruise branch holds ~14 m/s (50 km/h);
+// Canal: TickCanal's cruise branch holds ~5.4 m/s (19 km/h). Pedals cancel automatically inside the tick (truck:
+// W/S/Space; canal: W/S); pressing F again cancels manually. Engagement needs a minimum speed so a parked vehicle
+// cannot creep away on its own. Auto scripts never call ReadInput, so they never reach this function.
+void AShanhaiGameMode::ToggleCruise()
+{
+	if (State != EShanhaiState::Playing)
+	{
+		return;
+	}
+	bool bOn = false;
+	if (Mode == EShanhaiMode::Truck)
+	{
+		if (!Truck.bCruise && Truck.Speed <= 4.f)
+		{
+			ShowToast(TEXT("车速过低 · 无法开启巡航"), TEXT("先加速到 15 km/h 以上，再按 F 开启自动巡航"), Amber, 2.2f);
+			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.76f);
+			return;
+		}
+		Truck.bCruise = !Truck.bCruise;
+		bOn = Truck.bCruise;
+		if (bOn)
+		{
+			ShowToast(TEXT("自动巡航 已开启"), TEXT("保持约 50 km/h  ·  W 油门 / S 刹车 / Space 手刹 或再按 F 取消"), Amber, 2.4f);
+		}
+		else
+		{
+			ShowToast(TEXT("自动巡航 已取消"), TEXT("已交还油门控制"), Amber, 1.8f);
+		}
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cruise %s mode=Truck speed=%.2f minSpeed=4.00"), bOn ? TEXT("ON") : TEXT("OFF"), Truck.Speed);
+	}
+	else
+	{
+		if (!Canal.bCruise && Canal.Speed <= 1.8f)
+		{
+			ShowToast(TEXT("船速过低 · 无法开启巡航"), TEXT("先给油起航到 6.5 km/h 以上，再按 F 开启定速巡航"), Teal, 2.2f);
+			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.76f);
+			return;
+		}
+		Canal.bCruise = !Canal.bCruise;
+		bOn = Canal.bCruise;
+		if (bOn)
+		{
+			ShowToast(TEXT("定速巡航 已开启"), TEXT("保持约 19 km/h  ·  W 进车 / S 倒车·减速 或再按 F 取消"), Teal, 2.4f);
+		}
+		else
+		{
+			ShowToast(TEXT("定速巡航 已取消"), TEXT("已交还油门控制"), Teal, 1.8f);
+		}
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cruise %s mode=Canal speed=%.2f minSpeed=1.80"), bOn ? TEXT("ON") : TEXT("OFF"), Canal.Speed);
+	}
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.40f * MasterVolume, bOn ? 1.12f : 0.92f);
 }
 
 void AShanhaiGameMode::CycleView()
@@ -1009,7 +1107,7 @@ void AShanhaiGameMode::FinishRun()
 		{
 			ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *Out.NewAchievements[0]), FString::Printf(TEXT("山海联运 · 已解锁 %d / %d"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num()), Amber, 3.2f);
 		}
-		ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+		SaveCareer(TEXT("settle")); // M5.2 DEF-04: failure toast overrides the achievement toast on purpose
 		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d time=%d eco=%d streak=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d cargo=%d cargoGrade=%d cargoPenalty=%d cargoOver=%.1f | %s"),
 			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.WeatherBonus, Out.TimeBonus, Out.EcoBonus, Out.StreakBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
 			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), Out.CargoPct, Out.CargoGrade, Out.CargoPenalty, RunOver, *ShanhaiCareer::DebugSummary(Career));
@@ -1030,6 +1128,19 @@ void AShanhaiGameMode::ShowToast(const FString& Text, const FString& Sub, const 
 	ToastText = Text; ToastSub = Sub; ToastAccent = Accent;
 	ToastStart = RealTime;
 	ToastUntil = RealTime + (double)Seconds;
+}
+
+// M5.2 DEF-04: every career write goes through here; a failed save (I/O error or payload validation reject) is
+// logged and surfaced as a toast so the player knows progress may not have been persisted.
+bool AShanhaiGameMode::SaveCareer(const TCHAR* Where)
+{
+	const bool bOk = ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	if (!bOk)
+	{
+		UE_LOG(LogTemp, Error, TEXT("[Shanhai] Save failed at %s"), Where);
+		ShowToast(TEXT("存档写入失败"), TEXT("进度可能未保存 · 请检查 Saved 目录是否可写、磁盘空间是否充足"), Amber, 3.4f);
+	}
+	return bOk;
 }
 
 void AShanhaiGameMode::TakeShot(const FString& Name)
@@ -1224,8 +1335,9 @@ void AShanhaiGameMode::ReadInput()
 
 	if (State == EShanhaiState::Playing)
 	{
-		bool bF4 = false;
+		bool bF4 = false, bF = false;
 		EdgePressed(PC, EKeys::F4, bPrevF4, bF4);
+		EdgePressed(PC, EKeys::F, bPrevCruise, bF); // M5.2 DEF-01: rising edge on F toggles cruise once
 		if (Mode == EShanhaiMode::Truck && View == EShanhaiView::First)
 		{
 			if (bF4)
@@ -1255,9 +1367,28 @@ void AShanhaiGameMode::ReadInput()
 			}
 			bPrevNavUp = bPrevNavDown = bPrevNavLeft = bPrevNavRight = false;
 		}
+		if (bF) ToggleCruise(); // M5.2 DEF-01
 		if (bC) CycleView();
 		if (bEsc) TogglePause();
 		if (bM) CycleMasterVolume();
+		// M5.2 DEF-02: top-right HUD buttons are clickable while driving (cursor visible during Playing, see Tick).
+		// Hit-tested in the same 1440x900 design space as the Slate layout; right-drag cockpit look uses the right button.
+		if (bClick)
+		{
+			int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
+			const ShanhaiUi::FLayout L((float)VX, (float)VY);
+			const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
+			if (L.ViewBtn.IsInside(D))
+			{
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai] HUD click: view button -> CycleView"));
+				CycleView();
+			}
+			else if (L.PauseBtn.IsInside(D))
+			{
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai] HUD click: pause button -> TogglePause"));
+				TogglePause();
+			}
+		}
 		return;
 	}
 
@@ -1294,6 +1425,16 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.Mode = Mode;
 	Ui.bHighway = bHighwayScene;
 	Ui.bCity = bCityScene;
+	// M5.2 DEF-02: hover highlight for the top-right HUD buttons while driving (manual play only; auto scripts have no mouse).
+	Ui.HoverBtn = 0;
+	if (State == EShanhaiState::Playing && AutoScript == EAutoScript::None && PC)
+	{
+		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
+		const ShanhaiUi::FLayout L((float)VX, (float)VY);
+		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
+		if (L.ViewBtn.IsInside(D)) Ui.HoverBtn = 1;
+		else if (L.PauseBtn.IsInside(D)) Ui.HoverBtn = 2;
+	}
 	Ui.MenuHover = MenuHover;
 	Ui.View = View;
 	Ui.Time = (float)FMath::Fmod(RealTime, 3600.0);

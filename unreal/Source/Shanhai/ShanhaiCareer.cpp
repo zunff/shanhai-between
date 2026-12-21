@@ -7,6 +7,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "HAL/FileManager.h"
 
 namespace
 {
@@ -42,6 +43,129 @@ namespace
 	{
 		double V = 0.0;
 		return (O.IsValid() && O->TryGetNumberField(Key, V)) ? V : Def;
+	}
+
+	// =================================================================================================================
+	//  M5.2 release hardening: strict validation, atomic replace and backup helpers (file-local)
+	// =================================================================================================================
+	FString CareerFile(const FString& SavedDir) { return SavedDir / TEXT("shanhai_career.json"); }
+
+	// Same-folder temp file -> final file. IFileManager::Move(Replace=true) removes an existing destination first and
+	// retries briefly on transient Windows locks; it succeeds only when the rename itself went through.
+	bool ReplaceFileAtomic(const FString& From, const FString& To)
+	{
+		return IFileManager::Get().Move(*To, *From, true, true);
+	}
+
+	// Strict reader for shanhai_career.json. Absent fields fall back to defaults (forward/backward compatible), but a
+	// present field with the wrong JSON type or an illegal value makes the whole save invalid, so the caller can
+	// recover from .bak instead of silently loading a half-broken career. Returns true and fills Out when valid.
+	bool ParseCareer(const FString& Raw, FShanhaiCareer& Out, FString& Why)
+	{
+		Why.Reset();
+		if (Raw.IsEmpty()) { Why = TEXT("empty file"); return false; }
+		TSharedPtr<FJsonObject> O;
+		if (!FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Raw), O) || !O.IsValid())
+		{
+			Why = TEXT("not valid JSON");
+			return false;
+		}
+		auto Fail = [&Why](const TCHAR* Msg) { Why = Msg; return false; };
+		// absent -> true (default applies); present -> must be a finite number within [MinV, MaxV]
+		auto NumInRange = [&O](const TCHAR* Key, double MinV, double MaxV, bool& bPresent) -> bool
+		{
+			bPresent = false;
+			const TSharedPtr<FJsonValue> F = O->TryGetField(Key);
+			if (!F.IsValid()) return true;
+			bPresent = true;
+			if (F->Type != EJson::Number) return false;
+			const double V = F->AsNumber();
+			return FMath::IsFinite(V) && V >= MinV && V <= MaxV;
+		};
+		auto CheckRange = [&](const TCHAR* Key, double MinV, double MaxV, bool bRequired) -> bool
+		{
+			bool bPresent = false;
+			if (!NumInRange(Key, MinV, MaxV, bPresent)) return false;
+			return !bRequired || bPresent;
+		};
+		auto CheckText = [&O](const TCHAR* Key, bool bAllowEmpty) -> bool
+		{
+			const TSharedPtr<FJsonValue> F = O->TryGetField(Key);
+			if (!F.IsValid()) return true;
+			if (F->Type != EJson::String) return false;
+			return bAllowEmpty || !F->AsString().IsEmpty();
+		};
+		auto CheckStrArray = [&O](const TCHAR* Key) -> bool
+		{
+			const TSharedPtr<FJsonValue> F = O->TryGetField(Key);
+			if (!F.IsValid()) return true;
+			if (F->Type != EJson::Array) return false;
+			const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+			if (!O->TryGetArrayField(Key, Arr) || !Arr) return false;
+			for (const TSharedPtr<FJsonValue>& E : *Arr)
+			{
+				if (!E.IsValid() || E->Type != EJson::String) return false;
+			}
+			return true;
+		};
+
+		// ---- scalar fields ----
+		if (!CheckRange(TEXT("version"), 1.0, 1000000.0, false)) return Fail(TEXT("illegal field: version"));
+		if (!CheckText(TEXT("company"), false)) return Fail(TEXT("illegal field: company"));
+		if (!CheckRange(TEXT("brand"), 0.0, 2.0, false)) return Fail(TEXT("illegal field: brand"));
+		if (!CheckRange(TEXT("weather"), 0.0, 3.0, false)) return Fail(TEXT("illegal field: weather"));
+		if (!CheckRange(TEXT("money"), 0.0, 1.0e12, true)) return Fail(TEXT("illegal or missing field: money"));
+		if (!CheckRange(TEXT("xp"), 0.0, 1.0e9, false)) return Fail(TEXT("illegal field: xp"));
+		if (!CheckRange(TEXT("level"), 1.0, 100000.0, false)) return Fail(TEXT("illegal field: level"));
+		if (!CheckText(TEXT("activeContract"), true)) return Fail(TEXT("illegal field: activeContract"));
+		if (!CheckRange(TEXT("upPower"), 0.0, 3.0, false)) return Fail(TEXT("illegal field: upPower"));
+		if (!CheckRange(TEXT("upTank"), 0.0, 3.0, false)) return Fail(TEXT("illegal field: upTank"));
+		if (!CheckRange(TEXT("upComfort"), 0.0, 3.0, false)) return Fail(TEXT("illegal field: upComfort"));
+		static const TCHAR* const CountKeys[] = { TEXT("truckRuns"), TEXT("highwayRuns"), TEXT("canalRuns"), TEXT("cleanRuns"), TEXT("cleanStreak"), TEXT("bestStreak"), TEXT("totalHits") };
+		for (const TCHAR* K : CountKeys)
+		{
+			if (!CheckRange(K, 0.0, 1.0e9, false)) return Fail(TEXT("illegal count field"));
+		}
+		static const TCHAR* const FloatKeys[] = { TEXT("totalKm"), TEXT("bestTruck"), TEXT("bestCanal") };
+		for (const TCHAR* K : FloatKeys)
+		{
+			if (!CheckRange(K, 0.0, 1.0e9, false)) return Fail(TEXT("illegal numeric field"));
+		}
+		// ---- arrays (must be arrays of strings when present) ----
+		static const TCHAR* const ArrayKeys[] = { TEXT("trucks"), TEXT("garages"), TEXT("drivers"), TEXT("unlockedRoutes"), TEXT("completedContracts"), TEXT("achievements") };
+		for (const TCHAR* K : ArrayKeys)
+		{
+			if (!CheckStrArray(K)) return Fail(TEXT("illegal array field"));
+		}
+
+		// ---- all validated: build the career (same defaults/fallbacks as the M1 reader) ----
+		FShanhaiCareer C = ShanhaiCareer::Defaults();
+		C.CompanyName = ReadStr(O, TEXT("company"), C.CompanyName);
+		C.Brand = FMath::Clamp(ReadInt(O, TEXT("brand"), 0), 0, 2);
+		C.Weather = FMath::Clamp(ReadInt(O, TEXT("weather"), 0), 0, 3);
+		C.Money = ReadInt(O, TEXT("money"), C.Money);
+		C.XP = (float)ReadNum(O, TEXT("xp"), C.XP);
+		C.Level = FMath::Max(1, ReadInt(O, TEXT("level"), C.Level));
+		C.ActiveContract = ReadStr(O, TEXT("activeContract"), C.ActiveContract);
+		C.Trucks = ReadArr(O, TEXT("trucks")); if (C.Trucks.Num() == 0) C.Trucks = ShanhaiCareer::Defaults().Trucks;
+		C.Garages = ReadArr(O, TEXT("garages")); if (C.Garages.Num() == 0) C.Garages = ShanhaiCareer::Defaults().Garages;
+		C.Drivers = ReadArr(O, TEXT("drivers"));
+		C.UpPower = ReadInt(O, TEXT("upPower"), 0); C.UpTank = ReadInt(O, TEXT("upTank"), 0); C.UpComfort = ReadInt(O, TEXT("upComfort"), 0);
+		C.UnlockedRoutes = ReadArr(O, TEXT("unlockedRoutes")); if (C.UnlockedRoutes.Num() == 0) C.UnlockedRoutes = ShanhaiCareer::Defaults().UnlockedRoutes;
+		C.TruckRuns = ReadInt(O, TEXT("truckRuns"), 0);
+		C.HighwayRuns = ReadInt(O, TEXT("highwayRuns"), 0);
+		C.CanalRuns = ReadInt(O, TEXT("canalRuns"), 0);
+		C.CleanRuns = ReadInt(O, TEXT("cleanRuns"), 0);
+		C.CleanStreak = ReadInt(O, TEXT("cleanStreak"), 0);
+		C.BestStreak = ReadInt(O, TEXT("bestStreak"), 0);
+		C.TotalHits = ReadInt(O, TEXT("totalHits"), 0);
+		C.TotalKm = (float)ReadNum(O, TEXT("totalKm"), 0.0);
+		C.BestTruck = (float)ReadNum(O, TEXT("bestTruck"), 0.0);
+		C.BestCanal = (float)ReadNum(O, TEXT("bestCanal"), 0.0);
+		C.CompletedContracts = ReadArr(O, TEXT("completedContracts"));
+		C.Achievements = ReadArr(O, TEXT("achievements"));
+		Out = C;
+		return true;
 	}
 }
 
@@ -150,53 +274,103 @@ namespace ShanhaiCareer
 		return C;
 	}
 
-	FShanhaiCareer LoadOrMigrate(const FString& SavedDir, int32 LegacyMoney, int32 LegacyTruckRuns, int32 LegacyCanalRuns, float LegacyBestTruck, float LegacyBestCanal)
+	FShanhaiCareer LoadOrMigrate(const FString& SavedDir, int32 LegacyMoney, int32 LegacyTruckRuns, int32 LegacyCanalRuns, float LegacyBestTruck, float LegacyBestCanal, FLoadReport* OutReport)
 	{
-		const FString File = SavedDir / TEXT("shanhai_career.json");
-		FString Raw;
-		FShanhaiCareer C = Defaults();
-		TSharedPtr<FJsonObject> O;
-		if (FFileHelper::LoadFileToString(Raw, *File) && FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Raw), O) && O.IsValid())
+		// M5.2 recovery order: valid main -> valid .bak (restored atomically) -> defaults + legacy shanhai_save.txt.
+		// A corrupt main is always copied to shanhai_career.json.corrupt BEFORE anything is rewritten, and a corrupt
+		// payload is never rotated over a good .bak. When the main is missing but a valid .bak exists (e.g. a crash or
+		// manual delete between writes), the backup is restored instead of silently starting a fresh company.
+		FLoadReport Report;
+		const FString File = CareerFile(SavedDir);
+		const FString Bak = File + TEXT(".bak");
+		const FString Corrupt = File + TEXT(".corrupt");
+		const FFileHelper::EEncodingOptions Enc = FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM;
+
+		auto TryRestoreFromBackup = [&](FShanhaiCareer& OutCareer) -> bool
 		{
-			C.CompanyName = ReadStr(O, TEXT("company"), C.CompanyName);
-			C.Brand = FMath::Clamp(ReadInt(O, TEXT("brand"), 0), 0, 2);
-			C.Weather = FMath::Clamp(ReadInt(O, TEXT("weather"), 0), 0, 3);
-			C.Money = ReadInt(O, TEXT("money"), C.Money);
-			C.XP = (float)ReadNum(O, TEXT("xp"), C.XP);
-			C.Level = FMath::Max(1, ReadInt(O, TEXT("level"), C.Level));
-			C.ActiveContract = ReadStr(O, TEXT("activeContract"), C.ActiveContract);
-			C.Trucks = ReadArr(O, TEXT("trucks")); if (C.Trucks.Num() == 0) C.Trucks = Defaults().Trucks;
-			C.Garages = ReadArr(O, TEXT("garages")); if (C.Garages.Num() == 0) C.Garages = Defaults().Garages;
-			C.Drivers = ReadArr(O, TEXT("drivers"));
-			C.UpPower = ReadInt(O, TEXT("upPower"), 0); C.UpTank = ReadInt(O, TEXT("upTank"), 0); C.UpComfort = ReadInt(O, TEXT("upComfort"), 0);
-			C.UnlockedRoutes = ReadArr(O, TEXT("unlockedRoutes")); if (C.UnlockedRoutes.Num() == 0) C.UnlockedRoutes = Defaults().UnlockedRoutes;
-			C.TruckRuns = ReadInt(O, TEXT("truckRuns"), 0);
-			C.HighwayRuns = ReadInt(O, TEXT("highwayRuns"), 0);
-			C.CanalRuns = ReadInt(O, TEXT("canalRuns"), 0);
-			C.CleanRuns = ReadInt(O, TEXT("cleanRuns"), 0);
-			C.CleanStreak = ReadInt(O, TEXT("cleanStreak"), 0);
-			C.BestStreak = ReadInt(O, TEXT("bestStreak"), 0);
-			C.TotalHits = ReadInt(O, TEXT("totalHits"), 0);
-			C.TotalKm = (float)ReadNum(O, TEXT("totalKm"), 0.0);
-			C.BestTruck = (float)ReadNum(O, TEXT("bestTruck"), 0.0);
-			C.BestCanal = (float)ReadNum(O, TEXT("bestCanal"), 0.0);
-			C.CompletedContracts = ReadArr(O, TEXT("completedContracts"));
-			C.Achievements = ReadArr(O, TEXT("achievements"));
-			return C;
+			FString BakRaw;
+			FString BakWhy;
+			if (!FFileHelper::LoadFileToString(BakRaw, *Bak)) return false;
+			if (!ParseCareer(BakRaw, OutCareer, BakWhy))
+			{
+				Report.bHadCorruptData = true;
+				UE_LOG(LogTemp, Warning, TEXT("[Shanhai] Save backup unusable (%s): %s"), *Bak, *BakWhy);
+				return false;
+			}
+			const FString Tmp = File + TEXT(".tmp");
+			const bool bOk = FFileHelper::SaveStringToFile(BakRaw, *Tmp, Enc) && ReplaceFileAtomic(Tmp, File);
+			if (!bOk)
+			{
+				IFileManager::Get().Delete(*Tmp, false, true, true);
+			}
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] Save recovered from backup: %s -> %s (%s)"), *Bak, *File, bOk ? TEXT("ok") : TEXT("restore write FAILED; serving backup in memory"));
+			Report.bRecoveredFromBackup = bOk;
+			Report.Note = bOk ? TEXT("restored from .bak") : TEXT("backup read ok but restore write failed");
+			return true;
+		};
+
+		FString Raw;
+		if (FFileHelper::LoadFileToString(Raw, *File))
+		{
+			FShanhaiCareer C;
+			FString Why;
+			if (ParseCareer(Raw, C, Why))
+			{
+				if (OutReport) *OutReport = Report;
+				return C;
+			}
+			// main is corrupt / has illegal fields
+			Report.bHadCorruptData = true;
+			Report.Note = FString::Printf(TEXT("main invalid: %s"), *Why);
+			Report.bPreservedCorrupt = FFileHelper::SaveStringToFile(Raw, *Corrupt, Enc);
+			UE_LOG(LogTemp, Warning, TEXT("[Shanhai] Save corrupt: %s (%s); original preserved -> %s (%s)"),
+				*File, *Why, *Corrupt, Report.bPreservedCorrupt ? TEXT("ok") : TEXT("COPY FAILED"));
+			FShanhaiCareer Recovered;
+			if (TryRestoreFromBackup(Recovered))
+			{
+				if (OutReport) *OutReport = Report;
+				return Recovered;
+			}
+			UE_LOG(LogTemp, Warning, TEXT("[Shanhai] Save corrupt and no usable backup; falling back to defaults/legacy"));
 		}
-		// First run of the career layer: migrate the legacy progress so nothing is lost.
+		else
+		{
+			// no main save: recover from a valid backup if present, otherwise first run / deleted save -> migrate legacy
+			FShanhaiCareer Recovered;
+			if (TryRestoreFromBackup(Recovered))
+			{
+				if (Report.bRecoveredFromBackup) Report.Note = TEXT("main missing; restored from .bak");
+				if (OutReport) *OutReport = Report;
+				return Recovered;
+			}
+			Report.Note = Report.bHadCorruptData ? TEXT("main missing; backup corrupt") : TEXT("no save yet");
+		}
+
+		// First run / deleted save / unrecoverable corrupt save: start from defaults and migrate the legacy
+		// shanhai_save.txt progress so nothing is lost. Save() writes atomically and never rotates corrupt bytes.
+		FShanhaiCareer C = Defaults();
 		C.Money = FMath::Max(LegacyMoney, C.Money);
 		C.TruckRuns = LegacyTruckRuns;
 		C.CanalRuns = LegacyCanalRuns;
 		C.BestTruck = LegacyBestTruck;
 		C.BestCanal = LegacyBestCanal;
-		Save(SavedDir, C);
+		Report.bMigratedLegacy = true;
+		const bool bSaved = Save(SavedDir, C);
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Save fresh career from defaults/legacy (%s): money=%d truckRuns=%d canalRuns=%d write=%s"),
+			*Report.Note, C.Money, C.TruckRuns, C.CanalRuns, bSaved ? TEXT("ok") : TEXT("FAILED"));
+		if (OutReport) *OutReport = Report;
 		return C;
 	}
 
 	bool Save(const FString& SavedDir, const FShanhaiCareer& C)
 	{
-		const FString File = SavedDir / TEXT("shanhai_career.json");
+		// M5.2: (1) serialize + validate the payload (a bad state must never touch the existing save),
+		// (2) rotate the currently valid main into shanhai_career.json.bak, (3) write shanhai_career.json.tmp in the
+		// same folder, (4) atomically replace the main with the tmp file. Returns false on failure for caller toasts.
+		const FString File = CareerFile(SavedDir);
+		const FString Bak = File + TEXT(".bak");
+		const FString Tmp = File + TEXT(".tmp");
+		const FFileHelper::EEncodingOptions Enc = FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM;
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetNumberField(TEXT("version"), C.Version);
 		O->SetStringField(TEXT("company"), C.CompanyName);
@@ -226,9 +400,61 @@ namespace ShanhaiCareer
 		WriteArr(O, TEXT("completedContracts"), C.CompletedContracts);
 		WriteArr(O, TEXT("achievements"), C.Achievements);
 		FString Out;
-		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
-		FJsonSerializer::Serialize(O, Writer);
-		return FFileHelper::SaveStringToFile(Out, *File, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+		{
+			TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
+			FJsonSerializer::Serialize(O, Writer);
+		}
+		// (1) validate what we are about to write (same strict reader as LoadOrMigrate: catches NaN/negative/out-of-range)
+		{
+			FShanhaiCareer Check;
+			FString Why;
+			if (!ParseCareer(Out, Check, Why))
+			{
+				UE_LOG(LogTemp, Error, TEXT("[Shanhai] Save failed: payload rejected by validation (%s); previous save untouched"), *Why);
+				return false;
+			}
+		}
+		// (2) back up the current main only when it is a valid career save (never rotate corrupt bytes over a good .bak)
+		FString PrevRaw;
+		if (FFileHelper::LoadFileToString(PrevRaw, *File))
+		{
+			FShanhaiCareer Prev;
+			FString Why;
+			if (ParseCareer(PrevRaw, Prev, Why))
+			{
+				const FString BakTmp = Bak + TEXT(".tmp");
+				if (FFileHelper::SaveStringToFile(PrevRaw, *BakTmp, Enc) && ReplaceFileAtomic(BakTmp, Bak))
+				{
+					UE_LOG(LogTemp, Display, TEXT("[Shanhai] Save backup: %s -> %s (%d chars)"), *File, *Bak, PrevRaw.Len());
+				}
+				else
+				{
+					// The new save is still written atomically below; the previous .bak (if any) stays untouched.
+					IFileManager::Get().Delete(*BakTmp, false, true, true);
+					UE_LOG(LogTemp, Warning, TEXT("[Shanhai] Save warning: backup rotation to %s failed; previous .bak kept"), *Bak);
+				}
+			}
+			else
+			{
+				UE_LOG(LogTemp, Warning, TEXT("[Shanhai] Save warning: existing main is corrupt (%s); .bak left untouched"), *Why);
+			}
+		}
+		// (3) write the complete payload to a same-folder temp file
+		if (!FFileHelper::SaveStringToFile(Out, *Tmp, Enc))
+		{
+			IFileManager::Get().Delete(*Tmp, false, true, true);
+			UE_LOG(LogTemp, Error, TEXT("[Shanhai] Save failed: cannot write temp file %s; previous save untouched"), *Tmp);
+			return false;
+		}
+		// (4) tmp -> main
+		if (!ReplaceFileAtomic(Tmp, File))
+		{
+			IFileManager::Get().Delete(*Tmp, false, true, true);
+			UE_LOG(LogTemp, Error, TEXT("[Shanhai] Save failed: atomic replace %s -> %s failed; previous save untouched"), *Tmp, *File);
+			return false;
+		}
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Save ok: %s (%d chars)"), *File, Out.Len());
+		return true;
 	}
 
 	bool IsAchievementUnlocked(const FShanhaiCareer& C, const FString& Id)

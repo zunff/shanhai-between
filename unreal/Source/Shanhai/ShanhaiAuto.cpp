@@ -50,6 +50,8 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			// M3 cargo 测试覆盖（仅 cargo 脚本把开关置 true；默认 false 时不改变上面任何行为）
 			if (bAutoScriptedBrake) { AutoThrottle = 0.f; AutoBrake = 1.f; }
 			else if (bAutoFullThrottle) { AutoThrottle = bCompiling ? 0.f : 1.f; AutoBrake = bCompiling ? 0.55f : 0.f; }
+			// M5.2 DEF-01 cruise self-test（仅 cruise 脚本置 true）：保留循线方向盘，把油门/刹车交回 TickTruck 的巡航闭环。
+			if (bAutoCruiseTest) { AutoThrottle = 0.f; AutoBrake = 0.f; }
 		}
 		else if (Mode == EShanhaiMode::Canal && bAutoDrive)
 		{
@@ -59,6 +61,8 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			AutoSteer = FMath::Clamp(FMath::UnwindRadians(DesiredYaw - Canal.Yaw) * 2.8f - Canal.Steer * 0.3f, -0.75f, 0.75f);
 			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((5.6f - Canal.Speed) * 0.7f, 0.f, 1.f);
 			AutoBrake = bCompiling ? 0.6f : 0.f;
+			// M5.2 DEF-01 cruise self-test（仅 cruise 脚本置 true）：循线只负责转舵，油门/刹车交回 TickCanal 的巡航闭环。
+			if (bAutoCruiseTest) { AutoThrottle = 0.f; AutoBrake = 0.f; }
 		}
 		else if (bCompiling)
 		{
@@ -456,7 +460,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			break;
 		case 10:
 			Career.Weather = 0; ApplyMood(EShanhaiMode::Truck);
-			ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+			SaveCareer(TEXT("weather_script")); // M5.2 DEF-04: toast on failure
 			AutoWait = 1.6f;
 			break;
 		case 11:
@@ -867,6 +871,63 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 
 		default:
 			UE_LOG(LogTemp, Display, TEXT("[Shanhai] Autopilot finished, exiting."));
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
+	// ============================== M5.2 DEF-01 CRUISE SELF-TEST ==============================
+	// -ShanhaiScript=cruise：验证 F 巡航接到 Truck.bCruise / Canal.bCruise 之后的闭环（脚本不走 ReadInput，
+	// 由脚本直接置 bCruise=true 模拟「按键已切换」；按键边沿→ToggleCruise 的映射见 ReadInput 代码审查/README）。
+	// 卡车：高速起步 13.5 m/s 开巡航 → 应稳定在 ~14 m/s（≈50 km/h）→ 置 bCruise=false → 2 s 内明显减速；
+	// 运河：从 0 给巡航 → 应稳定在 5.2–5.6 m/s → 置 bCruise=false → 2 s 内明显减速。循线只保方向（bAutoCruiseTest）。
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("cruise"))
+	{
+		auto LogCruise = [&](const TCHAR* Tag)
+		{
+			if (Mode == EShanhaiMode::Truck)
+			{
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai] CruiseCheck mode=Truck tag=%s speed=%.2f kmh=%.1f cruise=%d hits=%d s=%.1f"), Tag, Truck.Speed, Truck.Speed * 3.6f, Truck.bCruise ? 1 : 0, Truck.Hits, Truck.S);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai] CruiseCheck mode=Canal tag=%s speed=%.2f kmh=%.1f cruise=%d hits=%d s=%.1f"), Tag, Canal.Speed, Canal.Speed * 3.6f, Canal.bCruise ? 1 : 0, Canal.Hits, Canal.S);
+			}
+		};
+		switch (AutoStep)
+		{
+		case 0: // truck: engaging from 13.5 m/s (below the 14 m/s set speed)
+			StartHighway();
+			bAutoDrive = true; bAutoCruiseTest = true;
+			Truck.Speed = 13.5f; Truck.bCruise = true;
+			LogCruise(TEXT("truck_engage"));
+			AutoWait = 4.0f;
+			break;
+		case 1: LogCruise(TEXT("truck_hold_4.0s")); AutoWait = 1.5f; break;
+		case 2: LogCruise(TEXT("truck_hold_5.5s")); AutoWait = 1.5f; break;
+		case 3: LogCruise(TEXT("truck_hold_7.0s"));
+			Truck.bCruise = false; // simulate F-off / governor released: truck must coast down on drag
+			AutoWait = 2.0f;
+			break;
+		case 4: LogCruise(TEXT("truck_released_2.0s")); AutoWait = 1.0f; break;
+		case 5: LogCruise(TEXT("truck_released_3.0s"));
+			StartMode(EShanhaiMode::Canal); // resets Canal (bCruise=false), then engage from rest
+			bAutoDrive = true; bAutoCruiseTest = true;
+			Canal.Speed = 0.f; Canal.bCruise = true;
+			LogCruise(TEXT("canal_engage"));
+			AutoWait = 7.0f;
+			break;
+		case 6: LogCruise(TEXT("canal_hold_7.0s")); AutoWait = 1.5f; break;
+		case 7: LogCruise(TEXT("canal_hold_8.5s")); AutoWait = 1.5f; break;
+		case 8: LogCruise(TEXT("canal_hold_10.0s"));
+			Canal.bCruise = false; // release: boat must slow down on water drag
+			AutoWait = 2.0f;
+			break;
+		case 9: LogCruise(TEXT("canal_released_2.0s")); AutoWait = 1.0f; break;
+		case 10: LogCruise(TEXT("canal_released_3.0s")); AutoWait = 0.4f; break;
+		default:
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] CruiseCheck done"));
 			FPlatformMisc::RequestExit(false);
 			break;
 		}

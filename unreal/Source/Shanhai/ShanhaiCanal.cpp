@@ -908,6 +908,22 @@ void AShanhaiGameMode::TickCanal(float Dt, float Throttle, float Brake, float St
 	C.Elapsed += Dt;
 	const float MaxFwd = 6.2f, MaxRev = 2.5f;
 
+	// Cruise control (M5.2 DEF-01, engaged with F): symmetric to the truck — holds ~5.4 m/s (≈19 km/h), cancelled by
+	// pedals (W/S) or by pressing F again. At steady state throttle ≈0.50 balances water drag (0.14·v + 0.04) at
+	// ~5.40 m/s; the proportional trim keeps the boat in the 5.2–5.6 m/s band. Brake only trims an overshoot >5.65 m/s.
+	// bCruiseAutoBrake: governor-induced deceleration is never a driver "full astern" cargo event.
+	bool bCruiseAutoBrake = false;
+	if (C.bCruise)
+	{
+		if (Throttle > 0.05f || Brake > 0.05f) { C.bCruise = false; }
+		else
+		{
+			Throttle = FMath::Clamp(0.50f + (5.40f - C.Speed) * 0.9f, 0.f, 1.f);
+			Brake = C.Speed > 5.65f ? FMath::Clamp((C.Speed - 5.65f) * 0.8f, 0.f, 1.f) : 0.f;
+			bCruiseAutoBrake = Brake > 0.f;
+		}
+	}
+
 	// ---- rudder smoothing: -1..1, + = right (same convention as the truck) ----
 	C.Steer = FMath::FInterpTo(C.Steer, SteerAxis, Dt, FMath::Abs(SteerAxis) > 0.01f ? 4.5f : 2.8f);
 
@@ -1042,7 +1058,8 @@ void AShanhaiGameMode::TickCanal(float Dt, float Throttle, float Brake, float St
 	C.CargoEventCooldown = FMath::Max(0.f, C.CargoEventCooldown - Dt);
 	if (CargoDef && CargoFrag > 0.f)
 	{
-		const bool bHardAstern = (Brake >= ShanhaiCargo::BrakeInputMin) && (BrakeDecel >= ShanhaiCargo::CanalBrakeDecelMin) && (C.CargoEventCooldown <= 0.f);
+		// M5.2 DEF-01: cruise-governor braking is not a driver full-astern event.
+		const bool bHardAstern = !bCruiseAutoBrake && (Brake >= ShanhaiCargo::BrakeInputMin) && (BrakeDecel >= ShanhaiCargo::CanalBrakeDecelMin) && (C.CargoEventCooldown <= 0.f);
 		C.BrakeHold = bHardAstern ? (C.BrakeHold + Dt) : 0.f;
 		if (C.BrakeHold >= ShanhaiCargo::CanalBrakeHoldSec)
 		{

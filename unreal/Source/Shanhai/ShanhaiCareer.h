@@ -140,8 +140,21 @@ namespace ShanhaiCareer
 	const TCHAR* WeatherName(int32 Weather);
 	const TCHAR* WeatherDesc(int32 Weather);
 
+	// M5.2 release hardening: outcome of LoadOrMigrate so the game can tell the player when a save was recovered.
+	struct FLoadReport
+	{
+		bool bRecoveredFromBackup = false; // main save was corrupt/missing -> restored from shanhai_career.json.bak
+		bool bPreservedCorrupt = false;    // corrupt main was copied to shanhai_career.json.corrupt (original bytes kept)
+		bool bHadCorruptData = false;      // a corrupt main or an unusable .bak was encountered
+		bool bMigratedLegacy = false;      // no usable career JSON -> created from defaults + legacy shanhai_save.txt
+		FString Note;                      // short reason for logs (never shown raw to players)
+	};
+
 	// Load Saved/shanhai_career.json; if missing, migrate from the legacy fields (shanhaisave) passed in.
-	FShanhaiCareer LoadOrMigrate(const FString& SavedDir, int32 LegacyMoney, int32 LegacyTruckRuns, int32 LegacyCanalRuns, float LegacyBestTruck, float LegacyBestCanal);
+	// M5.2: atomic-save recovery order = main -> .bak -> defaults/legacy. A corrupt main is preserved as .corrupt first.
+	FShanhaiCareer LoadOrMigrate(const FString& SavedDir, int32 LegacyMoney, int32 LegacyTruckRuns, int32 LegacyCanalRuns, float LegacyBestTruck, float LegacyBestCanal, FLoadReport* OutReport = nullptr);
+	// M5.2: atomic save (same-folder .tmp + replace), rotating a valid previous main into shanhai_career.json.bak first.
+	// Returns false (without clobbering the previous save) on serialization / write / replace failure so callers can toast.
 	bool Save(const FString& SavedDir, const FShanhaiCareer& Career);
 
 	// Result of finishing a run: reward breakdown + newly unlocked achievements (for UI/toast/log).
