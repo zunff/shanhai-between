@@ -31,11 +31,21 @@ namespace
 		if (T.Num() == 0)
 		{
 			T = {
-				{ TEXT("cq_warehouse"), TEXT("山城中心仓") }, { TEXT("cq_ranch"), TEXT("山城火锅生鲜仓") },
-				{ TEXT("cq_jiefangbei"), TEXT("解放碑") }, { TEXT("cq_hongyadong"), TEXT("洪崖洞") },
-				{ TEXT("cq_libazi"), TEXT("李子坝") }, { TEXT("cq_chaotianmen"), TEXT("朝天门") },
-				{ TEXT("cq_guanyinqiao"), TEXT("观音桥") }, { TEXT("cq_nanbinlu"), TEXT("南滨路") },
-				{ TEXT("cq_ciqikou"), TEXT("磁器口") },
+				{ TEXT("cq_warehouse"), TEXT("山城中心仓") }, { TEXT("cq_ranch"), TEXT("火锅生鲜仓") },
+				{ TEXT("cq_jiefangbei"), TEXT("解放碑步行街") }, { TEXT("cq_hongyadong"), TEXT("洪崖洞") },
+				{ TEXT("cq_libazi"), TEXT("李子坝") }, { TEXT("cq_chaotianmen"), TEXT("朝天门 · 来福士") },
+				{ TEXT("cq_guanyinqiao"), TEXT("观音桥商圈") }, { TEXT("cq_nanbinlu"), TEXT("南滨路") },
+				{ TEXT("cq_ciqikou"), TEXT("磁器口古镇") },
+				// Chongqing XL-A expansion (23.3 km / 35 stops, city-chongqing): 26 new cq_* stops
+				{ TEXT("cq_jiaochangkou"), TEXT("较场口") }, { TEXT("cq_linjiangmen"), TEXT("临江门") }, { TEXT("cq_baixiangjie"), TEXT("白象街") },
+				{ TEXT("cq_jiabinlu"), TEXT("嘉滨路") }, { TEXT("cq_daxigou"), TEXT("大溪沟") }, { TEXT("cq_huanghuayuan"), TEXT("黄花园") },
+				{ TEXT("cq_chaotianmen_dock"), TEXT("朝天门码头") }, { TEXT("cq_dongshuimen"), TEXT("东水门") }, { TEXT("cq_tanziqiao"), TEXT("弹子石") },
+				{ TEXT("cq_eling"), TEXT("鹅岭") }, { TEXT("cq_lianglukou"), TEXT("两路口") }, { TEXT("cq_caiyuanba"), TEXT("菜园坝") },
+				{ TEXT("cq_cqk_chenmabu"), TEXT("磁器口陈麻花") }, { TEXT("cq_cqk_tea"), TEXT("磁器口茶馆") }, { TEXT("cq_shapingba"), TEXT("沙坪坝") },
+				{ TEXT("cq_longmenhao"), TEXT("龙门浩") }, { TEXT("cq_suodao"), TEXT("长江索道 · 东水门大桥") }, { TEXT("cq_nanshan"), TEXT("南山观景台") },
+				{ TEXT("cq_haitang"), TEXT("海棠烟雨") }, { TEXT("cq_jiujie"), TEXT("九街") }, { TEXT("cq_huaxinjie"), TEXT("华新街") },
+				{ TEXT("cq_wulidian"), TEXT("五里店") }, { TEXT("cq_yubei"), TEXT("渝北空港") }, { TEXT("cq_huangjuewan"), TEXT("黄桷湾") },
+				{ TEXT("cq_panlong"), TEXT("盘龙立交") }, { TEXT("cq_cuntan"), TEXT("寸滩") },
 				{ TEXT("xa_warehouse"), TEXT("长安物流园") }, { TEXT("xa_yongningmen"), TEXT("永宁门") },
 				{ TEXT("xa_zhonglou"), TEXT("钟楼") }, { TEXT("xa_gulou"), TEXT("鼓楼") },
 				{ TEXT("xa_huiminjie"), TEXT("回民街") }, { TEXT("xa_dayanta"), TEXT("大雁塔") },
@@ -121,7 +131,8 @@ namespace
 		static TArray<FString> Cq, Xa, Cd;
 		if (Cq.Num() == 0)
 		{
-			Cq = { TEXT("cq_warehouse"), TEXT("cq_jiefangbei"), TEXT("cq_ciqikou"), TEXT("cq_hongyadong"), TEXT("cq_libazi"), TEXT("cq_chaotianmen"), TEXT("cq_guanyinqiao"), TEXT("cq_ranch"), TEXT("cq_nanbinlu") };
+			// Chongqing XL-A (city-chongqing, 23.27 km): all 35 stops in ascending S (old 9 ids kept, 26 new)
+			Cq = { TEXT("cq_warehouse"), TEXT("cq_jiaochangkou"), TEXT("cq_linjiangmen"), TEXT("cq_baixiangjie"), TEXT("cq_jiefangbei"), TEXT("cq_hongyadong"), TEXT("cq_jiabinlu"), TEXT("cq_daxigou"), TEXT("cq_huanghuayuan"), TEXT("cq_chaotianmen"), TEXT("cq_chaotianmen_dock"), TEXT("cq_dongshuimen"), TEXT("cq_tanziqiao"), TEXT("cq_eling"), TEXT("cq_libazi"), TEXT("cq_lianglukou"), TEXT("cq_caiyuanba"), TEXT("cq_ciqikou"), TEXT("cq_cqk_chenmabu"), TEXT("cq_cqk_tea"), TEXT("cq_shapingba"), TEXT("cq_ranch"), TEXT("cq_longmenhao"), TEXT("cq_suodao"), TEXT("cq_nanbinlu"), TEXT("cq_nanshan"), TEXT("cq_haitang"), TEXT("cq_guanyinqiao"), TEXT("cq_jiujie"), TEXT("cq_huaxinjie"), TEXT("cq_wulidian"), TEXT("cq_yubei"), TEXT("cq_huangjuewan"), TEXT("cq_panlong"), TEXT("cq_cuntan") };
 			Xa = { TEXT("xa_yongningmen"), TEXT("xa_zhonglou"), TEXT("xa_gulou"), TEXT("xa_huiminjie"), TEXT("xa_dayanta"), TEXT("xa_datangu"), TEXT("xa_warehouse") };
 			// Chengdu XL-A (city-chengdu, 26.89 km): all 32 stops in ascending S (old 10 ids kept, 22 new appended in S order)
 			Cd = { TEXT("cd_panda"), TEXT("cd_panda_visitor"), TEXT("cd_panda_bamboo"), TEXT("cd_ranch"), TEXT("cd_taikooli"), TEXT("cd_ifs"), TEXT("cd_chunxi"), TEXT("cd_chunxi_food"), TEXT("cd_taikoo"), TEXT("cd_hotpot"), TEXT("cd_tianfu_square"), TEXT("cd_tianfu"), TEXT("cd_renminpark"), TEXT("cd_teahouse"), TEXT("cd_shaocheng"), TEXT("cd_kuanzhai"), TEXT("cd_kuanzhai_lane"), TEXT("cd_xichun"), TEXT("cd_wuhouci"), TEXT("cd_jinli"), TEXT("cd_jinli_street"), TEXT("cd_hejiangting"), TEXT("cd_jiuyanqiao"), TEXT("cd_anshun"), TEXT("cd_jiuyanqiao_bar"), TEXT("cd_jingjiang"), TEXT("cd_dufu_cottage"), TEXT("cd_caotang"), TEXT("cd_huanhuaxi"), TEXT("cd_gaoxin"), TEXT("cd_global_mall"), TEXT("cd_warehouse") };
@@ -139,7 +150,7 @@ namespace
 		static TArray<float> Cq, Xa, Cd;
 		if (Cq.Num() == 0)
 		{
-			Cq = { 46.f, 232.f, 420.f, 560.f, 762.f, 1012.f, 1132.f, 1300.f, 1590.f };
+			Cq = { 46.f, 760.f, 1300.f, 1900.f, 2250.f, 3780.f, 4300.f, 4800.f, 5100.f, 6760.f, 7120.f, 7500.f, 7900.f, 8850.f, 9600.f, 10400.f, 10850.f, 11700.f, 12150.f, 12600.f, 13100.f, 13750.f, 13950.f, 14260.f, 14450.f, 15150.f, 16550.f, 18100.f, 18600.f, 19000.f, 19420.f, 20150.f, 20750.f, 21950.f, 22500.f };
 			Xa = { 104.f, 396.f, 464.f, 588.f, 870.f, 988.f, 1146.f };
 			Cd = { 151.8f, 1047.9f, 1303.2f, 3717.4f, 4012.5f, 4298.6f, 4594.2f, 4872.5f, 5167.3f, 5462.7f, 7754.4f, 8137.5f, 8415.8f, 8693.1f, 11305.5f, 11679.7f, 11888.4f, 12244.2f, 14901.7f, 15214.8f, 15501.8f, 18479.1f, 18617.9f, 18748.6f, 18940.1f, 19200.6f, 22065.9f, 22291.9f, 22543.9f, 25296.2f, 25826.3f, 26774.8f };
 		}
@@ -546,19 +557,19 @@ namespace ShanhaiMarket
 			// ---------------- 重庆 5 ----------------
 			Add(TEXT("feat_cq_hyd_night"), TEXT("洪崖洞夜景急送 · 火锅冷链"), TEXT("chongqing"), TEXT(""), TEXT(""),
 				{ { TEXT("cq_hongyadong"), TEXT("pickup"), 1 }, { TEXT("cq_chaotianmen"), TEXT("transfer"), 3 }, { TEXT("cq_guanyinqiao"), TEXT("dropoff"), 1 } },
-				TEXT("鲜毛肚"), EShanhaiCargoType::FragileColdChain, 0.35f, 0.85f, 16.0f, 8.4f, 2, 7.5f, 2900, 720, 955.f, 520, TEXT("night"));
+				TEXT("鲜毛肚"), EShanhaiCargoType::FragileColdChain, 0.35f, 0.85f, 16.0f, 8.4f, 2, 14.3f, 2900, 720, 1800.f, 520, TEXT("night"));
 			Add(TEXT("feat_cq_libazi"), TEXT("李子坝穿楼 · 文创打卡件"), TEXT("chongqing"), TEXT(""), TEXT(""),
 				{ { TEXT("cq_jiefangbei"), TEXT("pickup"), 1 }, { TEXT("cq_libazi"), TEXT("dropoff"), 1 } },
-				TEXT("文创相机"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 3.2f, 1, 5.2f, 1750, 430, 0.f, 0, TEXT("dusk"));
+				TEXT("文创相机"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 3.2f, 1, 7.4f, 1750, 430, 0.f, 0, TEXT("dusk"));
 			Add(TEXT("feat_cq_suodao"), TEXT("长江索道 · 江岸药急送"), TEXT("chongqing"), TEXT(""), TEXT(""),
-				{ { TEXT("cq_libazi"), TEXT("pickup"), 1 }, { TEXT("cq_chaotianmen"), TEXT("transfer"), 3 }, { TEXT("cq_nanbinlu"), TEXT("dropoff"), 1 } },
-				TEXT("江岸药剂"), EShanhaiCargoType::Pharma, 0.55f, 1.30f, 15.0f, 4.8f, 3, 8.0f, 3200, 760, 1017.f, 560, TEXT("night"));
+				{ { TEXT("cq_eling"), TEXT("pickup"), 1 }, { TEXT("cq_libazi"), TEXT("transfer"), 3 }, { TEXT("cq_nanbinlu"), TEXT("dropoff"), 1 } },
+				TEXT("江岸药剂"), EShanhaiCargoType::Pharma, 0.55f, 1.30f, 15.0f, 4.8f, 3, 5.6f, 3200, 760, 720.f, 560, TEXT("night"));
 			Add(TEXT("feat_cq_panlong"), TEXT("盘龙立交 · 山城重钢"), TEXT("chongqing"), TEXT(""), TEXT(""),
 				{ { TEXT("cq_chaotianmen"), TEXT("pickup"), 1 }, { TEXT("cq_nanbinlu"), TEXT("dropoff"), 1 } },
-				TEXT("钢构件"), EShanhaiCargoType::General, 0.0f, 0.0f, 0.0f, 16.0f, 2, 9.2f, 2500, 600, 0.f, 0, TEXT("dusk"));
+				TEXT("钢构件"), EShanhaiCargoType::General, 0.0f, 0.0f, 0.0f, 16.0f, 2, 7.7f, 2500, 600, 0.f, 0, TEXT("dusk"));
 			Add(TEXT("feat_cq_ciqikou"), TEXT("磁器口 · 盖碗茶与麻花"), TEXT("chongqing"), TEXT(""), TEXT(""),
-				{ { TEXT("cq_ciqikou"), TEXT("pickup"), 1 }, { TEXT("cq_hongyadong"), TEXT("transfer"), 3 }, { TEXT("cq_chaotianmen"), TEXT("dropoff"), 1 } },
-				TEXT("明前茶"), EShanhaiCargoType::TeaLeaf, 0.95f, 0.30f, 17.0f, 4.6f, 2, 8.6f, 2300, 560, 1091.f, 420, TEXT("dusk"));
+				{ { TEXT("cq_ciqikou"), TEXT("pickup"), 1 }, { TEXT("cq_cqk_chenmabu"), TEXT("transfer"), 3 }, { TEXT("cq_guanyinqiao"), TEXT("dropoff"), 1 } },
+				TEXT("明前茶"), EShanhaiCargoType::TeaLeaf, 0.95f, 0.30f, 17.0f, 4.6f, 2, 6.4f, 2300, 560, 820.f, 420, TEXT("dusk"));
 			// ---------------- 西安 4 ----------------
 			Add(TEXT("feat_xa_ruins"), TEXT("城墙文物专运 · 永宁门"), TEXT("xian"), TEXT(""), TEXT(""),
 				{ { TEXT("xa_yongningmen"), TEXT("pickup"), 1 }, { TEXT("xa_zhonglou"), TEXT("transfer"), 3 }, { TEXT("xa_gulou"), TEXT("dropoff"), 1 } },
