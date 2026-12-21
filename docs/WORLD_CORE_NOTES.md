@@ -8,7 +8,10 @@
 | 文件 | 职责 |
 |---|---|
 | `unreal/Source/Shanhai/ShanhaiWorld.h` | 配方 & 运行时数据结构：`FShanhaiRoadSpline`、`FShanhaiStopDef`、`FShanhaiLandmarkDef`、`FShanhaiDistrictDef`、`FShanhaiThemeBand`、`FShanhaiCorridorFeatureDef`、`FCityRecipe`、`FCorridorRecipe`、`FShanhaiActiveZone`、`FShanhaiWorldPoi`、`FShanhaiWorldLandmark`、`FShanhaiWorldRuntime`；`namespace ShanhaiWorld` 查询接口 |
-| `unreal/Source/Shanhai/ShanhaiCityRecipes.inl` | **唯一数据表**：重庆 / 西安 / 成都 + 渝陕高速 / 成渝高速。加城 = 在这里加一条 recipe |
+| `ShanhaiCityRecipe_Chongqing.inl` / `_Xian.inl` / `_Chengdu.inl` | **城市数据表（每城一文件，city agents 各改各的）**：`ShanhaiBuildRecipeChongqing()/Xian()/Chengdu()` 各返回一条 `FShanhaiCityRecipe` |
+| `ShanhaiCorridors.inl` | 走廊数据表：`ShanhaiBuildCorridorRecipes()`（渝陕 / 成渝；含 `HighwayRoad` lambda） |
+| `ShanhaiRecipeHelpers.inl` | 配方 schema 助手：`MkStop / MkLm / MkBand / MkDistrict / MkDistrictT / MkRiver / MkRoad / MkFeature`（不要改签名，只加） |
+| `ShanhaiCityRecipes.inl` | **聚合器**（只 include 上面 5 个文件 + `ShanhaiBuildCityRecipes()` 汇总三城）；不要往这里写城市数据 |
 | `unreal/Source/Shanhai/ShanhaiWorld.cpp` | 配方注册表 + `FindCity/FindCorridor/CityLandmarks/CityStops/FindStop/ResolveLandmarkGroup` 等查询 |
 | `unreal/Source/Shanhai/ShanhaiWorldGen.cpp` | **通用生成器** `FShanhaiWorldGen`（无任何城市专属几何）+ 会话合成 `ComposeWorldRoute` + zone 流式 `BuildWorldZone/ClearWorldZone/UpdateWorldStreaming` + `EnterWorldMenu/City/Journey/Corridor` + `TickWorld` 探索事件 |
 | `unreal/Source/Shanhai/ShanhaiWorldAuto.cpp` | 自动脚本：`world`、`chongqing`、`xian`、`chengdu`、`corridor`（`-ShanhaiScript=<name>`） |
@@ -17,6 +20,39 @@
 | `ShanhaiTruck.cpp` | `BuildTruckWorld()` 顶部 `if (bWorldMode) { BuildWorldTruckAndTraffic(); return; }`（仅此 7 行） |
 | `ShanhaiAuto.cpp` | `UpdateAuto` 分派链最前 `if (UpdateWorldAuto(Dt)) return;`（+4 行）+ `BeginPlay` 脚本白名单 |
 | `unreal/scripts/import_assets.py` | `EXTRA_GLOBS` 增 `("landmark","landmarks")` 并递归子目录：`public/models/landmarks/<city>/<slug>.glb` → asset group `landmark/<city>/<slug>` |
+
+## 1b. XL-A 多街区/多路段生成器（P1.5，city agents 填表用）
+
+### Zone = 街区（district）/ 走廊段；城市不再是一个大 zone
+- **城市**：`recipe.Districts[]` 的 S 区间把整条 `Roads[0]` 切成若干 zone（每个街区 2.5–3.5 km 为佳）；`ComposeWorldRoute` 自动为每个 district 生成一个 zone（key `city:<id>:<districtId>`，`LocalS0..LocalS1` = 该街区在干道上的 recipe 局部 S；最后一个街区负责收到道路终点）。流式逻辑不变：进入街区前 320 m 预建下一街区 zone，离开 130 m 后卸载上一街区 zone → **同时活跃 ≤ 2 个相邻街区 zone**；每个区独立预算（点光 ≤34/区、塔楼 ≤30/区、Rnd 种子按区间区分）。
+- **走廊**：`AppendCorridorPieces` 把走廊按 **≤7.5 km** 自动分段（22 km → 3 段；key `corridor:<id>:s1..sN`）；feature 归属规则：`gantry`/`landmark` 按 S0 归属；`tunnel`/`bridge`/`service` 按区间中点归属、跨段时 clamp 到段边界（隧道/大桥会被切成两段、各带洞门/桥台 —— 尽量把 feature 放在一段内）。当前 4.59 km / 7.2 km 走廊仍是 1 段。
+- **反向 zone**：`bReversed` 时 `local = LocalS0..LocalS1` 与合成 S 反向映射（`Fr(localS)` 已统一处理）；POI/地标/停靠位的合成 S 也按此映射，生成器全部用 recipe 局部 S。
+- 生成器里所有"整条路"循环已改为区间 `[LS0..LS1]`：路面/人行道/标线/斑马线/路灯/行道树/花箱、沿街地块、枢纽（仅 `LS0<=10` 的首街区）、停靠位、行人/停放车辆/道具、地标（按中心 S 归属唯一 zone）、河流带（`Rivers[]`，可多段）、走廊路面/山丘/护栏/家具/feature/服务区停靠位。**`recipe.Roads[0]` 仍是唯一可驾驶干道**（一条 20–30 km 连续样条穿过全部街区）；支路/环线/分岔留给后续 P2.5（schema 里 `Roads[1..]` 预留，生成器暂不建）。
+
+### 每街区可覆盖的参数（`FShanhaiDistrictDef`；`MkDistrictT(...)` 一行填完；默认继承道路）
+`Theme`（""=`dense|modern|tang|mixed|old`）/ `BuildDensity`（-1 继承；0..1 地块建成概率）/ `Setback`（0 继承；需 ≥ `HalfWidth+Sidewalk`）/ `BuildMinH`、`BuildMaxH`（0 继承）/ `SkylineDensity`（-1 继承；塔楼预算 = 15×density×区长度km，封顶 30/区）/ `LotGap`（额外楼间距 m，拉稀密度）/ `PedDensity`、`VehDensity`（-1 继承）。
+- 主题：`dense` 重庆高楼街；`modern` 玻璃/公寓商圈；`tang` 古都低层（中式餐馆/院落/町屋/韩屋 + 红灯笼）；`mixed` 成都混合；`old` Fab/Megascans 扫描老街（`scan/S1..S3` 连排，自动木招牌/暖窗/竖招）。`ThemeBands[]` 可按 `(Side, S0, S1)` 覆盖任意一段（如右 556–726 老街），优先级高于街区 Theme。
+- **密度经验值**：约 `110 × BuildDensity × 14/(14+LotGap)` 栋/km（双向）。XL-A 目标 250–400 栋 / 20–30 km → 约 12–16 栋/km：建议 `BuildDensity 0.30–0.45` + `LotGap 8–14`，或部分街区 `old`（约 145 栋/km，需更低密度/更短段）。用 `-ShanhaiScript=chongqing` 的 `[World][Assert]` 实际计数来调。
+- **地标**：`Landmarks[]` 仍按 `S,Lat,Gap,Scale`；`Gap` 在该侧街区/老街带里自动让位；街面灯光带标记。`S<0` 的条目只登记（走廊宿主）。目前 GLB 的 key = `landmark/<city>/<slug>`，未知文件名走 `ShanhaiWorld.cpp::LandmarkAliases()`。
+- **停靠点**：`Stops[]` 全部右侧（`Lat>0`），每城 25–40 个目标；`Type` ∈ `depot/pickup/delivery/service/landmark`；`DropStopId` 为城市模式终点。`RoadId` 仍是一个 `Roads[0].Id`（`NotifyRoad` 一条/城）。
+- **河流带**：`C.Rivers = { MkRiver(S0, S1, Lat, Width), … }`（左侧；`Lat` 负数=堤岸；多段可用）；旧的 `C.RiverS0/S1/RiverLat/RiverWidth` 仍兼容（Rivers 为空时生效）。
+- **目标字段**：`C.TargetRoadKm`(20) / `TargetDistricts`(6) / `TargetBuildingsMin/Max`(250/400) / `TargetStopsMin/Max`(25/40)；地标目标固定：重庆 6 / 西安 6（含兵马俑；也可只做 5 城内 + 临潼）/ 成都 8。
+
+### 如何把一座城扩到 XL-A（city agents）
+1. 只编辑 `unreal/Source/Shanhai/ShanhaiCityRecipe_<City>.inl`（重庆/西安/成都各一文件）；不要改 `ShanhaiWorld*`、`ShanhaiGameMode*`、`ShanhaiUI*`、`ShanhaiAuto*`、`ShanhaiRecipeHelpers.inl` 以外的共享文件；需要新助手先找 world-core。
+2. 把 `C.Roads[0].Control` 扩成 20–30 km 连续样条（建议 110–140 个控制点，弯道半径 ≥ 60 m，局部可环形绕回；**重庆干道末点 `(22,1780)` 与西安干道首点 `(1450,6000)`、成都干道首点 `(-3800,900)` 是走廊 portal，若 corridor agent 未同步改走廊，请保留这三个端点**；若改端点必须与 `ShanhaiCorridors.inl` 同步）。方向约定不变：重庆 `bExitDirection=true`（hub→portal）、西安/成都 `false`（portal→hub）。
+3. `C.Districts` 填 6–8 个 `MkDistrictT(...)`，S 区间连续覆盖 `[0, 路长]`（区间长度即各 zone 长度）；每个街区给主题/密度/高度/塔楼/LotGap。`ThemeBands` 加老街/CBD 子带。`Crossings` 可放 8–16 个路口位置（每个 = 斑马线+信号灯+街楼让位 17 m）。`Rivers` 按需加 1–3 段。
+4. `C.Stops` 扩到 25–40 个（保留已有 id 不变！合同/探索表按 id 对齐：`cq_warehouse/cq_jiefangbei/cq_hongyadong/cq_libazi/cq_chaotianmen/cq_guanyinqiao/cq_nanbinlu/cq_ciqikou/cq_ranch`、西安/成都同理；新增用 `cq_*`/`xa_*`/`cd_*` 前缀并在消息里报给 gameplay-core）。`C.Landmarks` 保留 6/6/8 个 slug 不变，位置挪到新 S/Lat。`C.LocalCargo/Mechanics/Blurb/PlayKm` 可更新文案。
+5. 调 `C.Seed` 让街区建筑组合稳定可复现；改完 `Build.bat` → `-ShanhaiScript=chongqing`（或 xian/chengdu）看 `[World][Assert]` 行：`roadKm / districts / buildings / towers / landmarks(GLB placed) / stops / zonesBuilt / maxBuildMs` 与 PASS/PENDING。目标全部 PASS（XL-A）。
+6. **不要**改 `ShanhaiWorldAuto.cpp` 的机位（需要新机位找 world-core）；截图放 `artifacts/ue/` 自检即可，docs/screenshots 编号由 lead 统一。
+7. 性能注意：同时活跃 ≤2 街区；每区点光 ≤34+信号灯；塔楼 ≤30/区；街区 zone 构建应 < 400 ms（`[World][Stream] BUILD` 行）。一个街区 2.5–3.5 km、约 35–55 栋街楼 + 8–14 塔楼为宜。
+
+### 断言输出（`ShanhaiWorldAuto.cpp`，脚本结束前打印）
+```
+[World][Assert] city=chongqing roadKm=27.40 districts=7 buildings=312 scanned=58 towers=96 landmarks=6 (GLB placed=6 missing=0, need 6) stops=32/32 people=980 vehicles=210 lights=... zonesBuilt=7 maxBuildMs=... | targets: road>=20km districts>=6 buildings 250-400 landmarks>=6 stops 25-40 => PASS (XL-A)
+[World][Assert] corridor=chongqing_xian roadKm=22.10 features=... => PASS (full corridor)
+```
+P1 现有原型跑出来是 `PENDING`（例如重慶 roadKm=1.77 districts=4 buildings=201 landmarks=3/6 stops=9/9），这是预期的；city agents 扩容后应转为 `PASS (XL-A)`。
 
 ## 2. 坐标与路线模型
 

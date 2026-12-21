@@ -89,6 +89,25 @@ struct FShanhaiDistrictDef
 	float S0 = 0.f, S1 = 0.f;         // local route arc range (m)
 	FLinearColor Accent = FLinearColor(1.f, 0.62f, 0.25f);
 	FString Blurb;
+	// ---- XL-A per-district overrides (defaults inherit the road). City agents tune these per district. ----
+	FString Theme;                    // "" = road.Theme (e.g. "dense" | "modern" | "tang" | "mixed" | "old")
+	float BuildDensity = -1.f;        // -1 = road.BuildDensity (0..1 chance a lot is built)
+	float Setback = 0.f;              // 0 = road.Setback (centreline -> street-front facade line; >= HalfWidth+Sidewalk)
+	float BuildMinH = 0.f;            // 0 = road.BuildMinH
+	float BuildMaxH = 0.f;            // 0 = road.BuildMaxH
+	float SkylineDensity = -1.f;      // -1 = road.SkylineDensity (towers per km ≈ 15 * density, capped 30/zone)
+	float LotGap = 0.f;               // extra gap (m) added after every street-front lot — thins density on long districts
+	float PedDensity = -1.f;          // -1 = road.PedDensity
+	float VehDensity = -1.f;          // -1 = road.VehDensity
+};
+
+// A left-side river / moat band (local S range, negative Lat of the quay edge, water width). Several bands per city are
+// allowed (e.g. 重庆: 嘉陵江 S 790–1745 then 长江 S 2600–3400 on a 20 km route).
+struct FShanhaiRiverBand
+{
+	float S0 = 0.f, S1 = 0.f;
+	float Lat = -58.f;                // quay edge (negative = left of travel)
+	float Width = 60.f;
 };
 
 // A feature on a corridor: tunnel (procedural gallery), bridge (deck barriers + piers + water), service area (rest bay,
@@ -131,8 +150,15 @@ struct FShanhaiCityRecipe
 	FLinearColor Accent = FLinearColor(1.f, 0.62f, 0.25f);
 	int32 SignSet = 0;                // 0 重庆 / 1 西安 / 2 成都 (selects sign ids / densities)
 	bool bExitDirection = false;      // true: recipe road runs hub -> outskirt portal (CQ); false: portal -> hub (XA / CD)
-	// Optional left-side river / moat band (local S range, negative Lat of the quay edge, water width). Disabled when RiverS1 <= RiverS0.
+	// Optional left-side river / moat bands. `Rivers` is the XL-A list; the legacy single band (RiverS0..RiverWidth) is
+	// still honoured when `Rivers` is empty.
+	TArray<FShanhaiRiverBand> Rivers;
 	float RiverS0 = -1.f, RiverS1 = -1.f, RiverLat = -58.f, RiverWidth = 60.f;
+	// XL-A acceptance targets (reported by the city auto-script assertions; not enforced by the generator)
+	float TargetRoadKm = 20.f;
+	int32 TargetDistricts = 6;
+	int32 TargetBuildingsMin = 250, TargetBuildingsMax = 400;
+	int32 TargetStopsMin =25, TargetStopsMax = 40;
 	float SpawnS = 24.f;              // local S where the truck spawns in city-only mode
 	FString DropStopId;               // stop used as the delivery bay (DropS) in city-only mode
 	TArray<FShanhaiRoadSpline> Roads; // Roads[0] = artery (drive route); more roads later (XL-A network)
@@ -175,15 +201,29 @@ struct FShanhaiCorridorRecipe
 // this zone; `LocalOff` is the composite S of the recipe's local S=0 (so composite S = LocalOff + local S).
 struct FShanhaiActiveZone
 {
-	FString Key;                      // "city:chongqing" / "corridor:chongqing_xian"
+	FString Key;                      // "city:chongqing" / "city:chongqing:cq_jfb" / "corridor:chongqing_xian" / "corridor:chongqing_xian:s1"
 	FString Kind;                     // "city" | "corridor"
 	FString Id;                       // city id or corridor id
+	FString DistrictId;               // city district id ("" = whole city / corridor)
+	int32 District = -1;              // district index in recipe.Districts (-1 = whole road)
+	// Zone covers composite route S in [S0..S1] and recipe-local S in [LocalS0..LocalS1] (same length).
+	// Mapping: forward  composite = S0 + (local - LocalS0);  reversed  composite = S0 + (LocalS1 - local).
 	float S0 = 0.f, S1 = 0.f;
-	float LocalOff = 0.f;
-	bool bReversed = false;           // zone traversed opposite to the recipe road direction (composite S = S0 + (len - localS))
+	float LocalS0 = 0.f, LocalS1 = 0.f;
+	float LocalOff = 0.f;             // = S0 (legacy alias)
+	bool bReversed = false;
 	bool bBuilt = false;
 	float BuildMs = 0.f;              // last build time (ms) for logs
 	TArray<UActorComponent*> Comps;   // owned components (destroyed on unload)
+};
+
+// Per-city / per-corridor counters collected while zones are built (for auto-script assertions + logs).
+struct FShanhaiWorldStats
+{
+	int32 ZonesBuilt = 0;             // zone builds so far this session (may exceed zone count when revisiting)
+	int32 PathBuildings = 0, Scanned = 0, Towers = 0, LandmarksPlaced = 0, LandmarksMissing = 0;
+	int32 Stops = 0, People = 0, Vehicles = 0, Lights = 0, HismInstances = 0, Signs = 0;
+	float LastBuildMs = 0.f, MaxBuildMs = 0.f, TotalBuildMs = 0.f;
 };
 
 // A POI of the active session in route + world space (composite S along TruckRoute, world metres).
@@ -223,6 +263,9 @@ struct FShanhaiWorldRuntime
 	TArray<FShanhaiActiveZone> Zones;
 	TArray<FShanhaiWorldPoi> Pois;
 	TArray<FShanhaiWorldLandmark> Landmarks;
+	TMap<FString, FShanhaiWorldStats> Stats;   // keyed by city id / corridor id
+	int32 VisitEvents = 0, LandmarkEvents = 0, StopEvents = 0; // discovery callbacks that returned "new"
+	FString LastVisitCity;            // last city that fired NotifyVisit/NotifyRoad (district changes do not re-fire)
 };
 
 // ---------------------------------------------------------------------------------------------------------------------

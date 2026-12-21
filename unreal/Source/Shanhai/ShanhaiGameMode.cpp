@@ -2229,7 +2229,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	{
 		const int32 SegIdx = WorldSegAt(Truck.S);
 		const FShanhaiActiveZone& Z = WorldRt.Zones[FMath::Clamp(SegIdx, 0, WorldRt.Zones.Num() - 1)];
-		const float LocalS = Z.bReversed ? (Z.S1 - Truck.S) : (Truck.S - Z.S0);
+		const float LocalS = Z.bReversed ? (Z.LocalS1 - (Truck.S - Z.S0)) : (Z.LocalS0 + (Truck.S - Z.S0));
 		const FShanhaiCityRecipe* WC = WorldCityAt(Truck.S);
 		const FShanhaiCorridorRecipe* WK = WorldCorridorAt(Truck.S);
 		const FShanhaiCityRecipe* WA = ShanhaiWorld::FindCity(WorldRt.CurrentCityId);

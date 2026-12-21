@@ -13,6 +13,53 @@
 #include "ShanhaiWorld.h"
 #include "HAL/PlatformMisc.h"
 
+
+// ---------------------------------------------------------------------------------------------------- assertions / stats
+namespace
+{
+	void WorldLogCityAssert(AShanhaiGameMode& GM, const FString& CityId)
+	{
+		const FShanhaiCityRecipe* C = ShanhaiWorld::FindCity(CityId);
+		if (!C) { return; }
+		const FShanhaiWorldRuntime& Rt = GM.GetWorldRuntime();
+		const FShanhaiWorldStats* St = Rt.Stats.Find(CityId);
+		const float RoadKm = ShanhaiWorld::RoadLength(C->Roads[0]) / 1000.f;
+		const int32 DistN = C->Districts.Num();
+		const int32 B = St ? St->PathBuildings : 0;
+		const int32 LmPlaced = St ? St->LandmarksPlaced : 0;
+		const int32 LmMissing = St ? St->LandmarksMissing : 0;
+		const int32 LmTarget = C->Landmarks.Num();
+		const int32 Stops = C->Stops.Num();
+		const int32 LmTargetX = C->Id == TEXT("xian") ? 6 : (C->Id == TEXT("chengdu") ? 8 : 6);
+		const bool bRoad = RoadKm >= C->TargetRoadKm;
+		const bool bDist = DistN >= C->TargetDistricts;
+		const bool bBld = B >= C->TargetBuildingsMin && B <= C->TargetBuildingsMax;
+		const bool bLm = LmPlaced >= LmTargetX;
+		const bool bStops = Stops >= C->TargetStopsMin && Stops <= C->TargetStopsMax;
+		const bool bPass = bRoad && bDist && bBld && bLm && bStops;
+		UE_LOG(LogTemp, Display, TEXT("[World][Assert] city=%s roadKm=%.2f districts=%d buildings=%d scanned=%d towers=%d landmarks=%d (GLB placed=%d missing=%d, need %d) stops=%d/%d people=%d vehicles=%d lights=%d zonesBuilt=%d maxBuildMs=%.0f | targets: road>=%.0fkm districts>=%d buildings %d-%d landmarks>=%d stops %d-%d => %s"),
+			*C->Id, RoadKm, DistN, B, St ? St->Scanned : 0, St ? St->Towers : 0, LmTarget, LmPlaced, LmMissing, LmTargetX, Stops, St ? St->Stops : 0, St ? St->People : 0, St ? St->Vehicles : 0, St ? St->Lights : 0, St ? St->ZonesBuilt : 0, St ? St->MaxBuildMs : 0.f,
+			C->TargetRoadKm, C->TargetDistricts, C->TargetBuildingsMin, C->TargetBuildingsMax, LmTargetX, C->TargetStopsMin, C->TargetStopsMax, bPass ? TEXT("PASS (XL-A)") : TEXT("PENDING"));
+		if (!bPass)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[World][Assert] city=%s gaps: road=%s districts=%s buildings=%s landmarks=%s stops=%s"), *C->Id,
+				bRoad ? TEXT("ok") : TEXT("TODO"), bDist ? TEXT("ok") : TEXT("TODO"), bBld ? TEXT("ok") : TEXT("TODO"), bLm ? TEXT("ok") : TEXT("TODO"), bStops ? TEXT("ok") : TEXT("TODO"));
+		}
+	}
+	void WorldLogCorridorAssert(AShanhaiGameMode& GM)
+	{
+		const FShanhaiWorldRuntime& Rt = GM.GetWorldRuntime();
+		const FShanhaiCorridorRecipe* K = ShanhaiWorld::FindCorridor(Rt.CorridorId);
+		if (!K) { return; }
+		const FShanhaiWorldStats* St = Rt.Stats.Find(K->Id);
+		const float Km = ShanhaiWorld::RoadLength(K->Roads[0]) / 1000.f;
+		int32 Services = 0, Tunnels = 0, Bridges = 0, Gantries = 0, Lms = 0;
+		for (const FShanhaiCorridorFeatureDef& F : K->Features) { if (F.Kind == TEXT("service")) ++Services; else if (F.Kind == TEXT("tunnel")) ++Tunnels; else if (F.Kind == TEXT("bridge")) ++Bridges; else if (F.Kind == TEXT("gantry")) ++Gantries; else if (F.Kind == TEXT("landmark")) ++Lms; }
+		UE_LOG(LogTemp, Display, TEXT("[World][Assert] corridor=%s roadKm=%.2f features=%d (services=%d tunnels=%d bridges=%d gantries=%d landmarks=%d) stops=%d vehicles=%d people=%d lights=%d zonesBuilt=%d maxBuildMs=%.0f | targets: 15-25km, 2-3 services, tunnel+bridge, landmarks => %s"),
+			*K->Id, Km, K->Features.Num(), Services, Tunnels, Bridges, Gantries, Lms, K->Stops.Num(), St ? St->Vehicles : 0, St ? St->People : 0, St ? St->Lights : 0, St ? St->ZonesBuilt : 0, St ? St->MaxBuildMs : 0.f, (Km >= 15.f && Km <= 25.f) ? TEXT("PASS (full corridor)") : TEXT("PENDING (prototype segment)"));
+	}
+}
+
 bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 {
 	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor"));
@@ -144,34 +191,49 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			break;
 		// ---- seamless journey 重庆 → 西安: teleport near the portal, drive across the zone boundary in real time
 		case 24:
+		{
 			EnterWorldJourney(TEXT("chongqing"), TEXT("xian"));
 			WorldAutoT = 0.f;
 			bAutoDrive = false;
-			WorldPlaceTruck(WorldRt.Zones[0].S1 - 80.f, 1.85f, 10.f);
+			// city A ends where the corridor zone starts; city B starts where it ends (works for any district / segment count)
+			float CityAEnd = TruckRoute.Length, CityBStart = 0.f; int32 NCityZonesA = 0;
+			for (const FShanhaiActiveZone& Z : WorldRt.Zones) { if (Z.Kind == TEXT("corridor")) { CityAEnd = Z.S0; CityBStart = Z.S1; break; } if (Z.Kind == TEXT("city")) { ++NCityZonesA; } }
+			UE_LOG(LogTemp, Display, TEXT("[World][Auto] journey zones=%d cityA=%d districts (ends S=%.1f) cityB starts S=%.1f len=%.1f"), WorldRt.Zones.Num(), NCityZonesA, CityAEnd, CityBStart, TruckRoute.Length);
+			WorldPlaceTruck(CityAEnd - 80.f, 1.85f, 10.f);
 			bAutoDrive = true;
 			NextStep(3.0f);
 			break;
+		}
 		case 25:
 			TakeShot(TEXT("ue-wc-13-journey-leaving-chongqing.png"));
 			NextStep(0.5f);
 			break;
 		case 26:
+		{
 			// keep driving until the truck is well inside the corridor zone (CQ zone unloaded) — hard cap 45 s
-			if (Truck.S < WorldRt.Zones[0].S1 + 175.f && WorldAutoT < 45.f)
+			float CityAEndNow = TruckRoute.Length;
+			for (const FShanhaiActiveZone& Z : WorldRt.Zones) { if (Z.Kind == TEXT("corridor")) { CityAEndNow = Z.S0; break; } }
+			if (Truck.S < CityAEndNow + 175.f && WorldAutoT < 45.f)
 			{
 				WorldAutoT += 0.3f;
 				AutoWait = 0.3f;
 				break; // same step again
 			}
-			UE_LOG(LogTemp, Display, TEXT("[World][Auto] journey boundary crossed: S=%.1f (city zone ends %.1f) activeZones=%d"), Truck.S, WorldRt.Zones[0].S1, CountBuiltWorldZones());
+			UE_LOG(LogTemp, Display, TEXT("[World][Auto] journey boundary crossed: S=%.1f (city zone ends %.1f) activeZones=%d"), Truck.S, CityAEndNow, CountBuiltWorldZones());
 			WorldAutoT = 0.f;
 			TakeShot(TEXT("ue-wc-14-journey-on-corridor.png"));
 			NextStep(2.8f);
 			break;
+		}
 		case 27:
-			// continue the same session: jump to the 西安 portal side and drive into the city (zone 2 pre-builds)
+			// continue the same session: jump to the 西安 portal side and drive into the city (XA zones pre-build)
 			bAutoDrive = true;
-			WorldPlaceTruck(WorldRt.Zones[2].S0 + 30.f, 1.85f, 12.f);
+			{
+				float CityBStartNow = 0.f;
+				for (const FShanhaiActiveZone& Z : WorldRt.Zones) { if (Z.Kind == TEXT("corridor")) { CityBStartNow = Z.S1; break; } }
+				UE_LOG(LogTemp, Display, TEXT("[World][Auto] jump to destination portal S=%.1f activeZones=%d"), CityBStartNow + 30.f, CountBuiltWorldZones());
+				WorldPlaceTruck(CityBStartNow + 30.f, 1.85f, 12.f);
+			}
 			NextStep(3.4f);
 			break;
 		case 28:
@@ -180,6 +242,10 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			break;
 		default:
 			bAutoDrive = false;
+			WorldLogCityAssert(*this, TEXT("chongqing"));
+			WorldLogCityAssert(*this, TEXT("xian"));
+			WorldLogCityAssert(*this, TEXT("chengdu"));
+			WorldLogCorridorAssert(*this);
 			FPlatformMisc::RequestExit(false);
 			break;
 		}
@@ -209,7 +275,8 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		const int32 K = (AutoStep - 1) / 2;
 		if (K >= N)
 		{
-			if (AutoStep == 1 + 2 * N) { FPlatformMisc::RequestExit(false); }
+			if (AutoStep == 1 + 2 * N) { WorldLogCityAssert(*this, AutoName); ++AutoStep; }
+			else if (AutoStep == 2 + 2 * N) { FPlatformMisc::RequestExit(false); }
 			return true;
 		}
 		if ((AutoStep - 1) % 2 == 0)
@@ -217,11 +284,15 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			TakeShot(FString::Printf(TEXT("ue-wc-%s-%02d-%s.png"), *AutoName, K + 1, Spots[K].Tag));
 			NextStep(0.7f);
 		}
-		else
+		else if (K + 1 < N)
 		{
 			bAutoDrive = false;
 			WorldPlaceTruck(Spots[K + 1].S, 1.85f, 0.f);
 			NextStep(2.4f);
+		}
+		else
+		{
+			NextStep(0.2f); // last shot done -> let K >= N print the assertion and exit
 		}
 		return true;
 	}
@@ -249,7 +320,8 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		const int32 K = (AutoStep - 1) / 2;
 		if (K >= N)
 		{
-			if (AutoStep == 1 + 2 * N) { FPlatformMisc::RequestExit(false); }
+			if (AutoStep == 1 + 2 * N) { WorldLogCorridorAssert(*this); ++AutoStep; }
+			else if (AutoStep == 2 + 2 * N) { FPlatformMisc::RequestExit(false); }
 			return true;
 		}
 		if ((AutoStep - 1) % 2 == 0)

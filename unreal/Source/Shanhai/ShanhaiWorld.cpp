@@ -18,6 +18,13 @@ namespace
 	{
 		static const TArray<TPair<FString, FString>> A = {
 			{ TEXT("xa_yongningmen"), TEXT("xa_citywall") },
+			{ TEXT("xa_zhonglou"), TEXT("xa_bell_drum_tower") },
+			{ TEXT("xa_gulou"), TEXT("xa_bell_drum_tower") },
+			{ TEXT("xa_gulou"), TEXT("xa_drumtower") },
+			{ TEXT("cq_libazi"), TEXT("cq_liziba") },
+			{ TEXT("cq_suodao"), TEXT("cq_cablecar_bridge") },
+			{ TEXT("cd_caotang"), TEXT("cd_dufu") },
+			{ TEXT("cd_global"), TEXT("cd_global_center") },
 			{ TEXT("xa_zhonglou"), TEXT("xa_belltower") },
 			{ TEXT("xa_gulou"), TEXT("xa_drumtower") },
 			{ TEXT("xa_huiminjie"), TEXT("xa_muslimquarter") },
@@ -29,6 +36,8 @@ namespace
 			{ TEXT("cq_suodao"), TEXT("cq_cablecar") },
 			{ TEXT("cq_panlong"), TEXT("cq_huangjuewan") },
 			{ TEXT("cd_anshun"), TEXT("cd_anlan") },
+			{ TEXT("cd_anshun"), TEXT("cd_anlan_bridge") },
+			{ TEXT("cd_anshun"), TEXT("cd_anshun_bridge") },
 		};
 		return A;
 	}
