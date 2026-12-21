@@ -18,7 +18,7 @@
 |---|---|---|---|---|---|
 | xa_giant_pagoda 大雁塔 | ✅ 5 / ✅ | ✅ 7.54MB / 65,958 tris / 124×104×65.98m | ✅ 第 1 轮 FAIL（共面黑带/砖缝/夜景）→ 第 2 轮 PASS | ✅ | **✅ PASS 已进 README** |
 | xa_citywall 城墙/永宁门 | ✅ 3 / ✅ | ✅ 7.44MB / 92,474 tris / 340×150×35.91m | ✅ PASS | ✅ 修正版（标题不再重叠、换清晰夜拍） | **✅ PASS 已进 README** |
-| xa_bell_drum_tower 钟楼+鼓楼 | ✅ 5 / ✅ | 🟡 第 1 版 `xa_bell_drum_tower.glb`(6.0MB)/`xa_drum_tower.glb`(6.5MB)/`xa_gulou.glb`/`xa_zhonglou.glb` + previews 已落盘（未提交）；无 review | ❌ 第 1 轮 **lead FAIL**（已发整改：三重檐绿瓦大飞檐/加高木构楼体/去粗红檐边/斗拱彩画平座/基座做旧/补夜景与双图 compare） | 🟡 第 1 版 compare 已看：轮廓/屋顶形制不过 | **❌ FAIL → 重做中**（先 commit WIP refs/plan/工具，再交第 2 轮） |
+| **xa_bell_drum_tower 钟楼+鼓楼**（+xa_drum_tower） | ✅ 5 / ✅ | ✅ `8df7797`：`xa_bell_drum_tower.glb` 8.7MB（钟楼 36.4m）+ `xa_drum_tower.glb` 9.3MB（鼓楼 36.6m，别名 xa_zhonglou/xa_gulou）+ 3 预览×2 + manifest | ✅ **第 2 轮 PASS**（记第 1 轮 lead FAIL→整改：木构加高 76%/三重灰绿瓦檐/红柱彩画斗拱/平座栏杆/旧砖/夜景+小图） | ✅ 1800×1010 含夜景小图 | **✅ PASS 已进 README**（备注：飞檐起翘/斗拱/瓦面细节仍简化） |
 | xa_muslim_street 回民街夜市 | ✅ 3 / ✅ | ❌ 拼装中 | ❌ | ❌ | 🟡 |
 | xa_terracotta 兵马俑（临潼） | ✅ 3 / ✅ | ❌ 拼装中（Fab 陶俑/跪射俑已就绪） | ❌ | ❌ | 🟡 |
 
@@ -37,6 +37,6 @@
 > 成都第 2 轮要求（已发 landmark-chengdu）：换 HDRI 天空/低机位近景、去灰底空场；逐件重渲 previews→compare→`_review.md` 记「第 1 轮 lead FAIL→整改→第 2 轮」；先交宽窄/熊猫/锦里/春熙，再其余 4 件。**通过前不进 README。** 另：`cd_anlan_bridge.glb` 首导 0 meshes，已要求重导/检查（world-core 报）。
 
 ## 结论（03:15）
-- **8/19 PASS 并进 README**：重庆 6/6 + 西安 大雁塔、城墙。**成都 8 件全部打回重做（第 1 轮 FAIL）**；西安余 3：**钟鼓楼第 1 轮 lead FAIL → 重做中**（三重檐/木构楼体/彩画斗拱/基座/夜景），回民街/兵马俑拼装中。
+- **9/19 PASS 并进 README**：重庆 6/6 + 西安 大雁塔、城墙、钟楼+鼓楼（`8df7797` 第 2 轮通过）。**成都 8 件全部打回重做（第 1 轮 FAIL，进行中）**；西安余 2：回民街、兵马俑（拼装中）。
 - 已验证 lead 复核有效两次：来福士夜景重做后 PASS、城墙 compare 布局修正后 PASS。
 - 审核要点：轮廓/形制/比例/材质色彩/标志细节/夜景灯光 6 维 + “并排第一眼是否同一对象/同类质感”；compare 图面本身无重叠/水印；**沙盘/低模/霓虹色不符参考一律 FAIL**。

@@ -12,7 +12,7 @@
 | 玩法数据层（v4） | ✅ 编译通过并提交 | 存档 v4 全新（旧 v3 归档 `shanhai_career_legacy_v3.json` 不迁移）；`ShanhaiMarket`（16 动态单 + 3 每日挑战 + 15 特色）、`ShanhaiExplore`（探索度/到访/城市 mastery）、23 成就、经营（多车/3 城车库/司机/贷款/信用/公司）；见 [`GAMEPLAY_M4_DESIGN.md`](docs/GAMEPLAY_M4_DESIGN.md) |
 | 玩法 UI 接线 | 🟡 进行中 | 合同板/货运市场/每日挑战/多停靠 HUD/探索/车库经营页与自检脚本 `market`/`multistop`/`explore`/`career` 由 `gameplay-core` 接入 |
 | 城市 XL-A 内容 | 🟡 原型 → 扩充中 | 重庆/西安/成都街楼/路网/停靠点/行人车流原型已入世界；目标 20–30 km 路网、6–8 街区、250–400 栋、8–10 地标、25–40 停靠点/城；3 个独有机制/城见 [`MULTICITY_MASTER_PLAN.md`](docs/MULTICITY_MASTER_PLAN.md) |
-| 地标复刻（SOP） | 🟡 8/19 交付 | 重庆 6/6 全 PASS（洪崖洞、来福士[首轮 FAIL→重做]、解放碑、李子坝、长江索道/东水门大桥、盘龙立交）+ 西安 大雁塔、城墙；成都 8 件首轮全部 **lead FAIL 打回重做**中；西安钟鼓楼待审、回民街/兵马俑拼装中；审计 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md) |
+| 地标复刻（SOP） | 🟡 9/19 交付 | 重庆 6/6 全 PASS + 西安 大雁塔、城墙、钟楼+鼓楼（首轮 FAIL→重做后 PASS）；成都 8 件首轮全部 **lead FAIL 打回重做**中；西安回民街/兵马俑拼装中；审计 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md) |
 | 去船/运河 + 去 Web 原型 | 🟡 资产/文档已清 | 已删 Three.js 旧版（`src/`/`node_modules/`/…）、`public/models/ship`、船工具/UE 船资产、旧截图；代码级运河/旧山海城清理随 world-core/gameplay-core 本轮提交（`ShanhaiCareer/Market/Explore` 已去运河） |
 | bench 6/6、重打包、发布文档 | ⬜ 待 M4 功能齐后 | 旧 r25 包已随旧世界废弃（gitignore 产物已删）；新包/bench 用 M4 脚本（`world` 已可、`chongqing`/`xian`/`chengdu`/`corridor` + bench 组合待接） |
 
@@ -127,9 +127,16 @@
 - **交付**（`1c5d1e1` + `035be6a` 修图）：`xa_citywall.glb` 7.44 MB / 92,474 tris / 340×150×35.91 m；**300 m 灰砖城墙**（12 m 高 / 14 m 厚、99 垛口、女墙、4 马面、12 排水槽）+ **永宁门** 72×20×13 m 墩台三券洞（中洞 6.6×10.1 m 可穿行）+ 44 m 宽重檐城楼 + 64×35 m 瓮城与箭楼 + 蓝底金字「永宁门」匾 + 16 红灯笼 + 石狮 + 登城台阶 + 护城河/桥；mint `chinese-palace-hall` 重着色灰绿琉璃瓦+红柱（城楼/箭楼）+ Poly Haven 扫描砖石 PBR + 旧套件灯笼/石狮。
 - **验收**：轮廓（城墙+城楼+箭楼+瓮城+护城河）、重檐灰绿瓦红柱、券门可穿行、石狮/匾额/灯笼 PASS。**第 1 版 compare 标题与小字重叠**（lead 打回）→ `035be6a` 重排标题/换清晰 Pexels 夜拍后通过。**备注**：墙体细部（砖雕/排水兽/登城马道）简化、瓦色偏鲜绿，可旧化。
 
-**其余 11 件**：参考图、SOURCES 与 `_plan.md` 已入库（`docs/landmark_refs/{chongqing,xian,chengdu}/`）；拼装/验收进行中，完成后逐件追加到本节——进度与门禁见 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md)。
+### 西安 · 钟楼 + 鼓楼（Bell Tower & Drum Tower）— SOP PASS ✅（第 2 轮整改通过）
+![钟楼：参考图 vs 复刻](docs/landmark_refs/xian/xa_bell_drum_tower_compare.png)
+
+- **参考图**：intoTravelChina 钟楼日景 + Odynovo 钟楼夜景 + LocationScout 鼓楼夜景（5 张 → [`SOURCES.md`](docs/landmark_refs/xian/SOURCES.md)）；**复刻预览**：`previews/xa_bell_drum_tower_{front,f34,night}.png`、`previews/xa_drum_tower_{front,f34,night}.png`；鼓楼另有 `docs/landmark_refs/xian/xa_drum_tower_compare.png`。
+- **交付**（`8df7797`）：`xa_bell_drum_tower.glb` 8.7 MB（钟楼，36.4 m）/ `xa_drum_tower.glb` 9.3 MB（鼓楼，36.6 m；别名 `xa_zhonglou.glb`/`xa_gulou.glb`）；**35 m 灰砖台基十字券洞** + 红柱回廊 + **三道层叠灰绿琉璃瓦檐**（下檐在台基内、中/上檐攒尖收分）+ 彩画额枋/斗拱排 + 发光木格窗 + 平座栏杆 + 旧化深砖 + 大鼓 + 「钟楼/鼓楼」匾 + 石狮/灯笼；夜景暖金轮廓 + compare 附夜景小图。
+- **lead 两次验收**：第 1 轮 **FAIL**（平裙檐+小阁读作平顶亭、木构楼体太矮、红檐粗边、基座偏新、无夜景）→ 整改：木构加高至 ~76%、三重灰绿瓦檐、红柱/彩画/斗拱/平座栏杆分层、旧化砖、夜景图与双图 compare → 第 2 轮 **PASS**。**备注**：飞檐起翘/斗拱/瓦面细部仍简化、色块偏整，列为可迭代。
+
+**其余 10 件**：参考图、SOURCES 与 `_plan.md` 已入库（`docs/landmark_refs/{chongqing,xian,chengdu}/`）；拼装/验收进行中，完成后逐件追加到本节——进度与门禁见 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md)。
 - 重庆 0 件待交（6/6 全 PASS：洪崖洞、来福士、解放碑、李子坝、长江索道/东水门大桥、盘龙立交）✅
-- 西安余 3：钟楼+鼓楼（`xa_bell_drum_tower`/`xa_drum_tower` GLB 已出，待 lead 看图审）、回民街夜市（拼装中）、兵马俑（临潼，拼装中）
+- 西安余 2：回民街夜市（拼装中）、兵马俑（临潼，拼装中）
 - 成都 8：宽窄巷子、熊猫基地、安顺廊桥、锦里/武侯祠、春熙路/太古里、天府广场/双子塔、杜甫草堂/浣花溪、环球中心 —— **第 1 轮 lead 复审全部 FAIL（广场沙盘/低模/霓虹色不符参考），打回重做第 2 轮中**（宽窄/熊猫/锦里/春熙优先）；不通过不进 README
 
 ## 实机画面（M4 · `docs/screenshots/`）
