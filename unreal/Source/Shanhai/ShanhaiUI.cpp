@@ -95,10 +95,12 @@ void SShanhaiOverlay::Construct(const FArguments& InArgs)
 	{
 		return MakeShared<FStandaloneCompositeFont>(FName("Regular"), Dir / File, EFontHinting::Default, EFontLoadingPolicy::LazyLoad);
 	};
-	FontRegular = Make(TEXT("msyh.ttc"));
-	FontBold = Make(TEXT("msyhbd.ttc"));
-	FontDisplay = Make(TEXT("simkai.ttf"));
-	FontNumeric = Make(TEXT("msyhbd.ttc"));
+	// OFL 1.1 UI fonts from unreal/ThirdParty/Fonts (staged into Content/Fonts at run/package time).
+	// Each role MUST point at its own static weight file: Slate does not synthesize bold or read variable-font axes.
+	FontRegular = Make(TEXT("NotoSansSC-Regular.ttf"));
+	FontBold = Make(TEXT("NotoSansSC-Bold.ttf"));
+	FontDisplay = Make(TEXT("LXGWWenKai-Regular.ttf"));
+	FontNumeric = Make(TEXT("NotoSansSC-Bold.ttf"));
 	SetCanTick(false);
 }
 
@@ -384,7 +386,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 665, 14.f, Cream, FontBold, 0.5f);
 		Box(L0 + 10, 1120, 650, 240, 50, 25.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
 		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 665, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
-		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 6 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就 · T 天气 · R 线路图"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
+		Text(L0 + 10, TEXT("W / S 选择合同·1 – 6 直选·Enter 接单出发·Esc 返回   |   投资：Z 动力·X 油箱·C 舒适·V 车库·B 司机·A 成就·T 天气·R 线路图"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励 + 车库分成 8% + 司机被动收入  ·  阴雨/夜晚出车运费 +10%  ·  每趟累计 XP、等级与成就"), 720, 746, 10.f, WithA(Cream, 0.40f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("货物完好：≥90% 完好（不扣款） · 60–89% 轻损（扣 10% 基础运费） · <60% 重损（扣 25%） · 易碎怕磕碰/急刹/急转 · 温控怕持续超速"), 720, 770, 10.f, WithA(Cream, 0.46f), FontRegular, 0.5f);
 		// toast feedback for purchases / locked contracts / insufficient funds (garage has no in-game HUD toast)

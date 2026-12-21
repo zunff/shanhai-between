@@ -1,4 +1,4 @@
-# 山海之间 · Unreal Engine 5.9 原生 PC 版 —— 一键运行脚本
+﻿# 山海之间 · Unreal Engine 5.9 原生 PC 版 —— 一键运行脚本
 # 用法:
 #   .\run-ue.ps1                 # 默认 1440x900 窗口启动游戏
 #   .\run-ue.ps1 -ResX 1920 -ResY 1080
@@ -29,18 +29,28 @@ if (-not $UE -or -not (Test-Path (Join-Path $UE 'Engine\Binaries\Win64\UnrealEdi
 }
 $Editor = Join-Path $UE 'Engine\Binaries\Win64\UnrealEditor.exe'
 
-# 2) 字体：界面使用系统自带中文字体（微软雅黑 / 楷体 / 黑体）。因版权原因字体不随仓库分发，
-#    首次运行时从本机 Windows\Fonts 复制到 unreal\Content\Fonts。
+# 2) 字体：OFL 1.1 开源中文字体随仓库分发（unreal\ThirdParty\Fonts）。
+#    仅复制到本机运行目录 unreal\Content\Fonts（仍不入库）；并清理旧的 Windows 版权字体，避免被 NonUFS 整目录打进包。
+$FontSrc = Join-Path $UnrealDir 'ThirdParty\Fonts'
 $FontDir = Join-Path $UnrealDir 'Content\Fonts'
+$FontAssets = @(
+    'NotoSansSC-Regular.ttf', 'NotoSansSC-Bold.ttf', 'LXGWWenKai-Regular.ttf',
+    'OFL.txt', 'NotoSansSC-OFL.txt', 'LXGWWenKai-OFL.txt', 'README.md', 'SHA256SUMS.txt'
+)
 New-Item -ItemType Directory -Force -Path $FontDir | Out-Null
-foreach ($f in @('msyh.ttc', 'msyhbd.ttc', 'simkai.ttf', 'simhei.ttf')) {
-    $src = Join-Path $env:WINDIR "Fonts\$f"
-    $dst = Join-Path $FontDir $f
-    if ((Test-Path $src) -and -not (Test-Path $dst)) { Copy-Item $src $dst -Force }
+# 清理不在白名单内的旧文件（msyh.ttc / msyhbd.ttc / simkai.ttf / simhei.ttf 等）
+Get-ChildItem $FontDir -File | Where-Object { $FontAssets -notcontains $_.Name } | Remove-Item -Force
+foreach ($f in $FontAssets) {
+    $src = Join-Path $FontSrc $f
+    if (-not (Test-Path $src)) { throw "缺少 OFL 字体资产: $src（请检查 git 是否完整检出 unreal/ThirdParty/Fonts）" }
+    Copy-Item $src (Join-Path $FontDir $f) -Force
 }
-foreach ($f in @('msyh.ttc', 'msyhbd.ttc', 'simkai.ttf', 'simhei.ttf')) {
-    if (-not (Test-Path (Join-Path $FontDir $f))) { Write-Warning "缺少字体 $f（需要本机 Windows 自带中文字体）。界面文字可能无法显示。" }
+foreach ($f in @('NotoSansSC-Regular.ttf', 'NotoSansSC-Bold.ttf', 'LXGWWenKai-Regular.ttf')) {
+    if (-not (Test-Path (Join-Path $FontDir $f))) { throw "缺少运行时字体 $f" }
 }
+# 清理旧的原型字体资产（早期导入的 UFont 位于 /Game/Shanhai 下，会被 AlwaysCook 进包；当前运行时只用 Content\Fonts 的 OFL TTF）
+$LegacyFontDir = Join-Path $UnrealDir 'Content\Shanhai\UI\Fonts'
+if (Test-Path $LegacyFontDir) { Remove-Item $LegacyFontDir -Recurse -Force }
 
 # 3) 首次运行：导入 / 生成 UE 资产（GLB -> /Game/Shanhai、项目材质、Nanite/HISM 修正；约 5–8 分钟）
 $ContentAssets = Join-Path $UnrealDir 'Content\Shanhai'

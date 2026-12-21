@@ -25,7 +25,7 @@
 .\run-ue.ps1 -Shots           # 自动演示两章并截图（输出 artifacts\ue\ue-*.png）
 ```
 
-脚本会自动：查找 UE 5.9（或读取环境变量 `UE_ROOT`）→ 从本机 `Windows\Fonts` 复制界面所需中文字体（字体不随仓库分发）→ 首次运行时编译 C++ 模块 → 启动游戏。也可手动运行：
+脚本会自动：查找 UE 5.9（或读取环境变量 `UE_ROOT`）→ 清理旧系统字体并把随仓库分发的 OFL 1.1 字体（Noto Sans SC Regular/Bold + 霞鹜文楷 Regular）从 `unreal\ThirdParty\Fonts` 同步到 `unreal\Content\Fonts`（运行时副本，不入库）→ 首次运行时编译 C++ 模块 → 启动游戏。也可手动运行：
 
 ```powershell
 & "$ue\Engine\Binaries\Win64\UnrealEditor.exe" "C:\code\driver\unreal\Shanhai.uproject" -game -windowed -ResX=1440 -ResY=900 -nosplash -log
@@ -159,6 +159,23 @@
 |---|---|---|
 | ![重损结算](docs/screenshots/61-cargo-result-heavy.png) | ![超速 HUD](docs/screenshots/62-cargo-hud-overspeed.png) | ![超速结算](docs/screenshots/63-cargo-result-overspeed.png) |
 
+### 界面字体 · OFL 1.1 开源替换（M5.1/M5.2 合规，2026-12-21 12:50）
+
+- **运行时 UI 字体已全部换成 SIL OFL 1.1 开源字体**，不再使用或再分发 Windows 版权字体。字体资产入库 `unreal/ThirdParty/Fonts/`（3 个原样静态 TTF + `OFL.txt` / `NotoSansSC-OFL.txt` / `LXGWWenKai-OFL.txt` / `README.md` / `SHA256SUMS.txt` 共 8 文件，约 47.0 MB；比旧 4 字体 58.1 MB 少 10.6 MB）。完整评估、实测与验收步骤见 [`docs/FONT_PLAN.md`](docs/FONT_PLAN.md)。
+
+| 槽位（`ShanhaiUI.cpp`） | 原系统字体 | 现 OFL 字体 | 用途 |
+|---|---|---|---|
+| `FontRegular` | 微软雅黑 `msyh.ttc` | **Noto Sans SC Regular**（`NotoSansSC-Regular.ttf`，400） | 正文、小字说明、底栏提示、Key 小标 |
+| `FontBold` | 微软雅黑粗体 `msyhbd.ttc` | **Noto Sans SC Bold**（`NotoSansSC-Bold.ttf`，700） | 标题、按钮、标签、结算数值行、`✓` |
+| `FontDisplay` | 楷体 `simkai.ttf` | **霞鹜文楷 Regular**（`LXGWWenKai-Regular.ttf`，400） | 主菜单 Hero、章节/合同名、页眉、结算大标题、暂停「休息一下」 |
+| `FontNumeric` | 微软雅黑粗体 `msyhbd.ttc` | **Noto Sans SC Bold**（复用 `NotoSansSC-Bold.ttf`） | 金额、速度、评级、百分比 |
+
+- **观感与实机校验**：正文/粗体更清爽、字形更几何化，Display 仍是楷体手写骨架（霞鹜文楷 Regular 与原楷体气质最接近）；数字与拉丁略窄（−4~5%），`·` 为全角点（`" · "` 间距更疏朗）。逐屏检查菜单、车库 6 行合同板/投资/Toast/Ledger/航线图、公路/高速/城市/海岸/运河 HUD 与结算、第一人称/F4 驾驶座面板、货损告警/结算、暂停：**无缺字、无溢出/裁切、无明显基线错位**；唯一实机改动是车库底栏长提示行（`ShanhaiUI.cpp` L387，Regular 10.5px，居中）把 `·` 两侧空格收紧为 `·`，收紧后仍比旧排版短、留白充足；无需 Y 偏移补偿或换字重。
+- **顺带修掉旧字体缺字**：旧雅黑缺 `✓`（U+2713；切换前 `shots` 日志有 4 条 `Could not find Glyph Index … U+2713` 回退警告）与货损新增的 `⇒`，旧楷体还缺 `¥ / ² / ✓ / ⇒ / −`。新字体对源码语料（847 字符快照）与 GB2312 均 0 缺字：`✓`（运河航程表）、`≥`/`<`（车库货物完好说明）、`−`（`− 525 货损` / `− 168 货损`）、`→`、`×`、`°`、`¥`、`Ⅱ` 等全部以真实字形显示；切换后所有运行日志 0 `Could not find Glyph` / `LogSlate` warning。
+- **合规与随包位置**：字体文件与上游字节一致（原样分发、不改名/不子集化，SHA-256 见 `SHA256SUMS.txt`）。`run-ue.ps1` 与 `package.ps1` 改为「白名单清理旧文件（`msyh*` / `simkai*` / `simhei*` 等）+ 从 `unreal\ThirdParty\Fonts` 复制 8 文件」，`unreal/Content/Fonts/` 现只含 3 TTF + 5 文本；`DefaultGame.ini` 的 `+DirectoriesToAlwaysStageAsNonUFS=(Path="Fonts")` 会整目录暂存 → 新包 `Shanhai/Content/Fonts/` 只带 OFL 字体与许可，不再含任何版权字体。`package.ps1` 在 RunUAT 成功后另复制许可到 `artifacts/package/Windows/Licenses/Fonts/` 并把 OFL 全文追加到 `Windows/NOTICES.txt`（UAT 每次会用引擎 FreeType 声明重写 `NOTICES.txt`，故必须在其后追加；追加块已含 FreeType 保留 + 两套 OFL，`SIL OPEN FONT LICENSE` 共 3 处）。**注意**：本轮按分工未执行 `package.ps1`，`artifacts/package/Windows` 仍是切换前旧包，由 lead 统一重打包后按 `docs/FONT_PLAN.md` §6.3 校验（新包须 8 文件、清单无旧字体、`NOTICES.txt` 含 OFL）。**另发现旧原型 UFont 残留**：本机 `unreal/Content/Shanhai/UI/Fonts/{YaHei,YaHeiBold,SimHei}.uasset`（早期导入的字体资产，约 46 MB，当前源码/脚本零引用）位于 AlwaysCook 的 `/Game/Shanhai` 下，旧包 UFS 清单实际含 6 条 `Shanhai/Content/Shanhai/UI/Fonts/{YaHeiBold,YaHei,SimHei}.{uasset,ufont}`（打包进 pak，等于仍随包分发雅黑/黑体字形）；已备份到 `artifacts/ue/old-fonts-backup/Shanhai-UI-Fonts/` 并从本机删除，`run-ue.ps1`/`package.ps1` 增加清理守卫；重打包后除 §6.3 外还须确认 `Manifest_UFSFiles_Win64.txt` 与 pak 搜索 `YaHei|SimHei|UI/Fonts` 为 0。
+- **仅构建期栅格化**：`unreal/scripts/make_materials.py`、`gen_art_assets.py`、`unreal/art_src/make_city_signs.py` 仍用本机系统字体把车身/招牌/贴图文字离线烘焙进 PNG（产出为位图，**不随游戏分发任何字体文件**，不属于运行时字体再分发）；若未来要在非 Windows 制作环境重建贴图或要求全链路开源，可另立任务把这些离线脚本也迁到 OFL 字体并重生贴图。
+- **新字体实机截图**：`docs/screenshots/64-cruise-hud.png`（真机按住 `W` 约 5 s → 松开 → 按 `F`：HUD 速度表上方「自动巡航」徽标 + 52 km/h + Toast「自动巡航 已开启 / 保持约 50 km/h · W 油门 / S 刹车 / Space 手刹或再按 F 取消」；日志 `Cruise ON mode=Truck speed=14.61 minSpeed=4.00`）与 `docs/screenshots/65-pause.png`（真机 `1` 起步 → `Esc` 暂停「休息一下 / 路还长，风景不会跑。 / 计时已暂停 · 碰撞、车况与货物保持原样」）均为新字体下真机手动实拍，裁去窗口标题栏至 1440×900；`01–63` 全部以新字体重拍。
+
 ### 发布加固 · 巡航 / HUD 按钮 / 版本 / 存档（M5.2，2026-12-21 12:20 新增；修 QA 缺陷 DEF-01/02/04/05）
 - **`F` 定速巡航真正接线（DEF-01）**：`ReadInput` 在 `Playing` 状态对 `F` 做上升沿检测（`EdgePressed` + 新增 `bPrevCruise`）→ `ToggleCruise()`：卡车 `Truck.bCruise = !Truck.bCruise`（车速 ≤4 m/s 不可开，Toast「车速过低 · 无法开启巡航」；开/关 Toast「自动巡航 已开启 / 已取消」+ 点击音 + 日志 `[Shanhai] Cruise ON/OFF mode=Truck …`），运河 `Canal.bCruise`（航速 ≤1.8 m/s 不可开；「定速巡航 已开启 / 已取消」）。`TickTruck` 巡航支路补前馈（油门 `0.42 + (14 − v)×0.35`）与制动门限：原纯 P 只稳在 ~13.0 m/s，现原档（动力 Lv.3）稳在 **14.4 m/s（52 km/h）**、无升级约 14.1 m/s；`TickCanal` 新增对称巡航（`Throttle = clamp(0.50 + (5.40 − v)×0.9)`，稳态 **5.40 m/s（19.4 km/h）**，5.2–5.6 区间）。`W`/`S`（卡车含 `Space` 手刹）在 tick 内自动取消；**巡航调速自身产生的减速不计入「急刹/急停」货损**（`bCruiseAutoBrake` 排除，关闭 `DESIGN_M3_CARGO.md` §8.4 R13 风险）；自动演示脚本不经 `ReadInput`，行为不变。
 - **HUD 右上「C · 视角」「Ⅱ」按钮可点（DEF-02）**：驾驶中鼠标光标保持可见（`Tick` 按 State 统一收敛 `PC->bShowMouseCursor = (State != Playing)`，`StartMode/StartHighway/StartCoast/StartCity/TogglePause` 同步），`ReadInput` 在 `Playing` 命中 `FLayout.ViewBtn → CycleView()` / `PauseBtn → TogglePause()`（与 Slate 布局同一 1440×900 设计坐标；日志 `[Shanhai] HUD click: view button -> CycleView` / `pause button -> TogglePause`）；悬停时按钮描边/文字变琥珀色（`Ui.HoverBtn`，`RefreshUi` 按鼠标位置计算，仅手动游玩生效）。左键点 HUD 不影响右键拖动环视（`UpdateCockpitLook` 只读右键与鼠标位移）；自动脚本不调用 `ReadInput`，行为不变。
@@ -252,11 +269,12 @@ ShanhaiAuto.cpp             自动演示/截图脚本（-ShanhaiScript=shots）�
     fix_interchange_materials.py 新机器一次性修正（Interchange 基础材质 usage flag）
   Content/Shanhai/...           导入生成的 uasset（truck/ship/veg/arch_kit/arch_ex/bridge_kit/bridge/log_kit/logi + Materials/Textures）；
                                 不提交，由 run-ue.ps1 / scripts 重新生成（约 682 MB / 2928 资产）
-  Content/Fonts/                从本机 Windows 复制的界面字体（未提交，见「字体」）
+  Content/Fonts/                运行时字体副本（不入库）：由 run-ue.ps1 / package.ps1 白名单同步的 3 个 OFL TTF + 5 个许可/说明文本
+  ThirdParty/Fonts/             OFL 1.1 字体资产入库：NotoSansSC-Regular.ttf、NotoSansSC-Bold.ttf、LXGWWenKai-Regular.ttf + OFL 文本 / README / SHA256SUMS（8 文件，约 47.0 MB）
 assets/cc0_used/                实际用于项目材质的 9 套 CC0 贴图（18 张 JPG，约 60 MB，CC0 可再分发），供 make_materials.py 离线重建材质
-docs/screenshots/               最终实机截图 55 张（01–54 + 27b，1440×900；artifacts/ue 为运行时输出，不进 git）
+docs/screenshots/               最终实机截图 66 张（01–65 编号 + 额外 27b，无 23a；1440×900；artifacts/ue 为运行时输出，不进 git）
   art_src/                      生成的招牌/水面法线与签名源文件（含 make_city_signs.py → city_signs.png 4096×2560 城市招牌图集）
-run-ue.ps1                      一键运行脚本（自动查 UE、复制字体、首次导入资产/编译、启动）
+run-ue.ps1                      一键运行脚本（自动查 UE、白名单同步 OFL 字体并清理旧系统字体、首次导入资产/编译、启动）
 package.ps1                     Windows 打包脚本（BuildCookRun → artifacts\package\Windows\Shanhai.exe）
 public/models/                  Blender 产出的 GLB 与预览（truck / ship / vegetation / architecture / bridges / logistics / sampan）
 tools/blender/                  各资产的 Blender 生成脚本、校验脚本、REPORT 与来源记录（可复现）
@@ -291,8 +309,8 @@ src/、index.html 等            旧 Web 原型（冻结参考）
   - ambientCG 的 `RoofingTiles015A / Metal048A / Metal050A` 等已下载登记；建筑/桥梁/物流 GLB 内还烘焙/复用了 Poly Haven 的 `mossy_stone_wall、dark_planks、concrete_wall_007` 等 CC0 贴图（含在各自 `texture_sources.json`）。
   - 3 张 Pure Sky HDRI 仅用于 Blender 预览，不随游戏加载。
 - **所有外部资产均在 `assets/external/SOURCES.md` 登记**：名称、来源 URL、作者、许可（全部 CC0）、本地路径、处理方式。下载的原始文件被 `.gitignore` 排除，但清单/来源与 `tools/asset-scout` 可复现。
-- **自建贴图/招牌**：中文招牌、车身与船身涂装、集装箱涂装、旗帜、匾额、UI 图标、水面法线等为脚本/Blender 原创生成（`unreal/art_src/`、`tools/blender/*/make_textures.py`），文字用系统字体栅格化进贴图，不携带字体文件。
-- **字体**：界面使用 Windows 自带中文字体（微软雅黑 `msyh.ttc/msyhbd.ttc`、楷体 `simkai.ttf`、黑体 `simhei.ttf`）。因版权原因**不提交字体文件**；`run-ue.ps1` 首次运行时从本机 `C:\Windows\Fonts` 复制到 `unreal/Content/Fonts/`。
+- **自建贴图/招牌**：中文招牌、车身与船身涂装、集装箱涂装、旗帜、匾额、UI 图标、水面法线等为脚本/Blender 原创生成（`unreal/art_src/`、`tools/blender/*/make_textures.py`），文字用本机系统字体栅格化进贴图（仅离线制作步骤，不携带/不再分发字体文件；运行时 UI 字体见「界面字体 · OFL 1.1 开源替换」）。
+- **字体**：运行时界面全部使用 SIL OFL 1.1 开源字体——Noto Sans SC Regular/Bold 与霞鹜文楷 LXGW WenKai Regular（资产入库 `unreal/ThirdParty/Fonts/`，3 个原样静态 TTF + 许可/说明共 8 文件，约 47.0 MB）；不再使用或再分发微软雅黑/楷体/黑体。详见上文「界面字体 · OFL 1.1 开源替换」与 [`docs/FONT_PLAN.md`](docs/FONT_PLAN.md)。
 
 ### 2) 自建也按 PCG / 套件化（Kitbash）思路，不直接产“完整单体”
 - 所有自建资产先拆成**可复用部件**建模，再由脚本/运行时规则拼装，保留标准节点名：
@@ -308,6 +326,16 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 ---
 
 ## 实机验收记录
+
+- **M5.1/M5.2 合规 · OFL 1.1 界面字体正式切换（2026-12-21 12:50，`main` 源码 + 本次改动，开发版 `UnrealEditor.exe -game` 1440×900，默认 High）**：
+  - **改动**：`ShanhaiUI.cpp` 4 个字体槽位 `msyh.ttc/msyhbd.ttc/simkai.ttf/msyhbd.ttc` → `NotoSansSC-Regular.ttf / NotoSansSC-Bold.ttf / LXGWWenKai-Regular.ttf / NotoSansSC-Bold.ttf`（+ 注释），并把车库底栏长提示行（L387）的 `·` 两侧空格收紧；`run-ue.ps1`、`package.ps1` 字体准备改为「白名单清理旧文件 + 从 `unreal\ThirdParty\Fonts` 复制 8 文件」，`package.ps1` 在 RunUAT 成功后追加 `Licenses/Fonts/` 副本与 `NOTICES.txt` OFL 追加块（`run-ue.ps1` 另补 UTF-8 BOM，避免 Windows PowerShell 5.1 把无 BOM 中文按 ANSI 解码导致解析失败；`package.ps1` 原已有 BOM）；`unreal/Content/Fonts/` 先备份旧 4 字体到 `artifacts/ue/old-fonts-backup/` 再清除，现仅 3 TTF + 5 文本。另发现旧原型 UFont 资产 `unreal/Content/Shanhai/UI/Fonts/{YaHei,YaHeiBold,SimHei}.uasset`（旧包 UFS 清单 6 条、被 AlwaysCook 进 pak；现源码零引用），已备份 `artifacts/ue/old-fonts-backup/Shanhai-UI-Fonts/` 后从本机删除，并在 `run-ue.ps1`/`package.ps1` 加清理守卫（旧目录存在即删，空壳目录实测通过）。**未跑 `package.ps1`**（lead 统一重打包）。
+  - **构建**：`Build.bat ShanhaiEditor Win64 Development` 成功（增量 8 s，`artifacts/ue/font-build.log`）。
+  - **字体加载证据**：`artifacts/ue/font-*.log` 启动日志均出现 `Freetype font face in memory successfully created … Content/Fonts/NotoSansSC-Bold.ttf / NotoSansSC-Regular.ttf / LXGWWenKai-Regular.ttf`；所有运行 0 Fatal / 0 Assertion / 0 Ensure / 0 `Save failed` / 0 `Could not find Glyph` / 0 `LogSlate` warning（切换前 `m52-shots.log` 有 4 条 `U+2713` 缺字回退，现已消失）。
+  - **全量回归（7 脚本 + cockpit + cruise + 真机手动，日志 `artifacts/ue/font-*.log`）**：`shots` 16 张，`reward=2588/1971`（94 s）；`garage` 14 张，两次 settle `reward=3386`（`brand -> 松绿 (2)`、`Company -> 海港急送`，62 s）；`highway` 6 张 `reward=3386`（53 s）；`weather` 6 张（`Weather -> 1`，45 s）；`coast` 6 张 `reward=2804`（48 s）；`city` 11 张 `reward=3236`（62 s）；`cargo` 9 张（先备份并清空存档从干净档起，`Save fresh career … money=17156`）：`reward=2260/3060/1975/2092`、`cargo=100/94/40/87`、`cargoGrade=0/0/2/1`、`cargoPenalty=0/0/525/168`、`cargoOver=0.0/0.0/0.0/4.2`，`Cargo brake: dmg=6.0 integrity=94.0` ×1、`Cargo hit: dmg=20.0 integrity=80.0/60.0/40.0 hits=1/2/3`，9 次写档全部 `Save backup`+`Save ok`（69 s）；`cockpit` 5 张（经 `run-ue.ps1 -ExtraArgs '-ShanhaiScript=cockpit'` 实跑，验证改后 `run-ue.ps1` 端到端，41 s）；`cruise` 自检（经 `run-ue.ps1` 实跑，`mode=Truck 14.42/14.43/14.43 m/s（52.0 km/h）`、松开 2 s `13.14`/3 s `12.52`；`mode=Canal 5.40×3（19.4 km/h）`、松开 2 s `4.00`/3 s `3.43`，全部 `hits=0`，53 s，存档 SHA-256 未变）。7 脚本全部 `cargo=100 cargoGrade=0 cargoPenalty=0 cargoOver=0.0` 尾字段与既有金额逐项一致、0 Fatal/Assertion。`cargo` 跑完已从 `artifacts/ue/orig-save/` 还原原 Lv.6 存档（`shanhai_career.json` SHA-256 `72ABABD9…`、`shanhai_save.txt` `3423884D…`，与 12:24 切换前一致；清掉 cargo 产生的 `.bak`）。
+  - **逐屏验收（66 张全部看过 + 重点放大）**：主菜单 Hero/副标/双模式卡/底栏、车库 6 行合同板 + 投资卡 + 锁态/购买 Toast + Ledger 成就与经营（含品牌/改名）+ 航线图 6 节点、公路/高速/海岸/城市/运河 HUD（顶部标题/副标/进度/速度弧/档位/三行状态卡/按键卡）、货损 HUD（CargoAlert pill、剐蹭 Toast、`−3.0%/秒`、`→ 40%`、`急件重损`/`轻损`）、5 种结算页（S/A/B 评级、5 行明细、`− 525 货损`/`− 168 货损`、逐项金额拆解）、第一人称/环视/F4 驾驶座调节面板、暂停页：**无缺字/豆腐块、无溢出/裁切、按钮胶囊内文字居中、Bold 与 Numeric 同基线、无标题压副标**。唯一修改：车库底栏 L387 收紧 `·`（实测旧/新字体该行实际渲染约 860/900+px，居中后终点距右沿仍有余量；收紧后约 830px，更安全且观感不挤）；实际渲染宽度比 `FONT_PLAN` §3.6 的离线预测约大 1.3 倍，故“越 1408 安全线”未在实机发生，其余“贴右行”均无需处理；**未做任何 Y 偏移/字重替换**（霞鹜 Regular 的 Hero/标题/暂停高度与字重观感正常）。
+  - **新字体真机手动截图（Cua 窗口定向键鼠，新字体）**：`64-cruise-hud.png`：`run-ue.ps1` 启动 → 按 `1` → 按住 `W` 5 s → 松 `W` 按 `F`：日志 `Cruise ON mode=Truck speed=14.61 minSpeed=4.00`，HUD「自动巡航」徽标 + 52 km/h + Toast；`65-pause.png`：重新启动 → 按 `1` → 2.6 s 后按 `Esc`：干净暂停页（0 km/h、车况/鲜货 100%，无剐蹭 Toast）。两张从 1442×932 窗口截图裁去标题栏/边框为 1440×900；原始与裁切版在 `artifacts/ue/manual_new/`，日志 `font-manual.log` / `font-manual-pause.log`。
+  - **截图同步**：`docs/screenshots/` 现 **66 张 PNG**（编号 01–65 + 额外 27b，无 23a；全部 1440×900 经 Pillow 校验）：01–63 共 64 张按任务映射由本轮 `artifacts/ue/ue-*.png` 覆盖重拍，全部内容哈希与切换前旧图不同；新增 `64-cruise-hud.png`、`65-pause.png`。旧字体 64 张完整备份在 `artifacts/ue/old-font-screenshots-backup/`（被 `.gitignore` 忽略，供对比）。
+  - **脚本自查（`package.ps1` 未运行）**：`run-ue.ps1`、`package.ps1` 经 PowerShell AST 解析 0 错误；`package.ps1` 字体准备块独立执行 OK（`Content/Fonts` 保持 8 文件、旧字体不再生成）；UAT 后许可块在隔离临时目录模拟实测 OK（`Licenses/Fonts/` 5 文件、`NOTICES.txt` 保留模拟的 FreeType 声明并追加 OFL 全文、`SIL OPEN FONT LICENSE` 出现 3 次）。当前 `artifacts/package/Windows` 仍是切换前旧包（含旧字体、无 OFL），**必须由 lead 重打包并复核**。
 
 - **M5.2 发布加固（2026-12-21 12:20，`main` 源码 + 本次改动，开发版 `UnrealEditor.exe -game` 1440×900，默认 High）**：
   - **巡航自检 `-ShanhaiScript=cruise`**（约 53–57 s，0 Fatal/Assertion，不写存档）：`CruiseCheck mode=Truck`：`13.50 → 14.42 / 14.43 / 14.43 m/s（52.0 km/h）`（4 / 5.5 / 7 s，`hits=0`）→ 松开后 2 s `13.14`、3 s `12.52`；`mode=Canal`：`0 → 5.40 / 5.40 / 5.40 m/s（19.4 km/h）`（7 / 8.5 / 10 s，`hits=0`）→ 松开后 2 s `4.00–4.01`、3 s `3.44`。末版构建复跑结果一致且存档 SHA-256 未变；日志 `artifacts/ue/run_cruise.log`。
@@ -341,7 +369,7 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 
 ## 打包（独立可执行版）
 
-- **已实际产出并验证 Windows 独立包**：`artifacts\package\Windows\Shanhai.exe`（Win64 Development，约 1.04 GB，含 Paks 约 530 MB、主程序 350 MB、引擎运行库与字体）。直接运行 `Shanhai.exe -windowed -ResX=1440 -ResY=900` 即可，不需要安装 UE 或打开编辑器。该目录被 `.gitignore` 忽略（1 GB 不进 git）；在任意机器上可用 `.\package.ps1` 重新生成（需要本机 UE 5.9）。
+- **已实际产出并验证 Windows 独立包**：`artifacts\package\Windows\Shanhai.exe`（Win64 Development，约 1.04 GB，含 Paks 约 530 MB、主程序 350 MB、引擎运行库；**注意：现有 `artifacts\package\Windows` 仍是切换前旧包——含旧系统字体、无 OFL 许可、无 M5.2 最新代码；lead 用改后的 `package.ps1` 重打包后才会带 OFL 字体与许可**）。直接运行 `Shanhai.exe -windowed -ResX=1440 -ResY=900` 即可，不需要安装 UE 或打开编辑器。该目录被 `.gitignore` 忽略（1 GB 不进 git）；在任意机器上可用 `.\package.ps1` 重新生成（需要本机 UE 5.9）。
 - 打包命令（`package.ps1` 内部）：
 
 ```powershell
@@ -374,7 +402,7 @@ RunUAT.bat BuildCookRun -project="<repo>\unreal\Shanhai.uproject" -noP4 -platfor
 - **碰撞是简化 2D 判定**：车辆/船沿路线投影，横向超出走廊（公路约 ±5.45 m、航道 ±2.7 m）即视为剐蹭/擦岸；建筑、桥、护栏、码头均无物理碰撞体，靠台/靠泊是「区域 + 低速」触发后按 `E` 结算（没有倒车对位物理）。
 - **桥梁净空按数据验算**：通济桥拱顶内弧 7.9 m、烟雨廊桥跨中底 ≈7.9 m（墩在 x=±6.6 m）、虹桥桥面底 ≈8.96 m；船水线以上约 6.5 m，自动行走路线保持在航道中间（|Lat|≤2.7 m 时船宽边缘约 5.7 m < 通航净宽），未给桥/船加碰撞体；玩家大幅偏航时仅受航道限制，不保证不与桥墩/桥身视觉相交。
 - **画面规格**：关闭 Lumen/VSM/Nanite（见「渲染与性能取舍」），反射只有天空高光+低粗糙度水材质；无平面反射/SSR；远山与部分远景是低细节地形/贴图；植被无风动；桥/建筑/车辆 GLB 未生成 LOD，单栋建筑 43k–107k 三角面，远景与密集镇区在低端硬件上可能偏重。地形与建筑接缝靠平均地面高度摆放，部分台基/前场边缘可能略埋或略悬；树木只有“离路最小距离”和无规则避让，偶有靠建筑过近。
-- **字体**：依赖本机 Windows 中文字体，未改为开源字体；不随仓库分发。若在无这些字体的系统（如精简版 Windows）运行，界面文字可能缺失。
+- **字体（已于 2026-12-21 12:50 切换为 OFL 开源字体）**：运行时界面全部为 SIL OFL 1.1 的 Noto Sans SC Regular/Bold + 霞鹜文楷 Regular（`unreal/ThirdParty/Fonts/`），不再依赖本机 Windows 中文字体，`Content/Fonts/` 只有 3 TTF + 5 许可/说明文本。已知取舍：① 离线贴图/招牌脚本（`make_materials.py`、`gen_art_assets.py`、`art_src/make_city_signs.py`）在制作期仍用本机系统字体把文字栅格化进 PNG（不随包分发字体文件）；② Noto 的 `·` 为全角、拉丁/数字略窄，`" · "` 视觉间距更疏朗（底栏长提示已收紧），霞鹜文楷较原楷体笔画略饱满但气质一致；③ 若换非 Windows 机器重建贴图，需另配栅格化字体；④ **打包 exe 尚未重打**：`artifacts/package/Windows` 仍是切换前旧包（旧字体 + 无 OFL 许可、也无 M5.2 最新代码），需 lead 重跑 `package.ps1` 后按 `docs/FONT_PLAN.md` §6.3 校验并冒烟；旧包 UFS 清单还含 6 条 `Shanhai/Content/Shanhai/UI/Fonts/{YaHeiBold,YaHei,SimHei}.{uasset,ufont}`（旧原型 UFont，本机 `Content/Shanhai/UI/Fonts` 已备份删除），重打包后须确认 UFS 清单/pak 中 `UI/Fonts`、`YaHei`、`SimHei` 均为 0 条、`NOTICES.txt` 含 OFL、`Licenses/Fonts` 有 5 文件。
 - **新机器依赖一次引擎内容修正**：`/InterchangeAssets/gltf/M_Default` 与 `M_ClearCoat` 的 HISM usage flag 被本机修改过（`fix_interchange_materials.py`）。换机/重装引擎后需重新运行该脚本，否则 HISM 植被（树/草/花）会回退成灰色默认材质（不影响建筑/桥/车/船）。该修改只写在本机引擎安装目录，不在仓库中；打包产物则会带上已修正的烘焙结果。
 - **打包**：已产出 Development 独立包（1.04 GB，见上节）；未做 Shipping/安装器/图标/签名/发布页；`artifacts/` 不入 git，克隆后需 `.\package.ps1` 自行打包。
 - **UE 安装与许可**：本会话中已按用户要求安装 UE 5.9.0（Epic Games Launcher 已登录）并代用户接受 EULA；UE 引擎本体和 DDC、编译中间产物均不在仓库内。
@@ -390,6 +418,7 @@ RunUAT.bat BuildCookRun -project="<repo>\unreal\Shanhai.uproject" -noP4 -platfor
 - 项目代码（`unreal/Source`、`tools/` 脚本等）为项目原创；仓库为公开可见，未附开源许可证文件（默认保留所有权利）。
 - 外部贴图/模型：全部 CC0 1.0（Poly Haven / ambientCG），逐项登记在 `assets/external/SOURCES.md`、`docs/ASSET_SOURCES.md` 与各 `MANIFEST.md` / `texture_sources.json`。
 - 自建模型/贴图/招牌/UI：项目原创（Blender 脚本与 Pillow 生成）。
-- 系统字体（微软雅黑、楷体、黑体）版权归 Microsoft/中易等原权利人，仅在本机从 Windows 复制使用，不随仓库分发。
+- 运行时 UI 字体：**Noto Sans SC**（Regular/Bold，© 2014–2021 Adobe，SIL Open Font License 1.1）与 **霞鹜文楷 LXGW WenKai**（Regular，© 2021–2026 LXGW / © 2020 The Klee Project Authors，SIL OFL 1.1），原样随仓库与安装包分发（不改名、不子集化）；许可全文、来源与 SHA-256 见 `unreal/ThirdParty/Fonts/{OFL.txt,NotoSansSC-OFL.txt,LXGWWenKai-OFL.txt,README.md,SHA256SUMS.txt}` 与 `docs/FONT_PLAN.md`。打包时随附于 `Shanhai/Content/Fonts/`、`Licenses/Fonts/` 与 `NOTICES.txt` 三处（`package.ps1` 已实现，待 lead 重打包）。
+- 旧系统字体（微软雅黑、楷体、黑体）版权归 Microsoft/中易等原权利人，本项目不再使用或再分发其字体文件；仅离线贴图制作脚本在本机调用系统字体栅格化位图（成品不含字体文件）。
 - Unreal Engine 5.9 © Epic Games，按 Epic Games EULA 使用。
 - 旧 Web 原型保留在仓库中作为参考；其中 Three.js 等依赖遵循各自许可证。
