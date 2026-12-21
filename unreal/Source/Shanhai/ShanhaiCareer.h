@@ -37,6 +37,16 @@ struct FShanhaiCargoClassDef
 	FLinearColor Color = FLinearColor(0.8f, 0.82f, 0.86f);
 };
 
+// M4: one stop of a contract (1-3 per contract). Action = pickup / transfer / dropoff.
+struct FContractStopDef
+{
+	FString PoiId;             // world POI id: cq_* / xa_* / cd_* / cor_*
+	FString Name;              // display name
+	FString Action;            // "pickup" | "transfer" | "dropoff"
+	FString CargoTag;          // short cargo tag on this leg
+	int32 RewardWeight = 1;    // 1..3 -> multi-stop bonus weight
+};
+
 struct FShanhaiContractDef
 {
 	FString Id;
@@ -62,13 +72,29 @@ struct FShanhaiContractDef
 	float Fragility = 0.f;     // 易碎系数 0..1：急刹、急转、磕碰的易碎分量
 	float TempSensitivity = 0.f; // 温控系数 0..1：持续超速、磕碰的温控分量
 	float SafeSpeed = 0.f;     // 温控安全速度 m/s；0 = 不启用持续超速
+	// ---- M4: city / corridor driven contract (v4) ----
+	FString CityId;             // chongqing / xian / chengdu / corridor
+	FString FromCity;           // corridor endpoints (== CityId for city contracts)
+	FString ToCity;
+	FString OriginPoi;          // first stop POI id
+	FString DestPoi;            // last stop POI id
+	TArray<FContractStopDef> Stops; // 1..3 stops; empty = legacy single-bay contract
+	int32 WeightT = 12;         // cargo tonnage -> truck load gate
+	bool bFeatured = false;     // hand-written signature contract
+	bool bDynamic = false;      // market-generated (dyn_* / dynr_*)
+	bool bDaily = false;        // daily challenge (daily_*)
+	int32 DailyDay = 0;         // YYYYMMDD for daily offers
+	float Urgency = 0.f;        // 0 standard / 1 urgent / 2 critical
+	FString Shift = TEXT("dusk"); // morning / dusk / night
+	bool bLongHaul = false;     // corridor long-haul (>15 km)
+	int32 BonusReward = 0;      // featured / daily extra reward
 };
 
 // M3.5: badge colour for a cargo class on the contract board (not persisted).
 
 struct FShanhaiCareer
 {
-	int32 Version = 3; // M3.5: 3 = v2 + stars/streaks (v1/v2 saves load with zero defaults; every new field is optional)
+	int32 Version = 4; // M4: 4 = multi-city / exploration / business / daily / market (old v1/v2/v3 saves are archived, not migrated)
 	FString CompanyName = TEXT("山海联运");
 	int32 Brand = 0; // 0 = 山海橙, 1 = 雾青, 2 = 松绿
 	int32 Weather = 0; // 0 = 默认(黄昏/午后), 1 = 正午, 2 = 阴雨, 3 = 夜晚
@@ -110,6 +136,44 @@ struct FShanhaiCareer
 	int32 IntactStreak = 0;     // 连续「货物完好 ≥95%」趟数（货损/重损清零；成就 clean_chain 用）
 	int32 BestIntactStreak = 0; // 历史最佳连洁完好纪录
 	TArray<FString> ContractStars; // per-contract personal best: "contractId|0..3" (only contracts completed at least once)
+
+	// ================= M4 v4: multi-city / exploration / business / daily / market =================
+	// multi-city exploration events (written by ShanhaiCareer::NotifyVisit/NotifyLandmark/NotifyRoad/NotifyStop)
+	TArray<FString> VisitedCities;   // chongqing / xian / chengdu
+	TArray<FString> LandmarksFound;  // landmark slugs
+	TArray<FString> RoadsFound;      // "cityId|roadId"
+	TArray<FString> StopsFound;      // "cityId|poiId"
+	TArray<FString> CityRuns;        // "cityId|runs|stars|bestStars" (3 cities + corridor)
+	// business
+	TArray<FString> OwnedTrucks;     // truck ids (sh_light / sh_mid / sh_heavy / sh_eco)
+	FString CurrentTruck = TEXT("sh_light");
+	TArray<FString> GaragesV4;       // "cityId|level" (owned garages only)
+	TArray<FString> HiredDrivers;    // driver ids
+	TArray<FString> DriverPosts;     // "driverId|postId" (post = cityId or corridor)
+	int32 LoanBalance = 0;
+	int32 LoanBorrowed = 0;
+	int32 LoanRepaid = 0;
+	int32 CreditScore = 600;         // 300..850
+	int32 Reputation = 0;            // 0..1000
+	int32 LongHaulRuns = 0;
+	int32 NightTimedRuns = 0;        // v4: completed timed / night contracts (works for dynamic ids too)
+	// daily challenge
+	int32 DailyDay = 0;              // YYYYMMDD
+	int32 DailySeed = 0;
+	TArray<FString> DailyDone;       // "offerId|stars"
+	int32 DailyStreak = 0;
+	int32 DailyBestStreak = 0;
+	int32 DailyLastCompleteDay = 0;
+	int32 DailyAllDone = 0;
+	int32 DailyDoneDays = 0;
+	// dynamic market state
+	int32 MarketSalt = 7621;
+	int32 MarketDay = 0;
+	int32 MarketLevel = 1;
+	int32 MarketRefresh = 0;
+	int32 MarketChurn = 0;
+	TArray<FString> MarketRemoved;
+	int64 MarketLastRefreshUtc = 0;
 
 	// achievements: id -> unlocked
 	TArray<FString> Achievements;
@@ -197,19 +261,20 @@ namespace ShanhaiCareer
 	// M3.5: company level cap (was 7; level 8..10 unlock the new high-tier contracts) and the 3-star scale.
 	inline constexpr int32 MaxLevel = 10;
 	inline constexpr int32 MaxStarsPerRun = 3;
-	// Route groups used by the map / all_routes achievement: 0 山路, 1 高速, 2 海岸, 3 城市, 4 运河.
-	inline constexpr int32 RouteMountain = 0, RouteHighway = 1, RouteCoast = 2, RouteCity = 3, RouteCanal = 4;
-	inline constexpr int32 NumRouteGroups = 5;
+	// Legacy route groups used by the old 23-contract data / all_routes achievement: 0 山路, 1 高速, 2 海岸, 3 城市.
+	// M4: the canal route group was removed (truck-only game).
+	inline constexpr int32 RouteMountain = 0, RouteHighway = 1, RouteCoast = 2, RouteCity = 3;
+	inline constexpr int32 NumRouteGroups = 4;
 
-	// Built-in contract catalog (M1: 4 contracts across mountain / expressway / canal).
+	// Legacy 23-contract catalog (M3.5 minus the removed canal_tea; for old scripts / data regression only).
 	const TArray<FShanhaiContractDef>& Contracts();
 	const FShanhaiContractDef* FindContract(const FString& Id);
 	// M3.5: 12-class cargo catalog (order = EShanhaiCargoType 0..11).
 	const TArray<FShanhaiCargoClassDef>& CargoClasses();
 	const FShanhaiCargoClassDef* FindCargoClass(EShanhaiCargoType Type);
 	int32 RouteGroupOf(const FShanhaiContractDef& D);
-	const TCHAR* RouteLineName(int32 Group); // 山路专线 / 山海高速 / 山海海岸 / 山海城配 / 水乡支线
-	const TCHAR* RouteShortName(int32 Group); // 山路 / 高速 / 海岸 / 城市 / 运河
+	const TCHAR* RouteLineName(int32 Group); // 山路专线 / 山海高速 / 山海海岸 / 山海城配
+	const TCHAR* RouteShortName(int32 Group); // 山路 / 高速 / 海岸 / 城市
 	// "★★☆" for 0..3 stars.
 	FString StarString(int32 Stars);
 	// Per-contract personal best (0 when never completed / no record).
@@ -270,16 +335,113 @@ namespace ShanhaiCareer
 		// ---- M3.5 three-star rating (additive only; Reward formula above is untouched) ----
 		int32 Stars = 0;             // 本程 0..3 星
 		bool bStarCargo = false;     // ★ 完好：货物 ≥95%
-		bool bStarTime = false;      // ★ 时效：限时单按时 / 非限时单平稳节能（运河：无磕碰）
+		bool bStarTime = false;      // ★ 时效：限时单按时 / 非限时单平稳节能
 		bool bStarClean = false;     // ★ 洁净：0 剐蹭（Hits == 0）
 		int32 TotalStarsBefore = 0;
 		int32 TotalStarsAfter = 0;
+		// ---- M4 v4 settlement additions (all default 0; legacy single-stop contracts keep their exact old amounts) ----
+		FString CityId;              // chongqing / xian / chengdu / corridor
+		int32 StopsTotal = 0;        // stops completed (Stops.Num(); 0 for legacy single-bay)
+		int32 StopBonus = 0;         // multi-stop bonus (Stops >= 2): round(Base * 0.03 * sum(RewardWeight))
+		int32 SpecialBonus = 0;      // featured / daily extra reward
+		int32 DailyBonus = 0;        // the daily extra part inside SpecialBonus (display only)
+		int32 DailyClearBonus = 0;   // all-3-daily clear bonus
+		int32 LongHaulBonus = 0;     // corridor long-haul bonus (10% base)
+		int32 LoanInterest = 0;      // interest accrued into LoanBalance this settlement (not deducted from cash)
+		int32 ReputationBefore = 0, ReputationAfter = 0;
+		int32 CreditScoreBefore = 0, CreditScoreAfter = 0;
+		bool bDaily = false;
+		bool bDailyAllDone = false;
+		int32 DailyStreak = 0;
+		int32 DailyDoneCount = 0;
+		int32 DailyDoneTotal = 3;
+		int32 CityRunsBefore = 0, CityRunsAfter = 0;
+		int32 RankBefore = 0;        // legacy rank placeholder (unused)
 	};
 	// Apply a finished run to the career (updates money, XP/level, records, achievements). Contract id selects base reward.
 	FRunOutcome ApplyRun(FShanhaiCareer& Career, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition, float CargoIntegrity = 100.f);
 
 	bool IsAchievementUnlocked(const FShanhaiCareer& Career, const FString& Id);
-	// Re-evaluate non-run achievements (fleet / capital / level) after purchases; returns newly unlocked titles.
+	// Re-evaluate every stat-driven achievement (old 12 + new 12: fleet / capital / level / cities / landmarks / explore /
+	// daily / fleet / drivers / reputation) after purchases, notifications or a run; returns newly unlocked titles.
 	TArray<FString> EvaluateMeta(FShanhaiCareer& Career);
 	FString DebugSummary(const FShanhaiCareer& Career);
+
+	// ================= M4: trucks / garages / drivers / loans / credit / reputation =================
+	struct FShanhaiTruckDef
+	{
+		FString Id, Name, Desc;
+		int32 Price = 0, MinLevel = 1, Tier = 0;
+		float LoadT = 12.f, FuelFactor = 1.f, SpeedFactor = 1.f;
+	};
+	struct FShanhaiGarageDef
+	{
+		FString CityId, Name, Desc;
+		int32 BuyPrice = 0;
+		int32 UpgradeCost[2] = { 12000, 20000 };
+	};
+	struct FShanhaiDriverDef
+	{
+		FString Id, Name, Desc;
+		int32 Skill = 1, HireCost = 6000;
+	};
+	struct FBusinessResult
+	{
+		bool bOk = false;
+		int32 Cost = 0;
+		FString Msg;
+		TArray<FString> NewAchievements;
+	};
+	const TArray<FShanhaiTruckDef>& TruckCatalog();
+	const FShanhaiTruckDef* FindTruck(const FString& Id);
+	const FShanhaiTruckDef& CurrentTruck(const FShanhaiCareer& C);
+	const TArray<FShanhaiGarageDef>& GarageCatalog();
+	const FShanhaiGarageDef* FindGarage(const FString& CityId);
+	const TArray<FShanhaiDriverDef>& DriverCatalog();
+	const FShanhaiDriverDef* FindDriver(const FString& Id);
+	int32 GarageLevel(const FShanhaiCareer& C, const FString& CityId);
+	int32 OwnedGarageCount(const FShanhaiCareer& C);
+	FString DriverPost(const FShanhaiCareer& C, const FString& DriverId);
+	int32 DriverIncomeFor(const FShanhaiCareer& C, const FString& DriverId);
+	int32 DriverIncome(const FShanhaiCareer& C);
+	int32 CityRunCount(const FShanhaiCareer& C, const FString& CityId);
+	int32 CityStarCount(const FShanhaiCareer& C, const FString& CityId);
+	int32 CityBestStars(const FShanhaiCareer& C, const FString& CityId);
+	int32 CreditLimit(const FShanhaiCareer& C);
+	int32 AvailableCredit(const FShanhaiCareer& C);
+	float LoanRate(const FShanhaiCareer& C);
+	const TCHAR* CreditTierName(int32 Score);
+	const TCHAR* LevelTitle(int32 Level);
+	const TCHAR* ReputationTierName(int32 Reputation);
+	float TruckSpeedFactor(const FShanhaiCareer& C);
+	float EcoFuelThreshold(const FShanhaiCareer& C);
+	float EffectiveTimeLimit(const FShanhaiCareer& C, const FShanhaiContractDef& D);
+	bool CanTakeContract(const FShanhaiCareer& C, const FShanhaiContractDef& D, FString* OutWhy = nullptr);
+	FBusinessResult BuyTruck(FShanhaiCareer& C, const FString& TruckId);
+	FBusinessResult SelectTruck(FShanhaiCareer& C, const FString& TruckId);
+	FBusinessResult BuyOrUpgradeGarage(FShanhaiCareer& C, const FString& CityId);
+	FBusinessResult HireDriver(FShanhaiCareer& C, const FString& DriverId);
+	FBusinessResult AssignDriver(FShanhaiCareer& C, const FString& DriverId, const FString& PostId);
+	FBusinessResult Borrow(FShanhaiCareer& C, int32 Amount);
+	FBusinessResult Repay(FShanhaiCareer& C, int32 Amount);
+
+	// ================= M4: exploration / city events (world-core calls these; idempotent; true = new discovery) =================
+	bool NotifyVisit(FShanhaiCareer& C, const FString& CityId, TArray<FString>* OutNewAch = nullptr);
+	bool NotifyLandmark(FShanhaiCareer& C, const FString& Slug, TArray<FString>* OutNewAch = nullptr);
+	bool NotifyRoad(FShanhaiCareer& C, const FString& CityId, const FString& RoadId, TArray<FString>* OutNewAch = nullptr);
+	bool NotifyStop(FShanhaiCareer& C, const FString& CityId, const FString& PoiId, TArray<FString>* OutNewAch = nullptr);
+	// city run record helper (ApplyRun): "corridor" allowed; updates runs / stars / best
+	void AddCityRun(FShanhaiCareer& C, const FString& CityId, int32 Stars);
+	// achievement grouping / progress for the achievement page (5 groups: 启程 / 驾驶 / 探索 / 每日 / 经营)
+	const TCHAR* AchievementGroup(const FString& Id);
+	FString AchievementProgress(const FShanhaiCareer& C, const FString& Id);
+	// legacy 24 M3.5 contracts are kept for old scripts / data regression only (never shown in the M4 market / UI)
+	const TArray<FShanhaiContractDef>& LegacyContracts();
+	// deterministic 32-bit seed mixer (market / daily seeds; cross-platform reproducible)
+	inline uint32 MixSeed(uint32 A, uint32 B)
+	{
+		uint32 H = A * 0x9E3779B1u ^ (B + 0x7F4A7C15u) * 0x85EBCA6Bu;
+		H ^= H >> 15; H *= 0x2C1B3C6Du; H ^= H >> 12;
+		return H;
+	}
 }
