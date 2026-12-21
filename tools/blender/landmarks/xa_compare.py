@@ -30,16 +30,16 @@ CARDS = {
      ref_cap='参考：LocationScout 鼓楼夜景实拍（金灯、宽体量三重檐）',
      rep_cap='复刻（第 2 轮）：鼓楼 36.6 m · 52×38 m 灰砖台基 + 大鼓/红柱回廊/三道灰绿瓦檐/平座栏杆/金宝顶 + 「鼓楼」匾 + 环岛',
      inset_cap='夜景 Night'),
- 'xa_huiminjie': dict(ref=('xa_muslim_street_ref_night_market.jpg', 'xa_muslim_street_ref.jpg', 'xa_muslim_street_ref_1.jpg'), preview='xa_huiminjie_night.png', inset='xa_huiminjie_f34.png',
+ 'xa_huiminjie': dict(ref=('xa_muslim_street_ref_night_market.jpg',), preview='xa_huiminjie_night.png', inset='xa_huiminjie_f34.png',
      title='回民街 · 钟鼓楼夜市（Xi\'an Muslim Quarter / Huimin Street）· 参考图 vs 复刻',
-     ref_cap='参考：TripAdvisor 夜市街口实拍 + Alamy 摊位预览（KW4EX1 / ANGP2J，仅构图/灯光参考）',
-     rep_cap='复刻（第 2 轮夜景）：回民街重檐牌坊 + 两侧 11 栋铺面（扫描 S2 + CC0）+ 密集发光中文店招 + 红灯笼灯串 + 5 辆小吃摊车（蒸汽/蒸笼）+ 19 位食客 + 回坊照壁',
-     inset_cap='3/4 夜景 Night 3/4'),
- 'xa_bingmayong': dict(ref=('xa_terracotta_ref.jpg', 'xa_terracotta_ref_1.jpg', 'xa_terracotta_ref_2.jpg'), preview='xa_bingmayong_f34.png', inset='xa_bingmayong_interior.png',
+     ref_cap='参考：TripAdvisor 游客夜拍 · 回民街夜市（金底大招牌 / 暖橙灯串 / 人流；Alamy 水印图已移出对比图）',
+     rep_cap='复刻（第 2 轮夜景）：回民街重檐牌坊 + 两侧 11 栋铺面（扫描 S2 + CC0）+ 43 面发光中文店招 + 27 红灯笼 + 5 辆小吃摊车（烤串/蒸笼/蒸汽）+ 19 位食客 + 回坊照壁',
+     inset_cap='3/4 夜景 Night'),
+ 'xa_bingmayong': dict(ref=('xa_terracotta_ref.jpg', 'xa_terracotta_ref_2.jpg', 'xa_terracotta_ref_3.jpg'), preview='xa_bingmayong_interior.png', inset='xa_bingmayong_f34.png',
      title='兵马俑 · 秦始皇帝陵博物院（Terracotta Army, Lintong）· 参考图 vs 复刻',
-     ref_cap='参考：Wikimedia Commons《51714-Terracota-Army.jpg》一号坑全景 + National Geographic 陶俑面部特写 + Alamy 坑道近景',
+     ref_cap='参考：Wikimedia Commons《51714-Terracota-Army.jpg》一号坑全景 + Pexels 实拍（成排陶俑俯拍 / 坑内列俑近景，Pexels License）',
      rep_cap='复刻：90×44 m 钢桁架展厅（天窗带/高侧窗/钢柱）+ 76×32 m 夯土坑（5 纵 4 横隔梁）+ 52 尊陶俑（5 立俑/2 跪射俑/45 陶土俑）+ 广场石碑闸机',
-     inset_cap='展厅内：夯土隔梁 + 陶俑军阵'),
+     inset_cap='外馆：大跨钢桁架展厅 + 广场'),
 }
 
 

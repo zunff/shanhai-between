@@ -20,12 +20,12 @@
 | `xa_bell_drum_tower_ref_1.jpg` | 钟楼 | 白天街景：台基四面券洞、环岛车流、檐下红灯笼与旗 | TravelChinaGuide `travelchinaguide.com/images/xian/bell-tower.jpg`；© TravelChinaGuide，仅参考 |
 | `xa_bell_drum_tower_ref_night.jpg` | 钟楼 | 夜景：暖金色泛光、红灯笼、台基轮廓灯带 | Odynovo Tours `media.odynovotours.com/article/78000/bell-tower-at-night_75359.jpg`；© Odynovo，仅参考 |
 | `xa_bell_drum_tower_ref_drum.jpg` / `_drum_night.jpg` | 鼓楼 | 夜景：鼓楼（体量更宽、三重檐）金光+红灯笼+台基照明 | LocationScout `images.locationscout.net/2021/04/drum-tower-xian-china-ghvy.jpg`；© LocationScout，仅参考 |
-| `xa_muslim_street_ref.jpg` | 回民街 | 夜市摊位近景：暖光灯泡、成串干辣椒/肉串、蒸腾热气、中文店招 | Alamy 预览图 KW4EX1（Vendors at the Muslim Quarter night market, Huimin Street）；© Alamy，仅参考（水印缩略） |
-| `xa_muslim_street_ref_1.jpg` | 回民街 | 夜市烤肉摊：红灯笼、蓝底/黄字招牌、围坐食客 | Alamy 预览图 ANGP2J（Night food market in the Muslim Quarter）；© Alamy，仅参考（水印缩略） |
+| `xa_muslim_street_ref.jpg` | 回民街 | 夜市摊位近景：暖光灯泡、成串干辣椒/肉串、蒸腾热气、中文店招 | Alamy 预览图 KW4EX1（Vendors at the Muslim Quarter night market, Huimin Street）；© Alamy，**仅内部存档，已从 compare/README 移除**（带水印） |
+| `xa_muslim_street_ref_1.jpg` | 回民街 | 夜市烤肉摊：红灯笼、蓝底/黄字招牌、围坐食客 | Alamy 预览图 ANGP2J（Night food market in the Muslim Quarter）；© Alamy，**仅内部存档，已从 compare/README 移除**（带水印） |
 | `xa_muslim_street_ref_night_market.jpg` | 回民街 | 夜市街口全景：成排金/红/黑底中文店招、红灯笼、人流 | TripAdvisor 旅行者照片 `dynamic-media-cdn.tripadvisor.com/media/photo-o/19/06/d2/f9/muslim-market.jpg`；© 原作者，仅参考 |
 | `xa_terracotta_ref.jpg` | 兵马俑·一号坑 | 白天全景：大跨度钢屋架展厅+采光带、夯土隔梁、成列陶俑方阵 | Wikimedia Commons `File:51714-Terracota-Army.jpg`（Pit 1 全景；许可见 Commons 文件页） |
-| `xa_terracotta_ref_1.jpg` | 兵马俑 | 特写：陶俑面部与发髻、陶土红褐彩绘残留、细腻甲片 | National Geographic 图 `i.natgeofe.com/n/3ff29537-1581-42a3-8e6a-b1c2606c87e3/02face-molds.jpg`；© NatGeo，仅参考 |
-| `xa_terracotta_ref_2.jpg` | 兵马俑 | 近景：坑道内一排排武士俑头部/肩甲、土壁 | Alamy 预览图 3EM25P3；© Alamy，仅参考（水印缩略） |
+| `xa_terracotta_ref_2.jpg` | 兵马俑·一号坑 | 俯拍：坑内成排成列的陶俑方阵（密集军阵参考，干净无水印） | Pexels Photo 29767812（“Terracotta Army statues in Xi'an, depicting ancient Chinese warriors…”，Jan Dvorak；https://www.pexels.com/photo/terracotta-army-statues-in-xi-an-china-29767812 ）— Pexels License（免费使用，无需署名；此处署名） |
+| `xa_terracotta_ref_3.jpg` | 兵马俑·一号坑 | 近景：坑道内一列列武士俑（发髻/铠甲/面容/土壁），前景—纵深构图参考（干净无水印） | Pexels Photo 28844766（“Terracotta Army Soldiers in Xi'an China”；https://www.pexels.com/photo/terracotta-army-soldiers-in-xi-an-china-28844766 ）— Pexels License |
 
 ## 2. 模型 / 贴图素材来源（拼装用）
 
@@ -42,3 +42,5 @@
 | 既有 mint 写实楼 `asian-shophouse-row`、`chinese-restaurant`、`chinese-courtyard-house` 等 24 件 | `public/models/city_assets/` | mint.gg CC0 | 回民街街屋/唐街 |
 
 > 注：`artifacts/` 不入库；重建脚本依赖上述原始件（Fab/mint/Poly Haven）在本机 `artifacts/` 下的路径，成品 GLB 已内嵌全部贴图，可直接使用。贴图统一 ≤1024²（`tools/blender/scanned/downsample_glb.py` 后处理，JPEG q88）。
+
+> 2026-12-22 R2 更新：回民街 compare 左列改为仅 TripAdvisor 游客夜拍（干净）；兵马俑 compare 左列改为 Wikimedia 51714 全景 + Pexels 29767812 / 28844766 两张干净实拍（Pexels License）。原 NatGeo/Alamy 水印参考图已从仓库删除、不再用于 compare/README。
