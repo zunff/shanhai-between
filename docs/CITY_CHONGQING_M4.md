@@ -131,8 +131,47 @@
 
 ## 7. 验证记录
 
-（待实跑后回填：Build 结果、`[World][Assert]` 整行、截图路径、maxBuildMs、missing 地标）
+### 7.1 实跑 #1（2026-12-22 03:45–03:47；二进制 = `173483a` + world-core `bf0ffce` 字面量修正）
 
-- 静态校验（Python 复刻 `FShanhaiRoute` 采样，见 `artifacts/cc_plan.py` / `cc_route.json`）：
-  - total 23,269.5 m；minR 70.9 m；junction look-ahead minR 70.9 m；self-clearance(>600 m) 197.1 m。
-- 待办：`Build.bat` → `-ShanhaiScript=chongqing` → 校准 `buildings` 到 250–400（目标 ~360）→ 截图 → 回填。
+- 构建：`Build.bat ShanhaiEditor Win64 Development -Project='C:\code\driver\unreal\Shanhai.uproject' -WaitMutex -FromMsBuild` → `Result: Succeeded`。
+- 运行：`UnrealEditor.exe "…\Shanhai.uproject" -game -windowed -ResX=1440 -ResY=900 -nosplash -log -abslog=artifacts\ue\cc-chongqing.log -ShanhaiScript=chongqing -DisableAllScreenMessages`；日志 `artifacts/ue/cc-chongqing.log`；0 Fatal / Assertion / Ensure / Save failed（仅旧 `EnhancedInput` 启动期 2 条 Null player input Error 噪声）。
+- **断言整行**：
+
+```
+[World][Assert] city=chongqing roadKm=23.27 districts=8 buildings=377 scanned=127 towers=208 landmarks=6 (GLB placed=3 missing=3, need 6) stops=35/35 people=3285 vehicles=905 lights=275 zonesBuilt=8 maxBuildMs=721 | targets: road>=20km districts>=6 buildings 250-400 landmarks>=6 stops 25-40 => PENDING
+[World][Assert] city=chongqing gaps: road=ok districts=ok buildings=ok landmarks=TODO stops=ok
+```
+
+> 本次 `PENDING` 仅因 `cq_libazi` / `cq_suodao` / `cq_panlong` 三个 GLB 尚未导入（world-core 正在导入；日志 `[World][Landmark] missing GLB for … — skipped` 3 条）。其余 4 项目标全 ok：road 23.27≥20、districts 8≥6、buildings 377∈[250,400]、stops 35∈[25,40]、3 个已导地标全部落位（`placed=3`，0 缺失）。
+
+- 每区块 `[World][Build]` 统计（buildings / scanned / towers / stops / lights / BUILD ms）：
+
+| 区 | buildings | scanned | towers | stops | lights | BUILD ms |
+|---|---|---|---|---|---|---|
+| cq_jfb | 43 | 0 | 30 | 5 | 37 | 314 |
+| cq_hyd | 65 | 42 | 22 | 4 | 34 | 397 |
+| cq_ctm | 21 | 0 | 25 | 4 | 34 | 275 |
+| cq_lizi | 35 | 0 | 26 | 4 | 34 | 239 |
+| cq_cqk | 101 | 85 | 15 | 4 | 34 | 274 |
+| cq_nbl | 38 | 0 | 30 | 6 | 34 | **721**（异常高；其余 239–397；疑当时并行进程/GC 干扰，待复跑） |
+| cq_jb | 41 | 0 | 30 | 4 | 34 | 291 |
+| cq_pl | 33 | 0 | 30 | 4 | 34 | 333 |
+| 合计 | **377** | **127** | **208** | **35** | 275 | max 721 |
+
+- 地标落位日志：
+  - `cq_jiefangbei` group=landmark/chongqing/cq_jiefangbei pos=(905.5, 1822.6) yaw=-201.5
+  - `cq_hongyadong` group=landmark/chongqing/cq_hongyadong pos=(2188.0, 1002.1) yaw=-49.9
+  - `cq_chaotianmen` group=landmark/chongqing/cq_raffles pos=(1328.3, -1551.4) yaw=19.4
+  - `cq_libazi` / `cq_suodao` / `cq_panlong`：missing GLB（待导）。
+- 截图（1440×900，`artifacts/ue/`；数据驱动机位：每区入口 + 已导入地标 `S−12`，共 11 张）：
+  `ue-wc-chongqing-01-cq_jfb.png`、`-02-cq_jiefangbei.png`、`-03-cq_hyd.png`、`-04-cq_hongyadong.png`、`-05-cq_ctm.png`、`-06-cq_chaotianmen.png`、`-07-cq_lizi.png`、`-08-cq_cqk.png`、`-09-cq_nbl.png`、`-10-cq_jb.png`、`-11-cq_pl.png`。
+- 人工自检：解放碑广场铺地/树在右侧人行道外、未压车道；来福士玻璃塔基座在右人行道外 3.5 m、未压路；洪崖洞贴左岸、吊脚楼+红灯笼可见（12 m 机位在其起端，先见端墙/崖壁）；磁器口右侧扫描老街+招牌正常；李子坝弯道/高楼正常；朝天门段左侧可见嘉陵江水面与对岸天际线。
+- 已知/非本 inl 引入：① 多数镜头左侧（Lat<0）大片米白色“平面/墙”状渲染（成都 `ue-wc-chengdu-03-cd_chunxi.png` 同样出现；李子坝/磁器口左侧为正常棕色草地）→ 共享生成器/材质现象，报 world-core/lead；② `cq_nbl` 首次构建 721 ms 偏高（其余 239–397 ms），待复跑确认；③ `cq_libazi/cq_suodao/cq_panlong` 待导入后复跑（预期 14 机位、`placed=6 missing=0`）。
+
+### 7.2 静态校验（Python 复刻 `FShanhaiRoute` 采样，见 `artifacts/cc_plan.py` / `cc_route.json`）
+
+- total 23,269.5 m；minR 70.9 m；junction look-ahead（拼 `(24,1860),(30,1960)`）minR 70.9 m；self-clearance(>600 m S 差) 197.1 m；244 控制点。
+
+### 7.3 文首 `.f` 字面量说明
+
+- MSVC 不接受 `46f` / `22f` 这类整数值无小数点字面量（C3688/C2664）；inl 里所有浮点常量必须写成 `46.f` / `12.2f` 形式。`173483a` 中 36 处已由 world-core `bf0ffce` 机械修正（只加小数点，数值不变）。
