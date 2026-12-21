@@ -1620,5 +1620,77 @@
  ],
  "veh/yellow-sedan-car": [
   "/Game/Shanhai/veh/yellow_sedan_car/yellow-sedan-car/StaticMeshes/yellow_sedan_car.yellow_sedan_car"
+ ],
+ "bld/apartment-tower-block": [
+  "/Game/Shanhai/bld/apartment_tower_block/apartment-tower-block/StaticMeshes/apartment_tower_block.apartment_tower_block"
+ ],
+ "bld/asian-shophouse-row": [
+  "/Game/Shanhai/bld/asian_shophouse_row/asian-shophouse-row/StaticMeshes/asian_shophouse_row.asian_shophouse_row"
+ ],
+ "bld/brick-apartment-building": [
+  "/Game/Shanhai/bld/brick_apartment_building/brick-apartment-building/StaticMeshes/brick_apartment_building.brick_apartment_building"
+ ],
+ "bld/chinese-courtyard-house": [
+  "/Game/Shanhai/bld/chinese_courtyard_house/chinese-courtyard-house/StaticMeshes/chinese_courtyard_house.chinese_courtyard_house"
+ ],
+ "bld/chinese-garden-pavilion": [
+  "/Game/Shanhai/bld/chinese_garden_pavilion/chinese-garden-pavilion/StaticMeshes/chinese_garden_pavilion.chinese_garden_pavilion"
+ ],
+ "bld/chinese-restaurant": [
+  "/Game/Shanhai/bld/chinese_restaurant/chinese-restaurant/StaticMeshes/chinese_restaurant.chinese_restaurant"
+ ],
+ "bld/glass-office-building": [
+  "/Game/Shanhai/bld/glass_office_building/glass-office-building/StaticMeshes/glass_office_building.glass_office_building"
+ ],
+ "bld/hong-kong-apartment-tower": [
+  "/Game/Shanhai/bld/hong_kong_apartment_tower/hong-kong-apartment-tower/StaticMeshes/hong_kong_apartment_tower.hong_kong_apartment_tower"
+ ],
+ "bld/japanese-apartment-building": [
+  "/Game/Shanhai/bld/japanese_apartment_building/japanese-apartment-building/StaticMeshes/japanese_apartment_building.japanese_apartment_building"
+ ],
+ "bld/japanese-convenience-store": [
+  "/Game/Shanhai/bld/japanese_convenience_store/japanese-convenience-store/StaticMeshes/japanese_convenience_store.japanese_convenience_store"
+ ],
+ "bld/japanese-ramen-shop": [
+  "/Game/Shanhai/bld/japanese_ramen_shop/japanese-ramen-shop/StaticMeshes/japanese_ramen_shop.japanese_ramen_shop"
+ ],
+ "bld/japanese-wooden-house": [
+  "/Game/Shanhai/bld/japanese_wooden_house/japanese-wooden-house/StaticMeshes/japanese_wooden_house.japanese_wooden_house"
+ ],
+ "bld/korean-hanok-house": [
+  "/Game/Shanhai/bld/korean_hanok_house/korean-hanok-house/StaticMeshes/korean_hanok_house.korean_hanok_house"
+ ],
+ "bld/korean-villa-apartment-building": [
+  "/Game/Shanhai/bld/korean_villa_apartment_building/korean-villa-apartment-building/StaticMeshes/korean_villa_apartment_building.korean_villa_apartment_building"
+ ],
+ "bld/kyoto-machiya-townhouse": [
+  "/Game/Shanhai/bld/kyoto_machiya_townhouse/kyoto-machiya-townhouse/StaticMeshes/kyoto_machiya_townhouse.kyoto_machiya_townhouse"
+ ],
+ "bld/mid-rise-office-building": [
+  "/Game/Shanhai/bld/mid_rise_office_building/mid-rise-office-building/StaticMeshes/mid_rise_office_building.mid_rise_office_building"
+ ],
+ "bld/modern-apartment-building": [
+  "/Game/Shanhai/bld/modern_apartment_building/modern-apartment-building/StaticMeshes/modern_apartment_building.modern_apartment_building"
+ ],
+ "bld/modern-office-building": [
+  "/Game/Shanhai/bld/modern_office_building/modern-office-building/StaticMeshes/modern_office_building.modern_office_building"
+ ],
+ "bld/modern-townhouse": [
+  "/Game/Shanhai/bld/modern_townhouse/modern-townhouse/StaticMeshes/modern_townhouse.modern_townhouse"
+ ],
+ "bld/residential-building": [
+  "/Game/Shanhai/bld/residential_building/residential-building/StaticMeshes/residential_building.residential_building"
+ ],
+ "bld/small-apartment-building": [
+  "/Game/Shanhai/bld/small_apartment_building/small-apartment-building/StaticMeshes/small_apartment_building.small_apartment_building"
+ ],
+ "bld/street-food-kiosk": [
+  "/Game/Shanhai/bld/street_food_kiosk/street-food-kiosk/StaticMeshes/street_food_kiosk.street_food_kiosk"
+ ],
+ "bld/supermarket-building": [
+  "/Game/Shanhai/bld/supermarket_building/supermarket-building/StaticMeshes/supermarket_building.supermarket_building"
+ ],
+ "bld/three-storey-house": [
+  "/Game/Shanhai/bld/three_storey_house/three-storey-house/StaticMeshes/three_storey_house.three_storey_house"
  ]
 }

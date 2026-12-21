@@ -34,6 +34,7 @@ EXTRA_GLOBS = [
     ("log_kit", "logistics/kit"),
     ("logi", "logistics"),
     ("veh", "vehicles"),
+    ("bld", "city_assets"),   # M3.2 buildings: real CC0 PBR mint.gg architecture for the 山海城 district
 ]
 for prefix, sub in EXTRA_GLOBS:
     d = MODELS + "/" + sub
@@ -134,7 +135,7 @@ try:
         for m in merged[key]:
             lines.append('\t{ TEXT("%s"), TEXT("%s") },' % (key, m))
     lines.append("};")
-    with open(INL_PATH, 'w', encoding='utf-8') as f:
+    with open(INL_PATH, 'w', encoding='utf-8', newline='') as f:
         f.write("\r\n".join(lines) + "\r\n")  # keep the committed CRLF line endings so partial imports produce a minimal diff
     log("wrote", INL_PATH, "entries", sum(len(v) for v in merged.values()), "groups", len(merged), "(kept", kept, "from prior manifest, imported", len(glb_meshes), "this run)")
 except Exception as e:

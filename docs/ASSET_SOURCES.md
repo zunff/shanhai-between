@@ -64,6 +64,43 @@
 - **修改**：未改模型（仅重命名+导入；游戏内按真实长宽高做实例级缩放，不改 GLB 数据）。候选 `japanese-kei-car` 下载核验后因比例异常未采用、已移除（不在清单/入库）。
 - **许可核验**：mint.gg 模型页声明 CC0 1.0（无需署名；本项目仍在此与 SOURCES.md 登记出处）；2026-12-21 下载 HTTP 200、文件头 `glTF` 校验通过。
 
+## 2c. Mint（mint.gg）CC0 建筑模型（24 个入库 · 21 个放置 · IN_USE，2026-12-21 20:40 新增；M3.2 体验升级 · 山海城建筑）
+
+> **来源**：mint.gg 免费 3D 模型库（`https://mint.gg/free-3d-models/<slug>`；下载直链 `https://mint.gg/free-3d-models/download/<slug>.glb`）。模型页声明 **CC0 1.0**（可商用、无需署名）；2026-12-21 下载入库。原始 49 个候选在 `artifacts/ue/asset_research/bld/`（研究材料，不入 git）；预览 `bld_prev_all/`、`bld_sheet_shops.png` / `bld_sheet_homes.png`。
+> **入库**：`public/models/city_assets/<slug>.glb`（24 个，约 61.0 MiB，原始未改、仅重命名；随仓库入库）+ `public/models/city_assets/SOURCES.md`（逐栋 URL/用途）。**导入**：`unreal/scripts/import_assets.py`（`EXTRA_GLOBS` 增 `("bld","city_assets")`）→ `/Game/Shanhai/bld/<slug>/`（24 组 / 120 资产：每栋 1 StaticMesh + 1 个 PBR 材质 + 内嵌 2048² diffuse/ORM/normal 贴图，≈296 MB 本地生成，Content 不入库）；`SHANHAI_IMPORT_ONLY=bld` 局部导入（清单/inl 合并写入：inl 173 组/1276 → **197 组 / 1300 静态网格**，veh 21 组保留）。
+> **模型特征**：每栋单 mesh ≈19k tris、单 PBR 材质（内嵌 3 张 JPEG 贴图）；原始 bbox 最长边≈1.9 m（仓库里以米计，导入 UE 后 ×100 cm）、原点居中、glTF Y-up；**正脸朝局部 +Y**（与车辆同约定，`ShanhaiCity.cpp` 右侧 yaw−90°/左侧 +90° 使店面朝路）。
+> **用途**：山海城临街 34 个地块 **65 栋**（`StreetCatalog` 16 个临街模型按 `StreetOrder` 轮换；`W≥26 m` 拆 2 栋 + 0.9 m 巷；等比缩放、`TargetH=4.2+Floors×2.95`、各模型 `MaxH` 封顶）+ 天际线 **74 座**（`TowerCatalog` 5 个塔楼模型按 `BackTower` 槽位 10–104 m 等比缩放）；共 **139 实例**（`City buildings: spawned=139/139`）。路网/广场/牌楼/市场/月台/招牌/暖光/树/车辆/停车仍程序化/自建。实测 bbox 与实现见 `unreal/Source/Shanhai/ShanhaiBuildings.h` 与 `ShanhaiCity.cpp`（`PlaceStreetBuilding` / `DressFacade` / `BackTower`）。
+
+| # | slug（本地 `public/models/city_assets/<slug>.glb`） | 类别 | 实测 bbox 宽×高×深 (m) | 游戏内用途 / 状态 |
+|---|---|---|---|---|
+| 1 | `asian-shophouse-row` | 临街·骑楼排屋 | 1.902×1.338×1.540 | 临街地块（低层旧街，2 层） |
+| 2 | `japanese-ramen-shop` | 临街·拉面小店 | 1.679×1.898×1.460 | 临街地块（深木小店） |
+| 3 | `chinese-restaurant` | 临街·绿瓦酒楼 | 1.894×1.766×1.603 | 临街地块（转角地标） |
+| 4 | `kyoto-machiya-townhouse` | 临街·木格子町屋 | 1.217×1.901×1.326 | 临街地块（低层） |
+| 5 | `japanese-wooden-house` | 临街·木屋 | 1.926×1.524×1.817 | 临街地块（低层） |
+| 6 | `korean-hanok-house` | 临街·青瓦韩屋 | 1.907×1.318×1.359 | 临街地块（低层） |
+| 7 | `chinese-courtyard-house` | 临街·四合院 | 1.885×0.681×1.892 | 临街地块（低层院落） |
+| 8 | `three-storey-house` | 临街·三层住宅 | 1.453×1.870×1.462 | 临街地块 |
+| 9 | `modern-townhouse` | 临街·现代联排 | 0.999×1.911×1.717 | 临街地块（窄面宽） |
+| 10 | `japanese-convenience-store` | 临街·街角砖楼店 | 1.922×1.904×1.914 | 临街地块（砖楼+橱窗） |
+| 11 | `brick-apartment-building` | 临街·米砖公寓 | 1.496×1.893×1.153 | 临街地块（6 层阳台） |
+| 12 | `small-apartment-building` | 临街·白陶公寓 | 1.561×1.920×1.608 | 临街地块（5 层） |
+| 13 | `korean-villa-apartment-building` | 临街·砖白公寓 | 1.879×1.717×1.907 | 临街地块（绿顶） |
+| 14 | `modern-apartment-building` | 临街·现代公寓 | 1.398×1.904×1.105 | 临街地块（白黑阳台） |
+| 15 | `residential-building` | 临街·白橙公寓 | 1.307×1.876×1.182 | 临街地块（阳台住宅） |
+| 16 | `japanese-apartment-building` | 临街·日式公寓 | 1.737×1.881×1.666 | 临街地块 |
+| 17 | `hong-kong-apartment-tower` | 塔楼·港式高密 | 0.476×1.889×0.458 | 天际线（BackTower 74 座池） |
+| 18 | `apartment-tower-block` | 塔楼·板式塔 | 0.828×1.901×0.659 | 天际线（BackTower 74 座池） |
+| 19 | `glass-office-building` | 塔楼·玻璃办公 | 1.212×1.902×1.123 | 天际线（BackTower 74 座池） |
+| 20 | `modern-office-building` | 塔楼·现代办公 | 1.598×1.895×1.533 | 天际线（BackTower 74 座池） |
+| 21 | `mid-rise-office-building` | 塔楼·中高层办公 | 1.410×1.903×1.578 | 天际线（BackTower 74 座池） |
+| 22 | `supermarket-building` | 备选·超市 | 1.899×0.654×1.207 | 已导入，本轮未落位 |
+| 23 | `street-food-kiosk` | 备选·小吃亭 | 1.781×1.834×1.914 | 已导入，本轮未落位 |
+| 24 | `chinese-garden-pavilion` | 备选·攒尖亭 | 1.906×1.830×1.724 | 已导入，本轮未落位 |
+
+- **修改**：未改模型（仅重命名+导入；游戏内做实例级等比缩放/朝向/落位，不改 GLB）。**未采用**：西式独立屋（`brick-bakery-shop` / `townhouse-row` / `hardware-store-building` / `department-store` / `laundromat-building` / `pharmacy-store-building` / `convenience-store-building` / `fast-food-restaurant` / `two-storey-house` / `restaurant-building` / `modern-house` / `modern-two-story-house` / `modern-wooden-house` 等）——风格与山海城不符；`shopping-mall-building` / `wooden-market-stall` / `corner-cafe-building` 等备选未入库。
+- **许可核验**：mint.gg 模型页声明 CC0 1.0（无需署名；本项目仍登记出处）；下载/入库 2026-12-21，文件头 `glTF` 校验通过（导入日志 `artifacts/ue/bld-import.log` 24/24 IMPORTED）。
+
 ## 3. Fab 免费区候选（需登录；未下载、未使用）
 
 | 候选 | 来源 | 许可 | 说明 |

@@ -708,6 +708,89 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		}
 		++AutoStep;
 	}
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("citytour"))
+	{
+		// M3.2 visual showcase for the real CC0 PBR 山海城 buildings: old arcade street → gate → plaza / 山海中心 → riverside
+		// townhouses → close-up → night boulevard. No FinishRun (no settlement); the caller restores the save afterwards.
+		auto TourTo = [&](float S, float Lat, float Speed)
+		{
+			const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
+			Truck.Pos = F.Pos + F.Right * Lat;
+			Truck.Yaw = F.Yaw; Truck.TrailerYaw = F.Yaw;
+			Truck.S = S; Truck.Lateral = Lat; Truck.Speed = Speed; Truck.Steer = 0.f;
+			Truck.Shake = 0.f; Truck.BodyRoll = 0.f; Truck.BodyPitch = 0.f;
+			AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			bCamInit = false;
+		};
+		switch (AutoStep)
+		{
+		case 0:
+			StartContract(TEXT("city_run"));
+			bAutoDrive = false;
+			AutoWait = 4.4f; // let the new PBR building textures finish preparing before the first capture
+			break;
+		case 1:
+			TourTo(64.f, 1.85f, 0.f); // 旧街: 骑楼排屋 / 拉面小店 / 砖砌公寓 right, 白墙陶瓦公寓 left, gate ahead
+			AutoWait = 1.4f;
+			break;
+		case 2:
+			TakeShot(TEXT("ue-ctt-00-oldstreet.png"));
+			AutoWait = 0.6f;
+			break;
+		case 3:
+			TourTo(98.f, 1.85f, 0.f); // right under the 山海城 gate: both old-street rows + blade signs
+			AutoWait = 1.3f;
+			break;
+		case 4:
+			TakeShot(TEXT("ue-ctt-01-gate.png"));
+			AutoWait = 0.6f;
+			break;
+		case 5:
+			TourTo(206.f, 1.85f, 0.f); // approaching 市民广场 / 山海中心大厦 with the brick + terracotta apartments
+			AutoWait = 1.3f;
+			break;
+		case 6:
+			TakeShot(TEXT("ue-ctt-02-plaza.png"));
+			AutoWait = 0.6f;
+			break;
+		case 7:
+			TourTo(556.f, 1.85f, 0.f); // 滨江大道: white/terracotta apartments + wooden townhouses + willows & river
+			AutoWait = 1.3f;
+			break;
+		case 8:
+			TakeShot(TEXT("ue-ctt-03-river.png"));
+			AutoWait = 0.6f;
+			break;
+		case 9:
+			View = EShanhaiView::Close; bCamInit = false;
+			TourTo(126.f, 1.85f, 0.f); // 侧后近景: 骑楼/町屋 row + 中文店招 + 砖砌公寓
+			AutoWait = 1.8f;
+			break;
+		case 10:
+			TakeShot(TEXT("ue-ctt-04-close.png"));
+			AutoWait = 0.6f;
+			break;
+		case 11:
+			View = EShanhaiView::Chase; bCamInit = false;
+			Career.Weather = 3; ApplyMood(EShanhaiMode::Truck);
+			TourTo(320.f, 1.85f, 11.0f);
+			bAutoDrive = true; // roll down the night boulevard: lit shop panes, signs, lamp pools, tower windows
+			AutoWait = 1.8f;
+			break;
+		case 12:
+			TakeShot(TEXT("ue-ctt-05-night.png"));
+			AutoWait = 0.6f;
+			break;
+		case 13:
+			bAutoDrive = false;
+			Career.Weather = 0; ApplyMood(EShanhaiMode::Truck);
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
 	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("city"))
 	{
 		// M2.3 showcase: 6-contract board → 山海城配 → 山海城 gate → 中心大道 / 山海中心 → close-up → cockpit →
@@ -740,35 +823,41 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			AutoWait = 0.7f;
 			break;
 		case 2:
+			// M3.2: stand at the start hub for a moment so the new PBR building textures finish preparing
+			// (otherwise the engine's "Preparing Textures (N)" overlay shows up in the first two screenshots)
 			StartContract(TEXT("city_run"));
+			bAutoDrive = false;
+			AutoWait = 4.2f;
+			break;
+		case 3:
 			bAutoDrive = true;
 			AutoWait = 5.6f; // roll down 中心大道 toward the 山海城 gate
 			break;
-		case 3:
+		case 4:
 			TakeShot(TEXT("ue-ct-01-chase.png"));
 			AutoWait = 0.7f;
 			break;
-		case 4:
+		case 5:
 			CityCruise(236.f, 10.5f, 1.9f); // approaching 市民广场 / 山海中心 tower: shop rows both sides + city square
 			break;
-		case 5:
+		case 6:
 			TakeShot(TEXT("ue-ct-02-street.png"));
 			AutoWait = 0.7f;
 			break;
-		case 6:
+		case 7:
 			bAutoDrive = false;
 			CityTo(360.f, 1.85f, 0.f); // approaching the 中心大道 × 滨江大道 crossing for the close-up / cockpit shots
 			AutoWait = 0.7f;
 			break;
-		case 7:
+		case 8:
 			View = EShanhaiView::Close; bCamInit = false;
 			AutoWait = 2.0f;
 			break;
-		case 8:
+		case 9:
 			TakeShot(TEXT("ue-ct-03-close.png"));
 			AutoWait = 0.7f;
 			break;
-		case 9:
+		case 10:
 			View = EShanhaiView::First;
 			if (TruckExtGroup) TruckExtGroup->SetVisibility(false, true);
 			if (TrailerRoot) TrailerRoot->SetVisibility(true, true);
@@ -776,38 +865,38 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			CityTo(360.f, 1.85f, 7.0f); // roll toward the crossing in gear so the cockpit shot shows ~20 km/h in D4/D5
 			AutoWait = 2.4f;
 			break;
-		case 10:
+		case 11:
 			TakeShot(TEXT("ue-ct-04-cockpit.png"));
 			AutoWait = 0.7f;
 			break;
-		case 11:
+		case 12:
 			View = EShanhaiView::Chase; bCamInit = false;
 			if (TruckExtGroup) TruckExtGroup->SetVisibility(true, true);
 			if (TruckIntGroup) TruckIntGroup->SetVisibility(false, true);
 			CityCruise(536.f, 11.2f, 2.0f); // 滨江大道: 滨江码头 pavilion, willows, river, far-bank skyline
 			break;
-		case 12:
+		case 13:
 			TakeShot(TEXT("ue-ct-05-river.png"));
 			AutoWait = 0.7f;
 			break;
-		case 13:
+		case 14:
 			// night boulevard: driving in gear, lit shop rows, warm lamp pools, tower billboard & crown
 			Career.Weather = 3; ApplyMood(EShanhaiMode::Truck);
 			CityCruise(344.f, 11.5f, 2.0f);
 			break;
-		case 14:
+		case 15:
 			TakeShot(TEXT("ue-ct-06-night.png"));
 			AutoWait = 0.7f;
 			break;
-		case 15:
+		case 16:
 			// night riverside: willows, lamp pools, lit far-bank skyline, moored cruise boat
 			CityCruise(606.f, 11.5f, 2.0f);
 			break;
-		case 16:
+		case 17:
 			TakeShot(TEXT("ue-ct-07-night-river.png"));
 			AutoWait = 0.7f;
 			break;
-		case 17:
+		case 18:
 			Career.Weather = 0; ApplyMood(EShanhaiMode::Truck);
 			bAutoDrive = false;
 			CityTo(Truck.DropS, 6.6f, 0.f); // right-lane 城配月台 beside 滨江生鲜
@@ -816,25 +905,25 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			View = EShanhaiView::Chase;
 			AutoWait = 2.0f;
 			break;
-		case 18:
+		case 19:
 			TakeShot(TEXT("ue-ct-08-bay.png"));
 			AutoWait = 0.7f;
 			break;
-		case 19:
+		case 20:
 			FinishRun();
 			AutoWait = 1.5f;
 			break;
-		case 20:
+		case 21:
 			TakeShot(TEXT("ue-ct-09-result.png"));
 			AutoWait = 0.6f;
 			break;
-		case 21:
+		case 22:
 			EnterGarage();
 			OpenMap();
 			MapHover = 5; // hover the 山海城配 pill / city nodes for the map showcase
 			AutoWait = 1.7f;
 			break;
-		case 22:
+		case 23:
 			TakeShot(TEXT("ue-ct-10-map.png"));
 			AutoWait = 0.6f;
 			break;

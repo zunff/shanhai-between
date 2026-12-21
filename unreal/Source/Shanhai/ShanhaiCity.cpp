@@ -9,6 +9,7 @@
 #include "ShanhaiAssets.h"
 #include "ShanhaiMesh.h"
 #include "ShanhaiVehicles.h"
+#include "ShanhaiBuildings.h"
 #include "ShanhaiCitySigns.generated.inl"
 
 #include "Components/InstancedStaticMeshComponent.h"
@@ -146,6 +147,19 @@ namespace
 			Vehicles.Add(V);
 		}
 
+		// M3.2 real CC0 PBR buildings (mint.gg): street-front lots and skyline towers are collected here and spawned as
+		// StaticMeshComponents in BuildCityDistrict (catalogue + raw bbox extents: ShanhaiBuildings.h).
+		struct FBuildingPlace { FString Key; FTransform Xf; bool bShadow; };
+		TArray<FBuildingPlace> Buildings;
+		void AddBuilding(const TCHAR* Slug, float SMid, float LatC, float ZBottom, float Height, float Scale, float ExtraYawRad, bool bShadow)
+		{
+			FBuildingPlace B;
+			B.Key = FString(TEXT("bld/")) + Slug;
+			B.Xf = FTransform(FQuat(FVector(0, 0, 1), Fr(SMid).Yaw + ExtraYawRad), At(SMid, LatC, ZBottom + Height * 0.5f), FVector(Scale));
+			B.bShadow = bShadow;
+			Buildings.Add(B);
+		}
+
 		FCityGeo() : Rnd(20261221) {}
 
 		// ---------------- route-space helpers (S beyond [0,L] is extrapolated along the end tangent)
@@ -245,6 +259,10 @@ namespace
 		void BuildGate();
 		void BuildStartHub();
 		void Midrise(int32 Side, const FLot& D);
+		void PlaceStreetBuilding(int32 Side, float SA, float SB, float Fl, float TargetH, int32 SpecIdx, float& OutS0, float& OutS1, float& OutD, float& OutH, float& OutLatAbs);
+		void DressFacade(int32 Side, float S0, float S1, float H, float LatAbs, uint32 Seed);
+		void ShopSignBoard(int32 Id, float SMid, float MaxW, float Zc, int32 Side, float LatAbs);
+		void BladeSign(int32 Id, float BS, int32 Side, float Fl);
 		void BackTower(int32 Side, float S0, float S1, float Fl, float Depth, float H, const FLinearColor& Frame, const FLinearColor& Accent, uint32 Seed, bool bBeacon, bool bFar);
 		void DressTowerSide();
 		void BuildLots();
@@ -653,6 +671,104 @@ namespace
 	}
 
 	// =====================================================================================================================
+	//  M3.2 REAL CC0 PBR BUILDINGS (mint.gg): street-lot placement + facade dressing (signs / warm shopfront / lit windows)
+	// =====================================================================================================================
+	// Place one imported GLB building into sub-slot [SA,SB] on Side with its road-facing facade at |lat| = Fl.
+	// Uniform scale only: height capped by TargetH and the model's realistic MaxH, width by the slot width, depth by 15.6 m.
+	void FCityGeo::PlaceStreetBuilding(int32 Side, float SA, float SB, float Fl, float TargetH, int32 SpecIdx, float& OutS0, float& OutS1, float& OutD, float& OutH, float& OutLatAbs)
+	{
+		const TArray<ShanhaiBuildings::FSpec>& Cat = ShanhaiBuildings::StreetCatalog();
+		const ShanhaiBuildings::FSpec& Sp = Cat[SpecIdx % Cat.Num()];
+		const float SlotW = SB - SA;
+		const float Ht = FMath::Min(TargetH, Sp.MaxH > 0.f ? Sp.MaxH : TargetH);
+		const float Sc = FMath::Min3(Ht / Sp.RawH, SlotW / Sp.RawW, 15.6f / Sp.RawD);
+		const float W = Sp.RawW * Sc, D = Sp.RawD * Sc, H = Sp.RawH * Sc;
+		OutS0 = SA + 0.5f * (SlotW - W);
+		OutS1 = OutS0 + W;
+		OutD = D; OutH = H;
+		const float LatAbs = Fl + 0.02f;
+		OutLatAbs = LatAbs;
+		// the GLB facade faces local +Y (same convention as the vehicles): aim it at the road
+		// (right-hand side: yaw - 90°, left-hand side: yaw + 90°) so the roof stays up and the shopfront looks at the street.
+		AddBuilding(Sp.Slug, 0.5f * (OutS0 + OutS1), (float)Side * (LatAbs + 0.5f * D), 0.0f, H, Sc, (Side < 0 ? HALF_PI : -HALF_PI), true);
+	}
+
+	// Warm window glow + lit soffit strip + a handful of lit ground-floor bays on a real building facade. The imported PBR
+	// textures do not emit, so this keeps the street alive at dusk / night without falling back to box buildings.
+	void FCityGeo::DressFacade(int32 Side, float S0, float S1, float H, float LatAbs, uint32 Seed)
+	{
+		FRandomStream R((int32)(Seed * 2654435761u + 7u));
+		const float W = S1 - S0;
+		const float GlowLat = LatAbs - 0.06f;
+		// ground floor: 2–5 bays, each ~60% lit (kept partial so the PBR shopfront detail stays visible in daylight)
+		const int32 Bays = FMath::Clamp(FMath::RoundToInt(W / 3.4f), 2, 6);
+		const float BW = W / (float)Bays;
+		const bool bWarmShop = R.FRand() < 0.82f;
+		for (int32 b = 0; b < Bays; ++b)
+		{
+			if (R.FRand() > 0.66f) continue;
+			// 2–3 lit shop-window panes per bay with dark mullion gaps (reads as glazed shopfronts, not flat panels)
+			const int32 Panes = (BW > 3.6f) ? 3 : 2;
+			const float A = S0 + (float)b * BW + 0.42f, B = S0 + (float)(b + 1) * BW - 0.42f;
+			const float Pitch = (B - A) / (float)Panes;
+			for (int32 p = 0; p < Panes; ++p)
+			{
+				if (R.FRand() < 0.22f) continue; // a dark pane here and there
+				const float PA = A + (float)p * Pitch + 0.10f, PB = A + (float)(p + 1) * Pitch - 0.10f;
+				const float T = R.FRand();
+				FLinearColor GC;
+				if (!bWarmShop) GC = (T < 0.6f ? G_GlassB : G_CoolB * 0.8f);
+				else GC = (T < 0.40f ? G_WarmA : (T < 0.68f ? G_WarmB * 0.90f : (T < 0.86f ? G_WarmC * 0.82f : FLinearColor(0.34f, 0.24f, 0.15f))));
+				const float Dim = 0.72f + 0.24f * R.FRand();
+				GlowFace(PA, PB, Side, GlowLat, 0.70f, 2.72f, GC * Dim);
+			}
+		}
+		// lit soffit strip just under the shop-sign line (reads as warm eave lighting at night)
+		GlowFace(S0 + 0.6f, S1 - 0.6f, Side, GlowLat, 3.06f, 3.18f, G_LampWarm * 0.62f);
+		// upper floors: scattered warm lit windows on the existing facade plane
+		const int32 Cols = FMath::Clamp(FMath::RoundToInt(W / 3.1f), 2, 7);
+		const int32 Rows = FMath::Clamp(FMath::RoundToInt((H - 5.3f) / 3.0f), 1, 8);
+		for (int32 f = 0; f < Rows; ++f)
+		{
+			for (int32 c = 0; c < Cols; ++c)
+			{
+				if (R.FRand() > 0.20f) continue;
+				const float SC = S0 + 1.1f + (W - 2.2f) * ((float)c + 0.5f) / (float)Cols;
+				const float ZC = 5.3f + (float)f * 3.0f + 0.75f;
+				if (ZC + 0.7f > H - 0.6f) continue;
+				const FLinearColor GC = R.FRand() < 0.78f ? PickWarm(R) * (0.56f + 0.30f * R.FRand()) : (G_CoolA * 0.58f);
+				GlowFace(SC - 0.42f, SC + 0.42f, Side, GlowLat, ZC - 0.52f, ZC + 0.52f, GC);
+			}
+		}
+	}
+
+	// Horizontal Chinese shop sign on a slim dark fascia board just proud of the real facade (with a small under-sign glow line).
+	void FCityGeo::ShopSignBoard(int32 Id, float SMid, float MaxW, float Zc, int32 Side, float LatAbs)
+	{
+		const FCitySignDef& SD = GCitySignDefs[Id];
+		float H = 1.16f, W = H * SD.Aspect;
+		if (W > MaxW) { W = MaxW; H = W / SD.Aspect; }
+		Box(Paint, SMid, (float)Side * (LatAbs - 0.12f), Zc, W * 0.5f + 0.26f, 0.12f, H * 0.5f + 0.14f, C_DarkTrim);
+		SignFacade(Id, SMid, W, Side, LatAbs - 0.27f, Zc - H * 0.5f);
+		Box(Glow, SMid, (float)Side * (LatAbs - 0.22f), Zc + H * 0.5f + 0.18f, W * 0.5f + 0.10f, 0.030f, 0.026f, G_LampWarm * 0.70f);
+	}
+
+	// Protruding vertical blade sign at BS (both faces readable) — same silhouette as the old Midrise blades, dark neutral board.
+	void FCityGeo::BladeSign(int32 Id, float BS, int32 Side, float Fl)
+	{
+		const FCitySignDef& SD = GCitySignDefs[Id];
+		const float BH = 2.95f, BW = BH * SD.Aspect;
+		const float SideF = (float)Side;
+		const float BLat = Fl - 1.42f;
+		Box(Paint, BS, SideF * BLat, 4.70f + BH * 0.5f, 0.14f, BW * 0.5f + 0.10f, BH * 0.5f + 0.10f, C_DarkTrim);
+		const float Lat0 = SideF * BLat - BW * 0.5f, Lat1 = SideF * BLat + BW * 0.5f;
+		SignFront(Id, BS - 0.165f, Lat0, Lat1, 4.70f, true);
+		SignFront(Id, BS + 0.165f, Lat0, Lat1, 4.70f, false);
+		Box(Paint, BS, SideF * (Fl - 0.72f), 6.85f, 0.05f, 0.60f, 0.05f, C_Pole);
+		Box(Paint, BS, SideF * (Fl - 0.72f), 5.10f, 0.05f, 0.60f, 0.05f, C_Pole);
+	}
+
+	// =====================================================================================================================
 	//  STREET-FRONT LOTS (right + left of 中心大道 / 滨江大道)
 	// =====================================================================================================================
 	// Corner buildings at the 中心大道 × 滨江大道 crossing: dress the cross-street-facing side wall (otherwise a big blank
@@ -762,15 +878,71 @@ namespace
 			MkLot(490.f, 522.f, 5, 13.8f, C_Ochre, C_Terracotta, C_Terracotta, 2, CS_Tea, CS_Fruit, CS_VTea, 214),
 			MkLot(524.f, 538.f, 3, 13.8f, C_Cream, C_Terracotta, C_Orange, 0, CS_Bookstore, CS_Flower, -1, 215),
 		};
-		for (const FLot& D : RightLots) Midrise(+1, D);
-		for (const FLot& D : LeftLots) Midrise(-1, D);
-		// cross-street-facing corner walls at the 中心大道 × 滨江大道 crossing (S=456): lit windows + shopfront + wall ads
+		// ---- M3.2 visual upgrade: every street-front lot hosts 1–2 real CC0 PBR buildings (mint.gg) instead of the old
+		// vertex-coloured box Midrise. Wide lots (>= 26 m) are split into two sub-buildings split by a 0.9 m alley;
+		// heights follow the lot's floor count and each model's realistic MaxH; uniform scale, never squashed.
+		const TArray<int32>& Order = ShanhaiBuildings::StreetOrder();
+		int32 Pick = 0;
+		float LotSideS0[2][20]; float LotDepth[2][20]; float LotH[2][20];
+		for (int32 sd = 0; sd < 2; ++sd) for (int32 li = 0; li < 20; ++li) { LotSideS0[sd][li] = 0.f; LotDepth[sd][li] = 0.f; LotH[sd][li] = 0.f; }
+		auto PlaceLot = [&](int32 Side, const FLot& D, int32 LotIdx)
 		{
-			const FLot& A = RightLots[9];
-			DressCornerWall(A.S0, +1, A.Fl, A.Depth, (float)A.Floors, A.Body, A.Trim, A.Accent, CS_AdShanhai, 15.9f, CS_Bakery, 901);
-			const FLot& B = LeftLots[12];
-			DressCornerWall(B.S0, -1, B.Fl, B.Depth, (float)B.Floors, B.Body, B.Trim, B.Accent, CS_AdSpring, 15.9f, CS_Coffee, 902);
-		}
+			const int32 Sd = Side > 0 ? 0 : 1;
+			const float W = D.S1 - D.S0;
+			const int32 Slots = (W >= 26.f) ? 2 : 1;
+			const float Gap = (Slots == 2) ? 0.9f : 0.f;
+			const float SlotW = (W - Gap * (float)(Slots - 1)) / (float)Slots;
+			const float TargetH = 4.2f + (float)D.Floors * 2.95f;
+			for (int32 k = 0; k < Slots; ++k)
+			{
+				const float SA = D.S0 + (float)k * (SlotW + Gap), SB = SA + SlotW;
+				const int32 SpecIdx = Order[Pick++ % Order.Num()];
+				float S0 = SA, S1 = SB, BD = 0.f, BH = 0.f, BLat = D.Fl;
+				PlaceStreetBuilding(Side, SA, SB, D.Fl, TargetH, SpecIdx, S0, S1, BD, BH, BLat);
+				DressFacade(Side, S0, S1, BH, D.Fl, D.Seed * 31u + (uint32)k * 7u + 3u);
+				if (k == 0) { LotSideS0[Sd][LotIdx] = S0; LotDepth[Sd][LotIdx] = BD; LotH[Sd][LotIdx] = BH; }
+				const bool bTwoOnOne = (Slots == 1 && D.SignB >= 0);
+				if (bTwoOnOne)
+				{
+					// single sub-building: fit both shop signs side by side on its fascia
+					const float BWY = S1 - S0;
+					ShopSignBoard(D.SignA, S0 + BWY * 0.30f, FMath::Min(BWY * 0.40f, 8.2f), 4.02f, Side, D.Fl);
+					ShopSignBoard(D.SignB, S0 + BWY * 0.70f, FMath::Min(BWY * 0.40f, 8.2f), 4.02f, Side, D.Fl);
+				}
+				else
+				{
+					const int32 SignId = (k == 0) ? D.SignA : D.SignB;
+					if (SignId >= 0) ShopSignBoard(SignId, 0.5f * (S0 + S1), FMath::Min((S1 - S0) - 1.6f, 11.5f), 4.02f, Side, D.Fl);
+				}
+			}
+			// warm shopfront wash: one low-power point light per lot so the imported PBR facades catch a warm glow at night
+			AddLampLight(0.5f * (D.S0 + D.S1), (float)Side * (D.Fl - 2.1f), 4.3f, FLinearColor(1.0f, 0.74f, 0.46f), 175.f, 1500.f);
+			// protruding vertical blade sign near the upstream corner of the lot (same place as the old Midrise blades)
+			if (D.Blade >= 0) BladeSign(D.Blade, LotSideS0[Sd][LotIdx] + 1.25f, Side, D.Fl);
+		};
+		int32 Ri = 0, Li = 0;
+		for (const FLot& D : RightLots) PlaceLot(+1, D, Ri++);
+		Pick = 29; // start the left-hand row further along the model rotation so both sides never mirror each other
+		for (const FLot& D : LeftLots) PlaceLot(-1, D, Li++);
+		// M3.2: keep the two big wall ads at the 中心大道 × 滨江大道 crossing (they used to sit on the old DressCornerWall
+		// side walls): now mounted on the upstream (-T-facing) side wall of the corner GLB buildings (R10 / L13, S0=456).
+		auto CornerAd = [&](int32 Side, int32 LotIdx, int32 AdId)
+		{
+			const int32 Sd = Side > 0 ? 0 : 1;
+			const float SideS = LotSideS0[Sd][LotIdx], BDp = LotDepth[Sd][LotIdx], BHt = LotH[Sd][LotIdx];
+			if (BDp < 6.f) return;
+			const float AW = FMath::Min(11.0f, BDp - 2.4f);
+			const FCitySignDef& SD = GCitySignDefs[AdId];
+			const float AH = AW / SD.Aspect;
+			const float AdZ = FMath::Max(8.2f, FMath::Min(15.2f, BHt - AH - 2.0f));
+			const float LC = (float)Side * (13.8f + 1.0f + AW * 0.5f);
+			const float AdS = SideS - 0.16f;
+			Box(Paint, AdS, LC, AdZ + AH * 0.5f, 0.13f, AW * 0.5f + 0.32f, AH * 0.5f + 0.24f, C_DarkTrim);
+			SignFront(AdId, AdS - 0.16f, LC - AW * 0.5f, LC + AW * 0.5f, AdZ, true);
+			Box(Glow, AdS - 0.10f, LC, AdZ + AH + 0.24f, 0.05f, AW * 0.5f, 0.05f, G_LampWarm);
+		};
+		CornerAd(+1, 9, CS_AdShanhai);
+		CornerAd(-1, 12, CS_AdSpring);
 	}
 
 	// =====================================================================================================================
@@ -1754,46 +1926,45 @@ namespace
 	{
 		FRandomStream R((int32)(Seed * 104729u + 31u));
 		const float SM = 0.5f * (S0 + S1), W = S1 - S0, SideF = (float)Side;
-		const FLinearColor FrameHi = Frame * 1.35f + FLinearColor(0.015f, 0.015f, 0.015f);
-		// body + plinth + crown band
-		Box(Paint, SM, SideF * (Fl + Depth * 0.5f), H * 0.5f, W * 0.5f, Depth * 0.5f, H * 0.5f, Frame, 3.f);
-		Box(Paint, SM, SideF * (Fl + Depth * 0.5f), 2.2f, W * 0.5f + 0.28f, Depth * 0.5f + 0.28f, 2.2f, Frame * 0.62f);
-		Box(Paint, SM, SideF * (Fl + Depth * 0.5f), H + 0.35f, W * 0.5f + 0.35f, Depth * 0.5f + 0.35f, 0.40f, Accent);
-		// facade glass grid facing the road / river
-		const int32 Cols = bFar ? FMath::Max(4, FMath::RoundToInt(W / 4.4f)) : FMath::Max(4, FMath::RoundToInt(W / 2.8f));
-		const int32 Rows = bFar ? FMath::Clamp(FMath::RoundToInt((H - 4.f) / 3.9f), 5, 15) : FMath::Clamp(FMath::RoundToInt((H - 4.f) / 3.2f), 6, 22);
-		const float Z0 = bFar ? 3.0f : 4.0f;
-		const float CH = (H - Z0 - 1.5f) / Rows, CW = (W - 1.2f) / Cols;
+		// ---- M3.2 visual upgrade: real CC0 PBR tower GLB scaled into the skyline slot (was a vertex-coloured box with a
+		// glow window grid). Uniform scale bounded by the slot height, the lot width (×1.15) and depth; base on the ground.
+		const TArray<ShanhaiBuildings::FSpec>& Pool = ShanhaiBuildings::TowerCatalog();
+		const ShanhaiBuildings::FSpec& Sp = Pool[(int32)((Seed * 7u + (bFar ? 2u : 0u)) % (uint32)Pool.Num())];
+		const float MaxD = FMath::Max(Depth * 1.45f, 26.f);
+		const float Sc = FMath::Min3(H / Sp.RawH, (W * 1.15f) / Sp.RawW, MaxD / Sp.RawD);
+		const float BW = Sp.RawW * Sc, BD = Sp.RawD * Sc, BH = Sp.RawH * Sc;
+		const float LatAbs = Fl + 0.05f;
+		const float LatC = SideF * (LatAbs + BD * 0.5f);
+		// near backdrop towers (RightBack / LeftBack rows, H <= 70) still cast a sun shadow; CBD core, end cluster and the far bank do not
+		AddBuilding(Sp.Slug, SM, LatC, 0.02f, BH, Sc, (Side < 0 ? HALF_PI : -HALF_PI), /*bShadow*/ !bFar && H <= 70.f);
+		// low stone plinth grounds the tower on the grass strip; roof beacon (same as the old boxes)
+		Box(Paint, SM, LatC, 0.45f, BW * 0.5f + 0.28f, BD * 0.5f + 0.28f, 0.45f, Frame * 0.55f);
+		if (bBeacon)
+		{
+			Box(Paint, SM, LatC, BH + 1.4f, 0.10f, 0.10f, 1.40f, C_Pole);
+			Box(Glow, SM, LatC, BH + 2.95f, 0.30f, 0.30f, 0.30f, G_Red);
+		}
+		// ---- night life on the imported PBR towers: sparse warm / cool lit windows on the road- or river-facing facade
+		// plus a coloured crown trim near the top (the GLB textures do not emit light).
+		const float BS0 = SM - 0.5f * BW;
+		const int32 Cols = bFar ? FMath::Clamp(FMath::RoundToInt(BW / 4.6f), 2, 7) : FMath::Clamp(FMath::RoundToInt(BW / 3.1f), 2, 9);
+		const int32 Rows = FMath::Clamp(FMath::RoundToInt((BH - 4.6f) / 3.5f), 3, 20);
+		const float Z00 = 3.6f, CH = (BH - Z00 - 1.4f) / (float)Rows, CW = (BW - 0.8f) / (float)Cols;
+		const int32 LitEvery = bFar ? 7 : 4; // one lit window roughly every N cells (sparse → reads as real night windows)
 		for (int32 f = 0; f < Rows; ++f)
 		{
 			for (int32 c = 0; c < Cols; ++c)
 			{
-				const float PA = S0 + 0.6f + c * CW + CW * 0.11f, PB = S0 + 0.6f + (c + 1) * CW - CW * 0.11f;
-				const float ZA = Z0 + f * CH + CH * 0.15f, ZB = Z0 + (f + 1) * CH - CH * 0.15f;
-				const float T = R.FRand();
-				const float RowT = (float)f / (float)Rows;
-				FLinearColor GC;
-				if (T < 0.26f) GC = (R.FRand() < 0.62f ? G_CoolA * 0.88f : PickWarm(R) * 0.95f);
-				else
-				{
-					const bool bBand = ((c * 5 + f * 3 + (int32)Seed) % 17) == 0;
-					GC = bBand ? (RowT > 0.30f ? G_SkyReflect : G_SkyReflectCool) : (T < 0.55f ? G_GlassB : (T < 0.86f ? G_Glass : G_GlassT));
-					GC = GC * (0.55f + 0.75f * RowT);
-				}
-				GlowFace(PA, PB, Side, Fl - 0.05f, ZA, ZB, GC);
+				const uint32 Hh = (Seed * 131u + (uint32)(f * 37 + c * 17 + 5) * 2654435761u) >> 9;
+				if ((Hh % (uint32)LitEvery) != 0) continue;
+				const float PA = BS0 + 0.4f + (float)c * CW + CW * 0.27f, PB = BS0 + 0.4f + (float)(c + 1) * CW - CW * 0.27f;
+				const float ZA = Z00 + (float)f * CH + CH * 0.27f, ZB = Z00 + (float)(f + 1) * CH - CH * 0.27f;
+				const FLinearColor GC = (R.FRand() < 0.74f) ? PickWarm(R) * (0.72f + 0.26f * R.FRand()) : (G_CoolA * 0.78f);
+				GlowFace(PA, PB, Side, LatAbs - 0.07f, ZA, ZB, GC);
 			}
 		}
-		// corner piers
-		Box(Paint, S0 + 0.36f, SideF * (Fl - 0.10f), H * 0.5f + 2.f, 0.36f, 0.12f, H * 0.5f - 2.f, FrameHi);
-		Box(Paint, S1 - 0.36f, SideF * (Fl - 0.10f), H * 0.5f + 2.f, 0.36f, 0.12f, H * 0.5f - 2.f, FrameHi);
-		// illuminated crown trim + roof beacon
-		const FLinearColor CrownCol = (Seed % 3 == 0) ? G_NeonCyan * 0.78f : ((Seed % 3 == 1) ? G_WarmC * 0.88f : G_NeonPink * 0.72f);
-		GlowFace(S0 + 0.9f, S1 - 0.9f, Side, Fl - 0.10f, H - 0.92f, H - 0.64f, CrownCol);
-		if (bBeacon)
-		{
-			Box(Paint, SM, SideF * (Fl + Depth * 0.5f), H + 2.5f, 0.12f, 0.12f, 2.0f, C_Pole);
-			Box(Glow, SM, SideF * (Fl + Depth * 0.5f), H + 4.65f, 0.30f, 0.30f, 0.30f, G_Red);
-		}
+		const FLinearColor CrownCol = (Seed % 3 == 0) ? G_NeonCyan * 0.72f : ((Seed % 3 == 1) ? G_WarmC * 0.82f : G_NeonPink * 0.68f);
+		GlowFace(BS0 + 0.7f, BS0 + BW - 0.7f, Side, LatAbs - 0.07f, BH - 1.15f, BH - 0.92f, CrownCol);
 	}
 
 	// =====================================================================================================================
@@ -2039,6 +2210,22 @@ void AShanhaiGameMode::BuildCityDistrict()
 	}
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City vehicles: spawned=%d/%d (parked cars + city bus + dock van, real CC0 PBR meshes)"), VehCount, G.Vehicles.Num());
 
+	// M3.2 real PBR buildings: street-front lots + skyline towers (replaces the old vertex-coloured box Midrise / BackTower)
+	int32 BldCount = 0;
+	for (const FCityGeo::FBuildingPlace& B : G.Buildings)
+	{
+		UStaticMeshComponent* C = MakeMeshComp(B.Key, TEXT(""), StageRoot, B.Xf, B.bShadow);
+		if (C)
+		{
+			++BldCount;
+			const FVector Loc = B.Xf.GetLocation();
+			const FRotator Rot = B.Xf.Rotator();
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][CityBld] %-40s pos=(%.1f,%.1f,%.1f) yaw=%.1f scale=%.2f shadow=%d"), *B.Key, Loc.X, Loc.Y, Loc.Z, Rot.Yaw, B.Xf.GetScale3D().X, B.bShadow ? 1 : 0);
+		}
+		else { UE_LOG(LogTemp, Warning, TEXT("[Shanhai][City] building mesh missing for %s"), *B.Key); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City buildings: spawned=%d/%d (real CC0 PBR mint.gg street lots + skyline towers)"), BldCount, G.Buildings.Num());
+
 	for (int32 i = 0; i < G.ExtraLights.Num(); ++i)
 	{
 		UPointLightComponent* L = NewObject<UPointLightComponent>(Stage, *FString::Printf(TEXT("CityLight_%02d"), i));
@@ -2053,9 +2240,9 @@ void AShanhaiGameMode::BuildCityDistrict()
 		L->SetCastShadows(false);
 		StageComps.Add(L);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City district built: route=%.1f m dropS=%.1f | verts paint=%d glow=%d signs=%d road=%d conc=%d water=%d | lights=%d trees=%d"),
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City district built: route=%.1f m dropS=%.1f | verts paint=%d glow=%d signs=%d road=%d conc=%d water=%d | lights=%d trees=%d | bldg=%d towers+street"),
 		G.L, G.DropS, G.Paint.NumVerts(), G.Glow.NumVerts(), G.Signs.NumVerts(), G.RoadB.NumVerts(), G.Conc.NumVerts(), G.WaterB.NumVerts(),
-		G.ExtraLights.Num(), G.TreeCamphor.Num() + G.TreeGinkgo.Num() + G.TreeMaple.Num() + G.TreeWillow.Num());
+		G.ExtraLights.Num(), G.TreeCamphor.Num() + G.TreeGinkgo.Num() + G.TreeMaple.Num() + G.TreeWillow.Num(), G.Buildings.Num());
 }
 
 // M2.3: launch the 山海城 urban district (6th contract): the same truck / cockpit / mirrors / traffic / settlement code path.
