@@ -2,8 +2,8 @@
 
 > **项目**：《山海之间 · 中国公路模拟》 / *Shanhai Between: China Trucking*（暂定英文名）｜ Windows PC · Unreal Engine 5.9 原生版
 > **当前条目**：M4「连续世界重构」——**0.9.0 原型版（非商业原型，未发布、暂不售卖；No-Go 未达可上架）** ｜ 版本号：**0.9.0**（`DefaultGame.ini ProjectVersion=0.9.0`）
-> **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 05:50 HKT；三城/走廊/19 地标/玩法/bench 均已实跑；r26 打包收尾中）
-> **口径**：只有已进入源码/仓库、并有实跑或审计证据的内容才写「已完成」。`〔TBD-PKG〕`（r26 打包/校验结果）由 lead 在打包前 patch；其余数据已定稿。**当前为 No-Go（非商业原型，未达可上架；暂不售卖）**。
+> **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ r26 打包（`pkg-dev.log`/`pkg-ship.log`）+ 本轮 release docs patch（2026-12-22 06:05 HKT；三城/走廊/19 地标/玩法/bench/r26 打包/校验/冒烟 均已完成）
+> **口径**：只有已进入源码/仓库、并有实跑或审计证据的内容才写「已完成」。三城/走廊/19 地标/玩法/bench/截图/r26 打包与校验均已定稿。**当前为 No-Go（0.9.0 非商业原型，未达可上架；暂不售卖）**。
 > **旧版**：M3 及以前（0.9.0 RC，山海城 / 山路 / 高速 / 海岸 / 运河 + Web 原型）完整历史见 git tag **`legacy-shanhai-r25`**（`95d1ac3`）与 [`docs/legacy/CHANGELOG.md`](legacy/CHANGELOG.md)。
 
 ---
@@ -12,7 +12,7 @@
 
 **主题**：推倒 M3 的「场景切换式」山海城，重做为一个 **truck-only 的同一无缝连续 World**——重庆、西安、成都三城 + 渝陕（G65）、成渝（G85）两条城际走廊；同步重做地标复刻 SOP、玩法 v4（动态运单市场 / 每日挑战 / 多停靠 / 探索·mastery·23 成就 / 经营）与全新存档 v4。旧内容不迁移，归档到 `legacy-shanhai-r25`。
 
-**最终状态（05:50 HKT）**：三城 XL-A 全部 `PASS (XL-A)`（路网/街区/楼数/塔/停靠/地标落位均达标，0 缺件）；两走廊扩容 `PASS (full corridor)`（渝陕 17.04 km / 成渝 16.38 km，`5f4b4ac`）；**19/19 地标条 lead 看图 PASS**（22 张 compare）；玩法 4 脚本 `RESULT: ALL PASS`；`docs/screenshots` **51 张**（114–164）；bench city 全过门槛、highway 扩容后复测（`wc-bench-highway-final.log`，17.04 km 布局）3 档 × 2 轮全过门槛。**仍未完成**：r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑（`〔TBD-PKG〕`）、README 顶部同步。**仍为 0.9.0 非商业原型，No-Go（未达可上架）**。
+**最终状态（06:05 HKT）**：三城 XL-A 全部 `PASS (XL-A)`（路网/街区/楼数/塔/停靠/地标落位均达标，0 缺件）；两走廊扩容 `PASS (full corridor)`（渝陕 17.04 km / 成渝 16.38 km，`5f4b4ac`）；**19/19 地标条 lead 看图 PASS**（22 张 compare）；玩法 4 脚本 `RESULT: ALL PASS`；`docs/screenshots` **51 张**（114–164）；bench city 全过门槛、highway 扩容后复测（`wc-bench-highway-final.log`，17.04 km 布局）3 档 × 2 轮全过门槛；**r26 Dev/Shipping 打包 + `verify_brand`（各 2/2 OK）+ 新包冒烟均已通过**（Dev 55 文件/2,523.9 MiB；Shipping 39 文件/2,312.2 MiB；源 `5f4b4ac`+docs `091e718`）。**仍未完成（非阻断/发布前）**：16:9 商店物料、人工 QA、安装器/签名/法务、普通 Win10 干净机。README 已同步终版（`5b714e1`，05:55 HKT）。**仍为 0.9.0 非商业原型，No-Go（未达可上架；暂不售卖）**。
 
 ### ⚠️ 不兼容变更 / 移除
 
@@ -70,7 +70,7 @@
 - 自检脚本：`world` / `chongqing` / `xian` / `chengdu` / `corridor`、`market` / `explore` / `career` / `multistop`、`bench`（`-ShanhaiBenchScene/-Preset/-Repeats/-SampleSeconds`）；`tools/win/verify_brand.ps1` 沿用。
 - 资产台账：`docs/FAB_SCANS.md` M4 批次（11 件，3 件最终采用 / 8 件候选未采用）；`docs/ASSET_SOURCES.md` 顶部 M4 概览（旧 M3 段落保留为历史）；`docs/ASSET_CANDIDATES_M4.md`。
 
-### 测试结果（截至 2026-12-22 05:50 HKT）
+### 测试结果（截至 2026-12-22 06:05 HKT）
 
 | 脚本 / 项 | 证据 | 结果 |
 |---|---|---|
@@ -84,15 +84,15 @@
 | `world` 连续世界 | `wc-world-v4.log`（05:08） | ✅ 15 张（114–128），0 critical；screenshots 114–128 / 129–139 已重拍 |
 | `corridor` 扩容 | `cb-world.log`（05:37，渝陕）、`cb-corridor.log`（05:34，成渝） | ✅ `PASS (full corridor)`：渝陕 17.04 km / 8 features（3 服务区/1 隧道 260 m/1 大桥 280 m/2 龙门架/1 地标）/ 3 停靠；成渝 16.38 km / 6 features（2 服务区/1 隧道 260 m/1 大桥 280 m/2 龙门架）/ 2 停靠；0 critical |
 | `bench` | `wc-bench-clean.log`（05:21–05:28，city）+ `wc-bench-highway-final.log`（05:45–05:48，走廊扩容后 highway） | ✅ city 3 档 × run1/run2 + highway（17.04 km 布局）3 档 × run1/run2 全过门槛；旧扩容前 highway 数据不再计入 |
-| Dev/Shipping 打包 + `verify_brand` + 新包实跑 | r26 尚未执行（旧 r25 废弃） | ⬜ `〔TBD-PKG〕` |
+| Dev/Shipping 打包 + `verify_brand` + 新包实跑 | `pkg-dev.log`（05:51:10–05:54:46）、`pkg-ship.log`（05:55:10–05:59:09）、`verify-dev.log`/`verify-ship.log`、包内冒烟 | ✅ **Dev** 55 文件 / 2,646,506,088 B = 2,523.9 MiB（Engine 27 + Shanhai 19 + Licenses 5 + 根 4；启动器 ~298 KB + 游戏体 352 MB；3 分 36 秒）；**Shipping** 39 文件 / 2,424,494,856 B = 2,312.2 MiB（Engine 11 + Shanhai 19 + Licenses 5 + 根 4；启动器 + `Shanhai-Win64-Shipping.exe` 179.7 MB；3 分 59 秒）；`verify_brand` 两包各 **OK（2/2 exe，版本 0.9.0、图标 9 帧与 `app.ico` 逐字节一致）**；冒烟：Dev 根启动器 `chongqing` → `PASS (XL-A)`（616 栋…，14 图）/ Shipping 根启动器 `world` → 15 图（含抵西安），0 critical，产物已清；两包 `Licenses\Fonts` 5 文件、`Content\Fonts` 8 文件、`NOTICES.txt` 11,971 B 含 OFL |
 | 截图 | `docs/screenshots/` 114–164 | ✅ **51 张** 1440×900（≥40 达标）；16:9 商店图未制作 |
 
 ### 已知问题 / 未完成（如实）
 
 - **走廊**：扩容已落库并 `PASS (full corridor)`（渝陕 17.04 km / 成渝 16.38 km，`5f4b4ac`）；已知局限：成渝 minR≈97 m（未达 120 m 目标，渝陕 127 m 达标）、无高程（z=0 平路）、大回环/蛇形展线为压缩示意、桥/隧段行道树未屏蔽；临潼兵马俑在走廊服务区旁——`136-corridor-lintong-terracotta.png`（`ue-wc-corridor-07`，S0−12 机位）只见高速/松林、**兵马俑未入画**（外景见 `world` 12，馆体被树挡一角；坑内军阵见 previews/compare）；走廊 14 张 `ue-wc-corridor-01..14` / 15 张 world 终拍在 `artifacts/ue/`；114–128 已定稿为扩容后 `cb-world` 终拍（05:35–05:37），136=`ue-wc-corridor-07-cor_lintong_terracotta`、137=`ue-wc-corridor-11-cor_chengyu_bridge`。
-- **发布工程**：r26 Dev/Shipping 打包、`verify_brand.ps1`、新包实跑未执行（`〔TBD-PKG〕`）；无安装器、无代码签名、无干净机 Win10 验证、无法律复核；无联机/英文 UI/手柄。
+- **发布工程（r26 已通过）**：Dev 55 文件 / 2,523.9 MiB、Shipping 39 文件 / 2,312.2 MiB（源 `5f4b4ac`+docs `091e718`；`pkg-dev.log`/`pkg-ship.log`）；`verify_brand` 两包 OK（2/2 exe）；新包冒烟 Dev `chongqing` PASS / Shipping `world` 15 图；两包 `Licenses\Fonts` 5 / `Content\Fonts` 8 / `NOTICES.txt` 11,971 B 含 OFL；已清 `artifacts/`、`Saved/`、`Engine/Saved/` 后计文件。**仍未做（非本轮）**：安装器、代码签名、普通 Win10 干净机验证、法律复核；无联机/英文 UI/手柄。工具注意：`package.ps1` 在 Windows PowerShell 5.1 下需 UTF-8 BOM 才能解析，本次打包时临时加 BOM、入库已恢复（或在发布说明注明）。
 - **玩法/体验**：三城独有机制（坡道物理/时段/货损等）仅有数据/文案/特色单，未做独立脚本验收；真实键鼠人工 QA 未做；多停靠进行中左上角卡片仍显示旧 `DropStopId` 的「剩余 km」（HUD 多站条独立显示下一站，不影响判定）；大雁塔（`xa_dayanta`）街景机位受左上 HUD 遮挡（round-3 +62 实验已 revert，未重拍，记为已知问题）。
-- **文档**：README 顶部进度表仍为 02:30 旧快照（地标章节 19/19 已更新）；`CITY_*_M4.md` 以各城最终文档为准；本 CHANGELOG 中仅 `〔TBD-PKG〕` 由 lead 打包后 patch。
+- **文档**：README 已同步 M4 终版（`5b714e1`，05:55 HKT：三城 XL-A / 17.04+16.38 km 走廊 / 19-19 地标 / 4 玩法 PASS / bench 6-6 / r26 包与冒烟 / 如实 No-Go）；`CITY_*_M4.md` 以各城最终文档为准；所有占位已清零（r26 打包/校验/冒烟与 bench 均已填入真实值）。
 - **旧版 M3**：0.9.0 RC 曾产出 Dev/Shipping 包，随 M4 重构全部废弃/清理；旧内容只在 tag `legacy-shanhai-r25`。
 
 ### M3 简史（一行）

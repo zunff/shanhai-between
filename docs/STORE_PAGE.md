@@ -1,9 +1,9 @@
 # 《山海之间 · 中国公路模拟》M4 商店页文案包（0.9.0 原型版）
 
-> **版本口径**：**0.9.0**（M4 原型版；**非上架稿 / 非 1.0 正式发售**）｜ 事实基线：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 05:50 HKT；三城/走廊/19 地标/玩法/bench 均已实跑；r26 打包收尾中）
+> **版本口径**：**0.9.0**（M4 原型版；**非上架稿 / 非 1.0 正式发售**）｜ 事实基线：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 06:05 HKT；三城/走廊/19 地标/玩法/bench 均已实跑；r26 打包收尾中）
 > **状态**：**非商业原型 / 试玩阶段，暂不售卖、未发售、未上架**。本页对外口径在 lead 与用户确认「可售卖」前不得直接发布。
 > **英文名（暂定）**：*Shanhai Between: China Trucking*（工程/包名仍为 `Shanhai Between`、`Shanhai`；英文商店文案与英文 UI 未实装）
-> **使用说明**：§1–§7 为可直接复制的商店页文案草稿；`〔TBD-PKG〕`（r26 打包/校验结果）由 lead 打包后 patch；三城/走廊/地标/玩法/bench/截图数据均已定稿。§8「内部备注」只供团队核对，粘贴到商店后台前删除。
+> **使用说明**：§1–§7 为可直接复制的商店页文案草稿；三城/走廊/地标/玩法/bench/截图数据与 r26 打包/校验结果均已定稿。§8「内部备注」只供团队核对，粘贴到商店后台前删除。
 > **旧版**：M3 山海城 / 山路 / 高速 / 海岸 / 运河版商店页已归档 [`docs/legacy/STORE_PAGE.md`](legacy/STORE_PAGE.md)（tag `legacy-shanhai-r25` = `95d1ac3`），不再代表当前产品。
 
 ---
@@ -165,7 +165,7 @@ WASD/方向键驾驶，`Space` 手刹，`F` 定速巡航，`C` 切换视角，`H
 
 ## 4. 系统需求与性能
 
-> 实测机：**Intel Core i3-14100F / 16 GB / NVIDIA GeForce RTX 3050（独显，DirectX 12）/ Windows Server 2022 26H2（干净机）**；bench 为 1440×900 窗口、25 s 采样 × 2 repeats（warm-up 4.5 s）。`city` 取 `wc-bench-clean.log`（05:21–05:28）；`highway` 取走廊扩容后 `wc-bench-highway-final.log`（05:45–05:48，最终 17.04 km 渝陕走廊二进制、单进程）。系统需求以该实测与最终打包为准；`〔TBD-PKG〕` 为 r26 打包体积/文件数/校验结果。
+> 实测机：**Intel Core i3-14100F / 16 GB / NVIDIA GeForce RTX 3050（独显，DirectX 12）/ Windows Server 2022 26H2（干净机）**；bench 为 1440×900 窗口、25 s 采样 × 2 repeats（warm-up 4.5 s）。`city` 取 `wc-bench-clean.log`（05:21–05:28）；`highway` 取走廊扩容后 `wc-bench-highway-final.log`（05:45–05:48，最终 17.04 km 渝陕走廊二进制、单进程）。r26 包体：Dev **55 文件 / 2,523.9 MiB**（≈2.65 GB 十进制）、Shipping **39 文件 / 2,312.2 MiB**（≈2.42 GB）；系统需求以该实测与 r26 打包为准。
 
 | 项 | 最低（参考实测机） | 推荐（草案） |
 |---|---|---|
@@ -174,7 +174,7 @@ WASD/方向键驾驶，`Space` 手刹，`F` 定速巡航，`C` 切换视角，`H
 | 内存 | **16 GB**（实测） | 16–32 GB |
 | 显卡 | NVIDIA GeForce RTX 3050 同级独显（支持 DX12 / SM6） | 独立显卡（显存 ≥8 GB） |
 | 分辨率 | 1920×1080（设计基准 1440×900） | 1920×1080 高画质 |
-| 存储 | SSD；所需空间 `〔TBD-PKG〕` | SSD；所需空间 `〔TBD-PKG〕` |
+| 存储 | SSD；约 2.6 GB（Dev 包 2,523.9 MiB / Shipping 2,312.2 MiB，另留余量） | SSD；约 3 GB 以上余量 |
 | 输入 | 键盘 + 鼠标 | 键盘 + 鼠标（**无手柄/方向盘支持**） |
 | 网络 | 不需要（单机离线） | — |
 
@@ -209,21 +209,22 @@ WASD/方向键驾驶，`Space` 手刹，`F` 定速巡航，`C` 切换视角，`H
 
 ## 6. 内部备注（**勿粘贴到商店后台**）
 
-- **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 05:50 HKT）。**当前仍为 No-Go（非商业原型，未达可上架；暂不售卖）**；不能宣称「已上架」「已商业发行」「已 1.0 正式发售」。
+- **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 06:05 HKT）。**当前仍为 No-Go（非商业原型，未达可上架；暂不售卖）**；不能宣称「已上架」「已商业发行」「已 1.0 正式发售」。
 - **已实跑通过（同一二进制 + 最终 inl）**：
   - 三城 XL-A `PASS`：重庆 `cc-chongqing2.log` / `wc-chongqing-v3.log`：23.27 km / 8 区 / 616 栋（246 扫描 + 370 mint）/ 121 塔 / 6 地标 / 35 停靠 / placed=6/6；西安 `cx-xian2.log` / `cx-xian3.log`：24.77 km / 8 区 / 556 栋（147 扫描）/ 98 塔 / 5 地标 / 32 停靠 / placed=5/5；成都 `cc-chengdu-final.log` / `cc-chengdu-final2.log`：26.89 km / 8 区 / 642 栋（197 扫描）/ 130 塔 / 8 地标 / 32 停靠 / placed=8/8；0 Fatal/Ensure/Save failed。
   - 玩法 4 脚本 `RESULT: ALL PASS`：`gc-market5.log`（39 s，43 PASS/0 FAIL）、`gc-explore3.log`（72 s，47/0）、`gc-career3.log`（104 s，50/0）、`gc-multistop5.log`（61 s，22/0）。
   - 地标 19/19 PASS（`SOP_STATUS.md` 05:24）；compare 22 张；21 个 landmark 组已导入（含别名）。
   - 截图 51 张（114–164，1440×900；114–128 为扩容后 `cb-world` 终拍；136 = `ue-wc-corridor-07-cor_lintong_terracotta`、137 = `ue-wc-corridor-11-cor_chengyu_bridge`；走廊 14 张在 `artifacts/ue/` 不入库）；bench：city 3 档 × 2 轮（`wc-bench-clean.log`）+ highway 3 档 × 2 轮（走廊扩容后 `wc-bench-highway-final.log`，17.04 km 布局）全部过门槛。
-- **仍待完成 / 由 lead patch**：r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 `〔TBD-PKG〕`；16:9 商店截图、Logo/胶囊/Key Art/预告片/Press Kit 未制作；README 顶部进度表仍为旧快照待 lead 更新；无安装器/签名/法律复核/联机；真实键鼠人工 QA 未做。
+  - r26 打包/校验：**Dev 55 文件 / 2,646,506,088 B = 2,523.9 MiB**（≈2.65 GB；Engine 27 + Shanhai 19 + Licenses 5 + 根 4；`Shanhai.exe` 启动器 ~298 KB + 游戏体 352 MB；05:51:10–05:54:46，3 分 36 秒）；**Shipping 39 文件 / 2,424,494,856 B = 2,312.2 MiB**（≈2.42 GB；Engine 11 + Shanhai 19 + Licenses 5 + 根 4；启动器 + `Shanhai-Win64-Shipping.exe` 179.7 MB；05:55:10–05:59:09，3 分 59 秒）。两包 `verify_brand.ps1` **OK（各 2/2 exe）**；新包冒烟：Dev 根启动器跑 `chongqing` → `PASS (XL-A)`（616 栋等原样，14 张图）；Shipping 根启动器跑 `world` → 15 张图（含抵西安）；0 critical；运行产物已清。详见 [`QA_CHECKLIST.md`](QA_CHECKLIST.md) R-01..R-06、[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) REL-M4-06..09。
+- **仍待完成 / 非阻断**：16:9 商店截图、Logo/胶囊/Key Art/预告片/Press Kit 未制作；无安装器/签名/法律复核/联机；真实键鼠人工 QA 未做；三城机制独立验收/反向旅程未做。README 已同步终版（`5b714e1`，05:55 HKT）。
 - **禁止写入商店页的已删 / 未做内容**：船 / 运河 / 枫桥号 / 乌篷船 / 旧山海城 / 山路 / 海岸 / 多地貌（雪原、高原等）/ 联机 / Co-op / 手柄 / 英文 UI / 移动端 / 主机 / 创意工坊 / 拍照模式 / 电台音乐；`xa_datangu` 未做不在清单。旧 M3 内容已归档 tag `legacy-shanhai-r25`。
-- **不要使用**「已上架 / 已商业发行 / 1.0 正式版 / 可购买」等表述；`〔TBD-PKG〕` 由 lead 替换后本页方可对外。
+- **不要使用**「已上架 / 已商业发行 / 1.0 正式版 / 可购买」等表述；本页为内部草案，对外前需 lead 与用户确认（当前**非商业原型、暂不售卖**）。
 
 ---
 
 ## 7. 发布前待办（商店页相关）
 
-- [ ] lead patch：`〔TBD-PKG〕`（r26 打包体积/文件数/校验/新包实跑）
+- [x] r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑（已通过；数据见 §6）
 - [ ] 确定定价/发售日（当前：未定，原型阶段不售卖）、英文名定稿与英文商店文案/英文 UI 决策
 - [ ] 16:9 1920×1080 商店截图与 Key Art / Logo / 胶囊图 / 预告片（见 [`RELEASE_MATERIALS.md`](RELEASE_MATERIALS.md)）
 - [ ] 商业发行前法务复核：素材许可 / Pixol3d CC-BY 署名 / 真实建筑与商标 / 参考图不随包

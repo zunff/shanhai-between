@@ -1,18 +1,18 @@
 # M4 发布物料清单 / Release Materials
 
 > **项目**：《山海之间 · 中国公路模拟》（英文名暂定 *Shanhai Between: China Trucking*）｜ M4「连续世界重构」｜ **0.9.0 原型版**｜ Windows PC · Unreal Engine 5.9
-> **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ 本轮 release docs patch（2026-12-22 05:50 HKT；三城 XL-A + 19/19 地标 + 玩法 v4 + 两走廊扩容 + highway 终版 bench 已实跑；r26 打包收尾中）
-> **状态**：**非商业原型 / 试玩阶段，未发售、暂不售卖（No-Go，未达可上架）**。本清单是**内部盘点 + 待做清单**，不是对外 Press Kit 成品；仅 `〔TBD-PKG〕`（r26 打包/校验结果）由 lead 打包后 patch。
+> **事实基线**：`main` @ `5f4b4ac`（代码/内容定稿）+ r26 打包（`pkg-dev.log`/`pkg-ship.log`）+ 本轮 release docs patch（2026-12-22 06:05 HKT；三城 XL-A + 19/19 地标 + 玩法 v4 + 两走廊扩容 + highway 终版 bench + r26 打包/校验/冒烟 均已完成）
+> **状态**：**非商业原型 / 试玩阶段，未发售、暂不售卖（No-Go，未达可上架）**。本清单是**内部盘点 + 待做清单**，不是对外 Press Kit 成品；r26 打包/校验/冒烟数据已定稿（Dev 55 文件/2,523.9 MiB；Shipping 39 文件/2,312.2 MiB；`verify_brand` 各 2/2 OK）。
 > **配套**：[`STORE_PAGE.md`](STORE_PAGE.md)、[`CHANGELOG.md`](CHANGELOG.md)、[`QA_CHECKLIST.md`](QA_CHECKLIST.md)、[`RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md)、[`CORRIDOR_M4.md`](CORRIDOR_M4.md)、[`landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md)
 > **旧版**：M3 发布物料已归档 [`docs/legacy/RELEASE_MATERIALS.md`](legacy/RELEASE_MATERIALS.md)（tag `legacy-shanhai-r25`）。
 
 ---
 
-## 0. 一页总览（截至 2026-12-22 05:50 HKT）
+## 0. 一页总览（截至 2026-12-22 06:05 HKT）
 
 | 物料 | 状态 | 现有 / 待做 |
 |---|---|---|
-| README（M4） | 🟡 地标章终版 / 顶部旧快照 | [`README.md`](../README.md) 地标章 19/19 PASS 已收录（`1fbba28`）；**顶部进度表仍为 02:30 旧快照**，待 lead 收尾同步（不属 release-m4 范围） |
+| README（M4） | ✅ 终版已同步 | [`README.md`](../README.md)（`5b714e1`，05:55 HKT）：顶部进度表 + 地标章 19/19 + 实机图 + 三城/走廊/bench/r26 包/No-Go 状态 |
 | 实机截图 1440×900 | ✅ **51 张已入库** | `docs/screenshots/114–164`（详见 §2）；≥40 张达标；1440×900（16:10） |
 | 地图/地标对比图 `_compare.png` | ✅ **22 张** | 重庆 6、西安 8（含 `xa_muslim_street`/`xa_terracotta`/`xa_drum_tower` 别名与独立卡）、成都 8；覆盖 19/19 PASS 地标 |
 | 地标 GLB + previews + manifest/SOURCES | ✅ 19/19 | 26 个 GLB 文件（20 个唯一模型 + 6 个别名；含 1 组钟鼓楼 2 件、兵马俑 1 件）；74 张 previews；三城 manifest/SOURCES 终版 |
@@ -24,7 +24,7 @@
 | Press Kit（Fact Sheet / Credits / 联系方式） | ⬜ 待做 | 本文 §6 为 Fact Sheet 终稿底稿；联系人/邮箱**未定**（原型阶段不对外） |
 | 硬件 / bench 数据 | ✅ 已实测 | city 3 档 × 2 轮（`wc-bench-clean.log`）+ highway 扩容后 3 档 × 2 轮（`wc-bench-highway-final.log`，17.04 km 布局）全过门槛（§5） |
 | 版本 / 定价 / 发售日 | ✅ 版本 / ⬜ 价格日期 | **版本 0.9.0**（M4 原型版，非 1.0 正式发售）；定价**未定**（原型阶段不售卖）；发售日**未定**（原型阶段不公布） |
-| 打包产物 / 体积 | ⬜ 待做 | r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 → `〔TBD-PKG〕` |
+| 打包产物 / 体积 | ✅ 已打包 | **Dev** `artifacts\package_r26_dev\Windows`：55 文件 / 2,646,506,088 B = 2,523.9 MiB（≈2.65 GB；Engine 27 + Shanhai 19 + Licenses 5 + 根 4；3 分 36 秒）；**Shipping** `artifacts\package_r26_ship\Windows`：39 文件 / 2,424,494,856 B = 2,312.2 MiB（≈2.42 GB；Engine 11 + Shanhai 19 + Licenses 5 + 根 4；3 分 59 秒）；`verify_brand` 各 2/2 OK；冒烟 Dev `chongqing` PASS / Shipping `world` 15 图；详见 QA R-01..R-06 |
 | 法务 / Credits / 许可 | 🟡 台账齐全 / 未法务复核 | `ASSET_SOURCES.md`、`FAB_SCANS.md`、各城 `SOURCES.md` 齐全；CC-BY 署名（Pixol3d）、真实建筑/商标复核、EULA/隐私政策待商业发行前完成 |
 
 ---
@@ -177,7 +177,7 @@
 | highway / Low | run1 / run2 | **137.9 / 140.8** | **66.2 / 57.4** | **11.64 / 12.30** | ✅ / ✅ |
 
 - **highway 终版**：走廊扩容后（渝陕 17.04 km / 成渝 16.38 km）的 17.04 km 渝陕走廊布局、最终二进制、单进程，3 档 × 2 轮全部过门槛（`wc-bench-highway-final.log`，05:45–05:48）。旧 `wc-bench-clean.log` 的 highway 数据为扩容前布局（run1 又受外部并发污染无效），**不再计入终版**，仅历史参考。
-- **包体/安装空间**：`〔TBD-PKG〕`（r26 打包后补 Dev/Shipping 文件数、字节、耗时、SHA-256）。
+- **包体/安装空间（r26 终版）**：Dev **55 文件 / 2,646,506,088 B = 2,523.9 MiB（≈2.65 GB 十进制）**；Shipping **39 文件 / 2,424,494,856 B = 2,312.2 MiB（≈2.42 GB）**；两包均在清 `Windows\artifacts\` 与 `Windows\Shanhai\Saved\` 后计数；`verify_brand` OK（各 2/2 exe，version 0.9.0）；新包冒烟 Dev `chongqing` PASS / Shipping `world` 15 图，0 critical；运行产物已清。系统需求存储建议按 Dev 包 ≈2.6 GB + 余量。
 
 ---
 
@@ -232,8 +232,8 @@
 
 | 优先级 | 物料 | 依赖 | 负责人 |
 |---|---|---|---|
-| P0 | r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 → `〔TBD-PKG〕` | 代码/内容冻结 | lead |
-| P0 | README 顶部进度表同步终版；`〔TBD-PKG〕` patch（本文/STORE/CHANGELOG/QA/RELEASE） | r26 包 | lead |
+| ✅ 完成 | r26 Dev/Shipping 打包 + `verify_brand` + 新包冒烟（Dev 55 文件/2,523.9 MiB、Shipping 39 文件/2,312.2 MiB；`verify` 各 2/2 OK；Dev `chongqing` PASS / Shipping `world` 15 图） | 代码/内容冻结 | lead |
+| ✅ 完成 | README 终版同步（`5b714e1`，05:55 HKT） | 文档 | lead |
 | P1 | 16:9 商店截图（1920×1080）+ Key Art/页眉 | 终版实拍 | 美术·物料 + lead |
 | P1 | Logo / 字标 / 胶囊图 | 英文名定稿 + 品牌设计 | 美术·物料 |
 | P2 | 走廊机位可选再打磨（兵马俑入镜） | 机位调整（可选；当前已定稿，S0−12 未入画已如实注明） | world-core + lead |
@@ -248,4 +248,4 @@
 - **不得**出现：「已上架」「已商业发行」「1.0 正式版」「可购买 / 立即购买 / 售价 ¥…」「已商业发行」「已支持联机」「已支持手柄 / 英文 / 主机」「全地标已导入」（现为 19/19 已 PASS 并已导入，但勿写「全 20 件」——`xa_datangu` 未做不在清单）。
 - **必须**保留：**0.9.0 非商业原型 · 试玩阶段 · 暂不售卖 · No-Go 未达可上架**；定价/发售日**未定**；真实地标/参考图仅内部原型、商业发行前复核；CC-BY 署名（Pixol3d，公开发行时）。
 - 不得宣传已删/未做内容：船 / 运河 / 枫桥号 / 旧山海城 / 山路 / 海岸 / 多地貌 / 联机 / 英文 UI / 手柄 / `xa_datangu`。
-- 所有数字以最终 `[World][Assert]`、`wc-bench-clean.log`（city）、`wc-bench-highway-final.log`（highway）、GLB `manifest.json`、`SOP_STATUS.md`、`docs/CORRIDOR_M4.md` 为准；`〔TBD-PKG〕` 由 lead patch 后再对外。
+- 所有数字以最终 `[World][Assert]`、`wc-bench-clean.log`（city）、`wc-bench-highway-final.log`（highway）、`pkg-dev.log` / `pkg-ship.log` / `verify-dev.log` / `verify-ship.log`、GLB `manifest.json`、`SOP_STATUS.md`、`docs/CORRIDOR_M4.md` 为准；所有占位已清零。对外文案仍需 lead 与用户确认（当前非商业原型、暂不售卖）。
