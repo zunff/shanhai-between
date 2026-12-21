@@ -336,7 +336,7 @@ namespace
 			FString FreshRaw;
 			FFileHelper::LoadFileToString(FreshRaw, *File);
 			GcCheck(LRep.bMigratedLegacy && bArchived && Archived.Contains(TEXT("\"version\":3")) && Archived.Contains(TEXT("999999")), TEXT("legacy v3: archived to shanhai_career_legacy_v3.json (raw copy kept)"));
-			GcCheck(Cv4.Version == 4 && Cv4.Level == 1 && Cv4.Money == 17156 && Cv4.Achievements.Num() == 0 && Cv4.VisitedCities.Num() == 0 && FreshRaw.Contains(TEXT("\"version\":4")), TEXT("legacy v3: ignored (no migration) -> fresh v4 defaults + v4 file written"), FString::Printf(TEXT("lv=%d money=%d ach=%d"), Cv4.Level, Cv4.Money, Cv4.Achievements.Num()));
+			GcCheck(Cv4.Version == 4 && Cv4.Level == 1 && Cv4.Money == 17156 && Cv4.Achievements.Num() == 0 && Cv4.VisitedCities.Num() == 0 && FreshRaw.Replace(TEXT(" "), TEXT("")).Contains(TEXT("\"version\":4")), TEXT("legacy v3: ignored (no migration) -> fresh v4 defaults + v4 file written"), FString::Printf(TEXT("lv=%d money=%d ach=%d"), Cv4.Level, Cv4.Money, Cv4.Achievements.Num()));
 			GcCheck(ShanhaiExplore::ExplorationPct(Cv4, TEXT("chongqing")) == 0, TEXT("legacy v3: exploration starts at 0 (no old progress carried)"));
 		}
 		OutRich = C;
