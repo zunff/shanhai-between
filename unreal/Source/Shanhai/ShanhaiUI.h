@@ -16,8 +16,9 @@ namespace ShanhaiUi
 		float W = 1440.f, H = 900.f, S = 1.f, Ox = 0.f, Oy = 0.f;
 		FBox2D CardTruck, CardCanal, CardHighway, PauseResume, PauseMenu, ResultRetry, ResultMenu, ViewBtn, PauseBtn, InteractBtn;
 		FBox2D MenuGarage, GarageGo, GarageBack, ContractRow[6], GarageBuy[5], GarageAch, LedgerBack, GarageWeather, MapBack;
-		// M2.3/M3.4: route map — 6 clickable station nodes + 8 clickable contract pills (6 → 8 with 医送 / 午夜鲜食) + canvas / back-button hit boxes
-		FBox2D MapNode[6], MapPill[8], MapCanvas;
+		// M3.5: route map — 6 clickable station nodes + 5 clickable LINE GROUP pills (山路/高速/海岸/城市/运河) + the 6 contract
+		// rows of the selected line's right-hand list (MapRow) + canvas / back-button hit boxes. (Was 8 per-contract pills.)
+		FBox2D MapNode[6], MapPill[5], MapRow[6], MapCanvas;
 		FVector2D MapNodePos[6];
 		// M3.3: first-run onboarding CTA + settings panel (menu/pause entry, 4 rows, quality pills, volume zones, back)
 		FBox2D OnboardingBtn, MenuSettings, PauseSettings, SettingsRow[4], SettingsQualityPill[3], SettingsVolMinus, SettingsVolPlus, SettingsBack;

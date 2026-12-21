@@ -6,12 +6,35 @@
 #include "CoreMinimal.h"
 
 // M3 cargo classes (docs/DESIGN_M3_CARGO.md). 展示标签走 ShanhaiCargo::TypeTag；数值全部由 Fragility / TempSensitivity / SafeSpeed 决定。
+// M3.5 content expansion (docs/CONTENT_PLAN.md): the 4 original classes stay at 0..3 (old 8 contracts/saves untouched) and 8 new
+// cargo classes are appended -> 12 classes total. CargoType is never written to shanhai_career.json (only contract ids are), so
+// old saves keep loading unchanged.
 enum class EShanhaiCargoType : uint8
 {
 	General = 0,          // 重货 / 不易损
 	Fragile = 1,          // 易碎
 	ColdChain = 2,        // 温控
-	FragileColdChain = 3  // 温控 + 易碎（城市鲜配）
+	FragileColdChain = 3, // 温控 + 易碎（城市鲜配）
+	// ---- M3.5: 8 new cargo classes (all used by the 16 new contracts) ----
+	Ceramic = 4,          // 瓷陶器皿：极高易碎（最怕急刹/急转/磕碰），无温控
+	HighValue = 5,        // 高值精密：易碎 + 轻度温控，基础运费高
+	Pharma = 6,           // 医药试剂：恒温 + 易碎（最严温控线）
+	FreshFlower = 7,      // 时令鲜花：时效货（限时）+ 轻度温控
+	Furniture = 8,        // 实木家具：重货，极低易碎（几乎只怕硬撞）
+	TeaLeaf = 9,          // 明前茶叶：易碎 + 轻度防潮温控
+	Seafood = 10,         // 深冷冰鲜：强温控、强冷链
+	Electronics = 11      // 精密电子：易碎、怕震，无温控
+};
+
+// M3.5: one row of the player-facing cargo-class catalog (the "12 货类" headline). `TypeTag` lives in ShanhaiCargo::TypeTag so the
+// contract board / HUD / ladder all read the exact same short label; `Color` gives the board cargo chip its identity colour.
+struct FShanhaiCargoClassDef
+{
+	EShanhaiCargoType Type = EShanhaiCargoType::General;
+	FString Id;     // stable short id for logs / docs ("general", "ceramic", ...)
+	FString Name;   // 货类名: 重货普运 / 瓷陶器皿 / ...
+	FString Trait;  // 一句话特性: 高易碎 · 忌急刹 / 恒温 · 易碎 ...
+	FLinearColor Color = FLinearColor(0.8f, 0.82f, 0.86f);
 };
 
 struct FShanhaiContractDef
@@ -41,9 +64,11 @@ struct FShanhaiContractDef
 	float SafeSpeed = 0.f;     // 温控安全速度 m/s；0 = 不启用持续超速
 };
 
+// M3.5: badge colour for a cargo class on the contract board (not persisted).
+
 struct FShanhaiCareer
 {
-	int32 Version = 2;
+	int32 Version = 3; // M3.5: 3 = v2 + stars/streaks (v1/v2 saves load with zero defaults; every new field is optional)
 	FString CompanyName = TEXT("山海联运");
 	int32 Brand = 0; // 0 = 山海橙, 1 = 雾青, 2 = 松绿
 	int32 Weather = 0; // 0 = 默认(黄昏/午后), 1 = 正午, 2 = 阴雨, 3 = 夜晚
@@ -78,6 +103,14 @@ struct FShanhaiCareer
 	float BestCanal = 0.f;
 	TArray<FString> CompletedContracts; // contract ids, one entry per completion
 
+	// ---- M3.5 stars / streak records (JSON: totalStars / bestStars / threeStarRuns / intactStreak / bestIntactStreak / contractStars) ----
+	int32 TotalStars = 0;       // 累计星数（每趟 0..3 累加）
+	int32 BestStars = 0;        // 单趟最高星数 0..3
+	int32 ThreeStarRuns = 0;    // 三星达成次数
+	int32 IntactStreak = 0;     // 连续「货物完好 ≥95%」趟数（货损/重损清零；成就 clean_chain 用）
+	int32 BestIntactStreak = 0; // 历史最佳连洁完好纪录
+	TArray<FString> ContractStars; // per-contract personal best: "contractId|0..3" (only contracts completed at least once)
+
 	// achievements: id -> unlocked
 	TArray<FString> Achievements;
 
@@ -108,6 +141,8 @@ namespace ShanhaiCargo
 	inline constexpr float CanalBrakeHoldSec = 0.40f;
 	inline constexpr float EventCooldownSec = 2.0f; // 急刹/急转/急停共享冷却
 	inline constexpr float WarnIntervalSec = 4.0f;  // 超速 toast 最小间隔
+	// M3.5 三星评价：货物完好档位阈值（≥95% 才拿「完好」星；与 90% 不扣款档分开）
+	inline constexpr int32 StarCargoMinPct = 95;
 
 	inline int32 PctOf(float Integrity) { return FMath::Clamp(FMath::RoundToInt(Integrity), 0, 100); }
 	inline int32 GradeOfPct(int32 Pct) { return Pct >= IntactMinPct ? 0 : (Pct >= LightMinPct ? 1 : 2); }
@@ -119,7 +154,34 @@ namespace ShanhaiCargo
 		case EShanhaiCargoType::Fragile: return TEXT("易碎");
 		case EShanhaiCargoType::ColdChain: return TEXT("温控");
 		case EShanhaiCargoType::FragileColdChain: return TEXT("温控·易碎");
+		case EShanhaiCargoType::Ceramic: return TEXT("瓷陶");
+		case EShanhaiCargoType::HighValue: return TEXT("高值");
+		case EShanhaiCargoType::Pharma: return TEXT("医药");
+		case EShanhaiCargoType::FreshFlower: return TEXT("鲜花");
+		case EShanhaiCargoType::Furniture: return TEXT("家具");
+		case EShanhaiCargoType::TeaLeaf: return TEXT("茶叶");
+		case EShanhaiCargoType::Seafood: return TEXT("冰鲜");
+		case EShanhaiCargoType::Electronics: return TEXT("电子");
 		default: return TEXT("重货");
+		}
+	}
+	// M3.5: per-class identity colour for the contract-board cargo chip / ledger.
+	inline FLinearColor TypeColor(EShanhaiCargoType Type)
+	{
+		switch (Type)
+		{
+		case EShanhaiCargoType::Fragile: return FLinearColor(0.98f, 0.66f, 0.30f);
+		case EShanhaiCargoType::ColdChain: return FLinearColor(0.30f, 0.82f, 0.86f);
+		case EShanhaiCargoType::FragileColdChain: return FLinearColor(0.96f, 0.52f, 0.68f);
+		case EShanhaiCargoType::Ceramic: return FLinearColor(0.90f, 0.88f, 0.78f);
+		case EShanhaiCargoType::HighValue: return FLinearColor(0.98f, 0.82f, 0.36f);
+		case EShanhaiCargoType::Pharma: return FLinearColor(0.46f, 0.90f, 0.72f);
+		case EShanhaiCargoType::FreshFlower: return FLinearColor(0.98f, 0.56f, 0.72f);
+		case EShanhaiCargoType::Furniture: return FLinearColor(0.80f, 0.60f, 0.42f);
+		case EShanhaiCargoType::TeaLeaf: return FLinearColor(0.60f, 0.84f, 0.46f);
+		case EShanhaiCargoType::Seafood: return FLinearColor(0.38f, 0.68f, 0.96f);
+		case EShanhaiCargoType::Electronics: return FLinearColor(0.72f, 0.62f, 0.98f);
+		default: return FLinearColor(0.70f, 0.76f, 0.84f);
 		}
 	}
 	inline float PenaltyRate(int32 Grade) { return Grade == 1 ? PenaltyLight : (Grade == 2 ? PenaltyHeavy : 0.f); }
@@ -132,9 +194,30 @@ namespace ShanhaiCargo
 
 namespace ShanhaiCareer
 {
+	// M3.5: company level cap (was 7; level 8..10 unlock the new high-tier contracts) and the 3-star scale.
+	inline constexpr int32 MaxLevel = 10;
+	inline constexpr int32 MaxStarsPerRun = 3;
+	// Route groups used by the map / all_routes achievement: 0 山路, 1 高速, 2 海岸, 3 城市, 4 运河.
+	inline constexpr int32 RouteMountain = 0, RouteHighway = 1, RouteCoast = 2, RouteCity = 3, RouteCanal = 4;
+	inline constexpr int32 NumRouteGroups = 5;
+
 	// Built-in contract catalog (M1: 4 contracts across mountain / expressway / canal).
 	const TArray<FShanhaiContractDef>& Contracts();
 	const FShanhaiContractDef* FindContract(const FString& Id);
+	// M3.5: 12-class cargo catalog (order = EShanhaiCargoType 0..11).
+	const TArray<FShanhaiCargoClassDef>& CargoClasses();
+	const FShanhaiCargoClassDef* FindCargoClass(EShanhaiCargoType Type);
+	int32 RouteGroupOf(const FShanhaiContractDef& D);
+	const TCHAR* RouteLineName(int32 Group); // 山路专线 / 山海高速 / 山海海岸 / 山海城配 / 水乡支线
+	const TCHAR* RouteShortName(int32 Group); // 山路 / 高速 / 海岸 / 城市 / 运河
+	// "★★☆" for 0..3 stars.
+	FString StarString(int32 Stars);
+	// Per-contract personal best (0 when never completed / no record).
+	int32 BestStarsFor(const FShanhaiCareer& C, const FString& ContractId);
+	// M3.5 achievement helpers: how many completed runs were timed or night-shift contracts, and which road route groups
+	// have been completed at least once (bitmask: 1<<RouteGroup).
+	int32 CountNightOrTimedRuns(const FShanhaiCareer& C);
+	int32 CompletedRouteMask(const FShanhaiCareer& C);
 
 	// Achievement catalog: pairs of (id, title).
 	const TArray<TPair<FString, FString>>& Achievements();
@@ -184,6 +267,13 @@ namespace ShanhaiCareer
 		int32 CargoPct = 0;      // 结算时货物完好度整数百分比 0..100
 		int32 CargoGrade = 0;    // 0 完好 / 1 轻损 / 2 重损
 		int32 CargoPenalty = 0;  // 货损扣款（只扣不加）
+		// ---- M3.5 three-star rating (additive only; Reward formula above is untouched) ----
+		int32 Stars = 0;             // 本程 0..3 星
+		bool bStarCargo = false;     // ★ 完好：货物 ≥95%
+		bool bStarTime = false;      // ★ 时效：限时单按时 / 非限时单平稳节能（运河：无磕碰）
+		bool bStarClean = false;     // ★ 洁净：0 剐蹭（Hits == 0）
+		int32 TotalStarsBefore = 0;
+		int32 TotalStarsAfter = 0;
 	};
 	// Apply a finished run to the career (updates money, XP/level, records, achievements). Contract id selects base reward.
 	FRunOutcome ApplyRun(FShanhaiCareer& Career, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition, float CargoIntegrity = 100.f);

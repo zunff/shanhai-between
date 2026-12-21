@@ -88,8 +88,11 @@ struct FShanhaiUi
 	int32 CompanyLevel = 1;
 	float CompanyXp = 0.f;
 	float CompanyXpNeed = 600.f;
-	int32 CompanyAch = 0, CompanyAchTotal = 8;
+	int32 CompanyAch = 0, CompanyAchTotal = 12;
 	int32 CompanyFleet = 1, CompanyGarages = 1, CompanyDrivers = 0;
+	// ---- M3.5 stars (garage chip / ledger legend / result page) ----
+	int32 TotalStars = 0, TotalStarsPossible = 72;
+	int32 BestStars = 0, ThreeStarRuns = 0, IntactStreak = 0, BestIntactStreak = 0;
 	FString CompanyStats;
 	FString CompanyFleetLine;
 	// M1.4 investments (garage cards)
@@ -109,6 +112,13 @@ struct FShanhaiUi
 	FString MapSub;
 	int32 MapSel = -1;   // M2.3: contract index currently selected on the route map (-1 = none)
 	int32 MapHover = -1; // M2.3: contract index / node hovered on the route map
+	// ---- M3.5 grouped route map: 5 line groups, the selected group's 6-row contract list, hovered pill ----
+	int32 MapGroup = 0;        // selected line group 0 山路 / 1 高速 / 2 海岸 / 3 城市 / 4 运河
+	int32 MapPick = 0;         // W/S-selected row inside the selected group's list (0..count-1)
+	int32 MapHoverGroup = -1;  // hovered line-group pill
+	TArray<FString> MapGroupPills; // 5 entries: "Title|Sub"
+	FString MapPanelTitle, MapPanelSub; // right-hand list header
+	TArray<FString> MapRows;   // selected group's contracts: Title|Sub|¥total|state|locked(0/1)|absIndex
 	int32 MapGarages = 1;
 	FString LastRewardNote; // M3.2: per-run reward breakdown shown on the result page
 	// ---- M3.2 timed dispatch HUD pill（限时合同：限时 N 秒 / 剩余 M 秒 / 提前送达 +¥B）----
@@ -119,6 +129,10 @@ struct FShanhaiUi
 	int32 CargoGrade = 0;      // 0 完好 / 1 轻损 / 2 重损
 	FString CargoLabel;        // 货物短名（鲜货/急件/茶瓷/建材/海货/鲜配）；空则「货物」
 	FString CargoAlert;        // 持续告警（超速 / 轻损 / 重损），空串 = 不画 pill
+	// ---- M3.5 result page: three stars (earned ★ / missed ☆), +N 星, career total ----
+	int32 ResultStars = 0;
+	bool ResultStarOK[3] = { false, false, false };
+	FString ResultStarLabels[3];
 	// ---- M3.3: first-run onboarding + settings panel ----
 	bool bOnboarding = false;        // Menu && Career.Onboarding < 1 → welcome overlay owns the menu input
 	bool bHoverOnboarding = false;   // mouse over the "开始联运 · Enter" button
@@ -372,6 +386,11 @@ private:
 	bool bCityScene = false;    // M2.3 山海城 urban district
 	int32 MapSel = -1;          // M2.3 route map: contract selected by clicking a node/pill
 	int32 MapHover = -1;        // M2.3 route map: hovered contract (mouse-driven; auto script can set it for a shot)
+	// ---- M3.5 grouped route map state (group pills + right-hand contract list) ----
+	int32 MapGroup = 0;         // selected line group 0 山路 / 1 高速 / 2 海岸 / 3 城市 / 4 运河
+	int32 MapPick = 0;          // selected row within the group's contract list
+	int32 MapHoverGroup = -1;   // hovered line-group pill (-1 = none)
+	bool bPrevMapUp = false, bPrevMapDown = false, bPrevMapLeft = false, bPrevMapRight = false;
 	USceneComponent* TrafficRoot = nullptr;
 	TArray<FTrafficCar> TrafficCars;
 	TArray<UStaticMeshComponent*> TrafficComps; // M3.2: one imported PBR StaticMesh component per traffic car
@@ -449,6 +468,10 @@ private:
 	FString Grade;
 	FString ResultTitle, ResultSub;
 	TArray<FString> ResultStats;
+	// ---- M3.5 settlement star snapshot (set in FinishRun, mirrored into Ui.ResultStars* in RefreshUi) ----
+	int32 LastStars = 0;
+	bool LastStarOK[3] = { false, false, false };
+	FString LastStarLabels[3];
 	int32 Reward = 0;
 
 	// ---------------------------------------------------------------- input

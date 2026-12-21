@@ -687,6 +687,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			break;
 		case 30:
 			OpenMap();
+			MapGroup = 0; MapPick = 0; MapHoverGroup = -1; // M3.5: grouped map opens on 山路专线
 			AutoWait = 1.0f;
 			break;
 		case 31:
@@ -776,11 +777,12 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			TakeShot(TEXT("ue-ln-07-citynight-result.png"));
 			AutoWait = 0.7f;
 			break;
-		// ---- D. 8-pill route map, hover on the 7th pill (高速医送) ----
+		// ---- D. M3.5 grouped route map: select 山海高速, hover its 3rd row (高速医送 hw_med = contract index 6) ----
 		case 14:
 			Career.Weather = 0; // memory only, back to dusk for the garage backdrop / map footer
 			EnterGarage();
 			OpenMap();
+			MapGroup = 1; MapPick = 2; MapHoverGroup = 1;
 			MapHover = 6;
 			AutoWait = 1.8f;
 			break;
@@ -1006,6 +1008,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		case 22:
 			EnterGarage();
 			OpenMap();
+			MapGroup = 3; MapPick = 0; MapHoverGroup = 3; // M3.5: 山海城配 group selected (5 contracts, city_run hovered)
 			MapHover = 5; // hover the 山海城配 pill / city nodes for the map showcase
 			AutoWait = 1.7f;
 			break;
@@ -1433,6 +1436,289 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			break;
 		default:
 			Career.Weather = 0;
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
+	// ============================== M3.5 CONTENT LADDER SELF-TEST ==============================
+	// -ShanhaiScript=ladder : run on a FRESH save (clear Saved/ first — same as `cargo`). Validates the 24-contract / 12-cargo-class
+	// / 12-achievement / Lv.10 catalog, then plays 12 short clean runs and checks the additive 3-star + star-total + new-achievement
+	// logic: 3 old Lv.1 warm-ups (→ Lv.2) → 4 new Lv.2 contracts, one per road line (mtn_tea / hw_elec / coast_seafood / city_super)
+	// → 2 more warm-ups (→ Lv.3) → 3 new Lv.3 timed/night contracts (mtn_ceramic = high-fragility Ceramic + Night + 95 s limit,
+	// city_flower 95 s, coast_lighthouse Night + 100 s) which also unlock night_owl. 10 screenshots ue-cd-00..09.
+	// Run on a non-fresh save (e.g. the restored Lv.6 orig-save) it becomes an old-save migration probe (steps 100..103) only.
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("ladder"))
+	{
+		static int32 LadderFails = 0;
+		auto LCheck = [&](const TCHAR* Name, bool bOK, const FString& Detail)
+		{
+			if (!bOK) LadderFails++;
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] CHECK %s: %s%s%s"), Name, bOK ? TEXT("PASS") : TEXT("FAIL"), Detail.IsEmpty() ? TEXT("") : TEXT(" | "), *Detail);
+		};
+		auto LState = [&](const TCHAR* Tag)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] %s: level=%d xp=%.0f stars=%d/%d lastStars=%d bestStars=%d threeStarRuns=%d intactStreak=%d/%d ach=%d/%d done=%d | %s"),
+				Tag, Career.Level, Career.XP, Career.TotalStars, ShanhaiCareer::Contracts().Num() * ShanhaiCareer::MaxStarsPerRun, LastStars, Career.BestStars, Career.ThreeStarRuns, Career.IntactStreak, Career.BestIntactStreak,
+				Career.Achievements.Num(), ShanhaiCareer::Achievements().Num(), Career.CompletedContracts.Num(), *ShanhaiCareer::DebugSummary(Career));
+		};
+		auto LStart = [&](const TCHAR* Id, float Seconds)
+		{
+			StartContract(Id);
+			bAutoDrive = true; bAutoFullThrottle = false; bAutoScriptedBrake = false;
+			AutoWait = Seconds;
+		};
+		switch (AutoStep)
+		{
+		// ================= 0. catalog validation on the fresh save + board screenshots =================
+		case 0:
+		{
+			const TArray<FShanhaiContractDef>& Cs = ShanhaiCareer::Contracts();
+			const TArray<FShanhaiCargoClassDef>& CC = ShanhaiCareer::CargoClasses();
+			const TArray<TPair<FString, FString>>& Ach = ShanhaiCareer::Achievements();
+			const FShanhaiCareer Fresh = ShanhaiCareer::Defaults();
+			const bool bFresh = (Career.Level == 1 && Career.TotalStars == 0 && Career.CompletedContracts.Num() == 0 && Career.Achievements.Num() == 0);
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] START contracts=%d cargoClasses=%d cargoNames=%d achievements=%d level=%d stars=%d money=%d done=%d fresh=%d"),
+				Cs.Num(), CC.Num(), 0, Ach.Num(), Career.Level, Career.TotalStars, Career.Money, Career.CompletedContracts.Num(), bFresh ? 1 : 0);
+			if (!bFresh)
+			{
+				// ---------------------------------------------------------------------------------------------
+				//  OLD-SAVE MIGRATION PROBE (non-fresh save, e.g. the restored v2 Lv.6 orig-save). No FinishRun,
+				//  no settlement: just load + default fields + UI screenshots, then exit.
+				// ---------------------------------------------------------------------------------------------
+				UE_LOG(LogTemp, Display, TEXT("[Ladder] OLDSave: level=%d xp=%.0f money=%d done=%d ach=%d/%d totalStars=%d bestStars=%d threeStarRuns=%d intactStreak=%d contractStars=%d | %s"),
+					Career.Level, Career.XP, Career.Money, Career.CompletedContracts.Num(), Career.Achievements.Num(), Ach.Num(),
+					Career.TotalStars, Career.BestStars, Career.ThreeStarRuns, Career.IntactStreak, Career.ContractStars.Num(), *ShanhaiCareer::DebugSummary(Career));
+				LCheck(TEXT("OLD save loaded (level 6, 8 old achievements kept)"), Career.Level == 6 && Career.Achievements.Num() == 8, FString::Printf(TEXT("level=%d ach=%d"), Career.Level, Career.Achievements.Num()));
+				LCheck(TEXT("OLD save new star fields default to 0"), Career.TotalStars == 0 && Career.BestStars == 0 && Career.ThreeStarRuns == 0 && Career.IntactStreak == 0 && Career.ContractStars.Num() == 0, FString::Printf(TEXT("stars=%d best=%d three=%d intact=%d contractStars=%d"), Career.TotalStars, Career.BestStars, Career.ThreeStarRuns, Career.IntactStreak, Career.ContractStars.Num()));
+				const FShanhaiContractDef* OldTea = ShanhaiCareer::FindContract(TEXT("mtn_tea"));
+				LCheck(TEXT("OLD save can take new contracts up to Lv.6 (e.g. mtn_flower Lv.6)"), OldTea != nullptr && ShanhaiCareer::FindContract(TEXT("mtn_flower")) != nullptr && Career.Level >= ShanhaiCareer::FindContract(TEXT("mtn_flower"))->MinLevel, FString::Printf(TEXT("level=%d mtn_flower.MinLevel=%d"), Career.Level, ShanhaiCareer::FindContract(TEXT("mtn_flower")) ? ShanhaiCareer::FindContract(TEXT("mtn_flower"))->MinLevel : -1));
+				EnterGarage();
+				GarageSel = 6; // hw_med
+				AutoWait = 2.2f;
+				AutoStep = 100;
+				return;
+			}
+			LCheck(TEXT("contracts==24"), Cs.Num() == 24, FString::Printf(TEXT("got %d"), Cs.Num()));
+			LCheck(TEXT("cargoClasses==12"), CC.Num() == 12, FString::Printf(TEXT("got %d"), CC.Num()));
+			LCheck(TEXT("achievements==12"), Ach.Num() == 12, FString::Printf(TEXT("got %d"), Ach.Num()));
+			LCheck(TEXT("fresh defaults: Lv.1 / 0 stars / v3"), Fresh.Level == 1 && Fresh.TotalStars == 0 && Fresh.Version == 3 && Fresh.XPForNextLevel() == 600.f, FString::Printf(TEXT("lv=%d stars=%d version=%d xpNeed=%.0f"), Fresh.Level, Fresh.TotalStars, Fresh.Version, Fresh.XPForNextLevel()));
+			// Old 8 contracts: id / order / base / clean / level / km / time limit / time bonus / cargo short name must be unchanged.
+			struct FOldDef { const TCHAR* Id; int32 Base; int32 Clean; int32 Lv; float Km; float Lim; int32 Bonus; const TCHAR* CargoName; };
+			static const FOldDef Old[8] = {
+				{ TEXT("mtn_cold"), 1680, 420, 1, 1.4f, 0.f, 0, TEXT("鲜货") },
+				{ TEXT("hw_express"), 2100, 480, 1, 1.4f, 90.f, 280, TEXT("急件") },
+				{ TEXT("canal_tea"), 1280, 360, 1, 0.66f, 0.f, 0, TEXT("茶瓷") },
+				{ TEXT("hw_night"), 2500, 520, 2, 1.4f, 80.f, 320, TEXT("建材") },
+				{ TEXT("coast_run"), 1900, 400, 1, 0.95f, 0.f, 0, TEXT("海货") },
+				{ TEXT("city_run"), 2200, 500, 1, 0.9f, 0.f, 0, TEXT("鲜配") },
+				{ TEXT("hw_med"), 2900, 650, 3, 1.4f, 80.f, 360, TEXT("医送") },
+				{ TEXT("city_night"), 2600, 580, 2, 0.9f, 85.f, 300, TEXT("夜鲜") },
+			};
+			bool bOldOK = Cs.Num() >= 8;
+			for (int32 i = 0; i < 8 && i < Cs.Num(); ++i)
+			{
+				const FShanhaiContractDef& D = Cs[i];
+				const bool bOk = D.Id == Old[i].Id && D.BaseReward == Old[i].Base && D.CleanBonus == Old[i].Clean && D.MinLevel == Old[i].Lv
+					&& FMath::IsNearlyEqual(D.DistanceKm, Old[i].Km, 0.001f) && FMath::IsNearlyEqual(D.TimeLimit, Old[i].Lim, 0.01f) && D.TimeBonus == Old[i].Bonus
+					&& D.CargoName == Old[i].CargoName;
+				if (!bOk) { bOldOK = false; UE_LOG(LogTemp, Display, TEXT("[Ladder]   old#%d MISMATCH: %s base=%d clean=%d lv=%d km=%.2f lim=%.0f bonus=%d cargo=%s"), i, *D.Id, D.BaseReward, D.CleanBonus, D.MinLevel, D.DistanceKm, D.TimeLimit, D.TimeBonus, *D.CargoName); }
+			}
+			LCheck(TEXT("old 8 unchanged (id/order/base/clean/level/km/limit/bonus/cargo)"), bOldOK, TEXT("mtn_cold .. city_night"));
+			// ---- per-contract invariants / route mix / level ladder / cargo coverage ----
+			int32 RouteCnt[5] = { 0, 0, 0, 0, 0 };
+			int32 LvLow = 0, LvMid = 0, LvHigh = 0;
+			TArray<FString> SeenIds, SeenNames;
+			TArray<int32> SeenTypes;
+			bool bAllOk = true; FString Bad;
+			for (int32 i = 0; i < Cs.Num(); ++i)
+			{
+				const FShanhaiContractDef& D = Cs[i];
+				const int32 RG = ShanhaiCareer::RouteGroupOf(D);
+				RouteCnt[RG]++;
+				auto BadIt = [&](const TCHAR* Why) { bAllOk = false; if (Bad.Len() < 260) Bad += FString::Printf(TEXT("%s:%s "), *D.Id, Why); };
+				if (D.Id.IsEmpty() || SeenIds.Contains(D.Id)) BadIt(TEXT("dup-id")); SeenIds.Add(D.Id);
+				if (D.Title.IsEmpty() || D.Cargo.IsEmpty() || D.CargoName.IsEmpty() || D.Origin.IsEmpty() || D.Dest.IsEmpty()) BadIt(TEXT("empty-copy"));
+				if (D.MinLevel < 1 || D.MinLevel > ShanhaiCareer::MaxLevel) BadIt(TEXT("level"));
+				if (D.BaseReward < 1000 || D.BaseReward > 6000) BadIt(TEXT("base-range"));
+				if (D.CleanBonus <= 0 || D.FuelCost < 0) BadIt(TEXT("clean/fuel"));
+				const float WantKm = (RG == 0 || RG == 1) ? 1.4f : (RG == 2 ? 0.95f : (RG == 3 ? 0.9f : 0.66f));
+				if (!FMath::IsNearlyEqual(D.DistanceKm, WantKm, 0.021f)) BadIt(TEXT("km-for-route"));
+				if ((D.TimeLimit > 0.f) != (D.TimeBonus > 0) || D.TimeLimit < 0.f || D.TimeBonus < 0) BadIt(TEXT("timed-pair"));
+				if ((int32)D.bCanal + (int32)D.bHighway + (int32)D.bCoast + (int32)D.bCity > 1) BadIt(TEXT("route-flags"));
+				if (RG == 4 && D.Id != TEXT("canal_tea")) BadIt(TEXT("canal-only-canal_tea"));
+				if (!ShanhaiCareer::FindCargoClass(D.CargoType)) BadIt(TEXT("cargo-class"));
+				if (D.Fragility < 0.f || D.Fragility > 1.5f || D.TempSensitivity < 0.f || D.TempSensitivity > 1.5f || D.SafeSpeed < 0.f) BadIt(TEXT("cargo-profile"));
+				if (!SeenNames.Contains(D.CargoName)) SeenNames.Add(D.CargoName);
+				if (!SeenTypes.Contains((int32)D.CargoType)) SeenTypes.Add((int32)D.CargoType);
+				if (i >= 8) { if (D.MinLevel >= 2 && D.MinLevel <= 4) LvLow++; else if (D.MinLevel == 5) LvMid++; else if (D.MinLevel >= 6 && D.MinLevel <= 10) LvHigh++; }
+			}
+			LCheck(TEXT("contract table invariants (unique ids, copy, level/base/km/timed/cargo profile)"), bAllOk, Bad);
+			LCheck(TEXT("route mix 山路6/高速6/海岸6/城市5/运河1"), RouteCnt[0] == 6 && RouteCnt[1] == 6 && RouteCnt[2] == 6 && RouteCnt[3] == 5 && RouteCnt[4] == 1,
+				FString::Printf(TEXT("山路 %d / 高速 %d / 海岸 %d / 城市 %d / 运河 %d"), RouteCnt[0], RouteCnt[1], RouteCnt[2], RouteCnt[3], RouteCnt[4]));
+			LCheck(TEXT("new Lv.2-4 x9 / Lv.5 x1 / Lv.6-10 x6"), LvLow == 9 && LvMid == 1 && LvHigh == 6, FString::Printf(TEXT("low=%d mid=%d high=%d"), LvLow, LvMid, LvHigh));
+			LCheck(TEXT("all 12 cargo classes used / >=12 cargo names"), SeenTypes.Num() == 12 && SeenNames.Num() >= 12, FString::Printf(TEXT("types=%d names=%d"), SeenTypes.Num(), SeenNames.Num()));
+			bool bClassesOK = CC.Num() == 12;
+			for (int32 i = 0; i < CC.Num(); ++i)
+			{
+				if ((int32)CC[i].Type != i || !ShanhaiCareer::FindCargoClass(CC[i].Type) || CC[i].Id.IsEmpty() || CC[i].Name.IsEmpty() || CC[i].Trait.IsEmpty()) bClassesOK = false;
+				if (FString(ShanhaiCargo::TypeTag(CC[i].Type)).IsEmpty()) bClassesOK = false;
+			}
+			LCheck(TEXT("cargo class catalog 0..11 complete (id/name/trait/tag/colour)"), bClassesOK, FString::Printf(TEXT("classes=%d"), CC.Num()));
+			static const TCHAR* OldAch[8] = { TEXT("first_job"), TEXT("clean5"), TEXT("expressway"), TEXT("canal_clean"), TEXT("level5"), TEXT("fleet"), TEXT("capital50k"), TEXT("veteran10") };
+			static const TCHAR* NewAch[4] = { TEXT("star_collector"), TEXT("all_routes"), TEXT("clean_chain"), TEXT("night_owl") };
+			bool bAchOK = Ach.Num() == 12;
+			for (int32 i = 0; i < 8 && i < Ach.Num(); ++i) { if (Ach[i].Key != OldAch[i]) bAchOK = false; }
+			for (int32 i = 0; i < 4; ++i) { if (!Ach.ContainsByPredicate([&](const TPair<FString, FString>& P) { return P.Key == NewAch[i]; })) bAchOK = false; }
+			LCheck(TEXT("achievement ids: old 8 order + 4 new"), bAchOK, TEXT("first_job..veteran10 + star_collector/all_routes/clean_chain/night_owl"));
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] catalog: route=%d/%d/%d/%d/%d newLow=%d newMid=%d newHigh=%d cargoTypesUsed=%d cargoNames=%d"), RouteCnt[0], RouteCnt[1], RouteCnt[2], RouteCnt[3], RouteCnt[4], LvLow, LvMid, LvHigh, SeenTypes.Num(), SeenNames.Num());
+			EnterGarage();
+			GarageSel = 0;
+			AutoWait = 2.2f;
+			break;
+		}
+		case 1:
+			TakeShot(TEXT("ue-cd-00-board-top.png")); // rows 1-6 of 24, fresh Lv.1 state
+			AutoWait = 0.6f;
+			break;
+		case 2:
+			GarageSel = 11; GarageScroll = 6; // window rows 7-12 (mtn_flower Lv.6 selected -> locked on a fresh save)
+			AutoWait = 1.3f;
+			break;
+		case 3:
+			TakeShot(TEXT("ue-cd-01-board-07-12.png"));
+			AutoWait = 0.6f;
+			break;
+		case 4:
+			GarageSel = 23; GarageScroll = 19; // clamped to scroll 18 -> window rows 19-24 (city_pharma Lv.6 selected -> locked)
+			AutoWait = 1.3f;
+			break;
+		case 5:
+			TakeShot(TEXT("ue-cd-02-board-19-24.png"));
+			AutoWait = 0.6f;
+			break;
+		// ================= 1. three old Lv.1 clean warm-ups -> Lv.2 =================
+		case 6:  LStart(TEXT("mtn_cold"), 3.4f); break;
+		case 7:  FinishRun(); AutoWait = 1.6f; break;
+		case 8:  LStart(TEXT("hw_express"), 3.2f); break;
+		case 9:  FinishRun(); AutoWait = 1.6f; break;
+		case 10: LStart(TEXT("coast_run"), 3.4f); break;
+		case 11: FinishRun(); AutoWait = 1.6f; break;
+		case 12:
+			LState(TEXT("warmup3"));
+			LCheck(TEXT("warm-ups: Lv.2 reached, 3 clean runs, 9 stars, clean_chain unlocked"), Career.Level == 2 && Career.CleanRuns == 3 && Career.TotalStars == 9 && Career.Achievements.Contains(TEXT("clean_chain")),
+				FString::Printf(TEXT("lv=%d clean=%d stars=%d ach=%d"), Career.Level, Career.CleanRuns, Career.TotalStars, Career.Achievements.Num()));
+			EnterGarage(); GarageSel = 8; // mtn_tea (Lv.2, now unlocked) — window follows to rows 4-9
+			AutoWait = 2.0f;
+			break;
+		case 13:
+			TakeShot(TEXT("ue-cd-03-board-new-tea.png"));
+			AutoWait = 0.6f;
+			break;
+		// ================= 2. four NEW Lv.2 contracts, one per road line (3 stars each) =================
+		case 14: LStart(TEXT("mtn_tea"), 4.0f); break;
+		case 15:
+			TakeShot(TEXT("ue-cd-04-hud-tea.png")); // HUD: 山路篇 · 山道茶驿 SH-M2, 山道茶驿 · 明前茶急送, 茶叶 cargo label
+			AutoWait = 0.5f;
+			break;
+		case 16: FinishRun(); AutoWait = 1.7f; break;
+		case 17:
+			TakeShot(TEXT("ue-cd-05-result-3stars.png")); // result: ★★★ +3 星 · 累计 ★ 3 / 72
+			AutoWait = 0.7f;
+			break;
+		case 18:
+			LState(TEXT("new#1 mtn_tea (Lv.2 山路 TeaLeaf)"));
+			LCheck(TEXT("mtn_tea: 3 stars, total 12 (9 warm-up + 3), per-contract best 3, Lv.2"), LastStars == 3 && Career.TotalStars == 12 && ShanhaiCareer::BestStarsFor(Career, TEXT("mtn_tea")) == 3 && Career.Level == 2,
+				FString::Printf(TEXT("last=%d total=%d best=%d lv=%d"), LastStars, Career.TotalStars, ShanhaiCareer::BestStarsFor(Career, TEXT("mtn_tea")), Career.Level));
+			break;
+		case 19: LStart(TEXT("hw_elec"), 3.2f); break;
+		case 20: FinishRun(); AutoWait = 1.6f; break;
+		case 21:
+			LState(TEXT("new#2 hw_elec (Lv.2 高速 Electronics)"));
+			LCheck(TEXT("hw_elec: 3 stars, total 15, best 3, star_collector (>=15) unlocked"), LastStars == 3 && Career.TotalStars == 15 && ShanhaiCareer::BestStarsFor(Career, TEXT("hw_elec")) == 3 && Career.Achievements.Contains(TEXT("star_collector")), FString::Printf(TEXT("last=%d total=%d star_collector=%d"), LastStars, Career.TotalStars, Career.Achievements.Contains(TEXT("star_collector")) ? 1 : 0));
+			break;
+		case 22: LStart(TEXT("coast_seafood"), 3.4f); break;
+		case 23: FinishRun(); AutoWait = 1.6f; break;
+		case 24:
+			LState(TEXT("new#3 coast_seafood (Lv.2 海岸 Seafood)"));
+			LCheck(TEXT("coast_seafood: 3 stars, total 18, best 3"), LastStars == 3 && Career.TotalStars == 18 && ShanhaiCareer::BestStarsFor(Career, TEXT("coast_seafood")) == 3, FString::Printf(TEXT("last=%d total=%d"), LastStars, Career.TotalStars));
+			break;
+		case 25: LStart(TEXT("city_super"), 3.6f); break;
+		case 26: FinishRun(); AutoWait = 1.6f; break;
+		case 27:
+			LState(TEXT("new#4 city_super (Lv.2 城市 General)"));
+			LCheck(TEXT("4 new Lv.2 contracts: one per road line, +12 stars (total 21), all_routes + star_collector unlocked"),
+				LastStars == 3 && Career.TotalStars == 21 && (ShanhaiCareer::CompletedRouteMask(Career) & 0xF) == 0xF
+				&& Career.Achievements.Contains(TEXT("all_routes")) && Career.Achievements.Contains(TEXT("star_collector"))
+				&& ShanhaiCareer::BestStarsFor(Career, TEXT("city_super")) == 3 && Career.CompletedContracts.Contains(TEXT("mtn_tea")) && Career.CompletedContracts.Contains(TEXT("hw_elec"))
+				&& Career.CompletedContracts.Contains(TEXT("coast_seafood")) && Career.CompletedContracts.Contains(TEXT("city_super")),
+				FString::Printf(TEXT("stars=%d mask=%d ach=%d"), Career.TotalStars, ShanhaiCareer::CompletedRouteMask(Career), Career.Achievements.Num()));
+			break;
+		// ================= 3. two more clean warm-ups -> Lv.3 =================
+		case 28: LStart(TEXT("mtn_cold"), 3.4f); break;
+		case 29: FinishRun(); AutoWait = 1.6f; break;
+		case 30: LStart(TEXT("coast_run"), 3.4f); break;
+		case 31: FinishRun(); AutoWait = 1.6f; break;
+		case 32:
+			LState(TEXT("warmup5"));
+			LCheck(TEXT("Lv.3 reached after 9 clean runs, 27 stars"), Career.Level == 3 && Career.TotalStars == 27 && Career.CleanRuns == 9, FString::Printf(TEXT("lv=%d stars=%d clean=%d xp=%.0f"), Career.Level, Career.TotalStars, Career.CleanRuns, Career.XP));
+			break;
+		// ================= 4. three NEW Lv.3 timed/night contracts (incl. high-fragility Ceramic) =================
+		case 33: LStart(TEXT("mtn_ceramic"), 4.0f); break; // Night + 95 s limit + Ceramic (Fragility 1.25, highest)
+		case 34: FinishRun(); AutoWait = 1.7f; break;
+		case 35:
+			TakeShot(TEXT("ue-cd-09-result-ceramic.png")); // timed/night Ceramic result: ★★★ +3 星
+			AutoWait = 0.7f;
+			break;
+		case 36:
+			LState(TEXT("new#5 mtn_ceramic (Lv.3 山路 Night + 95s Ceramic)"));
+			LCheck(TEXT("mtn_ceramic: timed+night, 3 stars, total 30, veteran10 at 10 runs, night/timed count 2"),
+				LastStars == 3 && Career.TotalStars == 30 && Career.Level == 3 && ShanhaiCareer::BestStarsFor(Career, TEXT("mtn_ceramic")) == 3
+				&& Career.CompletedContracts.Num() == 10 && ShanhaiCareer::CountNightOrTimedRuns(Career) == 2 && Career.Achievements.Contains(TEXT("veteran10")),
+				FString::Printf(TEXT("last=%d total=%d lv=%d done=%d timedNight=%d ach=%d"), LastStars, Career.TotalStars, Career.Level, Career.CompletedContracts.Num(), ShanhaiCareer::CountNightOrTimedRuns(Career), Career.Achievements.Num()));
+			break;
+		case 37: LStart(TEXT("city_flower"), 3.6f); break; // Lv.3 city, 95 s limit, FreshFlower
+		case 38: FinishRun(); AutoWait = 1.6f; break;
+		case 39:
+			LState(TEXT("new#6 city_flower (Lv.3 城市 95s FreshFlower)"));
+			LCheck(TEXT("city_flower: 3 stars, total 33, night_owl unlocked (3 timed/night)"), LastStars == 3 && Career.TotalStars == 33 && Career.Achievements.Contains(TEXT("night_owl")) && ShanhaiCareer::CountNightOrTimedRuns(Career) == 3,
+				FString::Printf(TEXT("last=%d total=%d timedNight=%d night_owl=%d"), LastStars, Career.TotalStars, ShanhaiCareer::CountNightOrTimedRuns(Career), Career.Achievements.Contains(TEXT("night_owl")) ? 1 : 0));
+			break;
+		case 40: LStart(TEXT("coast_lighthouse"), 3.4f); break; // Lv.3 coast, Night + 100 s limit
+		case 41: FinishRun(); AutoWait = 1.6f; break;
+		case 42:
+			LState(TEXT("new#7 coast_lighthouse (Lv.3 海岸 Night + 100s)"));
+			LCheck(TEXT("coast_lighthouse: 3 stars, total 36 / 72, 12 runs, Lv.3, ach >= 8 / 12, budget >= 50000"),
+				LastStars == 3 && Career.TotalStars == 36 && Career.CompletedContracts.Num() == 12 && Career.Level == 3
+				&& Career.Achievements.Num() >= 8 && Career.TotalStars <= ShanhaiCareer::Contracts().Num() * ShanhaiCareer::MaxStarsPerRun && Career.Money >= 50000,
+				FString::Printf(TEXT("last=%d total=%d done=%d lv=%d ach=%d money=%d"), LastStars, Career.TotalStars, Career.CompletedContracts.Num(), Career.Level, Career.Achievements.Num(), Career.Money));
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] ACHIEVEMENTS=%d/%d: %s"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num(), *FString::Join(Career.Achievements, TEXT(",")));
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] CONTRACT-STARS: %s"), *FString::Join(Career.ContractStars, TEXT(" ")));
+			EnterGarage(); GarageSel = 8; // mtn_tea: 个人最佳 ★★★, 星数 ★36, 成就 N/12, Lv.3
+			AutoWait = 2.2f;
+			break;
+		case 43: TakeShot(TEXT("ue-cd-06-garage-stars.png")); AutoWait = 0.6f; break;
+		case 44: OpenLedger(); AutoWait = 1.6f; break;
+		case 45: TakeShot(TEXT("ue-cd-07-ledger-12-ach.png")); AutoWait = 0.6f; break;
+		case 46:
+			CloseLedger(); EnterGarage(); OpenMap();
+			MapGroup = 1; MapPick = 2; MapHover = 6; MapHoverGroup = 1; // 山海高速 group: 6 rows, hw_med hovered
+			AutoWait = 1.9f;
+			break;
+		case 47: TakeShot(TEXT("ue-cd-08-map-groups.png")); AutoWait = 0.6f; break;
+		default:
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] DONE fails=%d stars=%d/%d ach=%d/%d lv=%d money=%d"), LadderFails, Career.TotalStars, ShanhaiCareer::Contracts().Num() * ShanhaiCareer::MaxStarsPerRun, Career.Achievements.Num(), ShanhaiCareer::Achievements().Num(), Career.Level, Career.Money);
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] RESULT: %s"), LadderFails == 0 ? TEXT("ALL PASS") : TEXT("HAS FAILURES"));
+			FPlatformMisc::RequestExit(false);
+			break;
+		// ================= old-save migration probe steps (reached only when the save is not fresh) =================
+		case 100: TakeShot(TEXT("ue-cd-old-garage.png")); AutoWait = 0.6f; break;
+		case 101: OpenLedger(); AutoWait = 1.6f; break;
+		case 102: TakeShot(TEXT("ue-cd-old-ledger.png")); AutoWait = 0.6f; break;
+		case 103:
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] OLDSave DONE fails=%d | %s"), LadderFails, *ShanhaiCareer::DebugSummary(Career));
+			UE_LOG(LogTemp, Display, TEXT("[Ladder] RESULT: %s"), LadderFails == 0 ? TEXT("ALL PASS") : TEXT("HAS FAILURES"));
 			FPlatformMisc::RequestExit(false);
 			break;
 		}

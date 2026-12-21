@@ -96,7 +96,7 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour") || AutoName == TEXT("scans") || AutoName == TEXT("villages")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour") || AutoName == TEXT("scans") || AutoName == TEXT("villages") || AutoName == TEXT("ladder")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 
 	// M3.3 onboarding: existing auto scripts must never be blocked by the first-run welcome overlay. Unless the script is
@@ -1074,6 +1074,15 @@ void AShanhaiGameMode::FinishRun()
 	const FString CargoStat = FString::Printf(TEXT("%d%% · %s"), CargoPct, ShanhaiCargo::GradeName(CargoGrade));
 	const int32 FinalGrade = FMath::Max((RunHits == 0) ? 0 : (RunHits <= 2 ? 1 : 2), CargoGrade);
 	Grade = (FinalGrade == 0) ? FString(TEXT("S")) : (FinalGrade == 1 ? FString(TEXT("A")) : FString(TEXT("B")));
+	// M3.5: contracts appended at index >= 8 carry their own title / origin / dest copy on the HUD + result page; the original
+	// 8 (indices 0..7) keep their legacy hard-coded strings byte-identical.
+	const FShanhaiContractDef* ActiveDef = ShanhaiCareer::FindContract(Career.ActiveContract);
+	int32 ActiveIdx = INDEX_NONE;
+	{
+		const TArray<FShanhaiContractDef>& AllDefs = ShanhaiCareer::Contracts();
+		for (int32 i = 0; i < AllDefs.Num(); ++i) { if (AllDefs[i].Id == Career.ActiveContract) { ActiveIdx = i; break; } }
+	}
+	const bool bExpandedContract = ActiveIdx >= 8;
 
 	if (Mode == EShanhaiMode::Truck)
 	{
@@ -1081,11 +1090,13 @@ void AShanhaiGameMode::FinishRun()
 			: (CargoGrade == 1 ? FString(TEXT("微损抵达"))
 			: (RunHits == 0 ? FString(TEXT("丝滑抵达")) : (RunHits <= 2 ? FString(TEXT("稳稳抵达")) : FString(TEXT("平安抵达")))));
 		// M3.4: the two newest contracts carry their own name on the settlement page (older strings stay byte-identical for docs/QA)
-		ResultSub = bCityScene
+		ResultSub = (bExpandedContract && ActiveDef)
+			? FString::Printf(TEXT("%s  ·  %s 已签收"), *ActiveDef->Title, *ActiveDef->Dest)
+			: (bCityScene
 			? (Career.ActiveContract == TEXT("city_night") ? FString(TEXT("山海城配 · 午夜鲜食  ·  滨江生鲜门店 已签收")) : FString(TEXT("山海城配 SH-CT  ·  滨江生鲜门店 已签收")))
 			: (bCoastalScene ? FString(TEXT("海岸专线 SH-C1  ·  云岭配送中心 已签收"))
 			: (bHighwayScene ? (Career.ActiveContract == TEXT("hw_med") ? FString(TEXT("高速医送 · 恒温急件  ·  云岭配送中心 已签收")) : FString(TEXT("山海高速 SH-EX  ·  云岭配送中心 已签收")))
-			: FString(TEXT("冷链专线 SH-0427  ·  云岭配送中心 已签收"))));
+			: FString(TEXT("冷链专线 SH-0427  ·  云岭配送中心 已签收")))));
 		Reward = 1680 + (RunHits == 0 ? 420 : (RunHits <= 2 ? 180 : 0)); // 旧展示值；随后被 Out.Reward 覆盖（保持原样）
 		Money += Reward;
 		TruckRuns++;
@@ -1121,6 +1132,12 @@ void AShanhaiGameMode::FinishRun()
 	{
 		const bool bHw = bHighwayScene && !bCanalRun;
 		const ShanhaiCareer::FRunOutcome Out = ShanhaiCareer::ApplyRun(Career, Career.ActiveContract, bCanalRun, bHw, RunHits, RunElapsed, RunFuel, RunCond, RunCargo);
+		// M3.5: snapshot the three-star result for the result page (mirrored into Ui.* by RefreshUi).
+		LastStars = Out.Stars;
+		LastStarOK[0] = Out.bStarCargo; LastStarOK[1] = Out.bStarTime; LastStarOK[2] = Out.bStarClean;
+		LastStarLabels[0] = TEXT("完好");
+		LastStarLabels[1] = (ActiveDef && ActiveDef->TimeLimit > 0.f) ? FString(TEXT("时效")) : (ActiveDef && ActiveDef->bCanal ? FString(TEXT("无碰")) : FString(TEXT("平稳")));
+		LastStarLabels[2] = TEXT("洁净");
 		// M3.2: human-readable breakdown for the result page (base + clean + garage + weather + time; drivers shown separately).
 		{
 			FString Note = FString::Printf(TEXT("本程 ¥%d = %d 基础 + %d 洁净"), Out.Reward, Out.BaseReward, Out.CleanBonus);
@@ -1147,9 +1164,10 @@ void AShanhaiGameMode::FinishRun()
 			ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *Out.NewAchievements[0]), FString::Printf(TEXT("山海联运 · 已解锁 %d / %d"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num()), Amber, 3.2f);
 		}
 		SaveCareer(TEXT("settle")); // M5.2 DEF-04: failure toast overrides the achievement toast on purpose
-		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d time=%d eco=%d streak=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d cargo=%d cargoGrade=%d cargoPenalty=%d cargoOver=%.1f | %s"),
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d time=%d eco=%d streak=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d cargo=%d cargoGrade=%d cargoPenalty=%d cargoOver=%.1f stars=%d starCargo=%d starTime=%d starClean=%d starsTotal=%d | %s"),
 			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.WeatherBonus, Out.TimeBonus, Out.EcoBonus, Out.StreakBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
-			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), Out.CargoPct, Out.CargoGrade, Out.CargoPenalty, RunOver, *ShanhaiCareer::DebugSummary(Career));
+			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), Out.CargoPct, Out.CargoGrade, Out.CargoPenalty, RunOver,
+			Out.Stars, (int32)Out.bStarCargo, (int32)Out.bStarTime, (int32)Out.bStarClean, Out.TotalStarsAfter, *ShanhaiCareer::DebugSummary(Career));
 	}
 	SaveProgress();
 }
@@ -1409,9 +1427,10 @@ void AShanhaiGameMode::ReadInput()
 
 	if (State == EShanhaiState::Map)
 	{
-		// M2.4b/M2.3/M3.4: number keys 1-8 launch the matching contract straight from the map (locked ones stay on the map).
-		// M2.3: clicking a station node or a route pill also departs — an unlocked one starts the contract, a locked one
-		// shows a "合同未解锁" toast; Esc / R / Tab / A or the 返回车库 button (or a click outside the map canvas) closes the map.
+		// M3.5 grouped route map: 5 line-group pills (one per line) + the selected line's 6-row contract list on the right.
+		//   click a group pill = select that line (list opens) · W/S (↑↓) = move the row cursor · ←/→ = switch line ·
+		//   Enter/Space or click a row = depart the picked contract · click a station node = depart its primary contract ·
+		//   1–8 = legacy direct launch of contracts 0..7 · Esc / R / Tab / A / 返回车库 = close (locked picks show a toast).
 		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
 		const ShanhaiUi::FLayout L((float)VX, (float)VY);
 		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
@@ -1432,6 +1451,72 @@ void AShanhaiGameMode::ReadInput()
 			CloseMap();
 			StartContract(Cs[Idx].Id);
 		};
+		auto GroupIndices = [&](int32 G) -> TArray<int32>
+		{
+			TArray<int32> Out;
+			for (int32 i = 0; i < Cs.Num(); ++i) { if (ShanhaiCareer::RouteGroupOf(Cs[i]) == G) Out.Add(i); }
+			return Out;
+		};
+		auto DepartPick = [&]()
+		{
+			const TArray<int32> GI = GroupIndices(MapGroup);
+			if (GI.IsValidIndex(MapPick)) TryMapPick(GI[MapPick]);
+		};
+		// rising-edge list navigation: W/S/↑↓ row cursor; ←/→ switch line (A stays a close key)
+		const bool bNowUp = PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up);
+		const bool bNowDown = PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down);
+		const bool bNowLeft = PC->IsInputKeyDown(EKeys::Left);
+		const bool bNowRight = PC->IsInputKeyDown(EKeys::Right);
+		const bool bNavUp = bNowUp && !bPrevMapUp, bNavDown = bNowDown && !bPrevMapDown;
+		const bool bNavLeft = bNowLeft && !bPrevMapLeft, bNavRight = bNowRight && !bPrevMapRight;
+		bPrevMapUp = bNowUp; bPrevMapDown = bNowDown; bPrevMapLeft = bNowLeft; bPrevMapRight = bNowRight;
+		if (bNavLeft || bNavRight)
+		{
+			MapGroup = (MapGroup + (bNavRight ? 1 : ShanhaiCareer::NumRouteGroups - 1)) % ShanhaiCareer::NumRouteGroups;
+			MapPick = 0;
+			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.28f * MasterVolume, 1.06f);
+		}
+		if (bNavUp || bNavDown)
+		{
+			const int32 GN = GroupIndices(MapGroup).Num();
+			if (GN > 0) MapPick = (MapPick + (bNavDown ? 1 : GN - 1)) % GN;
+			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.28f * MasterVolume, 1.12f);
+		}
+		if (bClick)
+		{
+			// 1) line-group pills select the line; 2) list rows depart; 3) station nodes depart their primary contract
+			for (int32 g = 0; g < ShanhaiCareer::NumRouteGroups; ++g)
+			{
+				if (L.MapPill[g].IsInside(D))
+				{
+					if (MapGroup != g) { MapGroup = g; MapPick = 0; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.28f * MasterVolume, 1.06f); }
+					return;
+				}
+			}
+			for (int32 r = 0; r < 6; ++r)
+			{
+				if (!L.MapRow[r].IsInside(D)) continue;
+				const TArray<int32> GI = GroupIndices(MapGroup);
+				if (GI.IsValidIndex(r)) { MapPick = r; TryMapPick(GI[r]); }
+				return;
+			}
+			if (L.MapBack.IsInside(D) || !L.MapCanvas.IsInside(D))
+			{
+				CloseMap();
+				return;
+			}
+			static const int32 NodeContract[6] = { 0, 0, 5, 5, 2, 2 };
+			for (int32 n = 0; n < 6; ++n)
+			{
+				if (L.MapNode[n].IsInside(D)) { TryMapPick(NodeContract[n]); return; }
+			}
+			return;
+		}
+		if (bEnter || bSpace)
+		{
+			DepartPick();
+			return;
+		}
 		const int32 Pick = bOne ? 0 : (bTwo ? 1 : (bThree ? 2 : (bFour ? 3 : (bFive ? 4 : (bSix ? 5 : (bSeven ? 6 : (bEight ? 7 : -1)))))));
 		if (Pick >= 0)
 		{
@@ -1441,26 +1526,6 @@ void AShanhaiGameMode::ReadInput()
 		if (bEsc || bR || bTab || bA)
 		{
 			CloseMap();
-			return;
-		}
-		if (bClick)
-		{
-			if (L.MapBack.IsInside(D) || !L.MapCanvas.IsInside(D))
-			{
-				CloseMap();
-				return;
-			}
-			bool bHandled = false;
-			for (int32 i = 0; i < Cs.Num() && i < 8 && !bHandled; ++i)
-			{
-				if (L.MapPill[i].IsInside(D)) { bHandled = true; TryMapPick(i); }
-			}
-			// station nodes → their primary contract: 海港/云岭 → 山路冷链, 山海城中心仓/滨江生鲜门店 → 山海城配, 柳浪渡口/枫桥码头 → 水乡茶货
-			static const int32 NodeContract[6] = { 0, 0, 5, 5, 2, 2 };
-			for (int32 n = 0; n < 6 && !bHandled; ++n)
-			{
-				if (L.MapNode[n].IsInside(D)) { bHandled = true; TryMapPick(NodeContract[n]); }
-			}
 			return;
 		}
 		return;
@@ -1611,6 +1676,13 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.bCanInteract = false; Ui.Stages.Reset(); Ui.StageDone.Reset();
 	Ui.Hint.Reset(); Ui.InteractText.Reset();
 	Ui.CargoAlert.Reset();
+	// M3.5: three-star snapshot for the result page + career star counters for garage / ledger / result.
+	Ui.ResultStars = LastStars;
+	for (int32 s = 0; s < 3; ++s) { Ui.ResultStarOK[s] = LastStarOK[s]; Ui.ResultStarLabels[s] = LastStarLabels[s]; }
+	Ui.TotalStars = Career.TotalStars;
+	Ui.TotalStarsPossible = ShanhaiCareer::Contracts().Num() * ShanhaiCareer::MaxStarsPerRun;
+	Ui.BestStars = Career.BestStars; Ui.ThreeStarRuns = Career.ThreeStarRuns;
+	Ui.IntactStreak = Career.IntactStreak; Ui.BestIntactStreak = Career.BestIntactStreak;
 
 	if (State == EShanhaiState::Result)
 	{
@@ -1645,9 +1717,20 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 				? FString::Printf(TEXT("%s ≤%d km/h"), ShanhaiCargo::TypeTag(D.CargoType), FMath::RoundToInt(D.SafeSpeed * 3.6f))
 				: FString(ShanhaiCargo::TypeTag(D.CargoType));
 			// M3.4: 7th field = MinLevel (lets the board print "达到联运等级 Lv.N 后解锁" / "等级不足 · 需 Lv.N" for Lv.3 hw_med too)
-			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s · %s  ·  %s|%s  →  %s|¥%d|%d|%s|%d"), *D.Title, *CargoTag, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : (D.bCoast ? TEXT("海岸") : (D.bCity ? TEXT("城配") : TEXT("山路")))), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, *MetaStr, D.MinLevel));
+			// M3.5: night-shift contracts show a "夜班 · " prefix on the board meta; 3 extra fields are appended after MinLevel:
+			// [7] CargoType (0..11, colour chip) · [8] Weather · [9] personal best stars (0..3).
+			if (D.Weather == TEXT("Night")) MetaStr = FString(TEXT("夜班 · ")) + MetaStr;
+			const int32 BestS = ShanhaiCareer::BestStarsFor(Career, D.Id);
+			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s · %s  ·  %s|%s  →  %s|¥%d|%d|%s|%d|%d|%s|%d"), *D.Title, *CargoTag, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : (D.bCoast ? TEXT("海岸") : (D.bCity ? TEXT("城配") : TEXT("山路")))), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, *MetaStr, D.MinLevel, (int32)D.CargoType, *D.Weather, BestS));
 		}
-		Ui.GarageCanGo = Ui.ContractRows.IsValidIndex(Ui.GarageSel) && Ui.ContractRows[Ui.GarageSel].Contains(TEXT("|0|"));
+		// NB: parse the locked field instead of a substring test — the appended CargoType field can itself be "0" (General).
+		Ui.GarageCanGo = false;
+		if (Ui.ContractRows.IsValidIndex(Ui.GarageSel))
+		{
+			TArray<FString> SelP;
+			Ui.ContractRows[Ui.GarageSel].ParseIntoArray(SelP, TEXT("|"), false);
+			Ui.GarageCanGo = SelP.Num() >= 6 && SelP[4] == TEXT("0");
+		}
 		// M3.4: 6-row viewport follows the selection; N=8 -> scroll 0 shows #1..#6, scroll 1 shows #2..#7, scroll 2 shows #3..#8
 		{
 			const int32 NC = Ui.ContractRows.Num();
@@ -1697,30 +1780,95 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	if (State == EShanhaiState::Map)
 	{
 		Ui.CompanyName = Career.CompanyName; Ui.CompanyBrand = Career.Brand; Ui.CompanyBrandName = ShanhaiCareer::BrandName(Career.Brand);
+		const TArray<FShanhaiContractDef>& AllCs = ShanhaiCareer::Contracts();
 		Ui.MapNotes.Reset();
-		for (const FShanhaiContractDef& D : ShanhaiCareer::Contracts())
+		for (const FShanhaiContractDef& D : AllCs)
 		{
 			int32 Cnt = 0;
 			for (const FString& Id : Career.CompletedContracts) { if (Id == D.Id) Cnt++; }
 			if (Career.Level < D.MinLevel) Ui.MapNotes.Add(TEXT("未解锁"));
 			else Ui.MapNotes.Add(Cnt > 0 ? FString::Printf(TEXT("已跑 %d 次"), Cnt) : TEXT("未接单"));
 		}
+		// ---- M3.5: 5 line-group pills (山路 / 高速 / 海岸 / 城市 / 运河) — one pill per line instead of 24 per-contract pills ----
+		MapGroup = FMath::Clamp(MapGroup, 0, ShanhaiCareer::NumRouteGroups - 1);
+		Ui.MapGroupPills.Reset();
+		for (int32 g = 0; g < ShanhaiCareer::NumRouteGroups; ++g)
+		{
+			int32 Count = 0, MinBase = 0, Runs = 0; float Km = 0.f;
+			for (int32 i = 0; i < AllCs.Num(); ++i)
+			{
+				if (ShanhaiCareer::RouteGroupOf(AllCs[i]) != g) continue;
+				Count++; Km = AllCs[i].DistanceKm;
+				if (MinBase == 0 || AllCs[i].BaseReward < MinBase) MinBase = AllCs[i].BaseReward;
+			}
+			for (const FString& DoneId : Career.CompletedContracts) { const FShanhaiContractDef* DD = ShanhaiCareer::FindContract(DoneId); if (DD && ShanhaiCareer::RouteGroupOf(*DD) == g) Runs++; }
+			Ui.MapGroupPills.Add(FString::Printf(TEXT("%s  ·  %d 单|%.2f km  ·  起 ¥%s  ·  %s"), ShanhaiCareer::RouteLineName(g), Count, Km, *FText::AsNumber(MinBase).ToString(), Runs > 0 ? *FString::Printf(TEXT("已跑 %d 次"), Runs) : TEXT("未接单")));
+		}
+		TArray<int32> GroupIdx;
+		for (int32 i = 0; i < AllCs.Num(); ++i) { if (ShanhaiCareer::RouteGroupOf(AllCs[i]) == MapGroup) GroupIdx.Add(i); }
+		MapPick = FMath::Clamp(MapPick, 0, FMath::Max(0, GroupIdx.Num() - 1));
+		Ui.MapGroup = MapGroup; Ui.MapPick = MapPick;
+		Ui.MapPanelTitle = FString::Printf(TEXT("%s  ·  %d 单"), ShanhaiCareer::RouteLineName(MapGroup), GroupIdx.Num());
+		{
+			int32 MinLv = 99, MaxLv = 0, CanTake = 0; float Km = 0.f;
+			for (int32 Idx : GroupIdx)
+			{
+				const FShanhaiContractDef& D = AllCs[Idx];
+				MinLv = FMath::Min(MinLv, D.MinLevel); MaxLv = FMath::Max(MaxLv, D.MinLevel); Km = D.DistanceKm;
+				if (Career.Level >= D.MinLevel) CanTake++;
+			}
+			const FString LvRange = (MinLv == MaxLv) ? FString::Printf(TEXT("Lv.%d"), MinLv) : FString::Printf(TEXT("Lv.%d–%d"), MinLv, MaxLv);
+			Ui.MapPanelSub = FString::Printf(TEXT("%.2f km  ·  %s  ·  %d / %d 可接"), Km, *LvRange, CanTake, GroupIdx.Num());
+		}
+		Ui.MapRows.Reset();
+		for (int32 r = 0; r < GroupIdx.Num(); ++r)
+		{
+			const int32 Idx = GroupIdx[r];
+			const FShanhaiContractDef& D = AllCs[Idx];
+			const bool bLocked = Career.Level < D.MinLevel;
+			int32 Cnt = 0;
+			for (const FString& Id : Career.CompletedContracts) { if (Id == D.Id) Cnt++; }
+			const FString CargoTag = D.SafeSpeed > 0.f
+				? FString::Printf(TEXT("%s ≤%d km/h"), ShanhaiCargo::TypeTag(D.CargoType), FMath::RoundToInt(D.SafeSpeed * 3.6f))
+				: FString(ShanhaiCargo::TypeTag(D.CargoType));
+			FString Sub = CargoTag;
+			if (D.TimeLimit > 0.f) Sub += FString::Printf(TEXT(" · 限时 %d 秒"), (int32)D.TimeLimit);
+			Sub += FString::Printf(TEXT(" · Lv.%d"), D.MinLevel);
+			if (D.Weather == TEXT("Night")) Sub += TEXT(" · 夜班");
+			FString StateStr;
+			if (bLocked) StateStr = FString::Printf(TEXT("需 Lv.%d 解锁"), D.MinLevel);
+			else if (Cnt > 0) StateStr = FString::Printf(TEXT("已跑 %d 次"), Cnt);
+			else StateStr = TEXT("未接单");
+			const int32 BestS = ShanhaiCareer::BestStarsFor(Career, D.Id);
+			if (!bLocked && BestS > 0) StateStr += TEXT(" · ") + ShanhaiCareer::StarString(BestS);
+			Ui.MapRows.Add(FString::Printf(TEXT("%s|%s|¥%s|%s|%d|%d"), *D.Title, *Sub, *FText::AsNumber(D.BaseReward + D.CleanBonus).ToString(), *StateStr, bLocked ? 1 : 0, Idx));
+		}
 		Ui.MapSub = FString::Printf(TEXT("已解锁 6 站  ·  车库 %d 座  ·  %s  ·  ¥%s"), Career.Garages.Num(), ShanhaiCareer::WeatherName(Career.Weather), *FText::AsNumber(Career.Money).ToString());
 		Ui.MapSel = MapSel;
 		Ui.MapGarages = Career.Garages.Num();
-		// M2.3: hover highlight for clickable nodes / route pills (mouse-driven play only; the auto script sets MapHover itself).
+		// M3.5: hover highlight for group pills / list rows / station nodes (mouse-driven play only; auto scripts set MapHover* themselves).
 		if (AutoScript == EAutoScript::None && PC)
 		{
 			int32 VX = 0, VY = 0;
 			PC->GetViewportSize(VX, VY);
 			const ShanhaiUi::FLayout Lay((float)VX, (float)VY);
 			const FVector2D Md = Lay.ToDesign((float)MousePos.X, (float)MousePos.Y);
-			int32 Hov = -1;
-			for (int32 i = 0; i < 8 && i < Ui.MapNotes.Num(); ++i)
+			int32 Hov = -1, HovGroup = -1;
+			for (int32 g = 0; g < ShanhaiCareer::NumRouteGroups; ++g)
 			{
-				if (Lay.MapPill[i].IsInside(Md)) { Hov = i; break; }
+				if (Lay.MapPill[g].IsInside(Md)) { HovGroup = g; break; }
 			}
-			if (Hov < 0)
+			if (HovGroup < 0)
+			{
+				for (int32 r = 0; r < Ui.MapRows.Num() && r < 6; ++r)
+				{
+					if (!Lay.MapRow[r].IsInside(Md)) continue;
+					FString LeftPart, RightPart;
+					if (Ui.MapRows[r].Split(TEXT("|"), &LeftPart, &RightPart, ESearchCase::IgnoreCase, ESearchDir::FromEnd)) Hov = FCString::Atoi(*RightPart);
+					break;
+				}
+			}
+			if (HovGroup < 0 && Hov < 0)
 			{
 				static const int32 NodeContract[6] = { 0, 0, 5, 5, 2, 2 };
 				for (int32 n = 0; n < 6; ++n)
@@ -1728,9 +1876,11 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 					if (Lay.MapNode[n].IsInside(Md)) { Hov = NodeContract[n]; break; }
 				}
 			}
-			MapHover = Hov;
+			if (HovGroup < 0 && Hov >= 0 && AllCs.IsValidIndex(Hov)) HovGroup = ShanhaiCareer::RouteGroupOf(AllCs[Hov]);
+			MapHover = Hov; MapHoverGroup = HovGroup;
 		}
 		Ui.MapHover = MapHover;
+		Ui.MapHoverGroup = MapHoverGroup;
 		return;
 	}
 	if (State == EShanhaiState::Ledger)
@@ -1744,7 +1894,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Ui.LedgerStats.Reset();
 		auto Row = [&](const TCHAR* Label, const FString& Val) { Ui.LedgerStats.Add(FString::Printf(TEXT("%s|%s"), Label, *Val)); };
 		Row(TEXT("营运资金"), FString::Printf(TEXT("¥ %s"), *FText::AsNumber(Career.Money).ToString()));
-		Row(TEXT("联运等级"), FString::Printf(TEXT("Lv.%d  ·  XP %.0f / %.0f"), Career.Level, Career.XP, Career.XPForNextLevel()));
+		Row(TEXT("联运等级"), Career.Level >= ShanhaiCareer::MaxLevel ? FString::Printf(TEXT("Lv.%d  ·  已满级"), Career.Level) : FString::Printf(TEXT("Lv.%d  ·  XP %.0f / %.0f"), Career.Level, Career.XP, Career.XPForNextLevel()));
+		Row(TEXT("总星数"), FString::Printf(TEXT("★ %d / %d  ·  三星 %d 趟  ·  单趟最佳 %s"), Career.TotalStars, ShanhaiCareer::Contracts().Num() * ShanhaiCareer::MaxStarsPerRun, Career.ThreeStarRuns, *ShanhaiCareer::StarString(Career.BestStars)));
 		Row(TEXT("完成趟数"), FString::Printf(TEXT("%d 趟（重卡 %d  ·  运河 %d）"), Career.TruckRuns + Career.CanalRuns, Career.TruckRuns, Career.CanalRuns));
 		Row(TEXT("总里程"), FString::Printf(TEXT("%.1f km"), Career.TotalKm));
 		Row(TEXT("洁净抵达"), FString::Printf(TEXT("%d 次  ·  累计剐蹭 %d"), Career.CleanRuns, Career.TotalHits));
@@ -1768,6 +1919,15 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Ui.AchRows.Add(Ach(TEXT("fleet"), TEXT("拥有第二车库或第二辆车"), FString::Printf(TEXT("%d / 2"), FMath::Min(2, FMath::Max(Career.Trucks.Num(), Career.Garages.Num())))));
 		Ui.AchRows.Add(Ach(TEXT("capital50k"), TEXT("营运资金达到 ¥50,000"), FString::Printf(TEXT("¥%s / 50,000"), *FText::AsNumber(FMath::Min(Career.Money, 50000)).ToString())));
 		Ui.AchRows.Add(Ach(TEXT("veteran10"), TEXT("累计完成 10 趟运输"), FString::Printf(TEXT("%d / 10"), FMath::Min(10, Career.TruckRuns + Career.CanalRuns))));
+		// ---- M3.5: 4 new achievements ----
+		Ui.AchRows.Add(Ach(TEXT("star_collector"), TEXT("累计获得 15 颗 ★ 星"), FString::Printf(TEXT("%d / 15"), FMath::Min(15, Career.TotalStars))));
+		{
+			const int32 Mask = ShanhaiCareer::CompletedRouteMask(Career);
+			const int32 RN = ((Mask & 1) ? 1 : 0) + ((Mask & 2) ? 1 : 0) + ((Mask & 4) ? 1 : 0) + ((Mask & 8) ? 1 : 0);
+			Ui.AchRows.Add(Ach(TEXT("all_routes"), TEXT("山路/高速/海岸/城市各完成 1 单"), FString::Printf(TEXT("%d / 4"), RN)));
+		}
+		Ui.AchRows.Add(Ach(TEXT("clean_chain"), TEXT("连续 3 单货物完好 ≥95%"), FString::Printf(TEXT("%d / 3"), Career.Achievements.Contains(TEXT("clean_chain")) ? 3 : FMath::Min(3, Career.IntactStreak))));
+		Ui.AchRows.Add(Ach(TEXT("night_owl"), TEXT("完成 3 份限时 / 夜班合同"), FString::Printf(TEXT("%d / 3"), FMath::Min(3, ShanhaiCareer::CountNightOrTimedRuns(Career)))));
 		Ui.LedgerDrivers = Career.Drivers;
 		return;
 	}
@@ -1779,16 +1939,22 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.TimeLimit = CargoDef ? CargoDef->TimeLimit : 0.f;
 	Ui.TimeBonus = CargoDef ? CargoDef->TimeBonus : 0;
 	const bool bHwMedRun = (Career.ActiveContract == TEXT("hw_med"));
-	const bool bCityNightRun = (Career.ActiveContract == TEXT("city_night"));
+	// M3.5: index >= 8 = appended contracts → HUD title / origin / dest / hint copy comes from the contract definition.
+	int32 ActiveIdx = INDEX_NONE;
+	{
+		const TArray<FShanhaiContractDef>& AllDefs = ShanhaiCareer::Contracts();
+		for (int32 i = 0; i < AllDefs.Num(); ++i) { if (AllDefs[i].Id == Career.ActiveContract) { ActiveIdx = i; break; } }
+	}
+	const bool bExpandedRun = (ActiveIdx >= 8) && (CargoDef != nullptr);
 
 	if (Mode == EShanhaiMode::Truck)
 	{
 		Ui.bHighway = bHighwayScene;
 		Ui.bCity = bCityScene;
-		Ui.ModeTag = bCityScene ? TEXT("城市篇  ·  山海城 SH-CT") : (bCoastalScene ? TEXT("海岸篇  ·  山海海岸 SH-C1") : (bHighwayScene ? TEXT("高速篇  ·  山海高速 SH-EX") : TEXT("公路篇  ·  第 01 程")));
-		Ui.Title = bCityScene ? (bCityNightRun ? TEXT("山海城配  ·  午夜鲜食") : TEXT("山海城配  ·  向滨江")) : (bCoastalScene ? TEXT("山海海岸  ·  向云岭") : (bHighwayScene ? (bHwMedRun ? TEXT("高速医送  ·  恒温急件") : TEXT("山海高速  ·  云岭方向")) : TEXT("冷链专线 SH-0427")));
-		Ui.StartLabel = bCityScene ? TEXT("山海城中心仓") : TEXT("海港冷链仓");
-		Ui.EndLabel = bCityScene ? TEXT("滨江生鲜门店") : TEXT("云岭配送中心");
+		Ui.ModeTag = bCityScene ? TEXT("城市篇  ·  山海城 SH-CT") : (bCoastalScene ? TEXT("海岸篇  ·  山海海岸 SH-C1") : (bHighwayScene ? TEXT("高速篇  ·  山海高速 SH-EX") : (bExpandedRun ? TEXT("山路篇  ·  山道茶驿 SH-M2") : TEXT("公路篇  ·  第 01 程"))));
+		Ui.Title = bExpandedRun ? CargoDef->Title : (bCityScene ? (Career.ActiveContract == TEXT("city_night") ? TEXT("山海城配  ·  午夜鲜食") : TEXT("山海城配  ·  向滨江")) : (bCoastalScene ? TEXT("山海海岸  ·  向云岭") : (bHighwayScene ? (bHwMedRun ? TEXT("高速医送  ·  恒温急件") : TEXT("山海高速  ·  云岭方向")) : TEXT("冷链专线 SH-0427"))));
+		Ui.StartLabel = bExpandedRun ? CargoDef->Origin : (bCityScene ? TEXT("山海城中心仓") : TEXT("海港冷链仓"));
+		Ui.EndLabel = bExpandedRun ? CargoDef->Dest : (bCityScene ? TEXT("滨江生鲜门店") : TEXT("云岭配送中心"));
 		const float Span = FMath::Max(1.f, Truck.DropS - Truck.StartS);
 		Ui.Progress = FMath::Clamp((Truck.S - Truck.StartS) / Span, 0.f, 1.f);
 		Ui.Remaining = FString::Printf(TEXT("%.2f km 剩余"), FMath::Max(0.f, (Truck.DropS - Truck.S) / 1000.f));
@@ -1817,28 +1983,30 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			if (Truck.bCanInteract) Ui.Hint = TEXT("已停入城配月台 · 按 E 交付生鲜");
 			else if (Truck.S > Truck.DropS - 150.f) Ui.Hint = TEXT("即将抵达滨江生鲜门店 · 靠右驶入金色城配月台");
 			else if (Truck.S > Truck.StartS + 110.f) Ui.Hint = TEXT("沿中心大道穿过山海城 · 留意路口信号与车流");
-			else Ui.Hint = bCityNightRun ? TEXT("山海城配 · 午夜鲜食 · 限时 85 秒内送达可拿时效奖") : TEXT("山海城配 · 从中心仓驶向滨江生鲜 · 不必赶时间");
+			else if (Career.ActiveContract == TEXT("city_night")) Ui.Hint = TEXT("山海城配 · 午夜鲜食 · 限时 85 秒内送达可拿时效奖");
+			else if (CargoDef && CargoDef->TimeLimit > 0.f) Ui.Hint = FString::Printf(TEXT("限时 %d 秒内送达可拿时效奖"), (int32)CargoDef->TimeLimit);
+			else Ui.Hint = TEXT("山海城配 · 从中心仓驶向滨江生鲜 · 不必赶时间");
 		}
 		else if (bCoastalScene)
 		{
 			if (Truck.bCanInteract) Ui.Hint = TEXT("已停入卸货泊位 · 按 E 靠台卸货");
-			else if (Truck.S > Truck.DropS - 140.f) Ui.Hint = TEXT("即将抵达云岭配送中心 · 靠右驶入金色泊位");
+			else if (Truck.S > Truck.DropS - 140.f) Ui.Hint = bExpandedRun ? FString::Printf(TEXT("即将抵达%s · 靠右驶入金色泊位"), *CargoDef->Dest) : FString(TEXT("即将抵达云岭配送中心 · 靠右驶入金色泊位"));
 			else if (Truck.S > Truck.StartS + 160.f) Ui.Hint = TEXT("沿海岸线前行 · 左侧是海 · 留意对向车流");
-			else Ui.Hint = TEXT("山海海岸 · 海风鲜运专线 · 不必赶时间");
+			else Ui.Hint = bExpandedRun ? FString(TEXT("沿海岸线前行 · 平顺驾驶冲三星")) : FString(TEXT("山海海岸 · 海风鲜运专线 · 不必赶时间"));
 		}
 		else if (bHighwayScene)
 		{
 			if (Truck.bCanInteract) Ui.Hint = TEXT("已停入云岭服务区泊位 · 按 E 靠台卸货");
 			else if (Truck.S > Truck.DropS - 160.f) Ui.Hint = TEXT("即将抵达云岭服务区 · 减速靠右驶入泊位");
 			else if (Truck.S > Truck.StartS + 160.f) Ui.Hint = TEXT("沿山海高速前往云岭 · 留意右侧慢车与对向车流");
-			else Ui.Hint = bHwMedRun ? TEXT("高速医送 · 限时 80 秒 · 定速 50 km/h 可保冷") : TEXT("山海高速 · 双向四车道 · 不必赶时间");
+			else Ui.Hint = bHwMedRun ? TEXT("高速医送 · 限时 80 秒 · 定速 50 km/h 可保冷") : (bExpandedRun ? FString(TEXT("山海高速 · 平顺驾驶冲三星")) : FString(TEXT("山海高速 · 双向四车道 · 不必赶时间")));
 		}
 		else
 		{
 			if (Truck.bCanInteract) Ui.Hint = TEXT("已停入卸货泊位 · 按 E 靠台卸货");
-			else if (Truck.S > Truck.DropS - 120.f) Ui.Hint = TEXT("即将抵达云岭配送中心 · 靠右驶入金色泊位");
+			else if (Truck.S > Truck.DropS - 120.f) Ui.Hint = bExpandedRun ? FString::Printf(TEXT("即将抵达%s · 靠右驶入金色泊位"), *CargoDef->Dest) : FString(TEXT("即将抵达云岭配送中心 · 靠右驶入金色泊位"));
 			else if (Truck.S > Truck.StartS + 220.f) Ui.Hint = TEXT("靠右行驶 · 留意前方慢车与对向车流");
-			else Ui.Hint = TEXT("沿山海干线前往云岭镇 · 不必赶时间");
+			else Ui.Hint = bExpandedRun ? FString(TEXT("沿山道前行 · 平顺驾驶冲三星")) : FString(TEXT("沿山海干线前往云岭镇 · 不必赶时间"));
 		}
 	}
 	else

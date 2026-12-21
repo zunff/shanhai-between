@@ -134,8 +134,15 @@ namespace
 		{
 			if (!CheckRange(K, 0.0, 1.0e9, false)) return Fail(TEXT("illegal numeric field"));
 		}
+		// ---- M3.5 stars / streak records (all optional: old v1/v2 saves simply lack them -> defaults 0 / empty) ----
+		static const TCHAR* const StarCountKeys[] = { TEXT("totalStars"), TEXT("threeStarRuns"), TEXT("intactStreak"), TEXT("bestIntactStreak") };
+		for (const TCHAR* K : StarCountKeys)
+		{
+			if (!CheckRange(K, 0.0, 1.0e9, false)) return Fail(TEXT("illegal star count field"));
+		}
+		if (!CheckRange(TEXT("bestStars"), 0.0, 3.0, false)) return Fail(TEXT("illegal field: bestStars"));
 		// ---- arrays (must be arrays of strings when present) ----
-		static const TCHAR* const ArrayKeys[] = { TEXT("trucks"), TEXT("garages"), TEXT("drivers"), TEXT("unlockedRoutes"), TEXT("completedContracts"), TEXT("achievements") };
+		static const TCHAR* const ArrayKeys[] = { TEXT("trucks"), TEXT("garages"), TEXT("drivers"), TEXT("unlockedRoutes"), TEXT("completedContracts"), TEXT("achievements"), TEXT("contractStars") };
 		for (const TCHAR* K : ArrayKeys)
 		{
 			if (!CheckStrArray(K)) return Fail(TEXT("illegal array field"));
@@ -151,7 +158,7 @@ namespace
 		C.Volume = FMath::Clamp(ReadInt(O, TEXT("volume"), 70), 0, 100);
 		C.Money = ReadInt(O, TEXT("money"), C.Money);
 		C.XP = (float)ReadNum(O, TEXT("xp"), C.XP);
-		C.Level = FMath::Max(1, ReadInt(O, TEXT("level"), C.Level));
+		C.Level = FMath::Clamp(ReadInt(O, TEXT("level"), C.Level), 1, ShanhaiCareer::MaxLevel);
 		C.ActiveContract = ReadStr(O, TEXT("activeContract"), C.ActiveContract);
 		C.Trucks = ReadArr(O, TEXT("trucks")); if (C.Trucks.Num() == 0) C.Trucks = ShanhaiCareer::Defaults().Trucks;
 		C.Garages = ReadArr(O, TEXT("garages")); if (C.Garages.Num() == 0) C.Garages = ShanhaiCareer::Defaults().Garages;
@@ -170,6 +177,13 @@ namespace
 		C.BestCanal = (float)ReadNum(O, TEXT("bestCanal"), 0.0);
 		C.CompletedContracts = ReadArr(O, TEXT("completedContracts"));
 		C.Achievements = ReadArr(O, TEXT("achievements"));
+		// M3.5: absent in v1/v2 saves -> 0 / empty (old career progress is kept as-is; stars simply start accumulating)
+		C.TotalStars = FMath::Max(0, ReadInt(O, TEXT("totalStars"), 0));
+		C.BestStars = FMath::Clamp(ReadInt(O, TEXT("bestStars"), 0), 0, 3);
+		C.ThreeStarRuns = FMath::Max(0, ReadInt(O, TEXT("threeStarRuns"), 0));
+		C.IntactStreak = FMath::Max(0, ReadInt(O, TEXT("intactStreak"), 0));
+		C.BestIntactStreak = FMath::Max(0, ReadInt(O, TEXT("bestIntactStreak"), 0));
+		C.ContractStars = ReadArr(O, TEXT("contractStars"));
 		Out = C;
 		return true;
 	}
@@ -222,6 +236,47 @@ namespace ShanhaiCareer
 				else if (D.Id == TEXT("hw_med"))     { D.CargoType = EShanhaiCargoType::FragileColdChain; D.CargoName = TEXT("医送"); D.Fragility = 0.45f; D.TempSensitivity = 1.00f; D.SafeSpeed = 16.0f; }
 				else if (D.Id == TEXT("city_night")) { D.CargoType = EShanhaiCargoType::FragileColdChain; D.CargoName = TEXT("夜鲜"); D.Fragility = 0.30f; D.TempSensitivity = 0.85f; D.SafeSpeed = 16.0f; }
 			}
+			// =====================================================================================================
+			//  M3.5 CONTENT EXPANSION (docs/CONTENT_PLAN.md) — 16 new contracts appended at indices 8..23.
+			//  The 8 original contracts above are byte-for-byte untouched (id / order / reward / lock / time limit / cargo).
+			//  Route mix: 山路 6 (1+5) · 山海高速 6 (3+3) · 山海海岸 6 (1+5) · 山海城配 5 (2+3) · 运河 1 (kept) = 24.
+			//  Level ladder: Lv.2 x4, Lv.3 x3, Lv.4 x2, Lv.5 x1, Lv.6 x2, Lv.7 x1, Lv.8 x1, Lv.9 x1, Lv.10 x1.
+			//  New cargo classes: TeaLeaf / Ceramic / Furniture / FreshFlower / Pharma / Electronics / HighValue / Seafood.
+			//  Origin/Dest are display-only place names (山道茶驿 / 渔村码头 / 灯塔补给点); the physical scene follows the route flag
+			//  exactly like the old contracts (mountain = StartMode(Truck), highway = StartHighway, coast = StartCoast, city = StartCity).
+			//  Weather = shift flavour shown on the board (夜班); actual time-of-day stays the player's T toggle / Career.Weather.
+			// =====================================================================================================
+			// NB: `List` is a function-local static → it cannot be captured; the lambda uses it directly (no capture needed).
+			auto AddRoad = [](const TCHAR* Id, const TCHAR* Title, const TCHAR* Cargo, const TCHAR* Org, const TCHAR* Dst, int32 Route, float Km, int32 Base, int32 Clean, int32 Fuel, int32 MinLv, const TCHAR* Weather, EShanhaiCargoType Type, const TCHAR* CargoName, float Frag, float Temp, float Safe, float TimeLimit, int32 TimeBonus)
+			{
+				FShanhaiContractDef D;
+				D.Id = Id; D.Title = Title; D.Cargo = Cargo; D.Origin = Org; D.Dest = Dst;
+				D.bCanal = (Route == 4); D.bHighway = (Route == 1); D.bCoast = (Route == 2); D.bCity = (Route == 3);
+				D.DistanceKm = Km; D.BaseReward = Base; D.CleanBonus = Clean; D.FuelCost = Fuel; D.MinLevel = MinLv; D.Weather = Weather;
+				D.TimeLimit = TimeLimit; D.TimeBonus = TimeBonus;
+				D.CargoType = Type; D.CargoName = CargoName; D.Fragility = Frag; D.TempSensitivity = Temp; D.SafeSpeed = Safe;
+				List.Add(D);
+			};
+			// ---- 山路 (indices 8..12) ----
+			AddRoad(TEXT("mtn_tea"), TEXT("山道茶驿 · 明前茶急送"), TEXT("明前茶与防潮箱 5.6 t"), TEXT("海港冷链仓"), TEXT("山道茶驿"), 0, 1.4f, 2100, 520, 110, 2, TEXT("Dusk"), EShanhaiCargoType::TeaLeaf, TEXT("茶叶"), 0.95f, 0.30f, 17.0f, 0.f, 0);
+			AddRoad(TEXT("mtn_ceramic"), TEXT("茶驿夜雨 · 瓷器轻运"), TEXT("手作青瓷与茶器 4.2 t"), TEXT("山道茶驿"), TEXT("云岭配送中心"), 0, 1.4f, 2700, 580, 110, 3, TEXT("Night"), EShanhaiCargoType::Ceramic, TEXT("瓷陶"), 1.25f, 0.0f, 0.f, 95.f, 330);
+			AddRoad(TEXT("mtn_furn"), TEXT("云岭山居 · 实木家具"), TEXT("实木茶桌与柜架 11.8 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), 0, 1.4f, 2450, 560, 110, 4, TEXT("Dusk"), EShanhaiCargoType::Furniture, TEXT("家具"), 0.12f, 0.0f, 0.f, 0.f, 0);
+			AddRoad(TEXT("mtn_flower"), TEXT("山道花事 · 晨露鲜花"), TEXT("鲜切花与花泥 3.2 t"), TEXT("海港冷链仓"), TEXT("山道茶驿"), 0, 1.4f, 3350, 680, 110, 6, TEXT("Dusk"), EShanhaiCargoType::FreshFlower, TEXT("鲜花"), 0.25f, 0.55f, 17.0f, 145.f, 360);
+			AddRoad(TEXT("mtn_pharma"), TEXT("高山药运 · 恒温试剂"), TEXT("低温试剂与医疗样本 3.8 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), 0, 1.4f, 4300, 820, 120, 8, TEXT("Night"), EShanhaiCargoType::Pharma, TEXT("医药"), 0.55f, 1.30f, 15.0f, 150.f, 420);
+			// ---- 山海高速 (indices 13..15) ----
+			AddRoad(TEXT("hw_elec"), TEXT("电子专线 · 精密仪运"), TEXT("电子模组与仪器箱 6.4 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), 1, 1.4f, 2300, 500, 140, 2, TEXT("Dusk"), EShanhaiCargoType::Electronics, TEXT("电子"), 0.90f, 0.0f, 0.f, 0.f, 0);
+			AddRoad(TEXT("hw_precision"), TEXT("精密仪器 · 恒温专运"), TEXT("精密仪器与高值模组 5.2 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), 1, 1.4f, 3600, 720, 160, 5, TEXT("Dusk"), EShanhaiCargoType::HighValue, TEXT("高值"), 1.15f, 0.20f, 16.0f, 90.f, 380);
+			AddRoad(TEXT("hw_night_med"), TEXT("夜航冷链 · 试剂急送"), TEXT("临床试剂与冷链血样 5.8 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), 1, 1.4f, 4700, 900, 160, 9, TEXT("Night"), EShanhaiCargoType::Pharma, TEXT("医药"), 0.50f, 1.25f, 15.0f, 95.f, 480);
+			// ---- 山海海岸 (indices 16..20) ----
+			AddRoad(TEXT("coast_seafood"), TEXT("渔村码头 · 冰鲜直送"), TEXT("冰鲜海产与碎冰 8.8 t"), TEXT("海港冷链仓"), TEXT("渔村码头"), 2, 0.95f, 2000, 440, 90, 2, TEXT("Dusk"), EShanhaiCargoType::Seafood, TEXT("冰鲜"), 0.0f, 1.10f, 15.0f, 0.f, 0);
+			AddRoad(TEXT("coast_lighthouse"), TEXT("渔港夜运 · 灯塔补给"), TEXT("灯塔柴油与补给箱 9.6 t"), TEXT("渔村码头"), TEXT("灯塔补给点"), 2, 0.95f, 2550, 560, 95, 3, TEXT("Night"), EShanhaiCargoType::General, TEXT("补给"), 0.0f, 0.0f, 0.f, 100.f, 300);
+			AddRoad(TEXT("coast_highvalue"), TEXT("渔港精品 · 高值冷链"), TEXT("高值海产礼盒与干鲍 2.4 t"), TEXT("海港冷链仓"), TEXT("渔村码头"), 2, 0.95f, 3000, 640, 95, 4, TEXT("Dusk"), EShanhaiCargoType::HighValue, TEXT("高值"), 1.15f, 0.20f, 16.0f, 110.f, 360);
+			AddRoad(TEXT("coast_elec"), TEXT("灯塔夜航 · 电子仪器"), TEXT("船载电子与导航仪 4.6 t"), TEXT("海港冷链仓"), TEXT("灯塔补给点"), 2, 0.95f, 4000, 780, 100, 7, TEXT("Night"), EShanhaiCargoType::Electronics, TEXT("电子"), 0.90f, 0.0f, 0.f, 100.f, 420);
+			AddRoad(TEXT("coast_feast"), TEXT("渔港夜运 · 冰鲜盛宴"), TEXT("深冷冰鲜与活鲜箱 10.2 t"), TEXT("海港冷链仓"), TEXT("渔村码头"), 2, 0.95f, 5200, 980, 110, 10, TEXT("Night"), EShanhaiCargoType::Seafood, TEXT("冰鲜"), 0.0f, 1.25f, 14.0f, 105.f, 520);
+			// ---- 山海城配 (indices 21..23) ----
+			AddRoad(TEXT("city_super"), TEXT("山海城配 · 商超补货"), TEXT("商超货架与日用百货 10.6 t"), TEXT("山海城中心仓"), TEXT("滨江生鲜门店"), 3, 0.9f, 2300, 520, 100, 2, TEXT("Dusk"), EShanhaiCargoType::General, TEXT("百货"), 0.0f, 0.0f, 0.f, 0.f, 0);
+			AddRoad(TEXT("city_flower"), TEXT("滨江夜市 · 鲜花首班"), TEXT("鲜切花与夜市花束 3.4 t"), TEXT("山海城中心仓"), TEXT("滨江生鲜门店"), 3, 0.9f, 2600, 580, 100, 3, TEXT("Dusk"), EShanhaiCargoType::FreshFlower, TEXT("鲜花"), 0.25f, 0.55f, 17.0f, 95.f, 320);
+			AddRoad(TEXT("city_pharma"), TEXT("城配药房 · 恒温即达"), TEXT("药房冷链与疫苗 4.8 t"), TEXT("山海城中心仓"), TEXT("滨江生鲜门店"), 3, 0.9f, 3500, 700, 100, 6, TEXT("Night"), EShanhaiCargoType::Pharma, TEXT("医药"), 0.55f, 1.30f, 15.0f, 90.f, 360);
 		}
 		return List;
 	}
@@ -230,6 +285,110 @@ namespace ShanhaiCareer
 	{
 		for (const FShanhaiContractDef& D : Contracts()) { if (D.Id == Id) return &D; }
 		return nullptr;
+	}
+
+	const TArray<FShanhaiCargoClassDef>& CargoClasses()
+	{
+		static TArray<FShanhaiCargoClassDef> Classes;
+		if (Classes.Num() == 0)
+		{
+			auto AddClass = [](EShanhaiCargoType Type, const TCHAR* Id, const TCHAR* Name, const TCHAR* Trait)
+			{
+				FShanhaiCargoClassDef C;
+				C.Type = Type; C.Id = Id; C.Name = Name; C.Trait = Trait; C.Color = ShanhaiCargo::TypeColor(Type);
+				Classes.Add(C);
+			};
+			AddClass(EShanhaiCargoType::General, TEXT("general"), TEXT("重货普运"), TEXT("重货 · 不怕颠簸，只怕硬撞"));
+			AddClass(EShanhaiCargoType::Fragile, TEXT("fragile"), TEXT("易碎急件"), TEXT("易碎 · 忌急刹、急转、磕碰"));
+			AddClass(EShanhaiCargoType::ColdChain, TEXT("coldchain"), TEXT("冷链温控"), TEXT("温控 · 持续超速则冷机升温"));
+			AddClass(EShanhaiCargoType::FragileColdChain, TEXT("freshcold"), TEXT("鲜配温控易碎"), TEXT("温控 + 易碎 · 既要控速又要稳"));
+			AddClass(EShanhaiCargoType::Ceramic, TEXT("ceramic"), TEXT("瓷陶器皿"), TEXT("极高易碎 · 最忌急刹、急转与磕碰"));
+			AddClass(EShanhaiCargoType::HighValue, TEXT("highvalue"), TEXT("高值精密"), TEXT("易碎 + 轻度温控 · 运费高、容错低"));
+			AddClass(EShanhaiCargoType::Pharma, TEXT("pharma"), TEXT("医药试剂"), TEXT("恒温 + 易碎 · 最严温控线"));
+			AddClass(EShanhaiCargoType::FreshFlower, TEXT("freshflower"), TEXT("时令鲜花"), TEXT("时效 + 轻度温控 · 限时单常客"));
+			AddClass(EShanhaiCargoType::Furniture, TEXT("furniture"), TEXT("实木家具"), TEXT("重货 · 极低易碎，几乎只怕硬撞"));
+			AddClass(EShanhaiCargoType::TeaLeaf, TEXT("tealeaf"), TEXT("明前茶叶"), TEXT("易碎 + 轻度防潮 · 怕震又怕闷"));
+			AddClass(EShanhaiCargoType::Seafood, TEXT("seafood"), TEXT("深冷冰鲜"), TEXT("强温控 · 冷链要求最高"));
+			AddClass(EShanhaiCargoType::Electronics, TEXT("electronics"), TEXT("精密电子"), TEXT("易碎 · 怕震怕磕，无温控"));
+		}
+		return Classes;
+	}
+
+	const FShanhaiCargoClassDef* FindCargoClass(EShanhaiCargoType Type)
+	{
+		for (const FShanhaiCargoClassDef& C : CargoClasses()) { if (C.Type == Type) return &C; }
+		return nullptr;
+	}
+
+	int32 RouteGroupOf(const FShanhaiContractDef& D)
+	{
+		return D.bCanal ? RouteCanal : (D.bHighway ? RouteHighway : (D.bCoast ? RouteCoast : (D.bCity ? RouteCity : RouteMountain)));
+	}
+
+	const TCHAR* RouteLineName(int32 Group)
+	{
+		switch (Group)
+		{
+		case RouteHighway: return TEXT("山海高速");
+		case RouteCoast: return TEXT("山海海岸");
+		case RouteCity: return TEXT("山海城配");
+		case RouteCanal: return TEXT("水乡支线");
+		default: return TEXT("山路专线");
+		}
+	}
+
+	const TCHAR* RouteShortName(int32 Group)
+	{
+		switch (Group)
+		{
+		case RouteHighway: return TEXT("高速");
+		case RouteCoast: return TEXT("海岸");
+		case RouteCity: return TEXT("城市");
+		case RouteCanal: return TEXT("运河");
+		default: return TEXT("山路");
+		}
+	}
+
+	FString StarString(int32 Stars)
+	{
+		FString S;
+		for (int32 i = 0; i < MaxStarsPerRun; ++i) S += (i < Stars) ? TEXT("★") : TEXT("☆");
+		return S;
+	}
+
+	int32 BestStarsFor(const FShanhaiCareer& C, const FString& ContractId)
+	{
+		for (const FString& Record : C.ContractStars)
+		{
+			FString Id, Num;
+			if (Record.Split(TEXT("|"), &Id, &Num) && Id == ContractId)
+			{
+				return FMath::Clamp(FCString::Atoi(*Num), 0, MaxStarsPerRun);
+			}
+		}
+		return 0;
+	}
+
+	int32 CountNightOrTimedRuns(const FShanhaiCareer& C)
+	{
+		int32 Count = 0;
+		for (const FString& DoneId : C.CompletedContracts)
+		{
+			const FShanhaiContractDef* D = FindContract(DoneId);
+			if (D && (D->TimeLimit > 0.f || D->Weather == TEXT("Night"))) Count++;
+		}
+		return Count;
+	}
+
+	int32 CompletedRouteMask(const FShanhaiCareer& C)
+	{
+		int32 Mask = 0;
+		for (const FString& DoneId : C.CompletedContracts)
+		{
+			const FShanhaiContractDef* D = FindContract(DoneId);
+			if (D && !D->bCanal) Mask |= (1 << RouteGroupOf(*D));
+		}
+		return Mask;
 	}
 
 	const TArray<TPair<FString, FString>>& Achievements()
@@ -245,6 +404,11 @@ namespace ShanhaiCareer
 			A.Emplace(TEXT("fleet"), TEXT("车队初成"));
 			A.Emplace(TEXT("capital50k"), TEXT("资产五万"));
 			A.Emplace(TEXT("veteran10"), TEXT("老司机 × 10 趟"));
+			// ---- M3.5: 4 new achievements (old 8 ids / conditions untouched) ----
+			A.Emplace(TEXT("star_collector"), TEXT("星耀山海"));
+			A.Emplace(TEXT("all_routes"), TEXT("四线通达"));
+			A.Emplace(TEXT("clean_chain"), TEXT("连洁三连"));
+			A.Emplace(TEXT("night_owl"), TEXT("夜航常客"));
 		}
 		return A;
 	}
@@ -416,8 +580,15 @@ namespace ShanhaiCareer
 		O->SetNumberField(TEXT("totalKm"), C.TotalKm);
 		O->SetNumberField(TEXT("bestTruck"), C.BestTruck);
 		O->SetNumberField(TEXT("bestCanal"), C.BestCanal);
+		// M3.5 stars / streaks (optional on read -> old saves default to 0; Version 3)
+		O->SetNumberField(TEXT("totalStars"), C.TotalStars);
+		O->SetNumberField(TEXT("bestStars"), C.BestStars);
+		O->SetNumberField(TEXT("threeStarRuns"), C.ThreeStarRuns);
+		O->SetNumberField(TEXT("intactStreak"), C.IntactStreak);
+		O->SetNumberField(TEXT("bestIntactStreak"), C.BestIntactStreak);
 		WriteArr(O, TEXT("completedContracts"), C.CompletedContracts);
 		WriteArr(O, TEXT("achievements"), C.Achievements);
+		WriteArr(O, TEXT("contractStars"), C.ContractStars);
 		FString Out;
 		{
 			TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
@@ -509,6 +680,14 @@ namespace ShanhaiCareer
 		Out.CargoPct = ShanhaiCargo::PctOf(CargoIntegrity);
 		Out.CargoGrade = ShanhaiCargo::GradeOfPct(Out.CargoPct);
 		Out.CargoPenalty = FMath::RoundToInt(ShanhaiCargo::PenaltyRate(Out.CargoGrade) * (float)Out.BaseReward);
+		// ---- M3.5 three-star rating (purely additive; the Reward formula below is unchanged, so every old settle amount holds) ----
+		// ★ 完好: cargo >= 95% · ★ 时效: timed contract arrives within its limit; untimed = smooth/eco driving (>=78% fuel left;
+		// canal has no fuel bonus so it uses a hitless arrival) · ★ 洁净: Hits == 0.
+		Out.bStarCargo = Out.CargoPct >= ShanhaiCargo::StarCargoMinPct;
+		Out.bStarTime = (D && D->TimeLimit > 0.f) ? Out.bTimeMet : (bCanal ? (Hits == 0) : (Out.EcoBonus > 0));
+		Out.bStarClean = (Hits == 0);
+		Out.Stars = (Out.bStarCargo ? 1 : 0) + (Out.bStarTime ? 1 : 0) + (Out.bStarClean ? 1 : 0);
+		Out.TotalStarsBefore = C.TotalStars;
 		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus + Out.TimeBonus + Out.EcoBonus + Out.StreakBonus - Out.CargoPenalty;
 
 		C.Money += Out.Reward + Out.DriverIncome;
@@ -525,10 +704,33 @@ namespace ShanhaiCareer
 		C.TotalKm += Km;
 		C.CompletedContracts.Add(ContractId);
 
+		// ---- M3.5 stars / intact streak (consecutive cargo >= 95%) / per-contract personal best ("id|stars") ----
+		C.TotalStars += Out.Stars;
+		Out.TotalStarsAfter = C.TotalStars;
+		C.BestStars = FMath::Max(C.BestStars, Out.Stars);
+		if (Out.Stars == ShanhaiCareer::MaxStarsPerRun) C.ThreeStarRuns++;
+		C.IntactStreak = Out.bStarCargo ? (C.IntactStreak + 1) : 0;
+		C.BestIntactStreak = FMath::Max(C.BestIntactStreak, C.IntactStreak);
+		if (Out.Stars > BestStarsFor(C, ContractId))
+		{
+			bool bFound = false;
+			for (FString& Record : C.ContractStars)
+			{
+				FString Id, Num;
+				if (Record.Split(TEXT("|"), &Id, &Num) && Id == ContractId)
+				{
+					Record = FString::Printf(TEXT("%s|%d"), *ContractId, Out.Stars);
+					bFound = true;
+					break;
+				}
+			}
+			if (!bFound) C.ContractStars.Add(FString::Printf(TEXT("%s|%d"), *ContractId, Out.Stars));
+		}
+
 		// XP / company level (progressive: 600 * level per level)
 		const float Gain = 100.f + (Hits == 0 ? 80.f : 0.f) + Km * 20.f + (bHighway ? 20.f : 0.f);
 		C.XP += Gain;
-		while (C.XP >= 600.f * (float)C.Level)
+		while (C.Level < ShanhaiCareer::MaxLevel && C.XP >= 600.f * (float)C.Level)
 		{
 			C.XP -= 600.f * (float)C.Level;
 			C.Level++;
@@ -551,6 +753,11 @@ namespace ShanhaiCareer
 		if (C.HighwayRuns >= 1) Unlock(TEXT("expressway"));
 		if (bCanal && Hits == 0) Unlock(TEXT("canal_clean"));
 		if (Done >= 10) Unlock(TEXT("veteran10"));
+		// ---- M3.5: 4 new achievements (old 8 rules above are untouched) ----
+		if (C.TotalStars >= 15) Unlock(TEXT("star_collector"));
+		if ((CompletedRouteMask(C) & 0xF) == 0xF) Unlock(TEXT("all_routes")); // 山路 | 高速 | 海岸 | 城市 each >= 1
+		if (C.IntactStreak >= 3) Unlock(TEXT("clean_chain"));
+		if (CountNightOrTimedRuns(C) >= 3) Unlock(TEXT("night_owl"));
 		for (const FString& T : EvaluateMeta(C)) { if (!Out.NewAchievements.Contains(T)) Out.NewAchievements.Add(T); }
 		return Out;
 	}
@@ -574,8 +781,9 @@ namespace ShanhaiCareer
 
 	FString DebugSummary(const FShanhaiCareer& C)
 	{
-		return FString::Printf(TEXT("company=%s money=%d lv=%d xp=%.0f/%.0f trucks=%d garages=%d drivers=%d runs=%d(truck %d/hw %d/canal %d) clean=%d streak=%d/%d ach=%d/%d km=%.1f"),
+		return FString::Printf(TEXT("company=%s money=%d lv=%d xp=%.0f/%.0f trucks=%d garages=%d drivers=%d runs=%d(truck %d/hw %d/canal %d) clean=%d streak=%d/%d ach=%d/%d km=%.1f stars=%d best=%d three=%d intact=%d/%d"),
 			*C.CompanyName, C.Money, C.Level, C.XP, C.XPForNextLevel(), C.Trucks.Num(), C.Garages.Num(), C.Drivers.Num(),
-			C.TruckRuns + C.CanalRuns, C.TruckRuns, C.HighwayRuns, C.CanalRuns, C.CleanRuns, C.CleanStreak, C.BestStreak, C.Achievements.Num(), Achievements().Num(), C.TotalKm);
+			C.TruckRuns + C.CanalRuns, C.TruckRuns, C.HighwayRuns, C.CanalRuns, C.CleanRuns, C.CleanStreak, C.BestStreak, C.Achievements.Num(), Achievements().Num(), C.TotalKm,
+			C.TotalStars, C.BestStars, C.ThreeStarRuns, C.IntactStreak, C.BestIntactStreak);
 	}
 }
