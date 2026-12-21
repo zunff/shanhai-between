@@ -436,3 +436,21 @@ namespace ShanhaiCareer {
 - **2026-12-22 02:50 · P1 实跑修正**：市场城市袋（保证每批 16 条的城市分布：Lv1–2 6/5/5，Lv3+ 5/4/4/3）；限时公式单位修正（km→m；5 km 城单 ≈11 分钟、20 km 走廊 ≈39 分钟）；每日单额外奖励仅当日首次完成发放（重跑不再重复发 bonus）；倒计时显示 `H:MM:SS`。
 - **2026-12-22 02:10 · 用户新指令「只做卡车，删掉船/运河」**：Career 数据层移除 `canal_tea` 合同、`RouteCanal` 路线组、`corridor` 以外无运河路线、`canal_clean` 成就；`ApplyRun` 的 `bCanal` 参数保留仅为旧调用点兼容（内部忽略，全部按卡车单结算）；`LegacyContracts()` = 23 单（6/6/6/5）；成就 23（旧 11 + 新 12）。GameMode/UI/Auto 里遗留的船/运河场景与文案由 world-core/lead 的「去船」清理一并删除，本文件的新页面/脚本不带任何运河文案。
 - **P1 数据层落地**：`ShanhaiCareer.*` v4（存档/经营/Notify*/23 成就）+ `ShanhaiMarket.*` + `ShanhaiExplore.*` + 本设计文档；`market`/`explore`/`career`/`multistop` 自检与 UI 接线见 `docs/GAMEPLAY_M4_ACCEPTANCE.md`（实跑结果另附）。
+
+---
+
+## 13. 自检脚本与最终实跑（2026-12-22 04:15 HKT，三城 XL-A 源码 + truck-only 清理后）
+
+运行方式（同一份 `ShanhaiEditor` 二进制，`-game -windowed -ResX=1440 -ResY=900`）：
+
+| 脚本 | 日志 | 结果 | 覆盖 |
+|---|---|---|---|
+| `market` | `artifacts/ue/gc-market5.log` | `DONE fails=0` / `RESULT: ALL PASS` | 16 条动态市场（唯一/去重/1-2-3 站/城市袋/确定性/刷新/换单/筛选排序/仅可接）、3 条每日（35/30/40% 奖励、连签、全清、重跑不发额外奖）、15 张特色单、12 货类可达、Lv5 走廊与高值、v4 存取回读 |
+| `explore` | `artifacts/ue/gc-explore3.log` | `DONE fails=0` / `RESULT: ALL PASS` | 3 城 20 官方地标、到访/道路/地标/停靠点通知幂等、探索度 60%→100%、mastery 铜/银/金、23 成就（含 three_cities / landmark_all / explore_100 / daily_streak3 / intact10 / three_star_master / night_owl / clean_chain）、走廊 run 记两端城市、v4 存取、旧 v3 档归档不迁移→全新 v4 |
+| `career` | `artifacts/ue/gc-career3.log` | `DONE fails=0` / `RESULT: ALL PASS` | v4 经营默认值、4 车 3 库 6 司机、等级/载重门槛、12 单首车首司机可负担、买车/车库购买升级/司机雇佣指派与被动收入、车队/车库/司机成就、贷款额度/利率/借还/利息/信用分、声望与等级称号、v4 存取 |
+| `multistop` | `artifacts/ue/gc-multistop5.log` | `DONE fails=0` / `RESULT: ALL PASS` | 重庆 XL-A 3 站特色单（S=3780→6760→18100，取→转→卸）：HUD 到站/未到圈/超速/跳站拒绝、逐站 E 推进、跨站货损保持、最后一站结算 3★=4965（基础 2900+洁净 720+时效 520+节能 120+连洁 40+多站 435+招牌 230）；2 站损坏单 2★；1 站动态单（成都 XL-A，S=1303.2，3★）；车队 run 记录 |
+
+- 引擎侧：四脚本逻辑均 `exit 0`，`Fatal/Assertion failed/Ensure condition/Save failed` 均为 0；`multistop` 曾在 03:02 触发 `HierarchicalInstancedStaticMesh.cpp:2600 InstanceReorderTable` 断言，world-core 修多 zone 组件重名 + 同步 ISM（`4bf9f01`）后不再复现。
+- 截图（1440×900，已归档 `docs/screenshots/140..149-*.png`）：140 freight-market-16-offers、141 market-daily-challenge、142 market-featured-contracts、143 multistop-stop1-done、144 multistop-stop3-ready、145 multistop-result、146 explore-city-cards-mastery、147 explore-achievements-23、148 garage-ops-trucks-garages、149 garage-finance-loans；原始文件 `artifacts/ue/ue-gc-{market,explore,career,multistop}-*.png`。
+- 存档：`Saved/shanhai_career.json` 为 v4（`version:4`）；旧 v1/v2/v3 只读归档为 `Saved/shanhai_career_legacy_v{N}.json` 后返回全新 v4（版本号、默认 17156、Lv1、0 成就、探索 0），`Report.bMigratedLegacy=true`；v4 `.bak` 可恢复；损坏档 → `.corrupt`。
+- 已知遗留（非阻塞）：① 西安 XL-A 31 城停靠 + 重庆 35 + 成都 32 已对齐；如 city agents 再改 recipe 停靠表，只需同步 `ShanhaiMarket.cpp` 的 `CityPoiOrder/CityPoiS/PoiTable` 三张表 + featured 单的停靠/距离/限时；② 多站进行中左上角卡片仍显示旧 `DropStopId` 的“剩余 km”（HUD 多站条独立显示下一站，不影响判定），可在 `RefreshUi` 里按 `MultiStopS[MultiStopNext]` 改剩余；③ 接单 toast 与多站 HUD 条同一时刻在顶部中心重叠约 2 秒（瞬态）；④ 重庆/西安 XL-A 路网下 featured 单的 `DistanceKm` 已重算，动态单展示 km 仍为随机值（限时按真实 Span 计算）。
