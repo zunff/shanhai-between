@@ -166,7 +166,7 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Bench] BUILD scene=%s preset=%s run=%d buildMs=%.1f world=%s s=%.1f"),
 				*SceneName, *BenchPendingPreset, BenchRun, BuildMs, SceneIdx == 0 ? TEXT("corridor:chongqing_xian") : TEXT("city:chongqing"), Truck.S);
 
-			AutoWait = 2.5f;
+			AutoWait = 4.5f; // warm-up: zone build + first-wave texture / mesh-card streaming settle before sampling
 			AutoStep = 1;
 			break;
 		}

@@ -223,12 +223,34 @@ void EnterWorldCorridor(CorridorId);                               void EnterWor
 - scene `highway` → `EnterWorldCorridor("chongqing_xian")` + `WorldPlaceTruck(2480, 2.15, 12)`（过桥后的开放高速段；走廊 4.59 km 时在 S 2480–2850 采样）；scene `city` → `EnterWorldCity("chongqing")` + `WorldPlaceTruck(120, 1.85, 12)`（解放碑街区 S 120–330）。固定天气 0（`WorldWeatherOverride=0; ApplyWorldMood()`；退出恢复 -1），追尾视角，不截图不存档。
 - 过滤：`-ShanhaiBenchScene=highway|city`、`-ShanhaiBenchPreset=high|medium|low`；label `highway/<preset>/runN`、`city/<preset>/runN`；报告 `Bench.LogSummary/WriteReport` 不变（`artifacts/ue/`）。走廊扩到 22 km 后 `highway` 的 S=2480 仍在首段开放高速；如走廊起点/隧道布局大改，改 `ShanhaiAuto.cpp` bench 里的这一个 S 即可。
 
-## 9. 验证记录
+## 9. 验证记录（2026-12-22 05:30 最终状态）
 
 | 项 | 结果 |
 |---|---|
-| `Build.bat ShanhaiEditor Win64 Development` | `Result: Succeeded`（`artifacts/ue/wc-build.log`） |
-| `-ShanhaiScript=world` | exit 0，~100 s，15 张 `ue-wc-*.png`，0 Fatal/Assertion/Ensure/Save failed |
-| 流式 | journey：`BUILD city:chongqing (activeZones=1)` → `BUILD corridor:chongqing_xian [1773..6364] 58 ms (activeZones=2)` → `UNLOAD city:chongqing (activeZones=1)` → `[World][Auto] journey boundary crossed: S=1951.6 ... activeZones=1` → `BUILD city:xian [6364..7603] 124 ms (activeZones=2)` |
-| 探索事件 | `NotifyVisit(chongqing/xian/chengdu)`、`NotifyRoad(cq_jiefangbei_ave/xa_changan_ave/cd_tianfu_ave)`、`NotifyStop(cq_hongyadong/xa_yongningmen/cd_kuanzhai/cd_chunxi)` 均返回新发现并写档；地标发现 `[World] landmark discovered: ... [GLB pending]` |
-| 截图 | `docs/screenshots/114-world-menu-chongqing.png` … `128-world-journey-xian-arrival.png`（1440×900） |
+| `Build.bat ShanhaiEditor Win64 Development` | `Result: Succeeded`；最终 world-core 二进制 DLL mtime 05:18:56（含三城 XL-A inl、263 组资产、水/apron/机位/别名/Stats 去重/河带让位、bench warm-up 4.5 s）；`artifacts/ue/wc-build.log` |
+| **`-ShanhaiScript=chongqing`（XL-A v2）** | exit 0，0 Fatal/Ensure/Save failed。`[World][Assert] city=chongqing roadKm=23.27 districts=8 buildings=616 scanned=246 towers=121 landmarks=6 (GLB placed=6 missing=0, need 6) stops=35/35 people=3581 vehicles=1157 lights=275 zonesBuilt=8 maxBuildMs=1222 → PASS (XL-A)`。14 数据驱动机位：`cq_jfb@1500 cq_jiefangbei@2224 cq_hongyadong@3822 cq_hyd@4215 cq_chaotianmen@6760 cq_ctm@6990 cq_libazi@9614 cq_lizi@9865 cq_cqk@12375 cq_suodao@14024 cq_nbl@15380 cq_jb@18540 cq_pl@21580 cq_panlong@21774`。日志 `artifacts/ue/wc-chongqing-v3.log`、`cc-chongqing2.log` |
+| **`-ShanhaiScript=xian`（XL-A v2）** | exit 0。`buildings=556 scanned=147 towers=98 landmarks=5 (GLB placed=5 missing=0) stops=32/32 zonesBuilt=8 maxBuildMs=1755 → PASS (XL-A)`。13 机位：`xa_gaoxin@1500 xa_yongning@4550 xa_yongningmen@5002 xa_zhonglou@7650 xa_zhonglou@7732 xa_gulou@8316 xa_huimin@10800 xa_huiminjie@11599 xa_shuyuan@14000 xa_dayanta@17200 xa_dayanta@18206 xa_qujiang@20300 xa_qujiang_hub@23284`。回民街（front-edge 98 m，Lat+15.5）牌坊+街段完整入画（旧黑屏已修）。日志 `cx-xian3.log`、`cx-xian2.log` |
+| **`-ShanhaiScript=chengdu`（XL-A v2）** | exit 0。`buildings=642 scanned=197 towers=130 landmarks=8 (GLB placed=8 missing=0) stops=32/32 zonesBuilt=8 maxBuildMs=4039 → PASS (XL-A)`。16 机位：`cd_panda@938/1412 cd_chunxi@4466/4595 cd_tianfu@7978/8137 cd_kuanzhai@11490/11676 cd_jinli@15073/15210 cd_anshun@18635/18749 cd_caotang@22184 cd_dufu@22292 cd_global@25482/25660`。8 组 GLB 全 placed（panda 544 / chunxi 54 / tianfu 78 / kuanzhai 715 / jinli 771 / anshun 68 / caotang 133 / global 44 parts）。日志 `cc-chengdu-final2.log`、`cc-chengdu-final.log` |
+| **`-ShanhaiScript=world`（v4）** | exit 0，0 Fatal。菜单 3 态 → CQ jiefangbei@2224 / hongyadong@3822 → XA yongningmen@5002 / dayanta@18206 → CD kuanzhai@11489.7 / chunxi@4466.2 → 渝陕 corridor 桥/隧道/临潼 → journey：17 zones（CQ 8 街区 + 走廊段 + XA 8 街区），`journey boundary crossed: S=23448.0 (city zone ends 23269.4)`，总长 52.6 km；地标 placed：cq_jiefangbei、cq_hongyadong、xa_yongningmen、xa_dayanta、cd_kuanzhai(715 parts)、cd_chunxi(54 parts)、corridor xa_bingmayong。`world` 末尾的 `[World][Assert]` 是**部分采样**（只经过 2 城景点，Stats 只统计当次会话 built 的 zone）；城市验收以 `chongqing/xian/chengdu` 脚本为准。日志 `wc-world-v4.log` |
+| **`-ShanhaiScript=corridor`** | exit 0，0 Fatal。巡拍数据驱动：每个 `Features[]` 一条机位（service `S0+70` / tunnel mid / bridge mid+20 / gantry `S0+8` / landmark `S0−12`），跨 corridor 自动切换。P1 原型（渝陕 4.59 km + 成渝 7.21 km）12 机位，`xa_bingmayong` placed（parts=1）；扩容 15–25 km 由 `corridor-builder` 在 `ShanhaiCorridors.inl` 完成（roadKm 断言 `15<=km<=25 => PASS`）。日志 `wc-corridor-v2.log` |
+| **bench（`-ShanhaiScript=bench`，warm-up 4.5 s，25 s 采样，2 repeats）** | `artifacts/ue/wc-bench-clean.log`（05:20:59–05:27:38，397 s，exit 0；run1 前 3 项被另一 agent 的收尾 run 干扰，其余与 run2 安静）：<br>highway High: run1 65.9/36.8（被撞）· **run2 106.0 / 1%low 46.0 / p99 15.69 ms**；Medium: run1 69.6/14.2（被撞）· **run2 115.1 / 56.6 / 12.69**；Low: run1 115.0/32.2（部分被撞）· **run2 143.3 / 90.9 / 10.17**。<br>city High: **run1 99.3 / 60.6 / 14.35 · run2 96.2 / 50.3 / 15.68**；Medium: **106.2 / 60.9 / 13.85 · 105.8 / 67.6 / 13.13**；Low: **133.7 / 59.2 / 11.58 · 128.3 / 69.3 / 11.86**。<br>（格式 = avgFps / 1%lowFps / p99；`wc-bench.log` 为 2.5 s warm-up 非干净机旧数据，仅留档。）**结论**：warm-up 4.5 s 后城市不再出现 18–22% 的 1%low（旧数据是 zone 构建+首波纹理流送卡顿）；安静机 city 96–134、highway 106–143 avg。 |
+| 流式 | `BUILD city:<id>:<district>`（同时 ≤2 个相邻街区 zone；进入前 320 m 预建，离开 130 m 卸载）；走廊按 ≤7.5 km 分段（17 km → 3 段）；journey = CQ 8 + 走廊段 + XA 8；反向 zone 用 `Fr(localS)` 统一映射 |
+| 探索事件 | `NotifyVisit/NotifyRoad/NotifyStop/NotifyLandmark` 均实跑生效（`SHANHAI_WORLD_HAVE_CAREER_NOTIFY=1`）；地标发现半径 = `L.DiscoverRadius`（各 inl 设为 `max(60, |Lat|+28~34)`）；gameplay-core 的 `explore` 脚本 ALL PASS（沿路行驶可发现全部地标） |
+| 截图 | `docs/screenshots/114–128`（world 重拍：菜单/三城地标/走廊/17-zone journey）；`129–139` 新增亮点（李子坝/磁器口老街/朝天门码头/钟楼街景/草堂/杜甫草堂老街/环球中心/临潼兵马俑/成渝沱江桥/宽窄巷子/盘龙街景）；`150–154` 重庆（解放碑/洪崖洞/来福士/长江索道/盘龙立交）；`155–159` 西安（永宁门/钟楼/鼓楼/回民街/大雁塔）；`160–164` 成都（熊猫基地/春熙路 IFS/天府广场/锦里/安顺廊桥）——均为 1440×900，来自 05:06–05:13 二进制与新机位 |
+
+### 素材导入记录（`imported_assets.json` / `ShanhaiAssets.generated.inl` = 263 组 / 3781 entries）
+| 批次 | 内容 | 耗时 |
+|---|---|---|
+| 02:38 | cq_hongyadong、cq_jiefangbei、cq_raffles、xa_giant_pagoda、cd_kuanzhai(614)、cd_jinli(673)、cd_panda(458)；cd_anlan_bridge 0 meshes（旧 GLB 含 EXT_texture_webp） | ~806 s |
+| 04:03（batch1）| cq_cablecar_bridge 3.6 s、cq_liziba 321.9 s（NaniteBuild 158.8 s）、cq_panlong_interchange 246.4 s、xa_dayanta 99.0 s、xa_yongningmen 5.7 s、xa_zhonglou 5.4 s、xa_gulou 81.1 s、xa_huiminjie 15.5 s（旧居中版） | 838 s |
+| 04:34（CD batch2）| cd_chunxi 54m/51 s、cd_dufu 133m/522 s、cd_global_center 44m/38.5 s、cd_jinli 771m/54.3 s、cd_kuanzhai 715m/343.7 s、cd_panda 544m/336.2 s、cd_tianfu 78m/279.8 s；cd_anlan_bridge 0.2 s（旧文件） | 1626 s |
+| 04:40 | cd_anlan_bridge 重导（修复版）68m/163.5 s | 325 s |
+| 04:44 | xa_huiminjie front-edge 98 m 版 1m/13.3 s；xa_bingmayong R1 1m/11.0 s | 46 s |
+| 05:29 | xa_bingmayong R2（48.7 MB, 382k tris）1m/17.7 s | 37 s |
+
+### 已知问题 / 遗留（可交付版之后）
+- 观感：地标机位 `S−max(45,2|Lat|+20)` 对大 |Lat| 地标更居中但更远（宽窄巷口 162 m 外几乎看不出 GLB；安顺桥仍偏左；天府双子塔偏小）；近景版日志 `cc-chengdu-final.log` 仍留档。宽窄/锦里巷口被 1–2 棵行道树部分遮挡。`M_Water` 已非白板，黄昏时呈深灰青+暖反光（`10-cq_suodao`），如需更蓝可再调 base/roughness。
+- 地面：apron 铺装 13 m + 更远草地；缺围墙/绿篱/公交站/远景城市剪影（P2 观感）。
+- 重资产：`cd_kuanzhai` 715 / `cd_jinli` 771 / `cd_panda` 544 个静态组件（导入按 GLB 节点/材质拆 mesh）→ 首建 0.8–4.0 s、常驻 draw call 高；后续应合并/实例化或只保留主部件。
+- 走廊：LLM 扩容（17.04/16.38 km, 3 zones each, 2 服务区/条 + 隧道/大桥/兵马俑）由 corridor-builder 落盘 `ShanhaiCorridors.inl`。
+- 其余：各城专属招牌图集、高速指示牌文字、支路路网（`Roads[1..]` 未接入）、双向 journey 实拍（只测 CQ→XA）、夜景/晴/雨 mood 未做逐城截图、行人/车流为静态/8 车布局。
