@@ -2,7 +2,7 @@
 
 > 文件边界：本任务只改 `unreal/Source/Shanhai/ShanhaiCityRecipe_Chengdu.inl` + 本文档。生成器 `ShanhaiWorldGen.cpp`、机位 `ShanhaiWorldAuto.cpp`、玩法/市场表由 world-core / gameplay-core 维护。
 > 配方落盘：`unreal/Source/Shanhai/ShanhaiCityRecipe_Chengdu.inl`（`ShanhaiBuildRecipeChengdu()`）。
-> 版本：**观感第 2 轮**（2026-12-22 04:15）——窄断面 + 小 Setback、核心区加密街墙、old 扫描带 2.37 km 连排、地标拉近贴人行道、3 条水/绿带、发现半径覆盖路面。
+> 版本：**观感第 2 轮 · 终版 PASS**（2026-12-22 04:51，[World][Assert] ... => PASS (XL-A)）——窄断面 + 小 Setback、核心区加密街墙、old 扫描带 2.37 km 连排、地标拉近贴人行道、3 条水/绿带、发现半径覆盖路面。
 
 ## 1. 一句话
 
@@ -213,6 +213,16 @@
 4. **河面**：R1/R2/R3 三段河带与岸线已生成（`anshun` 桥跨水、`dufu` 左侧浣花溪、`panda` 北侧沙河溪流）；v2 图里水面仍受 world-core `M_Water` 修复进度影响（`11` 左侧河岸可见，水面发白问题由 world-core 统一修）。
 5. **地标 GLB 版本**：v2 实跑用的是 `04:22–04:33` 导入的 R2 批（kuanzhai/panda/jinli/chunxi/dufu/global/tianfu）；`landmark-chengdu` 04:49 的最终 bbox 微调（chunxi 156.7×114.9、tianfu 170.4×164.1、anlan 148×127.3、global 230.7×206.9）与 v2 落位略有出入（chunxi/tianfu/anlan 稍宽/深），`Gap`/`Lat` 仍够用（前场留 9–13 m），若重导后差异大再微调；`cd_dufu` 04:29 更新版与 `cd_anlan_bridge` 04:35 修复版已导入。
 
-### 8.1 终版重跑（world-core 重编 + 重导 `cd_anlan_bridge` 后）
+### 8.1 终版重跑（04:49–04:51，world-core 04:48:12 二进制：全部 8 个成都 GLB R2 导入 + v2 inl + `d6ff7e8`）— **PASS (XL-A)**
 
-（待 world-core 重编重跑 `chengdu` 后回填：终版 `[World][Assert]` 整行、16 张截图清单、0 Fatal 核对。）
+日志 `artifacts/ue/cc-chengdu-final.log`；二进制 `wc-build.log` 04:48:12（Succeeded）；`[World][Auto] city tour chengdu: 16 data-driven spots`；0 Fatal / 0 Assertion / 0 Ensure / 0 Save failed（仅启动期 `HttpListener 127.0.0.1:8000` 被并行 UE 占用、EnhancedInput 的既有无关 Error）。
+
+```
+[World][Assert] city=chengdu roadKm=26.89 districts=8 buildings=642 scanned=197 towers=130 landmarks=8 (GLB placed=8 missing=0, need 8) stops=32/32 people=3916 vehicles=1141 lights=275 zonesBuilt=8 maxBuildMs=2952 | targets: road>=20km districts>=6 buildings 500-650 landmarks>=8 stops 25-40 => PASS (XL-A)
+```
+
+- **8/8 地标全部 placed**：`cd_panda`(544 parts) `cd_chunxi`(54) `cd_tianfu`(78) `cd_kuanzhai`(715) `cd_jinli`(771) `cd_anshun`(group=`landmark/chengdu/cd_anlan_bridge`, 68 parts) `cd_caotang`(group=`cd_dufu`, 133) `cd_global`(group=`cd_global_center`, 44)；missing=0。
+- 终版每区构建 ms：panda 1726 / chunxi 778 / tianfu 943 / kuanzhai 2952 / jinli 1656 / anshun 565 / dufu 638 / global 456；`maxBuildMs=2952`（kuanzhai 715 parts；见遗留 3）。
+- 终版截图（`artifacts/ue/ue-wc-chengdu-01..16`，04:49:25–04:51:07；旧 v1/v2 过期图已清）：
+  `01-cd_panda@993`(地标) `02-cd_panda@1412`(街区) `03-cd_chunxi@4524`(地标) `04-cd_chunxi@4595` `05-cd_tianfu@8052`(地标) `06-cd_tianfu@8137` `07-cd_kuanzhai@11579`(地标) `08-cd_kuanzhai@11676` `09-cd_jinli@15138`(地标) `10-cd_jinli@15210` `11-cd_anshun@18686`(地标) `12-cd_anshun@18749` `13-cd_caotang@22232`(地标) `14-cd_dufu@22292` `15-cd_global@25482` `16-cd_global@25737`(地标)。
+- 截图自检（终版）：`01` 熊猫广场+熊猫+牌坊+竹林入画；`03` 右侧 IFS 玻璃塔+低层+前场；`11` 安顺廊桥重檐亭顶在左上前景（被 HUD 左上角部分压住），桥体/河面在左侧；`12` 桥体紧贴左侧镜头（近景暗部）；`13` 草堂右侧竹林/茅屋前场；`16` 环球中心右侧巨构立面+广场。**未再迭代**（按 lead 收口）：宽窄/锦里巷口仍被 gap 前 1–2 棵行道树部分遮挡（要全露需 Gap 36→≈64 / 35→≈48）；天府双子塔在 `05` 左缘被裁；安顺桥最佳机位需更大 approach（公式 `S−(|Lat|+16)` 固定，桥中心天然在 62 m 前、50 m 左）。`maxBuildMs` 2952 同遗留 3。
