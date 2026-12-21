@@ -1,19 +1,20 @@
-# Dependencies / build output
-node_modules/
-dist/
-.vite/
+# Logs / OS / editor
 *.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
 
-# Agent scratch files
+# Agent scratch files (artifacts/ is ignored in full)
 .ptc-repl-*
 artifacts/_*
-tools/public/
 **/__pycache__/
 *.pyc
 *.blend1
 *_wip_preview.png
 
-# External CC0 downloads are reproducible via tools/asset-scout + SOURCES.md (not committed raw)
+# External CC0 downloads are reproducible via tools/scripts + SOURCES.md (raw not committed)
 assets/external/*
 !assets/external/**/SOURCES.md
 !assets/external/**/manifest.json
@@ -22,19 +23,14 @@ tools/**/tex_cc0/
 tools/**/tex/
 tools/**/textures/
 tools/**/*.zip
-tools/asset-scout/
 tools/blender/*/_*
 
-# Runtime-copied system fonts (proprietary; run-ue.ps1 copies them from Windows\Fonts locally)
-unreal/Content/Fonts/
-unreal/Saved/
-unreal/art_src/_scratch/
-# Generated UE import output (682 MB of uassets; rebuilt by run-ue.ps1 / unreal/scripts/*.py from GLBs + art_src + assets/cc0_used)
+# Generated UE import output (uassets rebuilt from public/models GLBs + art_src + assets/cc0_used)
 unreal/Content/Shanhai/
-# Local run logs / raw showcase captures (curated final frames live in docs/screenshots/)
-artifacts/
+unreal/Content/Fonts/
+unreal/art_src/_scratch/
 
-# Unreal Engine generated / cache (sources are committed, binaries & caches are not)
+# Unreal Engine generated / caches (sources are committed, binaries & caches are not)
 unreal/Binaries/
 unreal/Build/
 unreal/Intermediate/
@@ -45,9 +41,5 @@ unreal/*.sln
 unreal/*.suo
 *.uprojectdirs
 
-# OS / editor
-.DS_Store
-Thumbs.db
-desktop.ini
-.vscode/
-.idea/
+# Local run logs / raw captures / downloaded pools / old packages (final curated images live in docs/)
+artifacts/

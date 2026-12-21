@@ -1,4 +1,4 @@
-﻿# 山海之间 · UE 5.9 Windows 打包脚本（BuildCookRun → artifacts\package\Windows\Shanhai.exe）
+# 山海之间 · UE 5.9 Windows 打包脚本（BuildCookRun → artifacts\package\Windows\Shanhai.exe）
 # 用法: .\package.ps1            （Development，默认）
 # 说明: 首次打包在 4 核 i3 上约 13 分钟（SM5+SM6 着色器 + 3471 个包 cook）；增量打包会快一些。
 param([string]$Config = 'Development', [string]$Out = '')
@@ -75,7 +75,7 @@ $BrandProduct = '山海之间 / Shanhai Between'
 $BrandCompany = 'Shanhai Workshop'
 $BrandCopyright = '© 2026 Shanhai Workshop'
 $BrandDescLauncher = '山海之间 · 启动器'
-$BrandDescGame = '山海之间 · 公路与运河模拟'
+$BrandDescGame = '山海之间 · 中国公路模拟'
 $BrandTargets = New-Object System.Collections.ArrayList
 $BrandProblems = New-Object System.Collections.ArrayList
 $BrandOk = 0

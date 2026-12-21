@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "",
-	"Description": "山海之间 · 公路与运河模拟 — Unreal Engine 5.9 native edition",
+	"Description": "山海之间 · 中国公路模拟 — Unreal Engine 5.9 native edition",
 	"Modules": [
 		{
 			"Name": "Shanhai",
