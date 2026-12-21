@@ -160,6 +160,15 @@ namespace
 			Buildings.Add(B);
 		}
 
+		// M3.2 street life: real CC0 PBR pedestrians (mint.gg) and Poly Haven photoscan street props. Filled by
+		// BuildStreetLife() and spawned as StaticMeshComponents in BuildCityDistrict (see the block above BackTower).
+		struct FPersonPlace { FString Key; FTransform Xf; bool bShadow; };
+		TArray<FPersonPlace> People;
+		struct FPropPlace { FString Key; FTransform Xf; bool bShadow; FString Skip; };
+		TArray<FPropPlace> Props;
+		void AddPerson(const TCHAR* Slug, float S, float Lat, float GroundZ, float TargetH, float FaceDS, float FaceDL, bool bShadow = true);
+		void AddProp(const TCHAR* Slug, float S, float Lat, float GroundZ, float YawOff, bool bShadow = true);
+
 		FCityGeo() : Rnd(20261221) {}
 
 		// ---------------- route-space helpers (S beyond [0,L] is extrapolated along the end tangent)
@@ -273,6 +282,7 @@ namespace
 		void BuildRiverside();
 		void BuildMarket();
 		void BuildFurniture();
+		void BuildStreetLife();
 		void BuildSkyline();
 		void BuildBayRing();
 		void BuildAll();
@@ -1541,13 +1551,8 @@ namespace
 				const FTransform Xf(FRotator(0, (float)((k * 71 + 40) % 360), 0), At(S + 10.f, -12.9f, 0.18f), FVector(0.52f + 0.03f * (k % 3)));
 				if (k % 2 == 0) TreeGinkgo.Add(Xf); else TreeCamphor.Add(Xf);
 			}
-			// bench pairs facing the river
-			for (float S = 600.f; S < L + 20.f; S += 54.f)
-			{
-				Box(Paint, S, -13.6f, 0.66f, 1.05f, 0.24f, 0.06f, C_Wood);
-				Box(Paint, S, -13.78f, 0.95f, 1.05f, 0.06f, 0.24f, C_Wood);
-				for (int32 k = -1; k <= 1; k += 2) Box(Paint, S + k * 0.85f, -13.6f, 0.48f, 0.06f, 0.06f, 0.16f, C_Pole);
-			}
+			// M3.2 street life: the old vertex-coloured riverside benches are replaced by real painted wooden benches
+			// facing the river at lat -15.0 every 54 m from S=600 (BuildStreetLife), so the promenade stays walkable.
 		}
 	}
 
@@ -1890,23 +1895,9 @@ namespace
 			AddLampLight(296.f, 11.3f, 2.55f, FLinearColor(1.0f, 0.78f, 0.50f), 140.f, 1100.f);
 		}
 
-		// ---------------- a few benches & litter bins along the boulevard
-		auto CityBench = [&](float S, float Lat, int32 Side)
-		{
-			Box(Paint, S, Lat, 0.66f, 1.05f, 0.24f, 0.06f, C_Wood);
-			Box(Paint, S, Lat + Side * 0.18f, 0.95f, 1.05f, 0.06f, 0.24f, C_Wood);
-			for (int32 k = -1; k <= 1; k += 2) Box(Paint, S + k * 0.85f, Lat, 0.48f, 0.06f, 0.06f, 0.16f, C_Pole);
-			if (Side > 0) Box(Paint, S + 1.6f, Lat + 0.25f, 0.68f, 0.20f, 0.20f, 0.34f, C_SteelBlue);
-		};
-		CityBench(204.f, 12.5f, +1); CityBench(336.f, 12.6f, +1); CityBench(478.f, 12.5f, +1); CityBench(660.f, 12.6f, +1); CityBench(742.f, 12.5f, +1);
-		CityBench(126.f, -12.5f, -1); CityBench(300.f, -12.6f, -1); CityBench(470.f, -12.5f, -1); CityBench(620.f, -12.6f, -1);
-		// planter boxes (shrubs) in front of a few shopfronts
-		for (int32 i = 0; i < 4; ++i)
-		{
-			const float S = 184.f + i * 2.2f;
-			Box(Paint, S, 12.5f, 0.42f, 0.95f, 0.34f, 0.26f, C_Planter);
-			Box(Paint, S, 12.5f, 0.82f, 0.85f, 0.30f, 0.20f, C_Hedge);
-		}
+		// ---------------- M3.2 street life: the old vertex-coloured wooden benches, the blue steel litter bins and the
+		// four shopfront planter boxes are gone from here — they are replaced 1:1 (same kerb-side slots) by the
+		// Poly Haven photoscan painted_wooden_bench / metal_trash_can / planter_box_01 in BuildStreetLife() below.
 		// two small kiosks (newsstand / flower stall) near the plaza & riverside
 		{
 			Box(Paint, 247.6f, 12.2f, 1.55f, 1.6f, 0.95f, 1.25f, C_Wood);
@@ -1917,6 +1908,201 @@ namespace
 			Box(Paint, 586.f, -11.8f, 2.66f, 1.75f, 1.05f, 0.09f, C_GreenDeep);
 			Box(Glow, 586.4f, -10.95f, 1.65f, 1.0f, 0.03f, 0.52f, G_WarmC * 0.9f);
 		}
+	}
+
+	// =====================================================================================================================
+	//  STREET LIFE (M3.2 visual upgrade): real CC0 PBR pedestrians + Poly Haven photoscan street props
+	//  People: mint.gg CC0 GLBs -> public/models/people/<slug>.glb -> ppl/<slug> (one mesh each, ~19k tris, one PBR material).
+	//  Raw height 1.76..1.91 m, origin at the bbox centre, lowest vertex ~0.94..0.96 m below the origin, face toward local +Y
+	//  after Interchange import (same convention as the vehicle noses; measured in artifacts/ue/sl-bounds.txt). Each person is
+	//  scaled to a realistic target height and the pivot is raised by RawDrop so the soles sit exactly on the pavement/plaza.
+	//  Props: Poly Haven CC0 photoscan glTFs converted to embedded-texture GLB (artifacts/ue/sl_blender_prep.py) -> prop/<name>.
+	//  Sizes are the real scanned sizes (bench 1.17 m long; bin 0.61 m dia; hydrant 0.80 m tall; barrier 1.55 x 0.64 x 0.83 m;
+	//  planter 0.91 x 0.41 x 0.425 m; utility cabinet 0.92 x 0.43 x 1.12 m). The two multi-part scans (hydrant red + aged,
+	//  bin galvanised + rusty) are spawned as single units: the aged / rusty variant parts are skipped and the kept unit is
+	//  centred on its own bbox centre (Cx, Cy) measured in UE; RawDrop is how far the lowest vertex sits below the origin.
+	//  Yaw convention: YawOff = 0 faces +S (local +Y = route tangent), -HALF_PI faces +lat (right side of the road),
+	//  +HALF_PI faces -lat (left side / the road from the right sidewalk), PI faces -S. People take (FaceDS, FaceDL).
+	// =====================================================================================================================
+	struct FPersonSpec { const TCHAR* Slug; float RawH, RawDrop; };
+	static const FPersonSpec GPersonSpecs[] = {
+		{ TEXT("walking-pedestrian-man"),            190.2f, 95.1f },
+		{ TEXT("walking-pedestrian-woman"),          189.8f, 94.7f },
+		{ TEXT("man-in-casual-clothes"),             190.7f, 95.8f },
+		{ TEXT("woman-in-casual-clothes"),           191.1f, 95.7f },
+		{ TEXT("chinese-man-in-casual-clothes"),     190.4f, 95.8f },
+		{ TEXT("chinese-woman-in-casual-clothes"),   190.0f, 95.1f },
+		{ TEXT("korean-man-in-casual-clothes"),      191.0f, 95.8f },
+		{ TEXT("korean-woman-in-casual-clothes"),    189.2f, 94.2f },
+		{ TEXT("elderly-asian-man"),                 190.9f, 95.8f },
+		{ TEXT("elderly-asian-woman"),               189.8f, 95.1f },
+		{ TEXT("family-of-four"),                    190.8f, 95.9f },
+		{ TEXT("couple-holding-hands"),              189.8f, 95.0f },
+		{ TEXT("student-with-backpack"),             191.1f, 95.8f },
+		{ TEXT("tourist-with-camera"),               191.1f, 95.1f },
+		{ TEXT("office-worker-character"),           190.9f, 95.6f },
+		{ TEXT("female-office-worker"),              190.7f, 95.4f },
+		{ TEXT("delivery-driver-character"),         191.1f, 95.4f },
+		{ TEXT("shopkeeper-in-apron"),               189.0f, 94.0f },
+		{ TEXT("restaurant-waitress"),               190.8f, 95.5f },
+		{ TEXT("florist-with-bouquet"),              189.8f, 94.6f },
+		{ TEXT("barista-character"),                 188.9f, 94.1f },
+		{ TEXT("cyclist-riding-road-bike"),          176.1f, 88.0f },
+		{ TEXT("construction-worker-character"),     190.9f, 95.8f },
+	};
+	struct FPropSpec { const TCHAR* Slug; float RawDrop, Cx, Cy, Scale; const TCHAR* Skip; };
+	static const FPropSpec GPropSpecs[] = {
+		// painted wooden bench: 116.5 x 49.7 x 88.9 cm, seat ~0.45 m, backrest at local -Y -> front faces local +Y
+		{ TEXT("painted_wooden_bench"),   0.0f,   0.65f, -0.55f, 1.05f, TEXT("") },
+		// galvanised litter bin only (skip the rusty twin at x<0): kept unit spans x 4.7..82.5 cm -> centre 43.6 cm
+		{ TEXT("metal_trash_can"),        0.0f,  43.60f,  0.00f, 0.92f, TEXT("rust") },
+		// red hydrant only (skip the aged twin at x>0): kept unit spans x -44.2..-16.7 cm -> centre -30.45 cm
+		{ TEXT("fire_hydrant"),           0.0f, -30.45f,  3.20f, 1.00f, TEXT("aged") },
+		// concrete jersey barrier: long axis local X, faces local +Y, lowest vertex 0.8 cm below the origin
+		{ TEXT("concrete_road_barrier"),  0.8f,  -0.20f,  2.45f, 1.00f, TEXT("") },
+		// empty timber planter box (greenery tufts are added as procedural hedge boxes in BuildStreetLife)
+		{ TEXT("planter_box_01"),         0.0f,  -0.05f,  0.00f, 1.00f, TEXT("") },
+		// green roadside utility cabinet
+		{ TEXT("utility_box_02"),         0.0f,   0.00f,  0.60f, 1.00f, TEXT("") },
+	};
+
+	void FCityGeo::AddPerson(const TCHAR* Slug, float S, float Lat, float GroundZ, float TargetH, float FaceDS, float FaceDL, bool bShadow)
+	{
+		const FPersonSpec* Sp = nullptr;
+		for (const FPersonSpec& It : GPersonSpecs) { if (FCString::Stricmp(It.Slug, Slug) == 0) { Sp = &It; break; } }
+		if (!Sp) { return; }
+		const float Sc = TargetH * 100.f / Sp->RawH; // uniform: metres of target height per 100 cm of raw model
+		const FShanhaiRouteFrame F = Fr(S);
+		const FVector2D P = F.Pos + F.Right * Lat;
+		// heading (dS, dLat) in route space -> model yaw (local +Y is the face): +S => F.Yaw, +lat => F.Yaw - PI/2
+		const float Yaw = F.Yaw + FMath::Atan2(-FaceDL, FaceDS);
+		FPersonPlace Pp;
+		Pp.Key = FString(TEXT("ppl/")) + Slug;
+		Pp.bShadow = bShadow;
+		Pp.Xf = FTransform(FQuat(FVector(0, 0, 1), Yaw),
+			FVector(P.X * 100.f, P.Y * 100.f, (GroundZ + Sp->RawDrop * 0.01f * Sc) * 100.f), FVector(Sc));
+		People.Add(Pp);
+	}
+
+	void FCityGeo::AddProp(const TCHAR* Slug, float S, float Lat, float GroundZ, float YawOff, bool bShadow)
+	{
+		const FPropSpec* Sp = nullptr;
+		for (const FPropSpec& It : GPropSpecs) { if (FCString::Stricmp(It.Slug, Slug) == 0) { Sp = &It; break; } }
+		if (!Sp) { return; }
+		const float Sc = Sp->Scale;
+		const FShanhaiRouteFrame F = Fr(S);
+		const FVector2D P = F.Pos + F.Right * Lat;
+		const float Yaw = F.Yaw + YawOff;
+		// put the real bbox centre (Cx, Cy) on the requested (S, Lat) point and the lowest vertex on GroundZ
+		const FVector RotOff = FQuat(FVector(0, 0, 1), Yaw).RotateVector(FVector(Sp->Cx * Sc, Sp->Cy * Sc, 0.f));
+		FPropPlace Pp;
+		Pp.Key = FString(TEXT("prop/")) + Slug;
+		Pp.Skip = FString(Sp->Skip);
+		Pp.bShadow = bShadow;
+		Pp.Xf = FTransform(FQuat(FVector(0, 0, 1), Yaw),
+			FVector(P.X * 100.f - RotOff.X, P.Y * 100.f - RotOff.Y, GroundZ * 100.f + Sp->RawDrop * Sc), FVector(Sc));
+		Props.Add(Pp);
+	}
+
+	void FCityGeo::BuildStreetLife()
+	{
+		// ---- ground heights (metres): sidewalk top 0.17, 市民广场 paving 0.185, 中心仓 apron 0.177, 城配月台 1.15
+		const float Walk = 0.17f, Plaza = 0.185f, Apron = 0.177f, Bay = 1.15f;
+		const float Fwd = 0.f, Back = PI, ToRoadR = HALF_PI, ToRoadL = -HALF_PI; // prop yaw offsets
+
+		// ============================== 1. STREET PROPS ==============================
+		// benches along the boulevard kerb (same kerb-side slots as the old code-drawn benches; facing the road)
+		{ const float RS[] = { 204.0f, 336.0f, 478.0f, 660.0f, 742.0f };
+		  for (float S : RS) { AddProp(TEXT("painted_wooden_bench"), S, 12.62f, Walk, ToRoadR); } }
+		{ const float LS[] = { 126.0f, 300.0f, 470.0f, 620.0f };
+		  for (float S : LS) { AddProp(TEXT("painted_wooden_bench"), S, -12.62f, Walk, ToRoadL); } }
+		// benches around the 市民广场 fountain (road-side pair faces +lat, tower-side pair faces -lat, both toward the water)
+		AddProp(TEXT("painted_wooden_bench"), 226.6f, 14.55f, Plaza, ToRoadL);
+		AddProp(TEXT("painted_wooden_bench"), 236.4f, 14.55f, Plaza, ToRoadL);
+		AddProp(TEXT("painted_wooden_bench"), 226.6f, 24.75f, Plaza, ToRoadR);
+		AddProp(TEXT("painted_wooden_bench"), 236.4f, 24.75f, Plaza, ToRoadR);
+		// riverside benches (replace the old code-drawn river benches): lat -15.0 facing the water, every 54 m from S=600
+		for (float S = 600.f; S < L + 20.f; S += 54.f) { AddProp(TEXT("painted_wooden_bench"), S, -15.0f, Walk, ToRoadR); }
+
+		// timber planter boxes with small clipped hedge tufts (old shopfront planter boxes replaced 1:1)
+		auto Planter = [&](float S, float Lat)
+		{
+			AddProp(TEXT("planter_box_01"), S, Lat, Walk, ToRoadR);
+			Box(Paint, S, Lat, Walk + 0.385f, 0.36f, 0.115f, 0.11f, C_Hedge * 0.92f, 1.f);
+			Box(Paint, S - 0.17f, Lat - 0.01f, Walk + 0.49f, 0.17f, 0.08f, 0.065f, C_Hedge * 1.5f, 1.f);
+			Box(Paint, S + 0.16f, Lat + 0.02f, Walk + 0.47f, 0.15f, 0.075f, 0.055f, C_Hedge * 1.25f, 1.f);
+		};
+		Planter(184.4f, 12.62f); Planter(186.6f, 12.62f); Planter(188.8f, 12.62f); // old-street shopfront row
+		Planter(262.8f, 13.05f); Planter(271.2f, 13.05f);                           // 山海中心 lobby entrance flanks
+		Planter(906.0f, 13.02f); Planter(908.2f, 13.02f);                           // 滨江生鲜 hero frontage
+
+		// galvanised litter bins: beside the bus shelter, beside a bench, kiosk corners, hub apron, plaza edge, riverside
+		AddProp(TEXT("metal_trash_can"), 303.60f, 11.30f, Walk, ToRoadR);
+		AddProp(TEXT("metal_trash_can"), 205.55f, 12.82f, Walk, ToRoadR);
+		AddProp(TEXT("metal_trash_can"), 242.40f, 13.02f, Plaza, ToRoadR);
+		AddProp(TEXT("metal_trash_can"), 220.70f, 12.98f, Plaza, ToRoadR);
+		AddProp(TEXT("metal_trash_can"), 575.60f, -11.55f, Walk, ToRoadL);
+		AddProp(TEXT("metal_trash_can"), 18.30f, 12.88f, Apron, ToRoadR);
+
+		// red fire hydrants at the kerb line (old street, plaza, before the market loading bay, riverside)
+		AddProp(TEXT("fire_hydrant"), 115.50f, 9.28f, Walk, ToRoadR);
+		AddProp(TEXT("fire_hydrant"), 234.00f, 9.30f, Plaza, ToRoadR);
+		AddProp(TEXT("fire_hydrant"), 866.00f, 9.26f, Walk, ToRoadR);
+		AddProp(TEXT("fire_hydrant"), 593.00f, -9.40f, Walk, ToRoadL);
+
+		// green roadside utility cabinets against the buildings / at alley corners
+		AddProp(TEXT("utility_box_02"), 147.80f, 13.10f, Walk, ToRoadR);
+		AddProp(TEXT("utility_box_02"), 412.50f, 13.08f, Walk, ToRoadR);
+		AddProp(TEXT("utility_box_02"), 850.90f, 13.12f, Walk, ToRoadR);
+		AddProp(TEXT("utility_box_02"), 96.20f, -13.08f, Walk, ToRoadL);
+
+		// concrete jersey barriers: two across the 中心仓 apron (small maintenance work zone), one at the market bay corner
+		AddProp(TEXT("concrete_road_barrier"), 27.40f, 10.30f, Apron, 0.06f);
+		AddProp(TEXT("concrete_road_barrier"), 28.00f, 11.82f, Apron, -0.10f);
+		AddProp(TEXT("concrete_road_barrier"), 869.30f, 10.35f, Walk, 0.10f);
+
+		// ============================== 2. PEOPLE (40 people from 23 GLB models: 35 model instances = 32 singles + family-of-four (4) + 2 couples (2+2)) ==============================
+		// ---- A. 中心大道 sidewalks: commuters / residents, incl. the evening walkers near the night showcase stretch (12)
+		AddPerson(TEXT("walking-pedestrian-man"),          73.5f,  12.35f, Walk, 1.76f,  1.f,  0.00f);   // beige coat + shoulder bag, walking +S past the timber shopfronts
+		AddPerson(TEXT("man-in-casual-clothes"),          137.0f,  11.78f, Walk, 1.75f, -1.f,  0.06f);   // green tee, walking toward the camera
+		AddPerson(TEXT("korean-woman-in-casual-clothes"), 138.6f,  12.38f, Walk, 1.64f, -1.f,  0.04f);   // grey hoodie + crossbody bag, walking with him
+		AddPerson(TEXT("student-with-backpack"),          151.0f,  11.85f, Walk, 1.72f,  1.f, -0.03f);   // backpack + books, heading to class (+S)
+		AddPerson(TEXT("chinese-man-in-casual-clothes"),  163.5f, -12.05f, Walk, 1.74f,  1.f,  0.00f);   // white shirt / grey jacket, left side +S
+		AddPerson(TEXT("chinese-woman-in-casual-clothes"),176.0f, -12.85f, Walk, 1.63f, -1.f,  0.02f);   // cream sweater, left side walking back
+		AddPerson(TEXT("woman-in-casual-clothes"),        185.5f,  11.95f, Walk, 1.62f, -1.f,  0.03f);   // yellow sweater, through the planter row toward the camera
+		AddPerson(TEXT("office-worker-character"),        266.4f,  12.82f, Walk, 1.75f,  0.25f, -1.f);  // leaving the 山海中心 lobby toward the kerb
+		AddPerson(TEXT("female-office-worker"),           268.6f,  12.20f, Walk, 1.66f,  1.f, -0.10f);   // lanyard + handbag, walking +S to the next meeting
+		AddPerson(TEXT("walking-pedestrian-woman"),       357.2f,  12.25f, Walk, 1.65f, -1.f,  0.04f);   // red coat, late commuter walking toward the camera past the tree at S=360 (night stretch)
+		AddPerson(TEXT("female-office-worker"),           382.4f,  12.15f, Walk, 1.66f, -1.f,  0.05f);   // late commuter heading home toward the camera (lit by shopfronts)
+		AddPerson(TEXT("chinese-man-in-casual-clothes"),  387.0f,  12.85f, Walk, 1.74f, -1.f, -0.04f);   // white shirt / grey jacket, walking home beside her
+		// ---- B. 公交站台 (right, S 286..306): three people waiting under the shelter lamp (3)
+		AddPerson(TEXT("elderly-asian-woman"),            291.4f,  11.38f, Walk, 1.58f,  0.f, -1.00f);   // waiting at the kerb, looking across the road for the bus
+		AddPerson(TEXT("korean-man-in-casual-clothes"),   298.6f,  11.32f, Walk, 1.77f, -0.25f, -1.f);   // navy jacket, glancing down the road (-S)
+		AddPerson(TEXT("student-with-backpack"),          300.2f,  11.22f, Walk, 1.72f, -0.10f, -1.f);   // student at the kerb edge
+		// ---- C. 市民广场 (S 210..246, right): family, couple, tourist, elder around the fountain and benches (8 people / 4 models)
+		AddPerson(TEXT("family-of-four"),                 233.9f,  23.30f, Plaza, 1.75f, -1.f, -0.82f);  // parents + two kids strolling back toward the boulevard
+		AddPerson(TEXT("couple-holding-hands"),           222.3f,  17.75f, Plaza, 1.74f,  0.96f, -0.28f); // holding hands across the plaza toward 山海中心
+		AddPerson(TEXT("tourist-with-camera"),            236.9f,  16.20f, Plaza, 1.74f, -5.4f,  3.4f);  // facing the fountain, camera in hand
+		AddPerson(TEXT("elderly-asian-man"),              228.3f,  26.10f, Plaza, 1.67f,  3.2f, -6.5f);   // by the back hedge, watching the fountain
+		// ---- D. 滨江步道 / 江边 (left, S 540..700): strolling couple, cyclist, riverside walkers, a woman at the railing, a night photographer (8 people / 7 models)
+		AddPerson(TEXT("couple-holding-hands"),           577.8f, -15.60f, Walk, 1.74f,  1.f, -0.10f);   // strolling down the promenade toward the bay (in view of the river shot)
+		AddPerson(TEXT("cyclist-riding-road-bike"),       584.0f, -18.00f, Walk, 1.76f, -1.f,  0.04f);   // cyclist rolling back along the river side of the promenade (static pose)
+		AddPerson(TEXT("walking-pedestrian-woman"),       593.5f, -13.50f, Walk, 1.65f,  1.f,  0.00f);   // red coat, walking +S past the riverside kiosk
+		AddPerson(TEXT("man-in-casual-clothes"),          605.0f, -17.30f, Walk, 1.75f, -1.f,  0.03f);   // green tee, stroll back toward the pier
+		AddPerson(TEXT("chinese-woman-in-casual-clothes"),611.3f, -18.35f, Walk, 1.63f, -0.20f, -1.f);   // at the railing, looking out over the river
+		AddPerson(TEXT("korean-man-in-casual-clothes"),   651.0f, -13.90f, Walk, 1.77f, -1.f, -0.04f);   // navy jacket, evening stroll back toward the pier (night-river stretch)
+		AddPerson(TEXT("tourist-with-camera"),            648.0f, -16.40f, Walk, 1.74f, -0.20f, -1.f);   // tourist photographing the river / far-bank skyline at dusk
+		// ---- E. 滨江生鲜市场 & 滨江生鲜 storefront (right, S 798..912): market staff, courier, shoppers (8 people / 8 models)
+		AddPerson(TEXT("shopkeeper-in-apron"),            820.9f,  12.60f, Walk, 1.72f,  0.f, -1.00f);   // behind stall #3, facing the customers on the road side
+		AddPerson(TEXT("florist-with-bouquet"),           862.9f,  12.55f, Walk, 1.65f, -0.15f, -1.f);   // with her bouquet in front of the west shopfront / awning
+		AddPerson(TEXT("delivery-driver-character"),      877.8f,  12.15f, Bay,  1.76f, -0.20f, -1.f);   // on the 城配月台 platform carrying a parcel to the cold-chain van
+		AddPerson(TEXT("restaurant-waitress"),            896.4f,  11.55f, Walk, 1.66f, -0.65f, -0.76f); // stepping out from the storefront with a tray
+		AddPerson(TEXT("barista-character"),              902.5f,  11.15f, Walk, 1.74f, -1.f, -0.18f);   // walking out with a coffee toward the boulevard
+		AddPerson(TEXT("woman-in-casual-clothes"),        808.4f,  11.15f, Walk, 1.62f,  1.f,  0.04f);   // shopper in the gap between stalls #1/#2, heading for the next stall
+		AddPerson(TEXT("man-in-casual-clothes"),          829.8f,   9.65f, Walk, 1.75f,  0.10f,  1.f);   // shopper at the kerb side of the stalls, facing the produce counter
+		AddPerson(TEXT("korean-woman-in-casual-clothes"), 904.3f,  12.92f, Walk, 1.64f,  0.10f,  1.f);   // customer stepping up to the 滨江生鲜 entrance
+		// ---- F. 中心仓 apron: construction worker by the jersey-barrier work zone (1)
+		AddPerson(TEXT("construction-worker-character"),  29.6f,  11.35f, Apron, 1.76f, -0.96f, -0.28f); // hi-vis vest + hard hat, facing the barriers / approaching camera
 	}
 
 	// =====================================================================================================================
@@ -2127,6 +2313,7 @@ namespace
 		BuildRiverside();
 		BuildMarket();
 		BuildFurniture();
+		BuildStreetLife();
 		BuildSkyline();
 		BuildBayRing();
 	}
@@ -2225,6 +2412,56 @@ void AShanhaiGameMode::BuildCityDistrict()
 		else { UE_LOG(LogTemp, Warning, TEXT("[Shanhai][City] building mesh missing for %s"), *B.Key); }
 	}
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City buildings: spawned=%d/%d (real CC0 PBR mint.gg street lots + skyline towers)"), BldCount, G.Buildings.Num());
+
+	// M3.2 street life: real CC0 PBR pedestrians (mint.gg) on the pavements / plaza / riverside / market, plus Poly Haven
+	// photoscan street furniture (benches, planters, litter bins, hydrants, utility cabinets, concrete barriers).
+	int32 PeopleCount = 0;
+	int32 PeopleHeads = 0;
+	for (const FCityGeo::FPersonPlace& Pp : G.People)
+	{
+		UStaticMeshComponent* C = MakeMeshComp(Pp.Key, TEXT(""), StageRoot, Pp.Xf, Pp.bShadow);
+		if (C)
+		{
+			++PeopleCount;
+			PeopleHeads += Pp.Key.Contains(TEXT("family-of-four")) ? 4 : (Pp.Key.Contains(TEXT("couple-holding-hands")) ? 2 : 1);
+			const FVector Loc = Pp.Xf.GetLocation();
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][CityPpl] %-44s pos=(%.1f,%.1f,%.1f) yaw=%.1f scale=%.3f"), *Pp.Key, Loc.X, Loc.Y, Loc.Z, Pp.Xf.Rotator().Yaw, Pp.Xf.GetScale3D().X);
+		}
+		else { UE_LOG(LogTemp, Warning, TEXT("[Shanhai][City] people mesh missing for %s"), *Pp.Key); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City people: spawned=%d/%d characters = %d people (real CC0 PBR mint.gg: commuters, bus queue, plaza family-of-four/couple/tourist/elder, riverside couple/cyclist/strollers, market staff/customers, construction worker)"), PeopleCount, G.People.Num(), PeopleHeads);
+
+	int32 PropCount = 0, PropCompCount = 0;
+	for (int32 i = 0; i < G.Props.Num(); ++i)
+	{
+		const FCityGeo::FPropPlace& Pr = G.Props[i];
+		const TArray<FString>& Paths = ShanhaiAssets::GetMeshPaths(Pr.Key);
+		int32 Parts = 0;
+		if (Paths.Num() == 1)
+		{
+			// single-mesh scans (bench, planter, cabinet, barrier): one StaticMeshComponent
+			if (MakeMeshComp(Pr.Key, TEXT(""), StageRoot, Pr.Xf, Pr.bShadow)) { Parts = 1; }
+		}
+		else if (Paths.Num() > 1)
+		{
+			// multi-part scans (hydrant / litter bin): pivot at the placed transform, then every variant part except the skipped one
+			USceneComponent* Pivot = MakeGroup(FString::Printf(TEXT("CityProp_%02d"), i), StageRoot, Pr.Xf);
+			TArray<UStaticMeshComponent*> Comps;
+			TArray<FString> Skip;
+			if (!Pr.Skip.IsEmpty()) { Skip.Add(Pr.Skip); }
+			AddGroupTo(Pr.Key, Pivot, &Comps, Pr.bShadow, Skip);
+			Parts = Comps.Num();
+		}
+		if (Parts > 0)
+		{
+			++PropCount;
+			PropCompCount += Parts;
+			const FVector Loc = Pr.Xf.GetLocation();
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][CityProp] %-36s pos=(%.1f,%.1f,%.1f) yaw=%.1f scale=%.2f parts=%d skip=%s"), *Pr.Key, Loc.X, Loc.Y, Loc.Z, Pr.Xf.Rotator().Yaw, Pr.Xf.GetScale3D().X, Parts, *Pr.Skip);
+		}
+		else { UE_LOG(LogTemp, Warning, TEXT("[Shanhai][City] prop mesh missing for %s (group entries=%d)"), *Pr.Key, Paths.Num()); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City props: spawned=%d/%d (%d mesh components; Poly Haven CC0 photoscan benches/planters/bins/hydrants/cabinets/barriers)"), PropCount, G.Props.Num(), PropCompCount);
 
 	for (int32 i = 0; i < G.ExtraLights.Num(); ++i)
 	{

@@ -101,6 +101,63 @@
 - **修改**：未改模型（仅重命名+导入；游戏内做实例级等比缩放/朝向/落位，不改 GLB）。**未采用**：西式独立屋（`brick-bakery-shop` / `townhouse-row` / `hardware-store-building` / `department-store` / `laundromat-building` / `pharmacy-store-building` / `convenience-store-building` / `fast-food-restaurant` / `two-storey-house` / `restaurant-building` / `modern-house` / `modern-two-story-house` / `modern-wooden-house` 等）——风格与山海城不符；`shopping-mall-building` / `wooden-market-stall` / `corner-cafe-building` 等备选未入库。
 - **许可核验**：mint.gg 模型页声明 CC0 1.0（无需署名；本项目仍登记出处）；下载/入库 2026-12-21，文件头 `glTF` 校验通过（导入日志 `artifacts/ue/bld-import.log` 24/24 IMPORTED）。
 
+## 2d. Mint（mint.gg）CC0 行人 + Poly Haven CC0 实拍街具（IN_USE，2026-12-21 21:50 新增；M3.2 体验升级 · 街景生活 / task-26）
+
+### 2d-1. 行人模型（23 个 · mint.gg · CC0 1.0 · `public/models/people/`，≈35.65 MiB）
+
+> **来源**：mint.gg 免费 3D 模型库（`https://mint.gg/free-3d-models/<slug>`；直链 `https://mint.gg/free-3d-models/download/<slug>.glb`），模型页标注 **CC0 1.0 Universal**（可商用、可修改、无需署名；本项目仍登记出处）。2026-12-21 下载（`artifacts/dl_ppl.py`；研究缓存 `artifacts/ue/asset_research/ppl/` + 预览 `ppl_prev/` / `ppl_sheet.png`，不入 git）。
+> **入库/导入**：`public/models/people/<slug>.glb`（23 个，**原始未改、仅重命名**，合计 37,380,592 B ≈ 35.65 MiB）+ `SOURCES.md`；`import_assets.py` `EXTRA_GLOBS` 增 `("ppl","people")` → `/Game/Shanhai/ppl/<slug>/`（每模型 1 StaticMesh ≈19k tris + 1 PBR 材质 + 2048² diffuse/normal/ORM 三内嵌贴图，本地生成 ≈172 MB / 115 文件）。
+> **模型特征**：glTF Y-up、脸朝局部 +Z；导入 UE 后脸朝局部 +Y、原点 bbox 居中、脚底在原点下方 88.0–95.9 cm、原始高 176.1–191.1 cm；`AddPerson` 按目标身高 1.58–1.77 m 等比缩放并抬升 `RawDrop×scale` 贴地。**摆放 35 实例 = 40 人**（`family-of-four` 4 人 + `couple-holding-hands`×2 4 人 + 30 单人）：大道人行道 12 / 公交站 3 / 市民广场 8 / 滨江步道 8 / 滨江生鲜市场店前 9 / 中心仓 apron 施工 1。逐模型 slug/URL/实测 RawH·Drop/目标身高/落位/用途见 [`public/models/people/SOURCES.md`](../../public/models/people/SOURCES.md)；实测 bbox `artifacts/ue/sl-bounds.txt`。
+
+| # | slug（`<slug>.glb`） | 角色 | 目标身高 (m) | 实例数 | 主要落位 |
+|---|---|---|---|---|---|
+| 1 | `walking-pedestrian-man` | 米色大衣挎包步行男 | 1.76 | 1 | 大道右侧 S=73.5 +S |
+| 2 | `walking-pedestrian-woman` | 红大衣步行女 | 1.65 | 2 | 江边 S=593.5 +S；夜街 S=357.2 −S |
+| 3 | `man-in-casual-clothes` | 绿 T 恤休闲男 | 1.75 | 3 | S=137、S=605、生鲜摊前 S=829.8 |
+| 4 | `woman-in-casual-clothes` | 姜黄毛衣休闲女 | 1.62 | 2 | S=185.5、生鲜摊间 S=808.4 |
+| 5 | `chinese-man-in-casual-clothes` | 白衬衫灰外套男 | 1.74 | 2 | S=163.5、夜街 S=387.0 |
+| 6 | `chinese-woman-in-casual-clothes` | 米白毛衣女 | 1.63 | 2 | S=176.0、江边护栏 S=611.3 |
+| 7 | `korean-man-in-casual-clothes` | 深蓝外套男 | 1.77 | 2 | 公交站 S=298.6、江边夜散步 S=651.0 |
+| 8 | `korean-woman-in-casual-clothes` | 灰卫衣斜挎包女 | 1.64 | 2 | S=138.6、生鲜店门 S=904.3 |
+| 9 | `elderly-asian-man` | 亚裔老爷爷 | 1.67 | 1 | 广场 S=228.3 / lat 26.1 |
+| 10 | `elderly-asian-woman` | 亚裔老奶奶 | 1.58 | 1 | 公交站 S=291.4 |
+| 11 | `family-of-four` | 四口之家（单模型 4 人） | 1.75 | 1（=4 人） | 广场 S=233.9 / lat 23.3 |
+| 12 | `couple-holding-hands` | 牵手情侣（2 人） | 1.74 | 2（=4 人） | 广场 S=222.3 / lat 17.75；江边 S=577.8 / lat -15.6 |
+| 13 | `student-with-backpack` | 红书包学生 | 1.72 | 2 | S=151.0、公交站 S=300.2 |
+| 14 | `tourist-with-camera` | 举相机游客 | 1.74 | 2 | 广场 S=236.9（拍喷泉）；江边 S=648.0（拍江景） |
+| 15 | `office-worker-character` | 白衬衫上班族 | 1.75 | 1 | 山海中心门前 S=266.4 |
+| 16 | `female-office-worker` | 浅蓝上衣女白领 | 1.66 | 2 | 山海中心门前 S=268.6、夜街 S=382.4 |
+| 17 | `delivery-driver-character` | 抱纸箱配送员 | 1.76 | 1 | 城配月台 S=877.8 / lat 12.15 |
+| 18 | `shopkeeper-in-apron` | 围裙摊主 | 1.72 | 1 | 生鲜 3 号摊后 S=820.9 / lat 12.6 |
+| 19 | `restaurant-waitress` | 端盘女招待 | 1.66 | 1 | 生鲜西店前 S=896.4 |
+| 20 | `florist-with-bouquet` | 捧花花艺师 | 1.65 | 1 | 西橱窗前 S=862.9 |
+| 21 | `barista-character` | 端咖啡咖啡师 | 1.74 | 1 | 生鲜入口旁 S=902.5 |
+| 22 | `cyclist-riding-road-bike` | 骑公路车的人（静态骑姿） | 1.76 | 1 | 滨江步道 S=584.0 / lat -18.0 |
+| 23 | `construction-worker-character` | 反光背心+安全帽工人 | 1.76 | 1 | 中心仓 apron S=29.6 / lat 11.35 |
+| — | **合计** | 23 模型 | 1.58–1.77 | **35 实例 = 40 人** | 见上 |
+
+- **未入库研究候选（5 个）**：`realistic-young-asian-man`、`realistic-young-asian-woman`、`asian-boy`、`child-in-yellow-raincoat`、`japanese-woman-in-casual-clothes`。
+- **许可核验**：mint.gg 模型页声明 CC0 1.0；下载/入库 2026-12-21；文件头 `glTF` 校验通过（`artifacts/ue/ppl_dl.log`、`sl-import.log`）。
+
+### 2d-2. 实拍街具（6 种 · Poly Haven · CC0 1.0 · `public/models/props/`，≈63.17 MiB）
+
+> **来源**：**Poly Haven**（`https://polyhaven.com/a/<id>`；官方 API `https://api.polyhaven.com/files/<id>` 2k glTF + 贴图；2026-12-21 下载，`artifacts/dl_ph_model.py`，缓存 `artifacts/ue/asset_research/ph/<id>/` 不入 git）。全部 **CC0 1.0**；作者经 Poly Haven API `/info/<id>` 查询登记。
+> **处理（glTF → GLB）**：Blender 4.5 后台脚本 `artifacts/ue/sl_blender_prep.py -- convert`：`import_scene.gltf` → 保留原材质/贴图/节点 → `export_scene.gltf(export_format='GLB', export_yup=True, export_apply=True, export_image_format='AUTO')` 将 diffuse / normal(GL) / ARM 2K JPEG **内嵌**为单文件；**不改网格/UV/材质参数/贴图**。转换后 Cycles 预览 6/6 贴图保留（`artifacts/ue/sl_props_prev/*.png`）。入库 `public/models/props/<name>.glb`（6 个，合计 66,234,284 B ≈ 63.17 MiB）+ `SOURCES.md`；`import_assets.py` `EXTRA_GLOBS` 增 `("prop","props")` → `/Game/Shanhai/prop/<name>/`（6 组 / 22 StaticMesh / 27 Texture2D / 9 Material，本地生成 ≈178 MB / 58 文件）。实测尺寸/底点/中心见 `artifacts/ue/sl-bounds.txt` 与 `public/models/props/SOURCES.md`。
+
+| # | 名称 / `<name>.glb` | Poly Haven 作者 | 来源 URL | 许可 | 实测尺寸 长×深×高 (cm) | 游戏缩放 | 摆放 | 用途 / 落位 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **Painted Wooden Bench** / `painted_wooden_bench` | Kirill Sannikov | https://polyhaven.com/a/painted_wooden_bench | CC0 1.0 | 116.5×49.7×88.9 | ×1.05 | 20 | 做旧深红实木长椅——大道两侧 9 面路 + 广场 4 面喷泉 + 江边 7 面江（替换原 13 张程序化木椅） |
+| 2 | **Metal Trash Can** / `metal_trash_can` | GurJas Studios | https://polyhaven.com/a/metal_trash_can | CC0 1.0 | 单只 61.3×55.2×90.6（整组两只 184.7） | ×0.92 | 6 | 镀锌铁皮垃圾桶（跳过 `rust` 锈蚀款，每只 4 部件）——公交站旁/长椅旁/kiosk 旁/广场入口/江边/中心仓 |
+| 3 | **Fire Hydrant** / `fire_hydrant` | Gonçalo Felício | https://polyhaven.com/a/fire_hydrant | CC0 1.0 | 单只 27.5×31.8×79.9（整组红+旧 87.5） | ×1.00 | 4 | 红色消防栓（跳过 `aged` 做旧款，每只 5 部件）——老街道/广场入口/月台前/江边路缘 |
+| 4 | **Concrete Road Barrier** / `concrete_road_barrier` | Amal Kumar | https://polyhaven.com/a/concrete_road_barrier | CC0 1.0 | 154.5×63.9×83.1 | ×1.00 | 3 | 混凝土防撞墩——中心仓 apron 养护区 2（错位围挡，留 0.8 m 通道）+ 月台西角 1；最低点 −0.8 cm 补偿贴地 |
+| 5 | **Planter Box 01** / `planter_box_01` | James Ray Cock | https://polyhaven.com/a/planter_box_01 | CC0 1.0 | 91.3×41.4×42.5 | ×1.00 | 7 | 做旧木花箱（扫描件为空箱；叠加 2–3 个低矮程序化绿篱团）——老街道店前 3 + 山海中心入口 2 + 滨江生鲜橱窗 2 |
+| 6 | **Utility Box 02** / `utility_box_02` | James Ray Cock | https://polyhaven.com/a/utility_box_02 | CC0 1.0 | 92.0×43.2×112.0 | ×1.00 | 4 | 绿色路边配电箱——老街道右/左各 1、路口前右侧 1、生鲜西巷口 1（贴建筑一侧） |
+| — | **合计** | 6 种 | — | CC0 1.0 | — | — | **44 件 / 78 组件** | 长椅 20 + 花箱 7 + 垃圾桶 6×4 + 消防栓 4×5 + 防撞墩 3 + 配电箱 4 |
+
+- **未入库已下载候选**：`exterior_aircon_unit`（多材质/透明贴图 25 MB）、`street_lamp_01`、`modular_factory_facade` / `modular_urban_apartments_facade`（大套件）。
+- **已删除的旧程序化件**：`ShanhaiCity.cpp` `BuildFurniture` 的 `CityBench`×9（及挂桶）、4 个店前花箱循环、`BuildRiverside` 的江边长椅循环；其余程序化街景（路灯/竖招横幅/路牌/护栏/树池/候车亭/喷泉/花坛/kiosk/月台/游船）保留。
+
+
 ## 3. Fab 免费区候选（需登录；未下载、未使用）
 
 | 候选 | 来源 | 许可 | 说明 |

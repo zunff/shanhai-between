@@ -35,6 +35,8 @@ EXTRA_GLOBS = [
     ("logi", "logistics"),
     ("veh", "vehicles"),
     ("bld", "city_assets"),   # M3.2 buildings: real CC0 PBR mint.gg architecture for the 山海城 district
+    ("ppl", "people"),        # M3.2 street life: real CC0 PBR mint.gg pedestrians / family / shop staff (single-file GLBs)
+    ("prop", "props"),        # M3.2 street life: Poly Haven CC0 photoscanned props (gltf -> GLB, textures embedded)
 ]
 for prefix, sub in EXTRA_GLOBS:
     d = MODELS + "/" + sub
