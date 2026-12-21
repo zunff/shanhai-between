@@ -177,7 +177,14 @@
 ![安顺廊桥：参考图 vs 复刻](docs/landmark_refs/chengdu/cd_anlan_bridge_compare.png)
 - `cd_anlan_bridge.glb` 20.5 MB / 347,549 tris / 148×127.3×48.3 m：深琥珀金瓦廊屋×3 + 瓦垄肋/金脊灯带 + **三层重檐主楼 4 道金裙檐 + 金宝顶/塔刹 ≈48 m** + 三孔石拱（暖金轮廓/水线金灯 31）+ 桥头牌坊/金亭 + 水面金倒影；参考：蓝调廊桥实拍。**备注**：天色偏亮紫、金裙檐板状、水面偏镜面。（首导 0 meshes 根因＝唯一含 `EXT_texture_webp`；优化器改 JPEG 剥离扩展后正常导入。）
 
-**待交 1 件**：兵马俑（临潼，`xa_bingmayong`）—— 第 1 轮 lead **FAIL**（compare 用外馆当主图/坑内空坑无军阵/参考含水印）→ 第 2 轮重做中：陶俑集中前部坑道成列 ~120 尊 + 坑内低机位主预览 + 外馆作 inset + clean Wikimedia 参考；通过后追加本节并写入 `SOP_STATUS.md`（当前 18/19 PASS）。
+### 西安 · 兵马俑 / 秦始皇帝陵博物院（Terracotta Army · Lintong）— SOP PASS ✅（第 2 轮整改通过）· 渝陕走廊临潼
+![兵马俑：参考图 vs 复刻](docs/landmark_refs/xian/xa_bingmayong_compare.png)
+
+- **参考图**：Wikimedia Commons《51714-Terracotta-Army.jpg》一号坑全景 + Pexels #29767812（Jan Dvorak 俯拍成排陶俑）+ #28844766（坑内列俑近景，Pexels License；原带水印 Alamy/NatGeo 参考已从仓库删除 → [`SOURCES.md`](docs/landmark_refs/xian/SOURCES.md)）；**复刻预览**：`previews/xa_bingmayong_interior.png`（坑内军阵主图）+ `_interior_night.png` + 外馆 `_front/_f34/_night.png`。
+- **交付**（`d985ac4` R2）：`xa_bingmayong.glb` 51.1 MB / 382,591 tris / 1 mesh 25 prims / 21 张 ≤1024² 贴图 / **116×82×18.46 m**（front-edge 原点＝前广场前缘）；90×44 m 钢桁架展厅（天窗带/高侧窗/门廊+「秦始皇帝陵博物院」金匾）+ 广场石碑/闸机/售票亭/石狮/灯柱 + **62×32 m 夯土坑**（6 纵 2 横隔梁 7 过洞）；**118 尊陶俑** = 前部 7 排×12 列 84 席密阵 + 后 34 尊（Fab Pixol3d 立俑 1 尊完整 148k tris 主俑[7 壳片合并减面会破面，故不减面]、Fab 跪射俑 2 尊 + 115 尊 mint 重着色陶土持矛俑）；顶棚采光带 + 坑内暖光/夜光。
+- **lead 两次验收**：第 1 轮 **FAIL**（主 compare 是外馆灰棚、坑内仅小 inset 且几乎空坑——52 尊撒 20 条坑道，无「陶俑军阵」；参考含 Alamy 水印）→ R2：坑收窄/隔梁改 6 纵 2 横 7 过洞，陶俑 52→118 尊、前部 7×12 密阵，Fab 立俑主俑 + 跪射俑前排；主预览/主 compare 改**坑道内低机位**（前景主俑 + 两列纵深 + 桁架天窗），外馆作 inset；参考换 clean Wikimedia/Pexels → **PASS**。**备注**：阵列密度远低于真实数千尊、其余陶俑为重着色低模、坑底为平整灰面（非真实坑道土坡）、Fab 立俑仅 1 尊完整（其余减面破面），列为可迭代。
+
+**地标复刻合计 19/19 PASS**（重庆 6 + 西安 5 城内/临潼 + 成都 8；`xa_datangu` 未做不在清单；`xa_terracotta` 为 `xa_bingmayong` 别名同题）；逐件证据与备注见 [`docs/landmark_refs/SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md)。
 
 ## 实机画面（M4 · `docs/screenshots/`）
 
