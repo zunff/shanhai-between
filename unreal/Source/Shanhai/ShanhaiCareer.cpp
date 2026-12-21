@@ -114,6 +114,9 @@ namespace
 		if (!CheckText(TEXT("company"), false)) return Fail(TEXT("illegal field: company"));
 		if (!CheckRange(TEXT("brand"), 0.0, 2.0, false)) return Fail(TEXT("illegal field: brand"));
 		if (!CheckRange(TEXT("weather"), 0.0, 3.0, false)) return Fail(TEXT("illegal field: weather"));
+		if (!CheckRange(TEXT("onboarding"), 0.0, 1.0, false)) return Fail(TEXT("illegal field: onboarding"));
+		if (!CheckRange(TEXT("quality"), 0.0, 2.0, false)) return Fail(TEXT("illegal field: quality"));
+		if (!CheckRange(TEXT("volume"), 0.0, 100.0, false)) return Fail(TEXT("illegal field: volume"));
 		if (!CheckRange(TEXT("money"), 0.0, 1.0e12, true)) return Fail(TEXT("illegal or missing field: money"));
 		if (!CheckRange(TEXT("xp"), 0.0, 1.0e9, false)) return Fail(TEXT("illegal field: xp"));
 		if (!CheckRange(TEXT("level"), 1.0, 100000.0, false)) return Fail(TEXT("illegal field: level"));
@@ -143,6 +146,9 @@ namespace
 		C.CompanyName = ReadStr(O, TEXT("company"), C.CompanyName);
 		C.Brand = FMath::Clamp(ReadInt(O, TEXT("brand"), 0), 0, 2);
 		C.Weather = FMath::Clamp(ReadInt(O, TEXT("weather"), 0), 0, 3);
+		C.Onboarding = FMath::Clamp(ReadInt(O, TEXT("onboarding"), 0), 0, 1);
+		C.Quality = FMath::Clamp(ReadInt(O, TEXT("quality"), 0), 0, 2);
+		C.Volume = FMath::Clamp(ReadInt(O, TEXT("volume"), 70), 0, 100);
 		C.Money = ReadInt(O, TEXT("money"), C.Money);
 		C.XP = (float)ReadNum(O, TEXT("xp"), C.XP);
 		C.Level = FMath::Max(1, ReadInt(O, TEXT("level"), C.Level));
@@ -376,6 +382,9 @@ namespace ShanhaiCareer
 		O->SetStringField(TEXT("company"), C.CompanyName);
 		O->SetNumberField(TEXT("brand"), C.Brand);
 		O->SetNumberField(TEXT("weather"), C.Weather);
+		O->SetNumberField(TEXT("onboarding"), C.Onboarding); // M3.3: first-run onboarding seen
+		O->SetNumberField(TEXT("quality"), C.Quality);       // M3.3: settings — 0 High / 1 Medium / 2 Low
+		O->SetNumberField(TEXT("volume"), C.Volume);         // M3.3: settings — master volume 0..100
 		O->SetNumberField(TEXT("money"), C.Money);
 		O->SetNumberField(TEXT("xp"), C.XP);
 		O->SetNumberField(TEXT("level"), C.Level);

@@ -96,8 +96,19 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
+
+	// M3.3 onboarding: existing auto scripts must never be blocked by the first-run welcome overlay. Unless the script is
+	// `onboard` (which exercises the real fresh-save flow: show → DismissOnboarding → save), mark the in-memory career as
+	// onboarded WITHOUT writing the save here (a later legit save from that run will persist onboarding=1).
+	bool bOnboardingSuppressed = false;
+	if (AutoScript != EAutoScript::None && AutoName != TEXT("onboard"))
+	{
+		Career.Onboarding = 1;
+		bOnboardingSuppressed = true;
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Onboarding: %s (onboarding=%d)"), bOnboardingSuppressed ? TEXT("suppressed for auto script") : (Career.Onboarding < 1 ? TEXT("will show on menu") : TEXT("already done")), Career.Onboarding);
 
 	// M4.1 bench: optional quick-smoke overrides (defaults: 25 s sample, 2 repeats).
 	// 2026-12-21: benchmark matrix = highway/city x 3 presets = 6 tasks per repeat; canal is a retained side route (paused)
@@ -119,7 +130,8 @@ void AShanhaiGameMode::BeginPlay()
 
 	// M4.2: shipped default quality tier is High (engine High level 2 + rebalanced shadows: 100% screen, 2 CSM cascades,
 	// CSM 1024, distance scale 0.70; stock High was 4 cascades / 2048 / 0.85).
-	// Optional override: -ShanhaiQuality=low|medium|high. (The bench script still cycles tiers per task.)
+	// M3.3: the saved setting Career.Quality (0 High default / 1 Medium / 2 Low, changed in the O settings panel) is applied
+	// at startup. -ShanhaiQuality=low|medium|high still wins as a session-only override (not persisted). (bench cycles tiers per task)
 	{
 		FString QualityName;
 		if (FParse::Value(FCommandLine::Get(), TEXT("ShanhaiQuality="), QualityName))
@@ -128,11 +140,18 @@ void AShanhaiGameMode::BeginPlay()
 			else if (QualityName.Equals(TEXT("medium"), ESearchCase::IgnoreCase) || QualityName.Equals(TEXT("med"), ESearchCase::IgnoreCase)) QualityPreset = 1;
 			else QualityPreset = 0;
 		}
+		else
+		{
+			QualityPreset = FMath::Clamp(Career.Quality, 0, 2);
+		}
 	}
+	// M3.3: master volume from the saved setting (Career.Volume 0..100, default 70); the O panel and the M key keep both in sync.
+	MasterVolume = FMath::Clamp((float)Career.Volume / 100.f, 0.f, 1.f);
 
 	InitEnvironmentActors();
 	// M4.2: apply the shipped quality tier at startup (previously the engine fell back to its implicit Epic level 3).
 	Bench.ApplyPreset(GetWorld(), QualityPreset);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Settings applied: quality=%d (%s) volume=%d%% masterVolume=%.2f"), QualityPreset, QualityPreset == 0 ? TEXT("High") : (QualityPreset == 1 ? TEXT("Medium") : TEXT("Low")), Career.Volume, MasterVolume);
 
 	// Stage actor + root component (all world components are attached to this).
 	Stage = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity);
@@ -184,6 +203,11 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 	{
 		ReadInput();
 		HandleUiClicks();
+	}
+	// M3.3: the settings modal only exists on Menu / Paused; any other state (scripted transition, etc.) closes it.
+	if (bSettingsOpen && State != EShanhaiState::Menu && State != EShanhaiState::Paused)
+	{
+		bSettingsOpen = false;
 	}
 
 	// ------------------------------------------------------------- gameplay tick (player or autopilot inputs)
@@ -673,6 +697,7 @@ USceneComponent* AShanhaiGameMode::AddPivotRig(const FString& Group, const FStri
 // =====================================================================================================================
 void AShanhaiGameMode::EnterMenu(EShanhaiMode Backdrop)
 {
+	bSettingsOpen = false; // M3.3: returning to the menu always closes the settings modal
 	State = EShanhaiState::Menu;
 	MenuBackdrop = Backdrop;
 	Mode = Backdrop;
@@ -1188,7 +1213,7 @@ void AShanhaiGameMode::ReadInput()
 	MousePos = FVector2D(MX, MY);
 	bClick = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton);
 
-	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false, bA = false, bN = false, bTab = false, bT = false, bFive = false, bSix = false;
+	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false, bA = false, bN = false, bTab = false, bT = false, bFive = false, bSix = false, bO = false;
 	EdgePressed(PC, EKeys::C, bPrevView, bC);
 	EdgePressed(PC, EKeys::Escape, bPrevEsc, bEsc);
 	EdgePressed(PC, EKeys::R, bPrevRetry, bR);
@@ -1210,12 +1235,99 @@ void AShanhaiGameMode::ReadInput()
 	EdgePressed(PC, EKeys::T, bPrevT, bT);
 	EdgePressed(PC, EKeys::Five, bPrevFive, bFive);
 	EdgePressed(PC, EKeys::Six, bPrevSix, bSix);
+	EdgePressed(PC, EKeys::O, bPrevSettings, bO); // M3.3: settings panel (Menu / Paused only; ignored while onboarding is showing)
+
+	// =================================================================================================================
+	//  M3.3 SETTINGS MODAL (O / "设置" pill on Menu or Paused) — owns all input while open: W/S or ↑↓ select a row,
+	//  A/D or ←→ adjust it, clicks select rows / set a quality pill / nudge the volume bar, Esc or O closes.
+	// =================================================================================================================
+	if (bSettingsOpen)
+	{
+		if (State != EShanhaiState::Menu && State != EShanhaiState::Paused)
+		{
+			bSettingsOpen = false; // safety: a state change outside ReadInput closes the panel
+		}
+		else
+		{
+			int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
+			const ShanhaiUi::FLayout L((float)VX, (float)VY);
+			const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
+			const bool bNowUp = PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up);
+			const bool bNowDown = PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down);
+			const bool bNowLeft = PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Left);
+			const bool bNowRight = PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Right);
+			const bool bUp = bNowUp && !bPrevSetUp, bDown = bNowDown && !bPrevSetDown;
+			const bool bLeft = bNowLeft && !bPrevSetLeft, bRight = bNowRight && !bPrevSetRight;
+			bPrevSetUp = bNowUp; bPrevSetDown = bNowDown; bPrevSetLeft = bNowLeft; bPrevSetRight = bNowRight;
+			if (bUp) { SettingsSel = (SettingsSel + 3) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.08f); }
+			if (bDown) { SettingsSel = (SettingsSel + 1) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.08f); }
+			if (bLeft) AdjustSetting(SettingsSel, -1);
+			if (bRight) AdjustSetting(SettingsSel, +1);
+			if (bClick)
+			{
+				if (L.SettingsBack.IsInside(D))
+				{
+					CloseSettings();
+					return;
+				}
+				for (int32 i = 0; i < 4; ++i)
+				{
+					if (!L.SettingsRow[i].IsInside(D)) continue;
+					SettingsSel = i;
+					if (i == 0)
+					{
+						for (int32 q = 0; q < 3; ++q)
+						{
+							// pills are laid out 低 / 中 / 高 → preset index 2 / 1 / 0
+							if (L.SettingsQualityPill[q].IsInside(D)) SetQualitySetting(2 - q);
+						}
+					}
+					else if (i == 1)
+					{
+						if (L.SettingsVolMinus.IsInside(D)) AdjustSetting(1, -1);
+						else if (L.SettingsVolPlus.IsInside(D)) AdjustSetting(1, +1);
+					}
+					else if (SndClick)
+					{
+						UGameplayStatics::PlaySound2D(this, SndClick, 0.28f * MasterVolume, 1.0f);
+					}
+					break;
+				}
+			}
+			if (bEsc || bO) CloseSettings();
+			return;
+		}
+	}
+
+	// =================================================================================================================
+	//  M3.3 FIRST-RUN ONBOARDING (Menu && Career.Onboarding < 1): the welcome card owns the menu — only Enter / Space,
+	//  a click on "开始联运", or G / the garage pill (dismiss + enter garage) is accepted; 1/2/3/O/cards are suppressed.
+	// =================================================================================================================
+	if (State == EShanhaiState::Menu && Career.Onboarding < 1)
+	{
+		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
+		const ShanhaiUi::FLayout L((float)VX, (float)VY);
+		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
+		if (bEnter || bSpace || (bClick && L.OnboardingBtn.IsInside(D)))
+		{
+			DismissOnboarding();
+			return;
+		}
+		if (bG || (bClick && L.MenuGarage.IsInside(D)))
+		{
+			DismissOnboarding();
+			EnterGarage();
+			return;
+		}
+		return;
+	}
 
 	if (State == EShanhaiState::Menu)
 	{
 		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
 		const ShanhaiUi::FLayout L((float)VX, (float)VY);
 		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
+		if (bO || (bClick && L.MenuSettings.IsInside(D))) { OpenSettings(); return; } // M3.3 settings entry
 		if (L.CardTruck.IsInside(D)) MenuHover = EShanhaiMode::Truck;
 		else if (L.CardCanal.IsInside(D)) MenuHover = EShanhaiMode::Canal;
 		if (bClick && L.MenuGarage.IsInside(D)) EnterGarage();
@@ -1404,6 +1516,7 @@ void AShanhaiGameMode::ReadInput()
 	const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
 	if (State == EShanhaiState::Paused)
 	{
+		if (bO || (bClick && L.PauseSettings.IsInside(D))) { OpenSettings(); return; } // M3.3 settings reachable while paused
 		if (bEsc || (bClick && L.PauseResume.IsInside(D))) TogglePause();
 		else if (bM || (bClick && L.PauseMenu.IsInside(D))) ReturnToMenu();
 	}
@@ -1431,6 +1544,24 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.Mode = Mode;
 	Ui.bHighway = bHighwayScene;
 	Ui.bCity = bCityScene;
+	// M3.3: onboarding overlay + settings modal state for the Slate HUD. Auto scripts force Career.Onboarding=1 in memory,
+	// so only a real first run (or `onboard`) ever shows the welcome card.
+	Ui.bOnboarding = (State == EShanhaiState::Menu && Career.Onboarding < 1 && !bSettingsOpen);
+	Ui.bHoverOnboarding = false;
+	Ui.bShowSettings = bSettingsOpen;
+	Ui.SettingsSel = SettingsSel;
+	Ui.SettingsQuality = FMath::Clamp(Career.Quality, 0, 2);
+	Ui.SettingsVolumePct = FMath::Clamp(FMath::RoundToInt(MasterVolume * 100.f), 0, 100);
+	Ui.bHoverMenuSettings = false;
+	if (PC && AutoScript == EAutoScript::None && !bSettingsOpen)
+	{
+		int32 HVX = 0, HVY = 0; PC->GetViewportSize(HVX, HVY);
+		const ShanhaiUi::FLayout HL((float)HVX, (float)HVY);
+		const FVector2D HD = HL.ToDesign((float)MousePos.X, (float)MousePos.Y);
+		if (Ui.bOnboarding) { Ui.bHoverOnboarding = HL.OnboardingBtn.IsInside(HD); }
+		else if (State == EShanhaiState::Menu) { Ui.bHoverMenuSettings = HL.MenuSettings.IsInside(HD); }
+		else if (State == EShanhaiState::Paused) { Ui.bHoverMenuSettings = HL.PauseSettings.IsInside(HD); }
+	}
 	// M5.2 DEF-02: hover highlight for the top-right HUD buttons while driving (manual play only; auto scripts have no mouse).
 	Ui.HoverBtn = 0;
 	if (State == EShanhaiState::Playing && AutoScript == EAutoScript::None && PC)
@@ -1825,6 +1956,9 @@ void AShanhaiGameMode::CycleMasterVolume()
 	else if (MasterVolume < 0.5f) MasterVolume = 0.70f;
 	else if (MasterVolume < 0.85f) MasterVolume = 1.0f;
 	else MasterVolume = 0.f;
+	// M3.3: the M key and the O settings panel edit the same saved value (Career.Volume 0..100).
+	Career.Volume = FMath::Clamp(FMath::RoundToInt(MasterVolume * 100.f), 0, 100);
+	SaveCareer(TEXT("master_volume_key"));
 	if (MasterVolume <= 0.001f)
 	{
 		ShowToast(TEXT("已静音"), TEXT("按 M 恢复音量"), Teal, 1.4f);
@@ -1834,6 +1968,92 @@ void AShanhaiGameMode::CycleMasterVolume()
 		ShowToast(FString::Printf(TEXT("音量 %d%%"), FMath::RoundToInt(MasterVolume * 100.f)), TEXT("按 M 切换  ·  0 / 35 / 70 / 100%"), Teal, 1.4f);
 	}
 	SaveCockpitSettings();
+}
+
+// =====================================================================================================================
+//  M3.3: FIRST-RUN ONBOARDING + SETTINGS PANEL
+// =====================================================================================================================
+void AShanhaiGameMode::DismissOnboarding()
+{
+	if (Career.Onboarding >= 1)
+	{
+		return;
+	}
+	Career.Onboarding = 1;
+	const bool bSaved = SaveCareer(TEXT("onboarding")); // M5.2 atomic save (also writes onboarding=1 into shanhai_career.json)
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.42f * MasterVolume, 1.06f);
+	ShowToast(TEXT("欢迎加入山海联运"), TEXT("按 G 进入车库接单 · 按 O 可随时打开设置（画质 / 音量）"), Amber, 2.6f);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Onboarding dismissed -> onboarding=%d (save %s)"), Career.Onboarding, bSaved ? TEXT("ok") : TEXT("FAILED"));
+}
+
+void AShanhaiGameMode::OpenSettings()
+{
+	if (bSettingsOpen)
+	{
+		return;
+	}
+	if (State == EShanhaiState::Menu && Career.Onboarding < 1)
+	{
+		return; // the welcome card owns the menu until dismissed
+	}
+	if (State != EShanhaiState::Menu && State != EShanhaiState::Paused)
+	{
+		return;
+	}
+	bSettingsOpen = true;
+	SettingsSel = 0;
+	bPrevSetUp = bPrevSetDown = bPrevSetLeft = bPrevSetRight = false;
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.40f * MasterVolume, 1.08f);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Settings opened (state=%d) quality=%d volume=%d%%"), (int32)State, Career.Quality, FMath::RoundToInt(MasterVolume * 100.f));
+}
+
+void AShanhaiGameMode::CloseSettings()
+{
+	if (!bSettingsOpen)
+	{
+		return;
+	}
+	bSettingsOpen = false;
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.36f * MasterVolume, 0.92f);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Settings closed quality=%d volume=%d%%"), Career.Quality, FMath::RoundToInt(MasterVolume * 100.f));
+}
+
+void AShanhaiGameMode::SetQualitySetting(int32 Q)
+{
+	Q = FMath::Clamp(Q, 0, 2);
+	Career.Quality = Q;
+	QualityPreset = Q;
+	Bench.ApplyPreset(GetWorld(), QualityPreset); // live: shadows / screen %% / post-process tier change immediately
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, Q == 2 ? 1.12f : 0.96f);
+	const TCHAR* Name = (Q == 0) ? TEXT("高") : (Q == 1 ? TEXT("中") : TEXT("低"));
+	ShowToast(FString::Printf(TEXT("画质预设 · %s"), Name), TEXT("已立即生效并写入存档"), Amber, 1.8f);
+	const bool bSaved = SaveCareer(TEXT("settings_quality"));
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Settings quality -> %d (%s) saved=%d"), Q, (Q == 0 ? TEXT("High") : (Q == 1 ? TEXT("Medium") : TEXT("Low"))), bSaved ? 1 : 0);
+}
+
+void AShanhaiGameMode::SetVolumeSetting(int32 Pct)
+{
+	Pct = FMath::Clamp(FMath::RoundToInt((float)Pct / 5.f) * 5, 0, 100);
+	Career.Volume = Pct;
+	MasterVolume = (float)Pct / 100.f; // live: UpdateAudio multiplies every channel by MasterVolume
+	if (SndClick && MasterVolume > 0.001f) UGameplayStatics::PlaySound2D(this, SndClick, 0.42f * MasterVolume, 1.04f);
+	ShowToast(FString::Printf(TEXT("主音量 · %d%%"), Pct), TEXT("已立即生效并写入存档"), Teal, 1.5f);
+	const bool bSaved = SaveCareer(TEXT("settings_volume"));
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Settings volume -> %d%% (master=%.2f) saved=%d"), Pct, MasterVolume, bSaved ? 1 : 0);
+}
+
+void AShanhaiGameMode::AdjustSetting(int32 Sel, int32 Dir)
+{
+	if (Sel == 0)
+	{
+		// UI pills are 低 / 中 / 高 left → right = preset index 2 / 1 / 0, so "right" (Dir=+1) moves toward High.
+		SetQualitySetting(FMath::Clamp(Career.Quality - Dir, 0, 2));
+	}
+	else if (Sel == 1)
+	{
+		SetVolumeSetting(Career.Volume + Dir * 10);
+	}
+	// Rows 2 (驾驶座视角) and 3 (键位) are read-only notes: A/D does nothing.
 }
 
 void AShanhaiGameMode::InitAudio()

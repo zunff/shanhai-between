@@ -833,6 +833,80 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		++AutoStep;
 	}
 
+	// ============================== M3.3 ONBOARDING (fresh save) ==============================
+	// -ShanhaiScript=onboard：要求**全新档**（删掉 Saved/shanhai_career.json 等 → 默认档，Onboarding=0）：菜单上应先出现
+	// 首次欢迎覆盖层 → 截图 ue-ob-00-onboarding.png → DismissOnboarding()（写 onboarding=1）→ 菜单恢复 → ue-ob-01-menu.png。
+	// 其它自动脚本不走这里：BeginPlay 对非 onboard 的自动脚本在内存里把 Onboarding 置 1（不写盘），不会看到引导。
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("onboard"))
+	{
+		switch (AutoStep)
+		{
+		case 0:
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] OnboardCheck step=show onboarding=%d state=%d"), Career.Onboarding, (int32)State);
+			TakeShot(TEXT("ue-ob-00-onboarding.png"));
+			AutoWait = 1.2f;
+			break;
+		case 1:
+			DismissOnboarding();
+			AutoWait = 3.4f; // let the welcome toast fade before the clean menu shot
+			break;
+		case 2:
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] OnboardCheck step=dismissed onboarding=%d state=%d"), Career.Onboarding, (int32)State);
+			TakeShot(TEXT("ue-ob-01-menu.png"));
+			AutoWait = 1.0f;
+			break;
+		default:
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] OnboardCheck done onboarding=%d"), Career.Onboarding);
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
+	// ============================== M3.3 SETTINGS PANEL ==============================
+	// -ShanhaiScript=settings：Menu 上 OpenSettings() → 截图 → 画质切「低」(preset 2) → 截图 → 主音量 100% → 截图 → CloseSettings()。
+	// 需要一份「已看过引导」的存档（BeginPlay 对自动脚本在内存置 Onboarding=1；本脚本的写档会把 onboarding=1 一起落盘）。
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("settings"))
+	{
+		switch (AutoStep)
+		{
+		case 0:
+			OpenSettings();
+			SettingsSel = 0;
+			AutoWait = 1.5f;
+			break;
+		case 1:
+			TakeShot(TEXT("ue-st-00-menu-settings.png"));
+			AutoWait = 0.9f;
+			break;
+		case 2: // 画质：低（preset index 2；界面胶囊顺序 低 / 中 / 高）
+			SettingsSel = 0; SetQualitySetting(2);
+			AutoWait = 2.2f;
+			break;
+		case 3:
+			TakeShot(TEXT("ue-st-01-quality-low.png"));
+			AutoWait = 0.9f;
+			break;
+		case 4: // 主音量：100%
+			SettingsSel = 1; SetVolumeSetting(100);
+			AutoWait = 1.6f;
+			break;
+		case 5:
+			TakeShot(TEXT("ue-st-02-volume-100.png"));
+			AutoWait = 0.9f;
+			break;
+		case 6:
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] SettingsCheck open=%d sel=%d quality=%d volume=%d master=%.2f"), bSettingsOpen ? 1 : 0, SettingsSel, Career.Quality, Career.Volume, MasterVolume);
+			CloseSettings();
+			AutoWait = 0.9f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+
 	// ============================== M4.1 BENCH (TRUCK SCENES ONLY) ==============================
 	// -ShanhaiScript=bench : highway/city x 3 presets (High/Medium/Low) x BenchRepeats = 6 tasks per repeat,
 	// BenchSampleSeconds sample after a 2.5 s warm-up. 2026-12-21: canal removed (retained side route, paused) — it is

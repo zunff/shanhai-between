@@ -114,6 +114,14 @@ struct FShanhaiUi
 	int32 CargoGrade = 0;      // 0 完好 / 1 轻损 / 2 重损
 	FString CargoLabel;        // 货物短名（鲜货/急件/茶瓷/建材/海货/鲜配）；空则「货物」
 	FString CargoAlert;        // 持续告警（超速 / 轻损 / 重损），空串 = 不画 pill
+	// ---- M3.3: first-run onboarding + settings panel ----
+	bool bOnboarding = false;        // Menu && Career.Onboarding < 1 → welcome overlay owns the menu input
+	bool bHoverOnboarding = false;   // mouse over the "开始联运 · Enter" button
+	bool bShowSettings = false;      // settings modal is open (drawn over Menu or Paused)
+	bool bHoverMenuSettings = false; // mouse over the menu / pause "O · 设置" entry pill
+	int32 SettingsSel = 0;           // 0 quality · 1 master volume · 2 seat-view (read-only) · 3 keymap (read-only)
+	int32 SettingsQuality = 0;       // Career.Quality mirrored for the UI (0 High / 1 Medium / 2 Low)
+	int32 SettingsVolumePct = 70;    // MasterVolume * 100 mirrored for the UI
 };
 
 struct FPivotRig
@@ -244,6 +252,14 @@ private:
 	void CycleView();
 	void FinishRun();
 	void ReturnToMenu();
+
+	// ---------------------------------------------------------------- M3.3 onboarding + settings panel
+	void DismissOnboarding();                 // Career.Onboarding = 1 + save + welcome toast (Enter/Space/click or G)
+	void OpenSettings();                      // O / "设置" pill, Menu or Paused only (never while onboarding is showing)
+	void CloseSettings();
+	void AdjustSetting(int32 Sel, int32 Dir); // W/S selects a row; A/D (or clicks) adjusts quality / volume
+	void SetQualitySetting(int32 Q);          // 0 High / 1 Medium / 2 Low → Bench.ApplyPreset + save + log
+	void SetVolumeSetting(int32 Pct);         // 0..100 (step 10 in the panel) → MasterVolume + save + log
 
 	// ---------------------------------------------------------------- cockpit extras (truck first person)
 	void BuildTruckCockpitExtras();
@@ -428,6 +444,10 @@ private:
 	int32 GarageSel = 0;
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;
+	// ---- M3.3: settings modal state + edge trackers for its W/S/A/D selection/adjustment ----
+	bool bSettingsOpen = false;
+	int32 SettingsSel = 0;
+	bool bPrevSettings = false, bPrevSetUp = false, bPrevSetDown = false, bPrevSetLeft = false, bPrevSetRight = false;
 
 	// ---------------------------------------------------------------- autopilot / shots
 	EAutoScript AutoScript = EAutoScript::None;

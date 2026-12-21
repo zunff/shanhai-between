@@ -47,6 +47,10 @@ struct FShanhaiCareer
 	FString CompanyName = TEXT("山海联运");
 	int32 Brand = 0; // 0 = 山海橙, 1 = 雾青, 2 = 松绿
 	int32 Weather = 0; // 0 = 默认(黄昏/午后), 1 = 正午, 2 = 阴雨, 3 = 夜晚
+	// M3.3: first-run onboarding + persistent settings. Old saves lack these fields -> "not seen yet" / High / 70%.
+	int32 Onboarding = 0; // 0 = 首次引导未看, 1 = 已看/已关闭 (JSON onboarding)
+	int32 Quality = 0;    // 画质预设 0 = High(默认) / 1 = Medium / 2 = Low — index for Bench.ApplyPreset (JSON quality)
+	int32 Volume = 70;    // 主音量 0..100 -> MasterVolume = Volume / 100 (JSON volume)
 	int32 Money = 17156;
 	float XP = 0.f;
 	int32 Level = 1;

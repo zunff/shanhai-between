@@ -79,6 +79,15 @@ namespace ShanhaiUi
 		LedgerBack = FBox2D(FVector2D(84, 822), FVector2D(300, 872));
 		GarageWeather = FBox2D(FVector2D(438, 194), FVector2D(566, 224));
 		MapBack = FBox2D(FVector2D(84, 838), FVector2D(300, 888));
+		// M3.3: onboarding CTA + settings panel hit boxes — same 1440x900 design space as the Slate drawing below.
+		OnboardingBtn = FBox2D(FVector2D(520, 690), FVector2D(920, 746));      // "开始联运 · Enter" on the welcome card
+		MenuSettings = FBox2D(FVector2D(1124, 128), FVector2D(1356, 166));     // "O · 设置（画质 / 音量）" pill under the garage button
+		PauseSettings = FBox2D(FVector2D(590, 602), FVector2D(850, 632));      // "O · 设置" pill on the pause card
+		for (int32 i = 0; i < 4; ++i) SettingsRow[i] = FBox2D(FVector2D(392, 272 + i * 86), FVector2D(1048, 272 + i * 86 + 76));
+		for (int32 q = 0; q < 3; ++q) SettingsQualityPill[q] = FBox2D(FVector2D(820 + q * 64, 294), FVector2D(878 + q * 64, 326)); // 低 / 中 / 高
+		SettingsVolMinus = FBox2D(FVector2D(830, 386), FVector2D(898, 420));   // left half of the volume bar (row 1)
+		SettingsVolPlus = FBox2D(FVector2D(902, 386), FVector2D(986, 420));    // right half of the volume bar
+		SettingsBack = FBox2D(FVector2D(628, 658), FVector2D(812, 700));
 	}
 
 	FVector2D FLayout::ToDesign(float X, float Y) const
@@ -170,6 +179,71 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 	const float T = U.Time;
 
 	// =====================================================================================
+	//  M3.3 SETTINGS PANEL — modal card drawn over Menu or Paused (same glass/amber language as the other overlays).
+	//  Caller guarantees U.bShowSettings; input (W/S select, A/D adjust, click rows/pills/bar/back) lives in ReadInput.
+	// =====================================================================================
+	auto DrawSettings = [&]()
+	{
+		const int32 SL = L0 + 20;
+		Box(SL, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.76f));
+		Box(SL + 1, 360, 150, 720, 600, 24.f, SR(10, 14, 21, 0.97f), SR(255, 255, 255, 0.14f), 1.3f);
+		Box(SL + 2, 360, 150, 720, 4, 2.f, WithA(Amber, 0.95f));
+		Text(SL + 2, TEXT("S E T T I N G S   ·   P R E F E R E N C E S"), 392, 180, 9.5f, WithA(Amber, 0.92f), FontBold);
+		Text(SL + 2, TEXT("设置"), 392, 196, 34.f, Cream, FontDisplay);
+		Text(SL + 2, TEXT("O / Esc 关闭"), 1048, 198, 11.f, WithA(Cream, 0.55f), FontRegular, 1.f);
+		Box(SL + 2, 392, 256, 656, 1, 0.f, SR(255, 255, 255, 0.10f));
+
+		static const TCHAR* const RowLabels[4] = { TEXT("画质预设"), TEXT("主音量"), TEXT("驾驶座视角"), TEXT("键位") };
+		static const TCHAR* const RowHints[4] = {
+			TEXT("A / D 或点低 / 中 / 高 · 立即生效并写入存档 · 默认 高"),
+			TEXT("A / D 或点音量条左右两侧 · 步进 10%（0–100%）· 驾驶中 M 键也可切换"),
+			TEXT("F4 面板可调 FOV / 座椅前后·高低·左右 / 俯仰（仅卡车第一人称）"),
+			TEXT("键位重绑定暂未支持 · 当前键位见 README 操作表")
+		};
+		for (int32 i = 0; i < 4; ++i)
+		{
+			const float RY = 272.f + i * 86.f;
+			const bool bSel = (U.SettingsSel == i);
+			Box(SL + 1, 392, RY, 656, 76, 14.f,
+				bSel ? SR(255, 158, 78, 0.13f) : SR(255, 255, 255, 0.035f),
+				bSel ? WithA(Amber, 0.62f) : SR(255, 255, 255, 0.08f),
+				bSel ? 1.5f : 1.f);
+			if (bSel) Box(SL + 2, 392, RY + 14, 3.5f, 48, 1.75f, WithA(Amber, 0.95f));
+			Text(SL + 2, RowLabels[i], 414, RY + 12, 14.5f, bSel ? Cream : WithA(Cream, 0.86f), FontBold);
+			Text(SL + 2, RowHints[i], 414, RY + 42, 10.5f, bSel ? WithA(Cream, 0.72f) : Muted, FontRegular);
+			if (i == 0)
+			{
+				static const TCHAR* const QNames[3] = { TEXT("低"), TEXT("中"), TEXT("高") };
+				static const int32 QPreset[3] = { 2, 1, 0 }; // pill order 低/中/高 -> preset index (0 = High)
+				for (int32 q = 0; q < 3; ++q)
+				{
+					const bool bOn = (U.SettingsQuality == QPreset[q]);
+					Box(SL + 3, 820 + q * 64, RY + 22, 58, 32, 16.f,
+						bOn ? Amber : SR(255, 255, 255, 0.06f),
+						bOn ? WithA(Cream, 0.55f) : SR(255, 255, 255, 0.18f), 1.f);
+					Text(SL + 4, QNames[q], 849 + q * 64, RY + 29, 12.5f, bOn ? Ink : WithA(Cream, 0.78f), FontBold, 0.5f);
+				}
+			}
+			else if (i == 1)
+			{
+				const float Frac = FMath::Clamp((float)U.SettingsVolumePct / 100.f, 0.f, 1.f);
+				Box(SL + 3, 836, RY + 43, 140, 6, 3.f, SR(255, 255, 255, 0.14f));
+				if (Frac > 0.005f) Box(SL + 4, 836, RY + 43, 140 * Frac, 6, 3.f, bSel ? Amber : Teal);
+				Box(SL + 5, 830 + 140 * Frac, RY + 39, 14, 14, 7.f, Cream);
+				Text(SL + 4, FString::Printf(TEXT("%d%%"), U.SettingsVolumePct), 1044, RY + 13, 20.f, bSel ? Amber : Cream, FontNumeric, 1.f);
+			}
+			else
+			{
+				Text(SL + 3, TEXT("只读说明"), 1040, RY + 28, 10.5f, WithA(Cream, 0.45f), FontRegular, 1.f);
+			}
+		}
+		// back button (clickable; Esc / O also close)
+		Box(SL + 3, 628, 658, 184, 42, 21.f, Amber, WithA(Cream, 0.45f), 1.f);
+		Text(SL + 4, TEXT("返回 · Esc"), 720, 669, 14.f, Ink, FontBold, 0.5f);
+		Text(SL + 3, TEXT("W / S 选择   ·   A / D 调整   ·   Esc / O 关闭   ·   改动立即生效并自动写入存档"), 720, 714, 10.5f, WithA(Cream, 0.55f), FontRegular, 0.5f);
+	};
+
+	// =====================================================================================
 	//  MENU
 	// =====================================================================================
 	if (U.State == EShanhaiState::Menu)
@@ -258,6 +332,12 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		// garage hub entry (M1.2): button on the truck card corner / key G
 		Box(L0 + 4, 1124, 82, 232, 38, 19.f, SR(8, 14, 22, 0.86f), SR(94, 222, 194, 0.55f), 1.2f);
 		Text(L0 + 5, TEXT("G · 进入联运车库  →"), 1240, 93, 12.f, Teal, FontBold, 0.5f);
+		// M3.3: settings entry (key O or click) — small pill in the same column as the garage button
+		{
+			const bool bHover = U.bHoverMenuSettings;
+			Box(L0 + 4, 1124, 128, 232, 38, 19.f, SR(8, 14, 22, bHover ? 0.94f : 0.78f), bHover ? WithA(Amber, 0.85f) : SR(255, 255, 255, 0.20f), bHover ? 1.5f : 1.f);
+			Text(L0 + 5, TEXT("O · 设置（画质 / 音量）"), 1240, 139, 12.f, bHover ? Amber : WithA(Cream, 0.86f), FontBold, 0.5f);
+		}
 		// footer
 		Text(L0 + 3, TEXT("W A S D  驾驶"), 86, 878, 10.5f, WithA(Cream, 0.62f), FontBold);
 		Text(L0 + 3, TEXT("   ·   E  交互   ·   C  切换视角   ·   H  鸣笛   ·   Esc  暂停"), 196, 878, 10.5f, WithA(Cream, 0.62f), FontRegular);
@@ -276,6 +356,46 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			Text(L0 + 13, U.ToastText, 720, TY + 9, 14.5f, WithA(Cream, A), FontBold, 0.5f);
 			if (bSub) Text(L0 + 13, U.ToastSub, 720, TY + 32, 11.5f, WithA(U.ToastAccent, 0.95f * A), FontRegular, 0.5f);
 		}
+
+		// M3.3: first-run onboarding overlay (Menu && Career.Onboarding < 1; auto scripts except `onboard` force the flag in memory).
+		if (U.bOnboarding)
+		{
+			const int32 OL = L0 + 20;
+			Box(OL, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.80f));
+			Box(OL + 1, 300, 84, 840, 732, 26.f, SR(10, 14, 21, 0.97f), WithA(Amber, 0.42f), 1.4f);
+			Box(OL + 2, 300, 84, 840, 4, 2.f, WithA(Amber, 0.95f));
+			Text(OL + 2, TEXT("W E L C O M E   A B O A R D   ·   山 海 联 运"), 720, 116, 9.5f, WithA(Amber, 0.92f), FontBold, 0.5f);
+			Text(OL + 2, TEXT("欢迎加入山海联运"), 720, 136, 40.f, Cream, FontDisplay, 0.5f);
+			Text(OL + 2, TEXT("四步上手 · 不赶时间，只要把货稳稳送到。"), 720, 204, 13.f, Muted, FontRegular, 0.5f);
+			Box(OL + 2, 356, 236, 728, 1, 0.f, SR(255, 255, 255, 0.10f));
+			static const TCHAR* const StepTitles[4] = {
+				TEXT("进车库 · 接合同"),
+				TEXT("上路 · 驾驶与巡航"),
+				TEXT("结算 · 稳就是赚"),
+				TEXT("经营 · 把车队做大")
+			};
+			static const TCHAR* const StepDescs[4] = {
+				TEXT("按 G 或点「进入联运车库」：6 份合同，W / S 选择，Enter 接单出发"),
+				TEXT("W A S D 驾驶 · F 定速巡航 · C 视角 · F4 驾驶座 · 右键环视 · 靠台停稳按 E"),
+				TEXT("基础运费 + 洁净 + 时效 / 节能 / 连洁；急刹、急转、超速与磕碰会伤货并扣款"),
+				TEXT("车库 Z / X / C / V / B 投资升级、买第二车库 / 雇司机；按 A 看 8 个成就")
+			};
+			for (int32 i = 0; i < 4; ++i)
+			{
+				const float SY = 256.f + i * 96.f;
+				Box(OL + 2, 364, SY + 2, 34, 34, 11.f, WithA(Amber, 0.16f), WithA(Amber, 0.62f), 1.f);
+				Text(OL + 3, FString::FromInt(i + 1), 381, SY + 9, 15.f, Amber, FontBold, 0.5f);
+				Text(OL + 3, StepTitles[i], 416, SY + 2, 16.f, Cream, FontBold);
+				Text(OL + 3, StepDescs[i], 416, SY + 28, 12.f, WithA(Cream, 0.84f), FontRegular);
+			}
+			{
+				const bool bHov = U.bHoverOnboarding;
+				Box(OL + 5, 520, 690, 400, 56, 28.f, bHov ? SR(255, 188, 118) : Amber, WithA(Cream, bHov ? 0.85f : 0.45f), bHov ? 2.f : 1.f);
+				Text(OL + 6, TEXT("开始联运 · Enter"), 720, 705, 17.5f, Ink, FontBold, 0.5f);
+			}
+			Text(OL + 3, TEXT("G 直接进车库也可 · 之后可在菜单按 O 打开设置（画质 / 音量）"), 720, 768, 11.f, WithA(Cream, 0.58f), FontRegular, 0.5f);
+		}
+		if (U.bShowSettings) { DrawSettings(); }
 		return L0 + 4;
 	}
 
@@ -870,7 +990,14 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Box(L0 + 12, 728, 546, 234, 52, 26.f, SR(255, 255, 255, 0.06f), SR(255, 255, 255, 0.22f), 1.f);
 		Text(L0 + 13, TEXT("回到主菜单"), 845, 559, 17.f, Cream, FontBold, 0.5f);
 		Text(L0 + 13, TEXT("M"), 845, 580, 8.5f, Muted, FontBold, 0.5f);
+		// M3.3: settings entry on the pause card (key O or click)
+		{
+			const bool bHover = U.bHoverMenuSettings;
+			Box(L0 + 12, 590, 602, 260, 30, 15.f, SR(255, 255, 255, bHover ? 0.10f : 0.05f), bHover ? WithA(Amber, 0.80f) : SR(255, 255, 255, 0.18f), 1.f);
+			Text(L0 + 13, TEXT("O · 设置（画质 / 音量）"), 720, 609, 10.5f, bHover ? Amber : WithA(Cream, 0.82f), FontBold, 0.5f);
+		}
 		Text(L0 + 12, TEXT("W A S D  驾驶   ·   C  切换视角   ·   H  鸣笛"), 720, 688, 11.f, WithA(Cream, 0.52f), FontRegular, 0.5f);
+		if (U.bShowSettings) { DrawSettings(); }
 		return L0 + 14;
 	}
 

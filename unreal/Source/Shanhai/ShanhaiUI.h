@@ -19,6 +19,8 @@ namespace ShanhaiUi
 		// M2.3: route map — 6 clickable station nodes + 6 clickable route pills + canvas / back-button hit boxes
 		FBox2D MapNode[6], MapPill[6], MapCanvas;
 		FVector2D MapNodePos[6];
+		// M3.3: first-run onboarding CTA + settings panel (menu/pause entry, 4 rows, quality pills, volume zones, back)
+		FBox2D OnboardingBtn, MenuSettings, PauseSettings, SettingsRow[4], SettingsQualityPill[3], SettingsVolMinus, SettingsVolPlus, SettingsBack;
 		FLayout(float InW, float InH);
 		FVector2D ToDesign(float X, float Y) const;
 	};
