@@ -7,7 +7,10 @@
 #include "ShanhaiRoute.h"
 #include "ShanhaiCareer.h"
 #include "ShanhaiBench.h"
+#include "ShanhaiWorld.h"
 #include "ShanhaiGameMode.generated.h"
+
+struct FShanhaiWorldGen;
 
 class ACameraActor;
 class ADirectionalLight;
@@ -141,6 +144,18 @@ struct FShanhaiUi
 	int32 SettingsSel = 0;           // 0 quality · 1 master volume · 2 seat-view (read-only) · 3 keymap (read-only)
 	int32 SettingsQuality = 0;       // Career.Quality mirrored for the UI (0 High / 1 Medium / 2 Low)
 	int32 SettingsVolumePct = 70;    // MasterVolume * 100 mirrored for the UI
+	// ---- M4 world menu (city select: 重庆 / 西安 / 成都 + 每日挑战 / 继续 / 车库 / 设置) ----
+	bool bWorldMenu = false;         // draw the M4 city-select main menu instead of the legacy truck/canal menu
+	bool bWorldMode = false;         // HUD copy comes from the active world zone (city / corridor)
+	int32 WorldSel = 0;              // highlighted city card 0 重庆 / 1 西安 / 2 成都
+	int32 WorldHover = -1;           // mouse-hovered city card (-1 none)
+	int32 WorldSideHover = -1;       // mouse-hovered side entry (0 每日挑战 / 1 继续 / 2 车库 / 3 设置)
+	int32 WorldRouteHover = -1;      // mouse-hovered journey shortcut (0 渝陕线 / 1 成渝线)
+	FString WorldZoneLabel;          // e.g. "重庆 · 解放碑商圈" / "渝陕高速 G65 · 华蓥山隧道"
+	FString WorldJourneyLabel;       // e.g. "重庆 → 西安 · 约 7.6 km" (journey / city subtitle)
+	FString WorldWeatherLabel;       // 黄昏 / 正午 / 阴雨 / 夜晚
+	int32 WorldSavedCity = 0;        // last visited city index for the "继续" card
+	FString WorldSavedLine;          // "上次停在 重庆 · 解放碑商圈"
 };
 
 struct FPivotRig
@@ -247,8 +262,16 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	const FShanhaiUi& GetUi() const { return Ui; }
+	// M4 world accessors (gameplay-core: POI / landmark tables for the active session, world coordinates in metres).
+	const TArray<FShanhaiWorldPoi>& GetWorldPois() const { return WorldRt.Pois; }
+	const TArray<FShanhaiWorldLandmark>& GetWorldLandmarks() const { return WorldRt.Landmarks; }
+	const FShanhaiWorldRuntime& GetWorldRuntime() const { return WorldRt; }
+	bool IsWorldMode() const { return bWorldMode; }
+	bool IsWorldMenu() const { return bWorldMenu; }
 
 private:
+	friend struct FShanhaiWorldGen;
+
 	// ---------------------------------------------------------------- core
 	void InitEnvironmentActors();
 	void ApplyMood(EShanhaiMode Mood);
@@ -346,6 +369,34 @@ private:
 	void ScatterCanalTown();
 	void ScatterCanalGreenery();
 
+	// ---------------------------------------------------------------- M4 world (ShanhaiWorldGen.cpp / ShanhaiWorldAuto.cpp)
+	void ResetWorldRuntime();
+	void ComposeWorldRoute(const FString& SessionKind, const FString& FromCity, const FString& ToCity, const FString& CorridorId);
+	void StartWorldSession(const FString& SessionKind, const FString& FromCity, const FString& ToCity, const FString& CorridorId, bool bMenuBackdrop);
+	void BuildWorldZone(int32 ZoneIdx);
+	void ClearWorldZone(int32 ZoneIdx);
+	int32 CountBuiltWorldZones() const;
+	void UpdateWorldStreaming(float S, bool bForce);
+	void EnterWorldMenu();
+	void EnterWorldCity(const FString& CityId, bool bMenuBackdrop = false);
+	void EnterWorldJourney(const FString& FromCity, const FString& ToCity);
+	void EnterWorldCorridor(const FString& CorridorId);
+	void ApplyWorldStartUi(const FShanhaiCityRecipe* A, const FShanhaiCityRecipe* B, const FString& Kind);
+	void BuildWorldTruckAndTraffic();
+	void ApplyWorldMood();
+	void CycleWorldWeather();
+	void TickWorld(float Dt);
+	void WorldPlaceTruck(float S, float Lat, float Speed);
+	FVector2D WorldPoiWorldPos(float CompS, float Lat) const;
+	int32 WorldSegAt(float S) const;
+	const FShanhaiCityRecipe* WorldCityAt(float S) const;
+	const FShanhaiCorridorRecipe* WorldCorridorAt(float S) const;
+	void NotifyWorldEventVisit(const FString& CityId);
+	void NotifyWorldEventRoad(const FString& CityId, const FString& RoadId);
+	void NotifyWorldEventLandmark(const FShanhaiWorldLandmark& M);
+	void NotifyWorldEventStop(const FShanhaiWorldPoi& P);
+	bool UpdateWorldAuto(float Dt);          // ShanhaiWorldAuto.cpp: `world` / `chongqing` / `xian` / `chengdu` / `corridor` scripts
+
 	// ---------------------------------------------------------------- environment actor pointers
 	UPROPERTY() TObjectPtr<ACameraActor> CameraActor;
 	UPROPERTY() TObjectPtr<ADirectionalLight> SunActor;
@@ -428,6 +479,28 @@ private:
 	float MasterVolume = 0.7f;
 	float EngVolSm = 0.f, RoadVolSm = 0.f, AmbVolSm = 0.f, OarVolSm = 0.f;
 	bool bHornWasDown = false;
+
+	// ---------------------------------------------------------------- M4 continuous world runtime
+	bool bWorldMode = false;                // world session / world menu backdrop active (replaces legacy scenes)
+	bool bWorldMenu = true;                 // city-select menu is the shipped main menu (legacy auto scripts clear it)
+	FShanhaiWorldRuntime WorldRt;
+	float WorldStreamClock = 0.f;
+	int32 WorldDefaultWeather = 0;          // recipe default (0 golden hour / 1 noon / 2 rain / 3 night)
+	int32 WorldWeatherOverride = -1;        // T key / menu backdrop override (-1 = recipe default)
+	int32 WorldMenuSel = 0;                 // menu card selection 0 重庆 / 1 西安 / 2 成都
+	int32 WorldMenuSide = 0;                // side entry selection 0 每日挑战 / 1 继续 / 2 车库 / 3 设置
+	int32 WorldMenuHover = -1;              // auto-script forced hover: city card (-1 none)
+	int32 WorldMenuHoverSide = -1;          // auto-script forced hover: side entry
+	int32 WorldMenuHoverRoute = -1;         // auto-script forced hover: journey shortcut
+	bool bPrevWorldLeft = false, bPrevWorldRight = false, bPrevWorldUp = false, bPrevWorldDown = false;
+	bool bPrevWorldDaily = false;
+	int32 WorldVisitCity = 0;               // last visited city index (mirrored into Ui.WorldSavedCity)
+	// world auto scripts (world / chongqing / xian / chengdu / corridor)
+	bool bWorldAutoInit = false;
+	int32 WorldAutoPhase = 0;
+	float WorldAutoT = 0.f;
+	float WorldAutoWait = 0.f;
+	bool bWorldAutoDrive = false;
 
 	// ---------------------------------------------------------------- state
 	EShanhaiState State = EShanhaiState::Menu;

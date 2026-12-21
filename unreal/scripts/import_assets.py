@@ -38,10 +38,20 @@ EXTRA_GLOBS = [
     ("ppl", "people"),        # M3.2 street life: real CC0 PBR mint.gg pedestrians / family / shop staff (single-file GLBs)
     ("prop", "props"),        # M3.2 street life: Poly Haven CC0 photoscanned props (gltf -> GLB, textures embedded)
     ("scan", "scanned"),      # M3.2 old street: Quixel Megascans scanned street houses assembled in Blender (S1/S2/S3)
+    ("landmark", "landmarks"), # M4 landmarks: public/models/landmarks/<city>/<slug>.glb -> key "landmark/<city>/<slug>" (recursive)
 ]
 for prefix, sub in EXTRA_GLOBS:
     d = MODELS + "/" + sub
     if os.path.isdir(d):
+        if prefix == "landmark":
+            # M4: landmarks live in per-city sub-folders (chongqing/ xian/ chengdu/), key keeps "<city>/<slug>"
+            for root, _dirs, files in os.walk(d):
+                for f in sorted(files):
+                    if f.lower().endswith(".glb"):
+                        rel = os.path.relpath(os.path.join(root, f), d).replace("\\", "/")
+                        key = prefix + "/" + rel[:-4]
+                        ITEMS.append((key, sub + "/" + rel))
+            continue
         for f in sorted(os.listdir(d)):
             if f.lower().endswith(".glb"):
                 key = prefix + "/" + f[:-4]

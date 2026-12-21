@@ -58,6 +58,13 @@ float AShanhaiGameMode::TerrainHeight(float X, float Z) const
 
 void AShanhaiGameMode::BuildTruckWorld()
 {
+	if (bWorldMode)
+	{
+		// M4: the route + zones of a world session are composed by ShanhaiWorldGen.cpp; here we only add the truck rig,
+		// cockpit, mirrors and AI traffic on top of the already-built world zones.
+		BuildWorldTruckAndTraffic();
+		return;
+	}
 	// Two roads between the same two yards: the original winding mountain trunk road, or the sweeping
 	// "山海高速" expressway (highway scene). Both share the same terrain, depots, truck, cameras and bay logic.
 	static const FVector2D Ctrl[] = {

@@ -95,9 +95,15 @@ void AShanhaiGameMode::BeginPlay()
 	}
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
+	// M4 world auto scripts (world-core): world / chongqing / xian / chengdu / corridor
+	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor"));
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour") || AutoName == TEXT("scans") || AutoName == TEXT("villages") || AutoName == TEXT("ladder")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour") || AutoName == TEXT("scans") || AutoName == TEXT("villages") || AutoName == TEXT("ladder") || bWorldScript) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
+	// M4: the shipped main menu is the city-select world menu. Legacy showcase/bench auto scripts keep the legacy menu.
+	bWorldMenu = (AutoScript == EAutoScript::None) || bWorldScript;
+	bWorldMode = false;
+	if (bWorldMenu) { WorldMenuSel = 0; }
 
 	// M3.3 onboarding: existing auto scripts must never be blocked by the first-run welcome overlay. Unless the script is
 	// `onboard` (which exercises the real fresh-save flow: show → DismissOnboarding → save), mark the in-memory career as
@@ -168,8 +174,9 @@ void AShanhaiGameMode::BeginPlay()
 	}
 
 	InitAudio();
-	EnterMenu(EShanhaiMode::Truck);
-	UE_LOG(LogTemp, Display, TEXT("[Shanhai] BeginPlay done. Script=%s"), *AutoName);
+	if (bWorldMenu) { EnterWorldMenu(); }
+	else { EnterMenu(EShanhaiMode::Truck); }
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] BeginPlay done. Script=%s worldMenu=%d"), *AutoName, bWorldMenu ? 1 : 0);
 }
 
 void AShanhaiGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -303,6 +310,10 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 		}
 	}
 
+	if (bWorldMode)
+	{
+		TickWorld(Dt); // M4: zone streaming (pre-build / unload) + visit / landmark / road / stop discovery
+	}
 	UpdateAudio(Dt);
 	RefreshUi(Dt);
 	Bench.Sample(); // M4.1: no-op unless a bench window is open; first call after Begin() only latches the clock
@@ -533,6 +544,12 @@ void AShanhaiGameMode::ApplyWeather(int32 Weather, EShanhaiMode Mood)
 
 void AShanhaiGameMode::CycleWeather()
 {
+	if (bWorldMode)
+	{
+		CycleWorldWeather();
+		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.36f * MasterVolume, 1.08f);
+		return;
+	}
 	Career.Weather = (Career.Weather + 1) % 4;
 	SaveCareer(TEXT("weather")); // M5.2 DEF-04: toasts on failure
 	ApplyMood(Mode);
@@ -697,6 +714,14 @@ USceneComponent* AShanhaiGameMode::AddPivotRig(const FString& Group, const FStri
 // =====================================================================================================================
 void AShanhaiGameMode::EnterMenu(EShanhaiMode Backdrop)
 {
+	if (bWorldMenu)
+	{
+		EnterWorldMenu(); // M4: the legacy truck/canal menu is retired; menus always come back to the city-select backdrop
+		return;
+	}
+	bWorldMode = false;
+	WorldRt = FShanhaiWorldRuntime();
+	WorldStreamClock = 0.f;
 	bSettingsOpen = false; // M3.3: returning to the menu always closes the settings modal
 	State = EShanhaiState::Menu;
 	MenuBackdrop = Backdrop;
@@ -771,6 +796,14 @@ void AShanhaiGameMode::RestartMode()
 // M1.2: garage hub — hero truck backdrop + company/contract board overlay.
 void AShanhaiGameMode::EnterGarage()
 {
+	if (bWorldMode)
+	{
+		// M4: open the garage/contract board over the live world backdrop — no scene rebuild.
+		State = EShanhaiState::Garage;
+		GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, ShanhaiCareer::Contracts().Num() - 1));
+		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.42f * MasterVolume, 1.0f);
+		return;
+	}
 	EnterMenu(EShanhaiMode::Truck);
 	State = EShanhaiState::Garage;
 	GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, ShanhaiCareer::Contracts().Num() - 1));
@@ -849,6 +882,21 @@ void AShanhaiGameMode::StartContract(const FString& Id)
 	{
 		ShowToast(TEXT("合同未解锁"), FString::Printf(TEXT("%s 需要联运等级 Lv.%d"), *D->Title, D->MinLevel), Amber, 2.4f);
 		if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.78f);
+		return;
+	}
+	if (bWorldMode || bWorldMenu)
+	{
+		// M4 continuous world: route the contract to its city / corridor. M4 contract ids carry the city prefix
+		// (cq_/xa_/cd_/cor_) — anything legacy falls back to 重庆.
+		const FString Lid = Id.ToLower();
+		if (Lid.StartsWith(TEXT("xa")) || Lid.Contains(TEXT("xian")) || Lid.Contains(TEXT("bingmayong")) || Lid.Contains(TEXT("huimin"))) { EnterWorldCity(TEXT("xian")); }
+		else if (Lid.StartsWith(TEXT("cd")) || Lid.Contains(TEXT("chengdu")) || Lid.Contains(TEXT("panda"))) { EnterWorldCity(TEXT("chengdu")); }
+		else if (Lid.StartsWith(TEXT("yx")) || Lid.StartsWith(TEXT("cor_yushan"))) { EnterWorldCorridor(TEXT("chongqing_xian")); }
+		else if (Lid.StartsWith(TEXT("cy")) || Lid.StartsWith(TEXT("cor_chengyu"))) { EnterWorldCorridor(TEXT("chengdu_chongqing")); }
+		else { EnterWorldCity(TEXT("chongqing")); }
+		Career.ActiveContract = Id;
+		ShowToast(TEXT("已接单 · ") + D->Title, FString::Printf(TEXT("%s  ·  %s → %s"), *D->Cargo, *D->Origin, *D->Dest), Amber, 3.6f);
+		SaveCareer(TEXT("start_contract"));
 		return;
 	}
 	if (D->bCanal) StartMode(EShanhaiMode::Canal);
@@ -1129,6 +1177,19 @@ void AShanhaiGameMode::FinishRun()
 		};
 	}
 	// -------- career layer (M1): rewards, XP/level, records, achievements, drivers passive income, save --------
+	if (bWorldMode)
+	{
+		// M4 world: settlement copy comes from the active zone / journey rather than the legacy scene names.
+		const FShanhaiCityRecipe* CurC = WorldCityAt(Truck.S);
+		const FShanhaiCorridorRecipe* CurK = WorldCorridorAt(Truck.S);
+		const FShanhaiCityRecipe* DestC = ShanhaiWorld::FindCity(WorldRt.DestCityId);
+		const FShanhaiWorldPoi* Dp = nullptr;
+		for (const FShanhaiWorldPoi& P : WorldRt.Pois) { if (FMath::Abs(P.CompS - Truck.DropS) < 0.5f) { Dp = &P; break; } }
+		const FString Where = CurC ? (CurC->Name + TEXT(" · ") + (CurC->Districts.Num() > 0 ? CurC->Districts.Last().Name : CurC->Tagline)) : (CurK ? CurK->Name : FString(TEXT("城际走廊")));
+		ResultTitle = (CargoGrade == 2) ? FString(TEXT("货损抵达")) : (CargoGrade == 1 ? FString(TEXT("微损抵达")) : (RunHits == 0 ? FString(TEXT("丝滑抵达")) : (RunHits <= 2 ? FString(TEXT("稳稳抵达")) : FString(TEXT("平安抵达")))));
+		ResultSub = FString::Printf(TEXT("%s  ·  %s 已签收"), *Where, Dp ? *Dp->Name : (DestC ? *DestC->Name : TEXT("目的地")));
+		(void)RunCond;
+	}
 	{
 		const bool bHw = bHighwayScene && !bCanalRun;
 		const ShanhaiCareer::FRunOutcome Out = ShanhaiCareer::ApplyRun(Career, Career.ActiveContract, bCanalRun, bHw, RunHits, RunElapsed, RunFuel, RunCond, RunCargo);
@@ -1264,6 +1325,8 @@ void AShanhaiGameMode::ReadInput()
 	EdgePressed(PC, EKeys::Seven, bPrevSeven, bSeven);
 	EdgePressed(PC, EKeys::Eight, bPrevEight, bEight);
 	EdgePressed(PC, EKeys::O, bPrevSettings, bO); // M3.3: settings panel (Menu / Paused only; ignored while onboarding is showing)
+	bool bL = false; // M4 world menu: L = 每日挑战
+	EdgePressed(PC, EKeys::L, bPrevWorldDaily, bL);
 
 	// =================================================================================================================
 	//  M3.3 SETTINGS MODAL (O / "设置" pill on Menu or Paused) — owns all input while open: W/S or ↑↓ select a row,
@@ -1331,7 +1394,7 @@ void AShanhaiGameMode::ReadInput()
 	//  M3.3 FIRST-RUN ONBOARDING (Menu && Career.Onboarding < 1): the welcome card owns the menu — only Enter / Space,
 	//  a click on "开始联运", or G / the garage pill (dismiss + enter garage) is accepted; 1/2/3/O/cards are suppressed.
 	// =================================================================================================================
-	if (State == EShanhaiState::Menu && Career.Onboarding < 1)
+	if (State == EShanhaiState::Menu && Career.Onboarding < 1 && !bWorldMenu)
 	{
 		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
 		const ShanhaiUi::FLayout L((float)VX, (float)VY);
@@ -1355,6 +1418,61 @@ void AShanhaiGameMode::ReadInput()
 		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
 		const ShanhaiUi::FLayout L((float)VX, (float)VY);
 		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
+		if (bWorldMenu)
+		{
+			// M4 city-select menu: A/D (or ←/→) pick a city card, W/S move the side-entry cursor,
+			// 1 重庆 · 2 西安 · 3 成都 start immediately, Enter/Space starts the highlighted card,
+			// click a card / journey row to start, click or hotkey the side entries (L daily · C continue · G garage · O settings).
+			const ShanhaiUi::FWorldMenuLayout WM;
+			const bool bKL = PC->IsInputKeyDown(EKeys::A) || PC->IsInputKeyDown(EKeys::Left);
+			const bool bKR = PC->IsInputKeyDown(EKeys::D) || PC->IsInputKeyDown(EKeys::Right);
+			const bool bKU = PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up);
+			const bool bKD = PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down);
+			if (bKL && !bPrevWorldLeft) { WorldMenuSel = (WorldMenuSel + 2) % 3; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.10f); }
+			if (bKR && !bPrevWorldRight) { WorldMenuSel = (WorldMenuSel + 1) % 3; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.10f); }
+			if (bKU && !bPrevWorldUp) { WorldMenuSide = (WorldMenuSide + 3) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.26f * MasterVolume, 1.12f); }
+			if (bKD && !bPrevWorldDown) { WorldMenuSide = (WorldMenuSide + 1) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.26f * MasterVolume, 1.12f); }
+			bPrevWorldLeft = bKL; bPrevWorldRight = bKR; bPrevWorldUp = bKU; bPrevWorldDown = bKD;
+			if (bO || (bClick && WM.Side[3].IsInside(D))) { OpenSettings(); return; }
+			if (bG || (bClick && WM.Side[2].IsInside(D))) { EnterGarage(); return; }
+			if (bC || (bClick && WM.Side[1].IsInside(D)))
+			{
+				WorldMenuSel = FMath::Clamp(WorldVisitCity, 0, 2);
+				EnterWorldCity(ShanhaiWorld::Cities()[WorldMenuSel].Id);
+				return;
+			}
+			if (bL || (bClick && WM.Side[0].IsInside(D)))
+			{
+				if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, 1.06f);
+				ShowToast(TEXT("每日挑战 · 即将开放"), TEXT("每日 3 单，按日期生成 —— 玩法系统接入后开放"), FLinearColor(0.95f, 0.78f, 0.42f), 2.8f);
+				return;
+			}
+			if (bClick)
+			{
+				for (int32 j = 0; j < 2; ++j)
+				{
+					if (WM.Route[j].IsInside(D))
+					{
+						if (j == 0) { EnterWorldJourney(TEXT("chongqing"), TEXT("xian")); } else { EnterWorldJourney(TEXT("chengdu"), TEXT("chongqing")); }
+						return;
+					}
+				}
+				for (int32 i = 0; i < 3; ++i)
+				{
+					if (WM.Card[i].IsInside(D))
+					{
+						WorldMenuSel = i;
+						EnterWorldCity(ShanhaiWorld::Cities()[i].Id);
+						return;
+					}
+				}
+			}
+			if (bOne) { WorldMenuSel = 0; EnterWorldCity(TEXT("chongqing")); return; }
+			if (bTwo) { WorldMenuSel = 1; EnterWorldCity(TEXT("xian")); return; }
+			if (bThree) { WorldMenuSel = 2; EnterWorldCity(TEXT("chengdu")); return; }
+			if (bEnter || bSpace) { EnterWorldCity(ShanhaiWorld::Cities()[FMath::Clamp(WorldMenuSel, 0, 2)].Id); return; }
+			return;
+		}
 		if (bO || (bClick && L.MenuSettings.IsInside(D))) { OpenSettings(); return; } // M3.3 settings entry
 		if (L.CardTruck.IsInside(D)) MenuHover = EShanhaiMode::Truck;
 		else if (L.CardCanal.IsInside(D)) MenuHover = EShanhaiMode::Canal;
@@ -1624,9 +1742,19 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.Mode = Mode;
 	Ui.bHighway = bHighwayScene;
 	Ui.bCity = bCityScene;
+	// M4 world menu / world HUD mirrors
+	Ui.bWorldMenu = bWorldMenu;
+	Ui.bWorldMode = bWorldMode;
+	Ui.WorldSel = WorldMenuSel;
+	Ui.WorldHover = WorldMenuHover;
+	Ui.WorldSideHover = WorldMenuHoverSide;
+	Ui.WorldRouteHover = WorldMenuHoverRoute;
+	Ui.WorldZoneLabel.Reset();
+	Ui.WorldJourneyLabel.Reset();
+	Ui.WorldWeatherLabel = ShanhaiCareer::WeatherName(bWorldMode ? ((WorldWeatherOverride >= 0) ? WorldWeatherOverride : WorldDefaultWeather) : Career.Weather);
 	// M3.3: onboarding overlay + settings modal state for the Slate HUD. Auto scripts force Career.Onboarding=1 in memory,
 	// so only a real first run (or `onboard`) ever shows the welcome card.
-	Ui.bOnboarding = (State == EShanhaiState::Menu && Career.Onboarding < 1 && !bSettingsOpen);
+	Ui.bOnboarding = (State == EShanhaiState::Menu && Career.Onboarding < 1 && !bSettingsOpen && !bWorldMenu);
 	Ui.bHoverOnboarding = false;
 	Ui.bShowSettings = bSettingsOpen;
 	Ui.SettingsSel = SettingsSel;
@@ -1638,6 +1766,14 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		int32 HVX = 0, HVY = 0; PC->GetViewportSize(HVX, HVY);
 		const ShanhaiUi::FLayout HL((float)HVX, (float)HVY);
 		const FVector2D HD = HL.ToDesign((float)MousePos.X, (float)MousePos.Y);
+		if (State == EShanhaiState::Menu && bWorldMenu)
+		{
+			const ShanhaiUi::FWorldMenuLayout WM;
+			for (int32 i = 0; i < 3; ++i) { if (WM.Card[i].IsInside(HD)) { Ui.WorldHover = i; } }
+			if (Ui.WorldHover >= 0) { WorldMenuSel = Ui.WorldHover; }
+			for (int32 k = 0; k < 4; ++k) { if (WM.Side[k].IsInside(HD)) { Ui.WorldSideHover = k; } }
+			for (int32 j = 0; j < 2; ++j) { if (WM.Route[j].IsInside(HD)) { Ui.WorldRouteHover = j; } }
+		}
 		if (Ui.bOnboarding) { Ui.bHoverOnboarding = HL.OnboardingBtn.IsInside(HD); }
 		else if (State == EShanhaiState::Menu) { Ui.bHoverMenuSettings = HL.MenuSettings.IsInside(HD); }
 		else if (State == EShanhaiState::Paused) { Ui.bHoverMenuSettings = HL.PauseSettings.IsInside(HD); }
@@ -1693,6 +1829,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.Money = Money;
 	if (State == EShanhaiState::Menu)
 	{
+		Ui.WorldSavedCity = FMath::Clamp(WorldVisitCity, 0, FMath::Max(0, ShanhaiWorld::Cities().Num() - 1));
+		if (ShanhaiWorld::Cities().IsValidIndex(Ui.WorldSavedCity)) { Ui.WorldSavedLine = FString::Printf(TEXT("上次停在 %s"), *ShanhaiWorld::Cities()[Ui.WorldSavedCity].Name); }
 		return;
 	}
 	if (State == EShanhaiState::Garage)
@@ -2041,6 +2179,67 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		else if (Canal.S < 270.f) Ui.Hint = TEXT("烟雨廊桥在前方 · 借舵修正船头，别蹭到桥墩");
 		else if (Canal.S < 430.f) Ui.Hint = TEXT("虹桥在前方 · 稳住航向，穿过朱红拱门");
 		else Ui.Hint = TEXT("三桥已过 · 沿着水巷开往枫桥码头");
+	}
+
+	// ---- M4 world HUD copy: title / mode tag / origin → destination / hint come from the active world zone ----
+	if (bWorldMode && State == EShanhaiState::Playing && Mode == EShanhaiMode::Truck && WorldRt.Zones.Num() > 0)
+	{
+		const int32 SegIdx = WorldSegAt(Truck.S);
+		const FShanhaiActiveZone& Z = WorldRt.Zones[FMath::Clamp(SegIdx, 0, WorldRt.Zones.Num() - 1)];
+		const float LocalS = Z.bReversed ? (Z.S1 - Truck.S) : (Truck.S - Z.S0);
+		const FShanhaiCityRecipe* WC = WorldCityAt(Truck.S);
+		const FShanhaiCorridorRecipe* WK = WorldCorridorAt(Truck.S);
+		const FShanhaiCityRecipe* WA = ShanhaiWorld::FindCity(WorldRt.CurrentCityId);
+		const FShanhaiCityRecipe* WB = ShanhaiWorld::FindCity(WorldRt.DestCityId);
+		const FShanhaiWorldPoi* Dp = nullptr;
+		FString HubName;
+		for (const FShanhaiWorldPoi& P : WorldRt.Pois)
+		{
+			if (FMath::Abs(P.CompS - Truck.DropS) < 0.5f) { Dp = &P; }
+			if (P.Type == TEXT("depot") && P.CityId == Z.Id && HubName.IsEmpty()) { HubName = P.Name; }
+		}
+		const bool bJourney = (WorldRt.SessionKind == TEXT("journey"));
+		const TCHAR* WeatherNow = ShanhaiCareer::WeatherName((WorldWeatherOverride >= 0) ? WorldWeatherOverride : WorldDefaultWeather);
+		FString Where;
+		if (WC)
+		{
+			FString Dist = WC->Districts.Num() > 0 ? WC->Districts[0].Name : WC->Tagline;
+			for (const FShanhaiDistrictDef& D : WC->Districts) { if (LocalS >= D.S0 && LocalS <= D.S1) { Dist = D.Name; break; } }
+			Where = FString::Printf(TEXT("%s · %s"), *WC->Name, *Dist);
+			Ui.Title = FString::Printf(TEXT("%s  ·  %s"), *WC->Name, *Dist);
+			Ui.ModeTag = bJourney
+				? FString::Printf(TEXT("连续世界  ·  %s → %s  ·  %s"), WA ? *WA->Name : TEXT(""), WB ? *WB->Name : TEXT(""), WeatherNow)
+				: FString::Printf(TEXT("M4 城市篇  ·  %s  ·  %s"), *WC->EnName, WeatherNow);
+			Ui.StartLabel = HubName.IsEmpty() ? WC->Name : HubName;
+			Ui.EndLabel = Dp ? Dp->Name : (bJourney && WB ? WB->Name : WC->Tagline);
+		}
+		else if (WK)
+		{
+			FString FeatureName;
+			for (const FShanhaiCorridorFeatureDef& F : WK->Features)
+			{
+				if (LocalS >= F.S0 - 14.f && LocalS <= F.S1 + 60.f) { FeatureName = F.Name; if (LocalS <= F.S1 + 20.f) { break; } }
+			}
+			Ui.Title = FeatureName.IsEmpty() ? FString::Printf(TEXT("%s  ·  城际走廊"), *WK->Name) : FString::Printf(TEXT("%s  ·  %s"), *WK->Name, *FeatureName);
+			Where = Ui.Title;
+			Ui.ModeTag = bJourney
+				? FString::Printf(TEXT("连续世界  ·  %s → %s  ·  %s"), WA ? *WA->Name : TEXT(""), WB ? *WB->Name : TEXT(""), WeatherNow)
+				: FString::Printf(TEXT("M4 城际走廊  ·  %s  ·  %s"), *WK->Name, WeatherNow);
+			const FShanhaiCityRecipe* KF = ShanhaiWorld::FindCity(WK->FromCity);
+			const FShanhaiCityRecipe* KT = ShanhaiWorld::FindCity(WK->ToCity);
+			Ui.StartLabel = HubName.IsEmpty() ? (KF ? KF->Name : WK->Name) : HubName;
+			Ui.EndLabel = Dp ? Dp->Name : (KT ? KT->Name : WK->Name);
+		}
+		Ui.WorldZoneLabel = Where;
+		Ui.WorldJourneyLabel = bJourney && WA && WB
+			? FString::Printf(TEXT("%s → %s  ·  约 %.1f km  ·  %s"), *WA->Name, *WB->Name, FMath::Max(0.f, TruckRoute.Length / 1000.f), WeatherNow)
+			: FString::Printf(TEXT("%s  ·  %s"), *Where, WeatherNow);
+		// world-aware driving hint
+		if (Truck.bCanInteract) { Ui.Hint = FString::Printf(TEXT("已停靠 %s · 按 E 结算"), Dp ? *Dp->Name : TEXT("停靠位")); }
+		else if (Truck.S > Truck.DropS - 150.f && Truck.S <= Truck.DropS + 30.f) { Ui.Hint = FString::Printf(TEXT("即将抵达 %s · 靠右驶入发光停靠位"), Dp ? *Dp->Name : TEXT("目的地")); }
+		else if (WK) { Ui.Hint = FString::Printf(TEXT("沿 %s 前行 · 留意隧道、特大桥与服务区 · 靠右行驶"), *WK->Name); }
+		else if (WC) { Ui.Hint = FString::Printf(TEXT("%s · 沿 %s 行驶 · 右侧金色停靠位可装卸"), *WC->Tagline, *WC->Roads[0].Name); }
+		Ui.InteractText = TEXT("按 E 靠台卸货  ·  结算运费");
 	}
 }
 

@@ -110,6 +110,11 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		Truck.Pos = F.Pos + F.Right * (Limit + 0.35f);
 	};
 
+	if (UpdateWorldAuto(Dt))
+	{
+		return;
+	}
+
 	if (AutoScript == EAutoScript::Shots)
 	{
 		// 2026-12-21（用户决定：运河/船先不做）：shots 只跑**卡车山路 8 张** ue-01-menu … ue-08-menu-again；原运河段

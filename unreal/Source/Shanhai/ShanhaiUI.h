@@ -25,6 +25,17 @@ namespace ShanhaiUi
 		FLayout(float InW, float InH);
 		FVector2D ToDesign(float X, float Y) const;
 	};
+
+	// M4 world menu (city select) hit boxes in the same 1440x900 design space. Shared by SShanhaiOverlay::OnPaint (draw)
+	// and AShanhaiGameMode::ReadInput / RefreshUi (hover + clicks). Cards 0/1/2 = 重庆 / 西安 / 成都.
+	struct FWorldMenuLayout
+	{
+		FBox2D Card[3];     // city cards, bottom row
+		FBox2D Route[2];    // inter-city journey shortcuts: 0 渝陕线 重庆⇄西安, 1 成渝线 成都⇄重庆
+		FBox2D Side[4];     // 0 每日挑战 / 1 继续 / 2 车库 / 3 设置
+		FBox2D Info;        // left info card
+		FWorldMenuLayout();
+	};
 }
 
 class SShanhaiOverlay : public SLeafWidget
