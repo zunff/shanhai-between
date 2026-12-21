@@ -56,13 +56,16 @@ namespace ShanhaiCareer
 			{
 				FShanhaiContractDef D; D.Id = Id; D.Title = Title; D.Cargo = Cargo; D.Origin = Org; D.Dest = Dst;
 				D.bCanal = bCanal; D.bHighway = bHighway; D.DistanceKm = Km; D.BaseReward = Base; D.CleanBonus = Clean;
-				D.FuelCost = Fuel; D.MinLevel = MinLv; D.Weather = Weather; D.bCoast = !bCanal && !bHighway && FString(Id) == TEXT("coast_run"); List.Add(D);
+				D.FuelCost = Fuel; D.MinLevel = MinLv; D.Weather = Weather; D.bCoast = !bCanal && !bHighway && FString(Id) == TEXT("coast_run");
+				D.bCity = !bCanal && !bHighway && FString(Id) == TEXT("city_run"); List.Add(D);
 			};
 			Add(TEXT("mtn_cold"), TEXT("山路冷链 · 鲜货直达"), TEXT("冷链鲜货 12.4 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, false, 1.4f, 1680, 420, 110, 1, TEXT("Dusk"));
 			Add(TEXT("hw_express"), TEXT("高速急件 · 山海高速"), TEXT("冷链急件 12.4 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, true, 1.4f, 2100, 480, 140, 1, TEXT("Dusk"));
 			Add(TEXT("canal_tea"), TEXT("水乡茶货 · 枫桥号"), TEXT("明前茶与瓷罐"), TEXT("柳浪渡口"), TEXT("枫桥码头"), true, false, 0.66f, 1280, 360, 0, 1, TEXT("Dusk"));
 			Add(TEXT("hw_night"), TEXT("夜路建材 · 高速夜航"), TEXT("钢构件与防水卷材"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, true, 1.4f, 2500, 520, 150, 2, TEXT("Night"));
 			Add(TEXT("coast_run"), TEXT("海岸专线 · 海风鲜运"), TEXT("冰鲜海货 8.6 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, false, 0.95f, 1900, 400, 90, 1, TEXT("Dusk"));
+			// M2.3 city district: 山海城中心仓 → 滨江生鲜门店 (urban fresh delivery, 6th contract)
+			Add(TEXT("city_run"), TEXT("山海城配 · 早班鲜达"), TEXT("城配生鲜 9.2 t"), TEXT("山海城中心仓"), TEXT("滨江生鲜门店"), false, false, 0.9f, 2200, 500, 100, 1, TEXT("Dusk"));
 			// M3.2 timed contracts: express parcels & night construction must arrive within the time limit for a bonus.
 			for (FShanhaiContractDef& D : List)
 			{

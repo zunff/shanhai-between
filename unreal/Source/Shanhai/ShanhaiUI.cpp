@@ -26,6 +26,7 @@ namespace
 	const FLinearColor Muted = SR(171, 178, 186);
 	const FLinearColor Amber = SR(255, 158, 78);
 	const FLinearColor Teal = SR(94, 222, 194);
+	const FLinearColor Gold = SR(242, 198, 109);
 	const FLinearColor Good = SR(126, 226, 156);
 	const FLinearColor Navy = SR(8, 12, 20);
 	const FLinearColor Ink = SR(20, 12, 7);
@@ -52,7 +53,22 @@ namespace ShanhaiUi
 		MenuGarage = FBox2D(FVector2D(1124, 82), FVector2D(1356, 120));
 		GarageGo = FBox2D(FVector2D(1120, 650), FVector2D(1360, 700));
 		GarageBack = FBox2D(FVector2D(620, 650), FVector2D(860, 700));
-		for (int32 i = 0; i < 5; ++i) ContractRow[i] = FBox2D(FVector2D(620, 176 + i * 72), FVector2D(1360, 176 + i * 72 + 64));
+		for (int32 i = 0; i < 6; ++i) ContractRow[i] = FBox2D(FVector2D(620, 172 + i * 60), FVector2D(1360, 172 + i * 60 + 54));
+		// M2.3 route map: 6 station nodes (海港 / 云岭 / 山海城中心仓 / 滨江生鲜门店 / 柳浪渡口 / 枫桥码头) + 6 contract pills
+		const float NodeX[6] = { 220.f, 1050.f, 450.f, 830.f, 560.f, 1120.f };
+		const float NodeY[6] = { 470.f, 250.f, 510.f, 510.f, 700.f, 700.f };
+		for (int32 i = 0; i < 6; ++i)
+		{
+			MapNodePos[i] = FVector2D(NodeX[i], NodeY[i]);
+			MapNode[i] = FBox2D(MapNodePos[i] - FVector2D(36, 36), MapNodePos[i] + FVector2D(36, 36));
+		}
+		MapPill[0] = FBox2D(FVector2D(392, 204), FVector2D(638, 248));   // 山路冷链
+		MapPill[1] = FBox2D(FVector2D(470, 300), FVector2D(770, 344));   // 高速急件
+		MapPill[2] = FBox2D(FVector2D(680, 662), FVector2D(948, 706));   // 水乡茶货
+		MapPill[3] = FBox2D(FVector2D(900, 382), FVector2D(1168, 426));  // 夜路建材
+		MapPill[4] = FBox2D(FVector2D(560, 574), FVector2D(860, 618));   // 海岸专线
+		MapPill[5] = FBox2D(FVector2D(490, 424), FVector2D(790, 468));   // 山海城配（M2.3）
+		MapCanvas = FBox2D(FVector2D(84, 118), FVector2D(1356, 794));
 		GarageBuy[0] = FBox2D(FVector2D(620, 538), FVector2D(860, 582));
 		GarageBuy[1] = FBox2D(FVector2D(870, 538), FVector2D(1110, 582));
 		GarageBuy[2] = FBox2D(FVector2D(1120, 538), FVector2D(1360, 582));
@@ -61,7 +77,7 @@ namespace ShanhaiUi
 		GarageAch = FBox2D(FVector2D(1240, 588), FVector2D(1360, 632));
 		LedgerBack = FBox2D(FVector2D(84, 822), FVector2D(300, 872));
 		GarageWeather = FBox2D(FVector2D(438, 194), FVector2D(566, 224));
-		MapBack = FBox2D(FVector2D(84, 824), FVector2D(300, 874));
+		MapBack = FBox2D(FVector2D(84, 838), FVector2D(300, 888));
 	}
 
 	FVector2D FLayout::ToDesign(float X, float Y) const
@@ -303,32 +319,33 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			}
 		}
 		// ---------------- right: contract board
-		Text(L0 + 9, TEXT("联 运 合 同 市 场   ·   C O N T R A C T   B O A R D"), 620, 100, 10.f, WithA(Amber, 0.9f), FontBold);
-		Text(L0 + 9, TEXT("今日可接合同"), 620, 116, 30.f, Cream, FontDisplay);
-		Text(L0 + 9, TEXT("选一份合同启程 · 洁净抵达拿全额零磕碰奖励 · 累计 XP 解锁更高等级合同"), 620, 158, 11.5f, Muted, FontRegular);
-		for (int32 i = 0; i < U.ContractRows.Num() && i < 5; ++i)
+		Text(L0 + 9, TEXT("联 运 合 同 市 场   ·   C O N T R A C T   B O A R D"), 620, 98, 10.f, WithA(Amber, 0.9f), FontBold);
+		Text(L0 + 9, TEXT("今日可接合同"), 620, 108, 28.f, Cream, FontDisplay);
+		Text(L0 + 9, TEXT("6 份合同 · 选一份启程 · 洁净抵达拿全额零磕碰奖励 · 累计 XP 解锁更高等级合同"), 620, 150, 11.5f, Muted, FontRegular);
+		// M2.3: 6 compact rows (54 px tall, 60 px pitch) so the board still clears the investment cards at y=538
+		for (int32 i = 0; i < U.ContractRows.Num() && i < 6; ++i)
 		{
 			TArray<FString> P;
 			U.ContractRows[i].ParseIntoArray(P, TEXT("|"), false);
 			if (P.Num() < 6) continue;
 			const bool bSel = (U.GarageSel == i);
 			const bool bLocked = P[4] == TEXT("1");
-			const float RY = 176.f + i * 72.f;
-			Box(L0 + 10, 620, RY, 740, 64, 14.f, bSel ? SR(26, 22, 16, 0.95f) : SR(10, 14, 21, 0.88f), bSel ? WithA(Amber, 0.95f) : SR(255, 255, 255, 0.10f), bSel ? 1.8f : 1.f);
-			if (bSel) Box(L0 + 11, 620, RY + 10, 4, 44, 2.f, Amber);
+			const float RY = 172.f + i * 60.f;
+			Box(L0 + 10, 620, RY, 740, 54, 13.f, bSel ? SR(26, 22, 16, 0.95f) : SR(10, 14, 21, 0.88f), bSel ? WithA(Amber, 0.95f) : SR(255, 255, 255, 0.10f), bSel ? 1.8f : 1.f);
+			if (bSel) Box(L0 + 11, 620, RY + 9, 4, 36, 2.f, Amber);
 			const FLinearColor TC = bLocked ? WithA(Cream, 0.38f) : (bSel ? Cream : WithA(Cream, 0.9f));
-			Text(L0 + 11, P[0], 650, RY + 6, 17.5f, TC, FontBold);
-			Text(L0 + 11, P[1], 650, RY + 33, 10.f, bLocked ? WithA(Cream, 0.32f) : Muted, FontRegular);
-			Text(L0 + 11, P[2], 942, RY + 8, 11.5f, bLocked ? WithA(Cream, 0.35f) : WithA(Cream, 0.80f), FontRegular);
-			Text(L0 + 11, P[5], 942, RY + 34, 10.f, bLocked ? WithA(Cream, 0.32f) : WithA(Teal, 0.82f), FontRegular);
+			Text(L0 + 11, P[0], 650, RY + 4, 17.f, TC, FontBold);
+			Text(L0 + 11, P[1], 650, RY + 29, 9.5f, bLocked ? WithA(Cream, 0.32f) : Muted, FontRegular);
+			Text(L0 + 11, P[2], 942, RY + 6, 11.5f, bLocked ? WithA(Cream, 0.35f) : WithA(Cream, 0.80f), FontRegular);
+			Text(L0 + 11, P[5], 942, RY + 29, 9.5f, bLocked ? WithA(Cream, 0.32f) : WithA(Teal, 0.82f), FontRegular);
 			if (bLocked)
 			{
-				Box(L0 + 11, 1262, RY + 17, 78, 30, 15.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.14f), 1.f);
-				Text(L0 + 12, TEXT("未解锁"), 1301, RY + 25, 10.5f, WithA(Cream, 0.5f), FontBold, 0.5f);
+				Box(L0 + 11, 1266, RY + 12, 74, 28, 14.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.14f), 1.f);
+				Text(L0 + 12, TEXT("未解锁"), 1303, RY + 19, 10.f, WithA(Cream, 0.5f), FontBold, 0.5f);
 			}
 			else
 			{
-				Text(L0 + 11, P[3], 1328, RY + 15, 20.f, bSel ? Amber : WithA(Cream, 0.86f), FontNumeric, 1.f);
+				Text(L0 + 11, P[3], 1328, RY + 11, 19.f, bSel ? Amber : WithA(Cream, 0.86f), FontNumeric, 1.f);
 			}
 		}
 		// ---- M1.4 investment cards: upgrades (Z/X/C), second garage (V), hire driver (B)
@@ -352,7 +369,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 665, 14.f, Cream, FontBold, 0.5f);
 		Box(L0 + 10, 1120, 650, 240, 50, 25.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
 		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 665, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
-		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 5 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就 · T 天气 · R 线路图"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
+		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 6 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就 · T 天气 · R 线路图"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励 + 车库分成 8% + 司机被动收入  ·  阴雨/夜晚出车运费 +10%  ·  每趟累计 XP、等级与成就"), 720, 746, 10.f, WithA(Cream, 0.40f), FontRegular, 0.5f);
 		// toast feedback for purchases / locked contracts / insufficient funds (garage has no in-game HUD toast)
 		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())
@@ -371,7 +388,8 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 	}
 
 	// =====================================================================================
-	//  ROUTE NETWORK MAP (M2.4): metro-style overview of the 4 lines / 5 contracts / hubs
+	//  ROUTE NETWORK MAP (M2.4 / M2.3): metro-style overview — 5 lines / 6 contracts / 6 stations.
+	//  Clickable station nodes & route pills (click = depart; locked = toast), P2 second-garage markers.
 	// =====================================================================================
 	if (U.State == EShanhaiState::Map)
 	{
@@ -379,6 +397,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		const FLinearColor ColHw(0.96f, 0.46f, 0.30f);
 		const FLinearColor ColCoast(0.36f, 0.74f, 0.92f);
 		const FLinearColor ColCanal = Teal;
+		const FLinearColor ColCity(0.95f, 0.44f, 0.60f); // M2.3 山海城配
 		Box(L0 + 8, 0, 0, 1440, 900, 0.f, SR(3, 5, 9, 0.80f));
 		Text(L0 + 9, TEXT("S H A N H A I   L O G I S T I C S   ·   R O U T E   M A P"), 84, 48, 9.5f, WithA(Amber, 0.9f), FontBold, 1.1f);
 		Text(L0 + 9, TEXT("航线网络图"), 84, 64, 38.f, Cream, FontDisplay);
@@ -392,54 +411,89 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			if (FMath::Abs(Y2 - Y1) < 0.01f) Box(L0 + 11, FMath::Min(X1, X2) - Th * 0.5f, Y1 - Th * 0.5f, FMath::Abs(X2 - X1) + Th, Th, Th * 0.5f, WithA(C, 0.9f));
 			else Box(L0 + 11, X1 - Th * 0.5f, FMath::Min(Y1, Y2) - Th * 0.5f, Th, FMath::Abs(Y2 - Y1) + Th, Th * 0.5f, WithA(C, 0.9f));
 		};
-		const float AX = 220.f, AY = 470.f, BX = 1050.f, BY = 250.f, CX = 560.f, CY = 700.f, DX = 1120.f, DY = 700.f;
-		// lines (draw highway, coast, mountain, canal)
-		Seg(AX, AY - 14, AX, 340, 4.f, ColHw); Seg(AX, 340, 910, 340, 4.f, ColHw); Seg(910, 340, 910, BY, 4.f, ColHw); Seg(910, BY, BX - 14, BY, 4.f, ColHw);
-		Seg(AX, AY + 14, AX, 606, 4.f, ColCoast); Seg(AX, 606, 960, 606, 4.f, ColCoast); Seg(960, 606, 960, BY + 14, 4.f, ColCoast); Seg(960, BY + 14, BX, BY + 14, 4.f, ColCoast);
-		Seg(AX, AY, 360, AY, 4.f, ColMtn); Seg(360, AY, 360, BY, 4.f, ColMtn); Seg(360, BY, BX - 14, BY, 4.f, ColMtn);
-		Seg(CX, CY, DX, DY, 4.f, ColCanal);
-		for (float X = 650.f; X < 1060.f; X += 22.f) Box(L0 + 12, X, CY - 1.5f, 10.f, 3.f, 1.5f, WithA(Cream, 0.5f));
-		// nodes
-		auto Node = [&](float X, float Y, const FLinearColor& C)
+		const FVector2D* NP = L.MapNodePos;
+		const FVector2D NA = NP[0], NB = NP[1], NE = NP[2], NF = NP[3], NC = NP[4], ND = NP[5];
+		// lines: highway, coast, mountain, canal, city (M2.3)
+		Seg(NA.X, NA.Y - 14, NA.X, 340, 4.f, ColHw); Seg(NA.X, 340, 910, 340, 4.f, ColHw); Seg(910, 340, 910, NB.Y, 4.f, ColHw); Seg(910, NB.Y, NB.X - 14, NB.Y, 4.f, ColHw);
+		Seg(NA.X, NA.Y + 14, NA.X, 606, 4.f, ColCoast); Seg(NA.X, 606, 960, 606, 4.f, ColCoast); Seg(960, 606, 960, NB.Y + 14, 4.f, ColCoast); Seg(960, NB.Y + 14, NB.X, NB.Y + 14, 4.f, ColCoast);
+		Seg(NA.X, NA.Y, 360, NA.Y, 4.f, ColMtn); Seg(360, NA.Y, 360, NB.Y, 4.f, ColMtn); Seg(360, NB.Y, NB.X - 14, NB.Y, 4.f, ColMtn);
+		Seg(NC.X, NC.Y, ND.X, ND.Y, 4.f, ColCanal);
+		// city line: 山海城中心仓 → 滨江生鲜门店; faint dashed intercity feeder from the harbour hub
+		Seg(NE.X + 14, NE.Y, NF.X - 14, NF.Y, 4.f, ColCity);
+		for (float X = NA.X + 46.f; X < NE.X - 34.f; X += 20.f) Box(L0 + 11, X, 491, 9.f, 3.f, 1.5f, WithA(ColCity, 0.42f));
+		for (float X = 650.f; X < 1060.f; X += 22.f) Box(L0 + 12, X, NC.Y - 1.5f, 10.f, 3.f, 1.5f, WithA(Cream, 0.5f));
+
+		// station node helper (hover-aware): 0 海港 / 1 云岭 / 2 山海城中心仓 / 3 滨江生鲜门店 / 4 柳浪渡口 / 5 枫桥码头
+		static const int32 NodeContract[6] = { 0, 0, 5, 5, 2, 2 };
+		auto Node = [&](int32 Idx, const FLinearColor& C)
 		{
-			Box(L0 + 13, X - 17, Y - 17, 34, 34, 17.f, SR(10, 14, 20), WithA(C, 0.95f), 3.f);
-			Box(L0 + 14, X - 8, Y - 8, 16, 16, 8.f, C);
+			const float X = NP[Idx].X, Y = NP[Idx].Y;
+			const bool bHov = (U.MapHover >= 0 && NodeContract[Idx] == U.MapHover);
+			if (bHov) Box(L0 + 12, X - 26, Y - 26, 52, 52, 26.f, SR(255, 255, 255, 0.05f), WithA(C, 0.55f), 2.f);
+			Box(L0 + 13, X - 17, Y - 17, 34, 34, 17.f, SR(10, 14, 20), WithA(C, 0.95f), bHov ? 4.f : 3.f);
+			Box(L0 + 14, X - 8, Y - 8, 16, 16, 8.f, bHov ? Cream : C);
 		};
-		Node(AX, AY, Amber); Node(BX, BY, Amber); Node(CX, CY, Teal); Node(DX, DY, Teal);
-		Text(L0 + 14, TEXT("海港冷链仓"), AX, AY - 58, 17.f, Cream, FontBold, 0.5f);
-		Text(L0 + 14, TEXT("始发枢纽  ·  冷链仓车场"), AX, AY - 34, 10.f, Muted, FontRegular, 0.5f);
-		Text(L0 + 14, TEXT("云岭配送中心"), BX, BY - 62, 17.f, Cream, FontBold, 0.5f);
-		Text(L0 + 14, TEXT("目的地  ·  云岭山麓车场"), BX, BY - 38, 10.f, Muted, FontRegular, 0.5f);
-		Text(L0 + 14, TEXT("柳浪渡口"), CX, CY + 28, 15.f, Cream, FontBold, 0.5f);
-		Text(L0 + 14, TEXT("运河登船点"), CX, CY + 50, 9.5f, Muted, FontRegular, 0.5f);
-		Text(L0 + 14, TEXT("枫桥码头"), DX, DY + 28, 15.f, Cream, FontBold, 0.5f);
-		Text(L0 + 14, TEXT("三桥靠泊终点"), DX, DY + 50, 9.5f, Muted, FontRegular, 0.5f);
-		// edge labels with completion notes
-		auto Note = [&](int32 Idx) -> FString { return U.MapNotes.IsValidIndex(Idx) ? U.MapNotes[Idx] : FString(); };
-		auto Pill = [&](float X, float Y, float W, const FLinearColor& C, const FString& Title, const FString& Sub)
+		Node(0, Amber); Node(1, Amber); Node(2, ColCity); Node(3, ColCity); Node(4, Teal); Node(5, Teal);
+
+		// station labels
+		const bool bP2 = (U.MapGarages >= 2);
+		Text(L0 + 14, TEXT("海港冷链仓"), NA.X, NA.Y - 58, 17.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, TEXT("始发枢纽  ·  冷链仓车场"), NA.X, NA.Y - 34, 10.f, Muted, FontRegular, 0.5f);
+		Text(L0 + 14, TEXT("云岭配送中心"), NB.X, NB.Y - 62, 17.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, FString::Printf(TEXT("目的地  ·  %s"), bP2 ? TEXT("云岭山麓车场已启用") : TEXT("云岭山麓车场")), NB.X, NB.Y - 38, 10.f, Muted, FontRegular, 0.5f);
+		Text(L0 + 14, TEXT("山海城 · 中心仓"), NE.X, NE.Y + 26, 15.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, bP2 ? TEXT("城市枢纽  ·  已设第二车库") : TEXT("城市枢纽  ·  生鲜城配起点"), NE.X, NE.Y + 48, 9.5f, bP2 ? WithA(Amber, 0.95f) : Muted, FontRegular, 0.5f);
+		Text(L0 + 14, TEXT("滨江生鲜门店"), NF.X, NF.Y + 26, 15.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, TEXT("城配月台  ·  生鲜直达终点"), NF.X, NF.Y + 48, 9.5f, Muted, FontRegular, 0.5f);
+		Text(L0 + 14, TEXT("柳浪渡口"), NC.X, NC.Y + 28, 15.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, TEXT("运河登船点"), NC.X, NC.Y + 50, 9.5f, Muted, FontRegular, 0.5f);
+		Text(L0 + 14, TEXT("枫桥码头"), ND.X, ND.Y + 28, 15.f, Cream, FontBold, 0.5f);
+		Text(L0 + 14, TEXT("三桥靠泊终点"), ND.X, ND.Y + 50, 9.5f, Muted, FontRegular, 0.5f);
+
+		// P2 second-garage markers: shown on 云岭配送中心 and 山海城 · 中心仓 once the 2nd garage is owned
+		auto P2Badge = [&](float X, float Y)
 		{
-			Box(L0 + 12, X, Y, W, 42, 12.f, SR(12, 16, 24, 0.96f), WithA(C, 0.62f), 1.2f);
+			if (!bP2) return;
+			Box(L0 + 15, X, Y, 42, 22, 11.f, Gold, WithA(Ink, 0.55f), 1.2f);
+			Text(L0 + 16, TEXT("P2"), X + 21, Y + 4, 9.f, Ink, FontBold, 0.5f);
+		};
+		P2Badge(NB.X + 60.f, NB.Y - 66.f);
+		P2Badge(NE.X + 78.f, NE.Y + 26.f);
+
+		// route pills (clickable). The city pill (M2.3) is index 5; hovered pill gets a bright ring.
+		auto Note = [&](int32 Idx) -> FString { return U.MapNotes.IsValidIndex(Idx) ? U.MapNotes[Idx] : FString(); };
+		auto Pill = [&](int32 Idx, float X, float Y, float W, const FLinearColor& C, const FString& Title, const FString& Sub)
+		{
+			const bool bHov = (U.MapHover == Idx);
+			if (bHov) Box(L0 + 12, X - 4, Y - 4, W + 8, 50, 15.f, SR(10, 14, 20, 0.9f), WithA(Cream, 0.55f), 1.6f);
+			Box(L0 + 12, X, Y, W, 42, 12.f, bHov ? SR(24, 26, 34, 0.97f) : SR(12, 16, 24, 0.96f), WithA(C, bHov ? 0.98f : 0.62f), bHov ? 1.8f : 1.2f);
 			Box(L0 + 13, X + 10, Y + 10, 4.f, 22, 2.f, C);
 			Text(L0 + 13, Title, X + 24, Y + 7, 12.f, Cream, FontBold);
 			Text(L0 + 13, Sub, X + 24, Y + 24, 9.5f, WithA(C, 0.95f), FontRegular);
 		};
-		Pill(392, 206, 246, ColMtn, TEXT("山路冷链 · 鲜货直达  ¥2100"), TEXT("1.4 km  ·  ") + Note(0));
-		Pill(470, 302, 300, ColHw, TEXT("高速急件 · 山海高速  ¥2580"), TEXT("1.4 km  ·  ") + Note(1));
-		Pill(900, 384, 268, ColHw, TEXT("夜路建材 · 高速夜航  ¥3020"), TEXT("1.4 km  ·  Lv.2  ·  ") + Note(3));
-		Pill(470, 572, 300, ColCoast, TEXT("海岸专线 · 海风鲜运  ¥2300"), TEXT("0.95 km  ·  ") + Note(4));
-		Pill(680, 664, 268, ColCanal, TEXT("水乡茶货 · 枫桥号  ¥1640"), TEXT("0.66 km  ·  ") + Note(2));
+		// notes mirror Ui.MapNotes order: 0 山路 / 1 高速急件 / 2 水乡 / 3 夜路建材 / 4 海岸 / 5 山海城配
+		Pill(0, 392, 206, 250, ColMtn, TEXT("山路冷链 · 鲜货直达  ¥2100"), TEXT("1.4 km  ·  ") + Note(0));
+		Pill(1, 470, 302, 306, ColHw, TEXT("高速急件 · 山海高速  ¥2580"), TEXT("1.4 km  ·  ") + Note(1));
+		Pill(3, 900, 384, 274, ColHw, TEXT("夜路建材 · 高速夜航  ¥3020"), TEXT("1.4 km  ·  Lv.2  ·  ") + Note(3));
+		Pill(5, 490, 424, 306, ColCity, TEXT("山海城配 · 早班鲜达  ¥2700"), TEXT("0.9 km  ·  城市干道  ·  ") + Note(5));
+		Pill(4, 560, 574, 300, ColCoast, TEXT("海岸专线 · 海风鲜运  ¥2300"), TEXT("0.95 km  ·  ") + Note(4));
+		Pill(2, 680, 662, 274, ColCanal, TEXT("水乡茶货 · 枫桥号  ¥1640"), TEXT("0.66 km  ·  ") + Note(2));
+
 		// legend + footer
-		Box(L0 + 10, 84, 812, 1272, 1, 0.f, SR(255, 255, 255, 0.08f));
+		Box(L0 + 10, 84, 796, 1272, 1, 0.f, SR(255, 255, 255, 0.08f));
 		auto Leg = [&](float X, const FLinearColor& C, const TCHAR* Txt)
 		{
-			Box(L0 + 11, X, 820, 18, 6, 3.f, C);
-			Text(L0 + 11, Txt, X + 26, 814, 10.5f, WithA(Cream, 0.8f), FontRegular);
+			Box(L0 + 11, X, 814, 18, 6, 3.f, C);
+			Text(L0 + 11, Txt, X + 26, 808, 10.5f, WithA(Cream, 0.8f), FontRegular);
 		};
-		Leg(110, ColMtn, TEXT("山路冷链")); Leg(230, ColHw, TEXT("高速急件 / 夜路建材")); Leg(430, ColCoast, TEXT("海岸专线")); Leg(590, ColCanal, TEXT("水乡支线"));
-		Text(L0 + 12, TEXT("全路网 4 线 5 单  ·  ") + U.MapSub, 1324, 814, 10.5f, WithA(Cream, 0.55f), FontRegular, 1.f);
-		Box(L0 + 10, 84, 844, 216, 46, 23.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
-		Text(L0 + 11, TEXT("返回车库  ·  Esc / R"), 192, 858, 13.f, Cream, FontBold, 0.5f);
-		Text(L0 + 11, TEXT("按 1 – 5 直接接单出发：山路 / 高速 / 运河 / 夜路建材 / 海岸   ·   完成合同累计地标与解锁"), 720, 860, 10.5f, WithA(Cream, 0.42f), FontRegular, 0.5f);
+		Leg(100, ColMtn, TEXT("山路冷链")); Leg(212, ColHw, TEXT("高速急件 / 夜路建材")); Leg(404, ColCoast, TEXT("海岸专线")); Leg(528, ColCanal, TEXT("水乡支线")); Leg(652, ColCity, TEXT("山海城配"));
+		// second-garage legend chip mirrors real ownership (gold = owned)
+		Box(L0 + 11, 760, 814, 18, 8, 3.f, bP2 ? Gold : WithA(Cream, 0.22f));
+		Text(L0 + 11, bP2 ? TEXT("P2 第二车库已购") : TEXT("P2 第二车库未购"), 786, 808, 10.f, bP2 ? WithA(Gold, 0.95f) : WithA(Cream, 0.42f), bP2 ? FontBold : FontRegular);
+		Text(L0 + 12, TEXT("全路网 5 线 6 单  ·  ") + U.MapSub, 1336, 808, 10.5f, WithA(Cream, 0.58f), FontRegular, 1.f);
+		Box(L0 + 10, 84, 840, 216, 46, 23.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
+		Text(L0 + 11, TEXT("返回车库  ·  Esc / R / Tab"), 192, 854, 12.5f, Cream, FontBold, 0.5f);
+		Text(L0 + 11, TEXT("按 1 – 6 直接出发：山路 / 高速 / 运河 / 夜路建材 / 海岸 / 山海城配   ·   也可点击站点或线路胶囊出发（未解锁会提示）"), 790, 856, 10.5f, WithA(Cream, 0.46f), FontRegular, 0.5f);
 		return L0 + 15;
 	}
 
@@ -629,50 +683,52 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 		// ---- speed gauge (bottom centre)
 		{
-			const float CX = 720.f, CY = 838.f, R = 64.f;
+			const float CX = 720.f, CY = 840.f, R = 66.f;
 			const float A0 = 198.f, A1 = 342.f;
-			auto Arc = [&](float Frac, const FLinearColor& Col, float Thick)
+			// M2.3: draw the arc as Box-dots (pixel-accurate). The old MakeLines arc on a viewport-sized paint geometry was
+			// DPI-scaled and ended up as a stray orange quarter-arc at the lower left of the truck; now the gauge arc sits
+			// where it belongs: over the speed digits, well below the bottom hint line.
+			auto ArcDots = [&](float Frac, const FLinearColor& Col, float Rad, float Thick)
 			{
-				TArray<FVector2f> Pts;
-				const int32 N = 44;
-				const int32 Count = FMath::Max(2, FMath::RoundToInt(N * FMath::Clamp(Frac, 0.001f, 1.f)) + 1);
-				for (int32 i = 0; i < Count; ++i)
+				const int32 N = 46;
+				const int32 Count = FMath::Max(1, FMath::RoundToInt(N * FMath::Clamp(Frac, 0.0f, 1.f)));
+				for (int32 i = 0; i <= Count; ++i)
 				{
-					const float A = FMath::DegreesToRadians(FMath::Lerp(A0, A1, (float)i / (float)(N)));
-					Pts.Add(FVector2f(CX + R * FMath::Cos(A), CY - R * FMath::Sin(A)));
+					const float A = FMath::DegreesToRadians(FMath::Lerp(A0, A1, (float)i / (float)N));
+					Box(L0 + 2, CX + Rad * FMath::Cos(A) - Thick * 0.5f, CY + Rad * FMath::Sin(A) - Thick * 0.5f, Thick, Thick, Thick * 0.5f, Col);
 				}
-				FSlateDrawElement::MakeLines(OutDrawElements, L0 + 2, PG(0, 0, 1440, 900), Pts, ESlateDrawEffect::None, Col, true, Thick);
 			};
-			Arc(1.f, SR(255, 255, 255, 0.16f), 5.5f);
-			Arc(FMath::Clamp(U.SpeedNorm, 0.f, 1.f), Accent, 5.5f);
-			// ticks
+			ArcDots(1.f, SR(255, 255, 255, 0.16f), R, 5.5f);
+			ArcDots(FMath::Clamp(U.SpeedNorm, 0.f, 1.f), Accent, R, 5.5f);
+			// ticks just outside the arc
 			for (int32 i = 0; i <= 10; ++i)
 			{
 				const float A = FMath::DegreesToRadians(FMath::Lerp(A0, A1, i / 10.f));
 				const float C = FMath::Cos(A), S = FMath::Sin(A);
-				HairLine(L0 + 2, CX + (R + 7) * C, CY - (R + 7) * S, CX + (R + 11) * C, CY - (R + 11) * S, SR(255, 255, 255, i % 5 == 0 ? 0.55f : 0.22f), 1.4f);
+				Box(L0 + 2, CX + (R + 15) * C - 1.2f, CY + (R + 15) * S - 2.2f, 2.4f, 4.4f, 1.2f, SR(255, 255, 255, i % 5 == 0 ? 0.55f : 0.22f));
 			}
 			const FString SpeedStr = FString::FromInt(FMath::Max(0, FMath::RoundToInt(U.SpeedKmh)));
 			Text(L0 + 3, SpeedStr, CX, CY - 37, 44.f, Cream, FontNumeric, 0.5f);
 			Text(L0 + 3, bCanal ? TEXT("k n / h") : TEXT("k m / h"), CX, CY - 2, 9.5f, Muted, FontRegular, 0.5f);
 			// gear pill
 			const FString GearStr = U.Gear > 0 ? FString::Printf(TEXT("D%d"), U.Gear) : TEXT("R");
-			Box(L0 + 3, CX + 82, CY - 26, 34, 23, 7.f, SR(8, 11, 17, 0.72f), WithA(Accent, 0.55f), 1.f);
-			Text(L0 + 4, GearStr, CX + 99, CY - 22, 11.5f, Accent, FontBold, 0.5f);
+			Box(L0 + 3, CX + 84, CY - 26, 34, 23, 7.f, SR(8, 11, 17, 0.72f), WithA(Accent, 0.55f), 1.f);
+			Text(L0 + 4, GearStr, CX + 101, CY - 22, 11.5f, Accent, FontBold, 0.5f);
 			// cruise badge
 			if (U.bCruise)
 			{
-				Box(L0 + 3, CX - 46, CY - 108, 92, 25, 12.5f, SR(8, 11, 17, 0.76f), WithA(Accent, 0.75f), 1.f);
-				Text(L0 + 4, bCanal ? TEXT("定速巡航") : TEXT("自动巡航"), CX, CY - 103, 10.5f, Accent, FontBold, 0.5f);
+				Box(L0 + 3, CX - 46, CY - 116, 92, 25, 12.5f, SR(8, 11, 17, 0.76f), WithA(Accent, 0.75f), 1.f);
+				Text(L0 + 4, bCanal ? TEXT("定速巡航") : TEXT("自动巡航"), CX, CY - 111, 10.5f, Accent, FontBold, 0.5f);
 			}
 			// mode signature under gauge
-			Text(L0 + 2, bCanal ? TEXT("枫 桥 号  ·  内 河 货 船") : TEXT("山 海 重 卡  ·  6 × 4  牵 引 车"), CX, CY + 26, 9.5f, WithA(Cream, 0.55f), FontBold, 0.5f);
+			Text(L0 + 2, bCanal ? TEXT("枫 桥 号  ·  内 河 货 船") : TEXT("山 海 重 卡  ·  6 × 4  牵 引 车"), CX, CY + 27, 9.5f, WithA(Cream, 0.55f), FontBold, 0.5f);
 		}
 
 		// ---- hint line above gauge
-		if (!U.Hint.IsEmpty())
+		// M2.3: in the first-person cockpit the bottom-centre caption would sit on top of the dashboard / instrument cluster
+		// (the same hint already lives in the top-left route card), so only draw it in the chase & close views.
+		if (!U.Hint.IsEmpty() && !U.bFirstPerson)
 		{
-			Box(L0 + 1, 470, 698, 500, 28, 14.f, SR(8, 11, 17, 0.0f));
 			Text(L0 + 2, U.Hint, 720, 702, 12.5f, WithA(Cream, 0.88f), FontRegular, 0.5f);
 		}
 
@@ -814,7 +870,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		{
 			const float RY = 548.f;
 			Box(L0 + 12, 440, RY - 6, 560, 74, 14.f, WithA(Accent, 0.08f), WithA(Accent, 0.28f), 1.f);
-			Text(L0 + 13, bCanal ? TEXT("本程航次酬劳") : TEXT("本程冷链运费"), 460, RY + 10, 13.5f, WithA(Cream, 0.82f), FontRegular);
+			Text(L0 + 13, bCanal ? TEXT("本程航次酬劳") : (U.bCity ? TEXT("本程城配运费") : TEXT("本程冷链运费")), 460, RY + 10, 13.5f, WithA(Cream, 0.82f), FontRegular);
 			Text(L0 + 13, TEXT("含零碰撞平稳奖励"), 460, RY + 34, 10.5f, Muted, FontRegular);
 			Text(L0 + 13, FString::Printf(TEXT("¥ %s"), *FText::AsNumber(U.Money > 0 ? U.Money : 0).ToString()), 984, RY + 8, 36.f, Accent, FontNumeric, 1.f);
 		}

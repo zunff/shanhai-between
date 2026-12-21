@@ -15,6 +15,7 @@ struct FShanhaiContractDef
 	bool bCanal = false;
 	bool bHighway = false;
 	bool bCoast = false; // M2.2 coastal road scene
+	bool bCity = false;  // M2.3 urban district scene (山海城)
 	float DistanceKm = 1.4f;
 	int32 BaseReward = 1680;
 	int32 CleanBonus = 420;

@@ -36,6 +36,10 @@ namespace
 
 float AShanhaiGameMode::TerrainHeight(float X, float Z) const
 {
+	if (bCityScene)
+	{
+		return 0.f; // M2.3 山海城: flat urban terrain (road surface z=0, sidewalks at +0.17 m)
+	}
 	float H = 2.25f + 1.05f * FMath::Sin(X * 0.009f) * FMath::Cos(Z * 0.007f) + 0.62f * FMath::Sin((X + Z) * 0.011f) + 0.42f * FMath::Sin(Z * 0.019f + 1.3f);
 	const float West = SS(-30.f, -440.f, X);
 	H += West * West * 22.f * (0.55f + 0.45f * FMath::Sin(Z * 0.004f + X * 0.002f));
@@ -67,8 +71,18 @@ void AShanhaiGameMode::BuildTruckWorld()
 	static const FVector2D CtrlCoast[] = {
 		{86,100},{82,50},{74,-20},{66,-90},{60,-170},{58,-250},{60,-330},{59,-410},{56,-490},{52,-570},{50,-650},{54,-720},{58,-790}
 	};
+	// M2.3 山海城 boulevard: 中心大道 swings right into 滨江大道 and runs along the riverfront (~925 m).
+	static const FVector2D CtrlCity[] = {
+		{0,95},{0,57},{0,19},{3,-19},{12.2,-57},{27.4,-93.5},{48.6,-128.4},{74.5,-160.4},{104.9,-189.2},{139.8,-213.6},
+		{177.8,-233.3},{218.9,-248.5},{261.4,-259.2},{305.5,-265.2},{349.6,-266.8},{393.7,-263.7},{437.8,-257.6},{481.8,-250},
+		{525.9,-242.4},{570,-236.4},{612.6,-233.3},{653.6,-231.8},{693.1,-234.8}
+	};
 	TArray<FVector2D> CtrlPts;
-	if (bCoastalScene)
+	if (bCityScene)
+	{
+		for (const FVector2D& P : CtrlCity) CtrlPts.Add(P);
+	}
+	else if (bCoastalScene)
 	{
 		for (const FVector2D& P : CtrlCoast) CtrlPts.Add(P);
 	}
@@ -83,11 +97,18 @@ void AShanhaiGameMode::BuildTruckWorld()
 	TruckRoute.Build(CtrlPts, 2.f);
 	Truck.DropS = FMath::Max(244.f, TruckRoute.Length - 44.f);
 
-	BuildTruckRoad();
-	if (bCoastalScene)
+	if (bCityScene)
 	{
-		BuildCoastalSea();
-		BuildCoastalLandmarks();
+		BuildCityDistrict(); // M2.3: roads, blocks, signs, riverside, skyline, bay ring (ShanhaiCity.cpp)
+	}
+	else
+	{
+		BuildTruckRoad();
+		if (bCoastalScene)
+		{
+			BuildCoastalSea();
+			BuildCoastalLandmarks();
+		}
 	}
 
 	// ---------------------------------------------------------------- hero truck
@@ -140,8 +161,11 @@ void AShanhaiGameMode::BuildTruckWorld()
 	// live rear-view mirror pods + scene captures (built once, attached to the camera; shown only in first person)
 	BuildTruckCockpitExtras();
 
-	ScatterTruckTrees();
-	BuildTruckDepot();
+	if (!bCityScene)
+	{
+		ScatterTruckTrees();
+		BuildTruckDepot();
+	}
 	BuildTraffic();
 }
 
@@ -615,7 +639,7 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 		Lat = FMath::Clamp(Lat, -4.5f, 4.5f);
 		T.Speed = FMath::Min(0.f, T.Speed);
 	}
-	const float Limit = bHighwayScene ? 9.0f : 5.45f;
+	const float Limit = bHighwayScene ? 9.0f : (bCityScene ? 8.15f : 5.45f); // city: 4 lanes + kerb-side loading bay
 	if (FMath::Abs(Lat) > Limit)
 	{
 		const FShanhaiRouteFrame Fr = TruckRoute.FrameAt(S);
@@ -653,7 +677,7 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 	T.WheelSpin += T.Speed * Dt;
 
 	// Delivery bay: right lane, near dropS, almost stopped.
-	T.bAtBay = FMath::Abs(S - T.DropS) < 13.f && Lat > 0.7f && Lat < (bHighwayScene ? 7.8f : 4.7f);
+	T.bAtBay = FMath::Abs(S - T.DropS) < 13.f && Lat > 0.7f && Lat < (bHighwayScene ? 7.8f : (bCityScene ? 8.55f : 4.7f));
 	T.bCanInteract = T.bAtBay && FMath::Abs(T.Speed) < 1.0f;
 }
 
@@ -942,6 +966,8 @@ void AShanhaiGameMode::StartHighway()
 	State = EShanhaiState::Playing;
 	Mode = EShanhaiMode::Truck;
 	bHighwayScene = true;
+	bCoastalScene = false;
+	bCityScene = false;
 	Career.ActiveContract = TEXT("hw_express");
 	View = EShanhaiView::Chase;
 	bCamInit = false;

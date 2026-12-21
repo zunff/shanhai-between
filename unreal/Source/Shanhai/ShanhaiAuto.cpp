@@ -61,6 +61,12 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			if (Mode == EShanhaiMode::Truck) { AutoBrake = 0.45f; AutoSteer = 0.f; }
 			else { AutoBrake = 0.5f; AutoSteer = 0.f; }
 		}
+		else
+		{
+			// scripted pose / waiting: always coast with clean pedals — a stale AutoBrake from an earlier shader-compile
+			// pause would otherwise make a teleported truck roll backwards ("R 档") during held screenshots.
+			AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+		}
 	}
 
 	if (bCompiling)
@@ -665,6 +671,142 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		case 32:
 			CloseMap();
 			AutoWait = 0.8f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("city"))
+	{
+		// M2.3 showcase: 6-contract board → 山海城配 → 山海城 gate → 中心大道 / 山海中心 → close-up → cockpit →
+		// 滨江大道 riverside → night boulevard → night river skyline → 城配月台 bay → result → route map.
+		auto CityTo = [&](float S, float Lat, float Speed)
+		{
+			const FShanhaiRouteFrame F = TruckRoute.FrameAt(S);
+			Truck.Pos = F.Pos + F.Right * Lat;
+			Truck.Yaw = F.Yaw; Truck.TrailerYaw = F.Yaw;
+			Truck.S = S; Truck.Lateral = Lat; Truck.Speed = Speed; Truck.Steer = 0.f;
+			Truck.Shake = 0.f; Truck.BodyRoll = 0.f; Truck.BodyPitch = 0.f;
+			AutoThrottle = 0.f; AutoBrake = 0.f; AutoSteer = 0.f;
+			bCamInit = false;
+		};
+		auto CityCruise = [&](float S, float Speed, float Wait)
+		{
+			bAutoDrive = true;
+			CityTo(S, 1.85f, Speed);
+			AutoWait = Wait;
+		};
+		switch (AutoStep)
+		{
+		case 0:
+			EnterGarage();
+			GarageSel = 5; // 山海城配 · 早班鲜达 (6th row)
+			AutoWait = 2.0f;
+			break;
+		case 1:
+			TakeShot(TEXT("ue-ct-00-board.png"));
+			AutoWait = 0.7f;
+			break;
+		case 2:
+			StartContract(TEXT("city_run"));
+			bAutoDrive = true;
+			AutoWait = 5.6f; // roll down 中心大道 toward the 山海城 gate
+			break;
+		case 3:
+			TakeShot(TEXT("ue-ct-01-chase.png"));
+			AutoWait = 0.7f;
+			break;
+		case 4:
+			CityCruise(236.f, 10.5f, 1.9f); // approaching 市民广场 / 山海中心 tower: shop rows both sides + city square
+			break;
+		case 5:
+			TakeShot(TEXT("ue-ct-02-street.png"));
+			AutoWait = 0.7f;
+			break;
+		case 6:
+			bAutoDrive = false;
+			CityTo(360.f, 1.85f, 0.f); // approaching the 中心大道 × 滨江大道 crossing for the close-up / cockpit shots
+			AutoWait = 0.7f;
+			break;
+		case 7:
+			View = EShanhaiView::Close; bCamInit = false;
+			AutoWait = 2.0f;
+			break;
+		case 8:
+			TakeShot(TEXT("ue-ct-03-close.png"));
+			AutoWait = 0.7f;
+			break;
+		case 9:
+			View = EShanhaiView::First;
+			if (TruckExtGroup) TruckExtGroup->SetVisibility(false, true);
+			if (TrailerRoot) TrailerRoot->SetVisibility(true, true);
+			if (TruckIntGroup) TruckIntGroup->SetVisibility(true, true);
+			CityTo(360.f, 1.85f, 7.0f); // roll toward the crossing in gear so the cockpit shot shows ~20 km/h in D4/D5
+			AutoWait = 2.4f;
+			break;
+		case 10:
+			TakeShot(TEXT("ue-ct-04-cockpit.png"));
+			AutoWait = 0.7f;
+			break;
+		case 11:
+			View = EShanhaiView::Chase; bCamInit = false;
+			if (TruckExtGroup) TruckExtGroup->SetVisibility(true, true);
+			if (TruckIntGroup) TruckIntGroup->SetVisibility(false, true);
+			CityCruise(536.f, 11.2f, 2.0f); // 滨江大道: 滨江码头 pavilion, willows, river, far-bank skyline
+			break;
+		case 12:
+			TakeShot(TEXT("ue-ct-05-river.png"));
+			AutoWait = 0.7f;
+			break;
+		case 13:
+			// night boulevard: driving in gear, lit shop rows, warm lamp pools, tower billboard & crown
+			Career.Weather = 3; ApplyMood(EShanhaiMode::Truck);
+			CityCruise(344.f, 11.5f, 2.0f);
+			break;
+		case 14:
+			TakeShot(TEXT("ue-ct-06-night.png"));
+			AutoWait = 0.7f;
+			break;
+		case 15:
+			// night riverside: willows, lamp pools, lit far-bank skyline, moored cruise boat
+			CityCruise(606.f, 11.5f, 2.0f);
+			break;
+		case 16:
+			TakeShot(TEXT("ue-ct-07-night-river.png"));
+			AutoWait = 0.7f;
+			break;
+		case 17:
+			Career.Weather = 0; ApplyMood(EShanhaiMode::Truck);
+			bAutoDrive = false;
+			CityTo(Truck.DropS, 6.6f, 0.f); // right-lane 城配月台 beside 滨江生鲜
+			TruckToBay();
+			bCamInit = false;
+			View = EShanhaiView::Chase;
+			AutoWait = 2.0f;
+			break;
+		case 18:
+			TakeShot(TEXT("ue-ct-08-bay.png"));
+			AutoWait = 0.7f;
+			break;
+		case 19:
+			FinishRun();
+			AutoWait = 1.5f;
+			break;
+		case 20:
+			TakeShot(TEXT("ue-ct-09-result.png"));
+			AutoWait = 0.6f;
+			break;
+		case 21:
+			EnterGarage();
+			OpenMap();
+			MapHover = 5; // hover the 山海城配 pill / city nodes for the map showcase
+			AutoWait = 1.7f;
+			break;
+		case 22:
+			TakeShot(TEXT("ue-ct-10-map.png"));
+			AutoWait = 0.6f;
 			break;
 		default:
 			FPlatformMisc::RequestExit(false);

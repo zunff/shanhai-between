@@ -75,6 +75,7 @@ struct FShanhaiUi
 	int32 SeatSel = 0;
 	FString SeatRows[6];
 	bool bHighway = false;
+	bool bCity = false; // M2.3 urban district HUD/result copy
 	// garage hub / contract board (M1.2 / M1.3)
 	int32 GarageSel = 0;
 	bool GarageCanGo = true;
@@ -100,8 +101,11 @@ struct FShanhaiUi
 	FString CompanyMotto;
 	int32 CompanyBrand = 0;
 	FString WeatherName;
-	TArray<FString> MapNotes; // per-contract completion notes for the route map (5)
+	TArray<FString> MapNotes; // per-contract completion notes for the route map (6)
 	FString MapSub;
+	int32 MapSel = -1;   // M2.3: contract index currently selected on the route map (-1 = none)
+	int32 MapHover = -1; // M2.3: contract index / node hovered on the route map
+	int32 MapGarages = 1;
 	FString LastRewardNote; // M3.2: per-run reward breakdown shown on the result page
 };
 
@@ -247,6 +251,8 @@ private:
 	// ---------------------------------------------------------------- truck world
 	void StartHighway();
 	void StartCoast();
+	void StartCity();          // M2.3: 山海城 urban district
+	void BuildCityDistrict();  // M2.3: procedural city blocks (ShanhaiCity.cpp)
 	void BuildCoastalSea();
 	void BuildCoastalLandmarks();
 	void BuildTraffic();
@@ -310,6 +316,9 @@ private:
 	float ShipTime = 0.f;
 	bool bHighwayScene = false;
 	bool bCoastalScene = false; // M2.2 coastal road
+	bool bCityScene = false;    // M2.3 山海城 urban district
+	int32 MapSel = -1;          // M2.3 route map: contract selected by clicking a node/pill
+	int32 MapHover = -1;        // M2.3 route map: hovered contract (mouse-driven; auto script can set it for a shot)
 	USceneComponent* TrafficRoot = nullptr;
 	TArray<FTrafficCar> TrafficCars;
 	TArray<UProceduralMeshComponent*> TrafficComps;
@@ -393,7 +402,7 @@ private:
 	bool bInThrottle = false, bInBrake = false, bInLeft = false, bInRight = false;
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
-	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevT = false, bPrevFive = false, bPrevGarageUp = false, bPrevGarageDown = false;
+	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevT = false, bPrevFive = false, bPrevSix = false, bPrevGarageUp = false, bPrevGarageDown = false;
 	int32 GarageSel = 0;
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;

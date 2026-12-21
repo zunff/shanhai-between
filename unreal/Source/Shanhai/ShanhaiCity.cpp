@@ -1,0 +1,2127 @@
+// Copyright (c) 2026 Shanhai Between. All Rights Reserved.
+// M2.3 山海城 — procedural urban district: flat city terrain, broad four-lane boulevard, mixed-use shop-house blocks,
+// glass office tower, 山海城 city gate, central intersection (zebra crossings + signals), riverside promenade and
+// skyline, 山海城中心仓 (start) → 滨江生鲜门店 / 城配月台 (delivery bay).
+// Everything is vertex-coloured procedural geometry merged into a handful of UProceduralMeshComponents
+// (M_VertexPaint / M_CityGlow / M_CitySigns / M_Road / M_RoadLine / M_Concrete / M_Grass / M_Water / M_Gold).
+
+#include "ShanhaiGameMode.h"
+#include "ShanhaiAssets.h"
+#include "ShanhaiMesh.h"
+#include "ShanhaiCitySigns.generated.inl"
+
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInterface.h"
+#include "ProceduralMeshComponent.h"
+
+namespace
+{
+	// ---------------------------------------------------------------- palette (linear vertex colours)
+	const FLinearColor C_Cream(0.78f, 0.70f, 0.56f);
+	const FLinearColor C_WarmWhite(0.84f, 0.81f, 0.73f);
+	const FLinearColor C_Sand(0.66f, 0.55f, 0.38f);
+	const FLinearColor C_Ochre(0.70f, 0.48f, 0.23f);
+	const FLinearColor C_Terracotta(0.56f, 0.25f, 0.15f);
+	const FLinearColor C_Brick(0.40f, 0.15f, 0.10f);
+	const FLinearColor C_DustyRose(0.60f, 0.37f, 0.31f);
+	const FLinearColor C_TealGrey(0.20f, 0.33f, 0.34f);
+	const FLinearColor C_SlateBlue(0.14f, 0.20f, 0.28f);
+	const FLinearColor C_Navy(0.035f, 0.075f, 0.14f);
+	const FLinearColor C_SteelBlue(0.10f, 0.17f, 0.26f);
+	const FLinearColor C_Olive(0.30f, 0.33f, 0.24f);
+	const FLinearColor C_WarmGrey(0.44f, 0.42f, 0.38f);
+	const FLinearColor C_DarkTrim(0.04f, 0.045f, 0.055f);
+	const FLinearColor C_WhiteTrim(0.86f, 0.83f, 0.76f);
+	const FLinearColor C_Orange(1.0f, 0.34f, 0.085f);
+	const FLinearColor C_GreenDeep(0.02f, 0.115f, 0.075f);
+	const FLinearColor C_Gold(0.83f, 0.58f, 0.22f);
+	const FLinearColor C_RoofDark(0.075f, 0.085f, 0.10f);
+	const FLinearColor C_Stone(0.52f, 0.50f, 0.46f);
+	const FLinearColor C_YellowLine(0.95f, 0.64f, 0.08f);
+	const FLinearColor C_Wood(0.24f, 0.15f, 0.08f);
+	const FLinearColor C_WoodDark(0.11f, 0.07f, 0.045f);
+	const FLinearColor C_Hedge(0.05f, 0.20f, 0.075f);
+	const FLinearColor C_Planter(0.30f, 0.28f, 0.25f);
+	const FLinearColor C_Pole(0.13f, 0.145f, 0.17f);
+	const FLinearColor C_PoleLight(0.38f, 0.40f, 0.43f);
+
+	// ---------------------------------------------------------------- glow colours (unlit M_CityGlow)
+	const FLinearColor G_WarmA(1.0f, 0.64f, 0.30f);
+	const FLinearColor G_WarmB(0.94f, 0.52f, 0.20f);
+	const FLinearColor G_WarmC(1.0f, 0.78f, 0.46f);
+	const FLinearColor G_CoolA(0.60f, 0.74f, 0.88f);
+	const FLinearColor G_CoolB(0.36f, 0.52f, 0.70f);
+	const FLinearColor G_Glass(0.022f, 0.036f, 0.055f);
+	const FLinearColor G_GlassB(0.035f, 0.066f, 0.105f);
+	const FLinearColor G_GlassT(0.028f, 0.085f, 0.095f);
+	const FLinearColor G_GlassWarm(0.15f, 0.10f, 0.055f);
+	const FLinearColor G_Red(1.0f, 0.09f, 0.045f);
+	const FLinearColor G_RedDim(0.16f, 0.018f, 0.010f);
+	const FLinearColor G_Amber(1.0f, 0.52f, 0.09f);
+	const FLinearColor G_AmberDim(0.13f, 0.065f, 0.01f);
+	const FLinearColor G_Green(0.10f, 0.95f, 0.36f);
+	const FLinearColor G_GreenDim(0.015f, 0.09f, 0.035f);
+	const FLinearColor G_LampWarm(1.0f, 0.80f, 0.52f);
+	const FLinearColor G_LampCool(0.80f, 0.88f, 1.0f);
+	const FLinearColor G_Lantern(1.0f, 0.20f, 0.06f);
+	const FLinearColor G_Head(1.0f, 0.90f, 0.68f);
+	const FLinearColor G_Tail(0.95f, 0.07f, 0.035f);
+	const FLinearColor G_NeonPink(1.0f, 0.20f, 0.44f);
+	const FLinearColor G_NeonCyan(0.12f, 0.82f, 0.95f);
+	const FLinearColor G_SkyReflect(0.20f, 0.17f, 0.16f);
+	const FLinearColor G_SkyReflectCool(0.10f, 0.15f, 0.21f);
+
+	// ---------------------------------------------------------------- layout constants (metres, route space)
+	const float RoadHalf = 8.6f;
+	const float WalkOuter = 13.6f;
+	const float GateS = 106.f;
+	const float CrossS = 438.f;       // intersection centre
+	const float CrossHalf = 6.f;      // cross-street roadway half width
+	const float CrossGap0 = 420.f;    // building gap around the intersection
+	const float CrossGap1 = 456.f;
+	const float GateGap0 = 96.f;      // no street trees / lamps around the gate
+	const float GateGap1 = 117.f;
+
+	inline FLinearColor PickWarm(FRandomStream& R)
+	{
+		const float T = R.FRand();
+		return T < 0.5f ? G_WarmA : (T < 0.82f ? G_WarmB : G_WarmC);
+	}
+	inline FLinearColor PickGlass(FRandomStream& R)
+	{
+		const float T = R.FRand();
+		return T < 0.5f ? G_Glass : (T < 0.82f ? G_GlassB : G_GlassT);
+	}
+
+	struct FLot
+	{
+		float S0 = 0.f, S1 = 0.f;
+		int32 Floors = 5;
+		float Fl = 13.8f, Depth = 16.f;
+		FLinearColor Body, Trim, Accent;
+		int32 Style = 0;           // 0 shop-house / 1 modern bands / 2 brick / 3 glazed office
+		int32 SignA = -1, SignB = -1, Blade = -1;
+		uint32 Seed = 1;
+	};
+
+	FLot MkLot(float S0, float S1, int32 Floors, float Fl, FLinearColor Body, FLinearColor Trim, FLinearColor Accent, int32 Style, int32 SignA, int32 SignB, int32 Blade, uint32 Seed)
+	{
+		FLot L; L.S0 = S0; L.S1 = S1; L.Floors = Floors; L.Fl = Fl; L.Depth = 16.f; L.Body = Body; L.Trim = Trim; L.Accent = Accent;
+		L.Style = Style; L.SignA = SignA; L.SignB = SignB; L.Blade = Blade; L.Seed = Seed; return L;
+	}
+
+	struct FCityGeo
+	{
+		const FShanhaiRoute* Route = nullptr;
+		float L = 0.f;
+		float DropS = 0.f;
+		FRandomStream Rnd;
+		FShanhaiMeshBuf Paint, Glow, Signs, RoadB, LineB, Conc, GrassB, WaterB, GoldB;
+		TArray<FTransform> TreeCamphor, TreeGinkgo, TreeMaple, TreeWillow, Shrubs;
+		TArray<FVector> ExtraLights;
+		TArray<FLinearColor> LightCols;
+		TArray<float> LightPower;
+		TArray<float> LightRadii;
+
+		FCityGeo() : Rnd(20261221) {}
+
+		// ---------------- route-space helpers (S beyond [0,L] is extrapolated along the end tangent)
+		FShanhaiRouteFrame Fr(float S) const
+		{
+			if (S >= 0.f && S <= L) return Route->FrameAt(S);
+			FShanhaiRouteFrame F = Route->FrameAt(S < 0.f ? 0.f : L);
+			const float D = S < 0.f ? S : (S - L);
+			F.Pos += F.Tangent * D;
+			return F;
+		}
+		FVector At(float S, float Lat, float Z) const
+		{
+			const FShanhaiRouteFrame F = Fr(S);
+			const FVector2D P = F.Pos + F.Right * Lat;
+			return FVector(P.X * 100.f, P.Y * 100.f, Z * 100.f);
+		}
+		float NearBank(float S) const
+		{
+			// River embankment line (lat): sweeps out to -45 m around the 滨江码头 plaza (S 540..584).
+			if (S <= 540.f || S >= 584.f) return -20.f;
+			const float T = (S - 540.f) / 44.f;
+			return -20.f - 25.f * FMath::Sin(T * PI);
+		}
+
+		// ---------------- primitives
+		void Box(FShanhaiMeshBuf& B, float S, float Lat, float Zc, float HA, float HC, float HZ, const FLinearColor& Col, float Tile = 2.f)
+		{
+			const FShanhaiRouteFrame F = Fr(S);
+			const FVector2D P = F.Pos + F.Right * Lat;
+			B.AddBox(FTransform(FQuat(FVector(0, 0, 1), F.Yaw), FVector(P.X * 100.f, P.Y * 100.f, Zc * 100.f)), FVector(HC * 100.f, HA * 100.f, HZ * 100.f), Col, Tile);
+		}
+		// A vertical rectangle on the facade plane at |lat| = LatAbs facing the road (Side +1 right / -1 left).
+		void Face(FShanhaiMeshBuf& B, float S0, float S1, int32 Side, float LatAbs, float Z0, float Z1, const FLinearColor& Col)
+		{
+			const float U0 = S0 / 4.f, U1 = S1 / 4.f, V0 = Z0 / 4.f, V1 = Z1 / 4.f;
+			if (Side > 0)
+				B.AddQuad(At(S0, LatAbs, Z0), At(S1, LatAbs, Z0), At(S1, LatAbs, Z1), At(S0, LatAbs, Z1), FVector2D(U1, V1), FVector2D(U0, V1), FVector2D(U0, V0), FVector2D(U1, V0), Col);
+			else
+				B.AddQuad(At(S1, -LatAbs, Z0), At(S0, -LatAbs, Z0), At(S0, -LatAbs, Z1), At(S1, -LatAbs, Z1), FVector2D(U1, V1), FVector2D(U0, V1), FVector2D(U0, V0), FVector2D(U1, V0), Col);
+		}
+		// Horizontal quad at height Z (normal +Z). UV tiles by TileM metres.
+		void Up(FShanhaiMeshBuf& B, float S0, float S1, float L0, float L1, float Z, const FLinearColor& Col, float Tile = 6.f)
+		{
+			B.AddQuad(At(S0, L0, Z), At(S1, L0, Z), At(S1, L1, Z), At(S0, L1, Z),
+				FVector2D(L0 / Tile, S0 / Tile), FVector2D(L0 / Tile, S1 / Tile), FVector2D(L1 / Tile, S1 / Tile), FVector2D(L1 / Tile, S0 / Tile), Col);
+		}
+		// Sign atlas quad on a facade: SMid = centre along route, Width metres, ZBottom metres. Text reads left→right from the road.
+		void SignFacade(int32 Id, float SMid, float Width, int32 Side, float LatAbs, float ZBottom)
+		{
+			const FCitySignDef& SD = GCitySignDefs[Id];
+			const float H = Width / SD.Aspect;
+			float SL, SR;
+			if (Side > 0) { SL = SMid + Width * 0.5f; SR = SMid - Width * 0.5f; }
+			else { SL = SMid - Width * 0.5f; SR = SMid + Width * 0.5f; }
+			const FVector BL = At(SL, Side * LatAbs, ZBottom), BR = At(SR, Side * LatAbs, ZBottom);
+			const FVector TL = At(SL, Side * LatAbs, ZBottom + H), TR = At(SR, Side * LatAbs, ZBottom + H);
+			Signs.AddQuad(BR, BL, TL, TR, FVector2D(SD.U1, SD.V1), FVector2D(SD.U0, SD.V1), FVector2D(SD.U0, SD.V0), FVector2D(SD.U1, SD.V0), FLinearColor::White);
+		}
+		// Sign fitted into a fascia band: max height 1.14 m, centred on Zc, width clamped to MaxWidth.
+		void SignFit(int32 Id, float SMid, float MaxWidth, float Zc, int32 Side, float LatAbs)
+		{
+			const FCitySignDef& SD = GCitySignDefs[Id];
+			float H = 1.14f, W = H * SD.Aspect;
+			if (W > MaxWidth) { W = MaxWidth; H = W / SD.Aspect; }
+			SignFacade(Id, SMid, W, Side, LatAbs, Zc - H * 0.5f);
+		}
+		// Sign on a plane perpendicular to the route at S; bFront=true faces the approaching driver (-Tangent), false faces +Tangent.
+		void SignFront(int32 Id, float S, float Lat0, float Lat1, float ZBottom, bool bFront = true)
+		{
+			const FCitySignDef& SD = GCitySignDefs[Id];
+			const float H = (Lat1 - Lat0) / SD.Aspect;
+			FVector BL, BR, TL, TR;
+			if (bFront) { BL = At(S, Lat0, ZBottom); BR = At(S, Lat1, ZBottom); TL = At(S, Lat0, ZBottom + H); TR = At(S, Lat1, ZBottom + H); }
+			else { BL = At(S, Lat1, ZBottom); BR = At(S, Lat0, ZBottom); TL = At(S, Lat1, ZBottom + H); TR = At(S, Lat0, ZBottom + H); }
+			Signs.AddQuad(BR, BL, TL, TR, FVector2D(SD.U1, SD.V1), FVector2D(SD.U0, SD.V1), FVector2D(SD.U0, SD.V0), FVector2D(SD.U1, SD.V0), FLinearColor::White);
+		}
+		// Flat glow quad perpendicular to the route (traffic-light lenses, windscreens ...).
+		void GlowFront(float S, float Lat0, float Lat1, float Z0, float Z1, const FLinearColor& Col, bool bFront = true)
+		{
+			if (bFront) Glow.AddQuad(At(S, Lat1, Z0), At(S, Lat0, Z0), At(S, Lat0, Z1), At(S, Lat1, Z1), FVector2D(1, 1), FVector2D(0, 1), FVector2D(0, 0), FVector2D(1, 0), Col);
+			else Glow.AddQuad(At(S, Lat0, Z0), At(S, Lat1, Z0), At(S, Lat1, Z1), At(S, Lat0, Z1), FVector2D(1, 1), FVector2D(0, 1), FVector2D(0, 0), FVector2D(1, 0), Col);
+		}
+		// Flat glow quad parallel to the route (on a facade), facing the road.
+		void GlowFace(float S0, float S1, int32 Side, float LatAbs, float Z0, float Z1, const FLinearColor& Col) { Face(Glow, S0, S1, Side, LatAbs, Z0, Z1, Col); }
+
+		void AddLampLight(float S, float Lat, float Z, const FLinearColor& Col, float Power, float Radius)
+		{
+			ExtraLights.Add(At(S, Lat, Z));
+			LightCols.Add(Col);
+			LightPower.Add(Power);
+			LightRadii.Add(Radius);
+		}
+
+		// ---------------- content builders (defined below)
+		void BuildGroundAndRoads();
+		void BuildGate();
+		void BuildStartHub();
+		void Midrise(int32 Side, const FLot& D);
+		void BackTower(int32 Side, float S0, float S1, float Fl, float Depth, float H, const FLinearColor& Frame, const FLinearColor& Accent, uint32 Seed, bool bBeacon, bool bFar);
+		void DressTowerSide();
+		void BuildLots();
+		void DressCornerWall(float Sw, int32 Side, float Fl, float Depth, float Floors, const FLinearColor& Body, const FLinearColor& Trim, const FLinearColor& Accent, int32 AdId, float AdZ, int32 ShopSign, uint32 Seed);
+		void BuildPlaza();
+		void BuildOfficeTower();
+		void BuildIntersection();
+		void BuildRiverside();
+		void BuildMarket();
+		void BuildFurniture();
+		void BuildSkyline();
+		void BuildBayRing();
+		void BuildAll();
+	};
+
+	// =====================================================================================================================
+	//  GROUND, BOULEVARD, SIDEWALKS, MARKINGS
+	// =====================================================================================================================
+	void FCityGeo::BuildGroundAndRoads()
+	{
+		const float SEnd = L + 80.f;
+		// ----- grass base (two strips so the river cut on the left stays open beyond the embankment sweep)
+		for (float S = -46.f; S < SEnd; S += 14.f)
+		{
+			const float E = FMath::Min(S + 14.f, SEnd);
+			Up(GrassB, S, E, -8.8f, 250.f, -0.045f, FLinearColor::White, 9.f);
+			if (S < 542.f)
+			{
+				const float E2 = FMath::Min(E, 542.f);
+				if (E2 > S) Up(GrassB, S, E2, -270.f, -8.8f, -0.045f, FLinearColor::White, 9.f);
+			}
+		}
+
+		// ----- main boulevard asphalt (z = 0), 4 lanes + kerb-side parking lane each way
+		for (float S = -44.f; S < SEnd; S += 6.f)
+		{
+			const float E = FMath::Min(S + 6.f, SEnd);
+			for (int32 c = 0; c < 4; ++c)
+			{
+				const float L0 = -RoadHalf + (2.f * RoadHalf) * c / 4.f, L1 = -RoadHalf + (2.f * RoadHalf) * (c + 1) / 4.f;
+				Up(RoadB, S, E, L0, L1, 0.f, FLinearColor::White, 6.f);
+			}
+		}
+		// ----- cross street asphalt (S 432..444), reaching to lat ±84 both ways; z slightly above to avoid z-fight
+		{
+			const float A = CrossS - CrossHalf, B = CrossS + CrossHalf;
+			for (int32 side = -1; side <= 1; side += 2)
+			{
+				const float L0 = side > 0 ? RoadHalf : -84.f, L1 = side > 0 ? 84.f : -RoadHalf;
+				for (float Lp = L0; Lp < L1 - 0.01f; Lp += 8.f)
+				{
+					const float E = FMath::Min(Lp + 8.f, L1);
+					RoadB.AddQuad(At(A, Lp, 0.006f), At(A, E, 0.006f), At(B, E, 0.006f), At(B, Lp, 0.006f),
+						FVector2D(Lp / 6.f, A / 6.f), FVector2D(E / 6.f, A / 6.f), FVector2D(E / 6.f, B / 6.f), FVector2D(Lp / 6.f, B / 6.f), FLinearColor::White);
+				}
+			}
+		}
+
+		// ----- sidewalks + kerbs (concrete). Right side is continuous; left side gives way to the river promenade after S=540.
+		auto Walk = [&](int32 Side, float Sa, float Sb)
+		{
+			for (float S = Sa; S < Sb - 0.01f; S += 7.5f)
+			{
+				const float E = FMath::Min(S + 7.5f, Sb), M = 0.5f * (S + E), HL = 0.5f * (E - S) + 0.035f;
+				Box(Conc, M, Side * 11.25f, 0.085f, HL, 2.36f, 0.085f, FLinearColor::White, 1.8f);
+				Box(Conc, M, Side * 8.79f, 0.105f, HL, 0.23f, 0.105f, FLinearColor(0.88f, 0.86f, 0.82f), 1.2f);
+			}
+		};
+		Walk(+1, -40.f, CrossGap0);
+		Walk(+1, CrossGap1, SEnd);
+		Walk(-1, -40.f, 540.f);
+		Walk(-1, 584.f, SEnd);
+
+		// ----- cross-street corner sidewalks + kerbs (S 420..432 / 444..456, lat 8.9..84)
+		for (int32 side = -1; side <= 1; side += 2)
+		{
+			for (int32 k = 0; k < 2; ++k)
+			{
+				const float SA = k == 0 ? CrossGap0 : CrossS + CrossHalf;
+				const float SB = k == 0 ? CrossS - CrossHalf : CrossGap1;
+				const float SC = 0.5f * (SA + SB), HA = 0.5f * (SB - SA);
+				const float LC = side * (9.0f + 0.5f * (84.f - 9.0f));
+				Box(Conc, SC, LC, 0.085f, HA, 0.5f * (84.f - 9.0f), 0.085f, FLinearColor::White, 1.8f);
+				const float SK = k == 0 ? CrossS - CrossHalf - 0.22f : CrossS + CrossHalf + 0.22f;
+				Box(Conc, SK, LC, 0.105f, 0.22f, 0.5f * (84.f - 9.0f), 0.105f, FLinearColor(0.88f, 0.86f, 0.82f), 1.2f);
+			}
+		}
+
+		// ----- lane paint. Double yellow centre, dashed lane dividers, parking-lane edge line.
+		auto DashS = [&](float Lat, float HalfW, float S0, float S1, float Dash, float Gap, float Z, FShanhaiMeshBuf& B, const FLinearColor& Col)
+		{
+			for (float S = S0; S < S1; S += Dash + Gap)
+			{
+				const float E = FMath::Min(S + Dash, S1);
+				Up(B, S, E, Lat - HalfW, Lat + HalfW, Z, Col, 2.f);
+			}
+		};
+		auto SolidLat = [&](float Lat, float HalfW, float S0, float S1, float Z, FShanhaiMeshBuf& B, const FLinearColor& Col)
+		{
+			for (float S = S0; S < S1; S += 8.f)
+			{
+				const float E = FMath::Min(S + 8.f, S1);
+				Up(B, S, E, Lat - HalfW, Lat + HalfW, Z, Col, 2.f);
+			}
+		};
+		const float StopA = CrossS - CrossHalf - 9.f;
+		const float StopB = CrossS + CrossHalf + 9.f;
+		for (int32 seg = 0; seg < 2; ++seg)
+		{
+			const float A = seg == 0 ? -40.f : StopB, B = seg == 0 ? StopA : SEnd;
+			SolidLat(0.20f, 0.065f, A, B, 0.028f, Paint, C_YellowLine);
+			SolidLat(-0.20f, 0.065f, A, B, 0.028f, Paint, C_YellowLine);
+			DashS(3.32f, 0.065f, A, B, 4.0f, 6.0f, 0.024f, LineB, FLinearColor::White);
+			DashS(-3.32f, 0.065f, A, B, 4.0f, 6.0f, 0.024f, LineB, FLinearColor::White);
+			SolidLat(6.45f, 0.055f, A, B, 0.024f, LineB, FLinearColor::White);
+			SolidLat(-6.45f, 0.055f, A, B, 0.024f, LineB, FLinearColor::White);
+		}
+		// parking bay ticks (right side S 72..282, left side S 42..254)
+		for (float S = 72.f; S < 282.f; S += 7.5f) Up(LineB, S - 0.05f, S + 0.05f, 6.55f, 8.38f, 0.024f, FLinearColor::White);
+		for (float S = 42.f; S < 254.f; S += 7.5f) Up(LineB, S - 0.05f, S + 0.05f, -8.38f, -6.55f, 0.024f, FLinearColor::White);
+		// bus-stop box (right, S 286..306): yellow kerbside hatch line
+		Up(Paint, 287.f, 305.f, 6.50f, 6.60f, 0.028f, C_YellowLine);
+		for (float S = 289.f; S < 304.f; S += 2.4f) Up(Paint, S, S + 1.2f, 6.62f, 6.78f, 0.027f, C_YellowLine);
+
+		// ----- zebra crossings on both sides of the intersection + stop lines
+		auto Zebra = [&](float SA)
+		{
+			for (int32 i = 0; i < 5; ++i)
+			{
+				const float Z0 = SA + i * 1.05f;
+				Up(LineB, Z0, Z0 + 0.48f, -8.2f, 8.2f, 0.026f, FLinearColor::White);
+			}
+		};
+		Zebra(CrossS - CrossHalf - 7.4f);
+		Zebra(CrossS + CrossHalf + 2.6f);
+		Up(LineB, CrossS - CrossHalf - 8.3f, CrossS - CrossHalf - 7.85f, 0.30f, 8.25f, 0.026f, FLinearColor::White);
+		Up(LineB, CrossS + CrossHalf + 8.0f, CrossS + CrossHalf + 8.45f, -8.25f, -0.30f, 0.026f, FLinearColor::White);
+		for (int32 side = -1; side <= 1; side += 2)
+		{
+			const float L0 = side > 0 ? 10.5f : -82.f, L1 = side > 0 ? 82.f : -10.5f;
+			Up(Paint, CrossS - 0.20f, CrossS - 0.13f, L0, L1, 0.03f, C_YellowLine);
+			Up(Paint, CrossS + 0.13f, CrossS + 0.20f, L0, L1, 0.03f, C_YellowLine);
+		}
+		// turn arrows on our approach lanes
+		auto Arrow = [&](float S, float Lat)
+		{
+			Up(LineB, S, S + 3.2f, Lat - 0.09f, Lat + 0.09f, 0.026f, FLinearColor::White);
+			for (int32 k = 0; k < 3; ++k) Up(LineB, S + 3.2f + k * 0.42f, S + 3.65f + k * 0.42f, Lat - 0.62f + k * 0.24f, Lat + 0.62f - k * 0.24f, 0.026f, FLinearColor::White);
+		};
+		Arrow(CrossS - 58.f, 1.85f); Arrow(CrossS - 66.f, 4.9f);
+	}
+
+	// =====================================================================================================================
+	//  山海城 CITY GATE (S=106): red/gold paifang-style gateway with the 山海城 sign board and lanterns
+	// =====================================================================================================================
+	void FCityGeo::BuildGate()
+	{
+		const float S = GateS;
+		const FLinearColor Red(0.30f, 0.06f, 0.035f), RedDark(0.19f, 0.04f, 0.025f), Gold(0.86f, 0.56f, 0.18f), Roof(0.045f, 0.075f, 0.085f), Stone(0.46f, 0.43f, 0.38f);
+		for (int32 side = -1; side <= 1; side += 2)
+		{
+			const float Lat = side * 10.25f;
+			Box(Conc, S, Lat, 0.55f, 0.85f, 0.85f, 0.55f, FLinearColor::White, 1.2f);
+			Box(Paint, S, Lat, 1.20f, 0.66f, 0.66f, 0.12f, Stone);
+			Box(Paint, S, Lat, 4.35f, 0.56f, 0.56f, 3.10f, Red);
+			Box(Paint, S, Lat, 2.45f, 0.60f, 0.60f, 0.12f, Gold);
+			Box(Paint, S, Lat, 6.55f, 0.60f, 0.60f, 0.10f, Gold);
+			Box(Paint, S, Lat, 7.55f, 0.82f, 0.82f, 0.16f, RedDark);
+			Box(Paint, S, Lat, 7.86f, 1.15f, 1.15f, 0.15f, Roof);
+			Box(Paint, S, Lat, 8.12f, 0.92f, 0.92f, 0.13f, Gold);
+			Box(Paint, S, Lat, 8.36f, 0.62f, 0.62f, 0.15f, Roof);
+			Box(Paint, S, Lat, 8.58f, 0.30f, 0.30f, 0.12f, Gold);
+			Box(Paint, S, Lat - side * 1.25f, 8.0f, 0.26f, 0.26f, 0.10f, Roof);
+			Box(Paint, S - 1.15f, Lat, 7.98f, 0.24f, 0.22f, 0.10f, Roof);
+			Box(Paint, S + 1.15f, Lat, 7.98f, 0.24f, 0.22f, 0.10f, Roof);
+		}
+		// cross beam
+		Box(Paint, S, 0.f, 7.72f, 0.40f, 10.85f, 0.30f, Red);
+		Box(Paint, S, 0.f, 7.40f, 0.44f, 10.95f, 0.055f, Gold);
+		Box(Paint, S, 0.f, 8.04f, 0.44f, 10.95f, 0.055f, Gold);
+		// sign board on top of the beam (front & back) on a dark backing panel
+		Box(Paint, S, 0.f, 9.25f, 0.17f, 5.55f, 1.26f, RedDark);
+		SignFront(CS_Gate, S - 0.20f, -5.32f, 5.32f, 8.20f, true);
+		SignFront(CS_Gate, S + 0.20f, -5.32f, 5.32f, 8.20f, false);
+		// roof cap above the sign board
+		Box(Paint, S, 0.f, 10.58f, 0.62f, 5.95f, 0.12f, Roof);
+		Box(Paint, S, 0.f, 10.76f, 0.40f, 5.75f, 0.10f, Gold);
+		for (int32 k = -1; k <= 1; k += 2) Box(Paint, S, k * 5.9f, 10.64f, 0.36f, 0.42f, 0.22f, Gold);
+		// hanging red lanterns under the beam
+		for (int32 k = -1; k <= 1; k += 2)
+		{
+			Box(Paint, S, k * 6.4f, 6.70f, 0.035f, 0.035f, 0.42f, Gold);
+			Box(Glow, S, k * 6.4f, 6.05f, 0.25f, 0.25f, 0.30f, G_Lantern);
+			Box(Paint, S, k * 6.4f, 6.38f, 0.15f, 0.15f, 0.055f, Gold);
+			Box(Paint, S, k * 6.4f, 5.70f, 0.10f, 0.10f, 0.09f, Gold);
+		}
+		// small welcome boards on the pillar fronts
+		SignFront(CS_Welcome, S - 0.66f, 8.55f, 12.05f, 3.35f, true);
+		SignFront(CS_Welcome, S + 0.66f, 8.55f, 12.05f, 3.35f, false);
+		AddLampLight(S, 0.f, 6.6f, FLinearColor(1.0f, 0.70f, 0.40f), 210.f, 1500.f);
+	}
+
+	// =====================================================================================================================
+	//  START: 山海城中心仓 (right of the road, S 2..58) with dock canopy, doors, loading apron, a truck & yard props
+	// =====================================================================================================================
+	void FCityGeo::BuildStartHub()
+	{
+		const float S0 = 2.f, S1 = 58.f, SM = 30.f, W = S1 - S0;
+		const float Fl = 15.6f, Dep = 24.f, H = 13.6f;
+		const FLinearColor WallNavy(0.042f, 0.085f, 0.155f), WallMid(0.075f, 0.13f, 0.21f), TrimOrange(0.95f, 0.34f, 0.09f), TrimWhite(0.80f, 0.79f, 0.74f);
+		Box(Paint, SM, Fl + Dep * 0.5f, H * 0.5f, W * 0.5f, Dep * 0.5f, H * 0.5f, WallNavy, 3.f);
+		Box(Paint, SM, Fl - 0.10f, 0.75f, W * 0.5f + 0.04f, 0.14f, 0.75f, WallMid);
+		Box(Paint, SM, Fl - 0.12f, 13.05f, W * 0.5f + 0.10f, 0.16f, 0.34f, TrimOrange);
+		Box(Paint, SM, Fl - 0.05f, H + 0.16f, W * 0.5f + 0.24f, Dep * 0.5f + 0.24f, 0.18f, TrimWhite);
+		for (float Sr = S0 + 3.f; Sr < S1 - 1.f; Sr += 7.5f)
+		{
+			Box(Paint, Sr, Fl - 0.10f, 7.4f, 0.16f, 0.12f, 4.4f, WallMid);
+			Box(Glow, Sr, Fl - 0.17f, 11.55f, 0.05f, 0.03f, 0.55f, FLinearColor(1.0f, 0.62f, 0.28f));
+		}
+		for (float Sx = S0 + 6.f; Sx < S1 - 3.f; Sx += 7.5f)
+		{
+			for (int32 k = 0; k < 2; ++k)
+			{
+				const float Z0 = 10.0f + k * 1.22f;
+				GlowFace(Sx - 2.2f, Sx + 2.2f, +1, Fl - 0.06f, Z0, Z0 + 0.60f, k == 0 ? G_GlassB : G_Glass);
+			}
+		}
+		// hero sign on the upper facade + orange underline
+		SignFacade(CS_Hub, 30.f, 17.6f, +1, Fl - 0.26f, 7.0f);
+		Box(Paint, SM, Fl - 0.22f, 6.72f, 9.2f, 0.075f, 0.075f, TrimOrange);
+
+		// loading dock: platform lat 13.3..15.7, canopy over lat 12.0..16.0, 4 roll-up doors
+		Box(Conc, 30.f, 14.5f, 0.575f, 24.f, 1.20f, 0.575f, FLinearColor::White, 1.8f);
+		Box(Paint, 30.f, 13.34f, 1.12f, 23.8f, 0.055f, 0.055f, C_YellowLine);
+		// canopy: roof slab + front fascia + columns
+		Box(Paint, 30.f, 14.15f, 6.36f, 24.6f, 2.05f, 0.13f, FLinearColor(0.10f, 0.14f, 0.19f));
+		Box(Paint, 30.f, 12.14f, 5.74f, 24.6f, 0.10f, 0.50f, WallMid);
+		Box(Paint, 30.f, 12.14f, 6.25f, 24.6f, 0.12f, 0.055f, TrimOrange);
+		for (float Sc = 8.4f; Sc < 55.f; Sc += 8.6f)
+		{
+			Box(Paint, Sc, 12.28f, 3.22f, 0.11f, 0.11f, 3.05f, C_PoleLight);
+			Box(Glow, Sc + 4.2f, 14.3f, 6.17f, 0.9f, 0.42f, 0.04f, G_LampWarm);
+		}
+		for (int32 k = 0; k < 4; ++k)
+		{
+			const float Sd = 12.f + k * 12.f;
+			Box(Paint, Sd, Fl - 0.06f, 2.90f, 1.85f, 0.07f, 1.70f, FLinearColor(0.07f, 0.075f, 0.085f));
+			for (int32 r = 0; r < 6; ++r) Box(Paint, Sd, Fl - 0.11f, 1.52f + r * 0.52f, 1.82f, 0.035f, 0.045f, FLinearColor(0.16f, 0.17f, 0.19f));
+			Box(Paint, Sd, Fl - 0.11f, 1.14f, 1.98f, 0.07f, 0.10f, TrimOrange);
+			Box(Paint, Sd, Fl - 0.11f, 4.66f, 1.98f, 0.07f, 0.10f, TrimOrange);
+			Box(Paint, Sd - 1.93f, Fl - 0.11f, 2.90f, 0.09f, 0.07f, 1.78f, TrimOrange);
+			Box(Paint, Sd + 1.93f, Fl - 0.11f, 2.90f, 0.09f, 0.07f, 1.78f, TrimOrange);
+			Box(Glow, Sd - 0.96f, Fl - 0.15f, 4.88f, 0.22f, 0.035f, 0.07f, FLinearColor(0.15f, 1.0f, 0.42f));
+			Box(Paint, Sd - 2.6f, 13.12f, 0.72f, 0.13f, 0.13f, 0.56f, C_YellowLine);
+			Box(Paint, Sd + 2.6f, 13.12f, 0.72f, 0.13f, 0.13f, 0.56f, C_YellowLine);
+		}
+		// canopy fascia sign: 城配月台
+		SignFacade(CS_Dock, 48.f, 3.8f, +1, 12.03f, 5.34f);
+
+		// concrete apron in front of the hub (lat 8.9..15.6, S 0..60), slightly above the paving
+		for (float S = 2.f; S < 60.f; S += 7.f) Box(Conc, S + 3.5f, 12.2f, 0.092f, 3.6f, 3.3f, 0.085f, FLinearColor::White, 1.8f);
+
+		// yard props: stacked containers, pallets, crates
+		{
+			Box(Paint, 4.9f, 15.1f, 1.50f, 1.35f, 1.15f, 1.30f, FLinearColor(0.62f, 0.22f, 0.06f), 1.6f);
+			Box(Paint, 4.9f, 15.1f, 3.98f, 1.35f, 1.15f, 1.15f, FLinearColor(0.06f, 0.26f, 0.30f), 1.6f);
+			for (int32 k = 0; k < 5; ++k) Box(Paint, 3.82f + k * 0.54f, 13.93f, 1.50f, 0.045f, 0.025f, 1.22f, FLinearColor(0.45f, 0.16f, 0.05f));
+			Box(Paint, 50.8f, 14.4f, 1.55f, 1.0f, 0.72f, 0.40f, FLinearColor(0.35f, 0.24f, 0.12f), 0.8f);
+			Box(Paint, 52.4f, 14.4f, 1.50f, 0.82f, 0.66f, 0.35f, FLinearColor(0.42f, 0.30f, 0.16f), 0.8f);
+			Box(Paint, 51.2f, 14.5f, 2.08f, 0.80f, 0.62f, 0.20f, FLinearColor(0.15f, 0.35f, 0.24f), 0.8f);
+			Box(Paint, 21.5f, 13.75f, 1.40f, 0.42f, 0.32f, 0.24f, FLinearColor(0.85f, 0.38f, 0.10f), 0.6f);
+			Box(Paint, 22.2f, 13.75f, 1.40f, 0.42f, 0.32f, 0.24f, FLinearColor(0.20f, 0.42f, 0.18f), 0.6f);
+			Box(Paint, 21.85f, 13.75f, 1.90f, 0.42f, 0.32f, 0.24f, FLinearColor(0.85f, 0.38f, 0.10f), 0.6f);
+			Box(Paint, 52.8f, 14.0f, 2.0f, 0.08f, 0.6f, 0.8f, FLinearColor(0.72f, 0.70f, 0.64f), 1.f);   // fridge locker
+		}
+
+		// a company delivery truck parked at the dock apron (2-axle box truck, navy cab + cream box + orange stripe)
+		{
+			const float St = 37.4f, Lt = 12.0f;
+			const FLinearColor Cab(0.07f, 0.15f, 0.26f), Cargo(0.82f, 0.80f, 0.74f), Stripe(1.0f, 0.36f, 0.09f), Dark(0.03f, 0.03f, 0.035f);
+			Box(Paint, St - 0.4f, Lt, 2.16f, 2.5f, 1.20f, 1.25f, Cargo, 2.f);
+			Box(Paint, St - 0.4f, Lt, 1.60f, 2.51f, 1.215f, 0.22f, Stripe);
+			Box(Paint, St - 0.4f, Lt, 2.56f, 2.51f, 1.215f, 0.14f, FLinearColor(0.11f, 0.14f, 0.18f));
+			Box(Paint, St + 2.85f, Lt, 1.92f, 0.95f, 1.15f, 1.02f, Cab);
+			Box(Paint, St + 2.85f, Lt, 0.86f, 0.98f, 1.18f, 0.32f, Cab);
+			Box(Paint, St + 3.72f, Lt, 2.92f, 0.86f, 1.05f, 0.09f, Stripe);
+			GlowFront(St + 3.82f, Lt - 0.86f, Lt + 0.86f, 2.08f, 2.60f, G_GlassB, false);
+			Box(Glow, St + 2.85f, Lt + 1.16f, 2.32f, 0.44f, 0.02f, 0.26f, G_Glass);
+			Box(Glow, St + 2.85f, Lt - 1.16f, 2.32f, 0.44f, 0.02f, 0.26f, G_Glass);
+			Box(Glow, St + 3.84f, Lt - 0.82f, 1.10f, 0.05f, 0.20f, 0.10f, G_Head);
+			Box(Glow, St + 3.84f, Lt + 0.82f, 1.10f, 0.05f, 0.20f, 0.10f, G_Head);
+			Box(Paint, St + 3.86f, Lt, 0.62f, 0.08f, 1.18f, 0.16f, Dark);
+			for (int32 k = -1; k <= 1; k += 2)
+			{
+				for (int32 w = 0; w < 3; ++w)
+				{
+					const float Sw = w == 0 ? St + 3.0f : (w == 1 ? St - 1.7f : St - 2.4f);
+					Box(Paint, Sw, Lt + k * 1.02f, 0.48f, 0.48f, 0.16f, 0.48f, Dark);
+				}
+			}
+		}
+		// hub lamps (two warm lights on the apron)
+		AddLampLight(20.f, 12.6f, 5.6f, FLinearColor(1.0f, 0.72f, 0.42f), 190.f, 1300.f);
+		AddLampLight(42.f, 12.6f, 5.6f, FLinearColor(1.0f, 0.72f, 0.42f), 190.f, 1300.f);
+	}
+
+	// =====================================================================================================================
+	//  MID-RISE SHOP-HOUSE / OFFICE BLOCKS
+	// =====================================================================================================================
+	void FCityGeo::Midrise(int32 Side, const FLot& D)
+	{
+		FRandomStream R((int32)(D.Seed * 7919u + 17u));
+		const float S0 = D.S0, S1 = D.S1, SMid = 0.5f * (S0 + S1), W = S1 - S0;
+		const float Fl = D.Fl, Dep = D.Depth, SideF = (float)Side;
+		const float GroundH = 4.5f, FloorH = 3.15f;
+		const float H = GroundH + D.Floors * FloorH + 0.55f;
+		const float Fascia0 = 3.02f, Fascia1 = 4.46f;
+		const FLinearColor TrimDark = D.Trim * 0.42f;
+
+		// body + parapet cap
+		Box(Paint, SMid, SideF * (Fl + Dep * 0.5f), H * 0.5f, W * 0.5f, Dep * 0.5f, H * 0.5f, D.Body, 2.5f);
+		Box(Paint, SMid, SideF * (Fl + Dep * 0.5f), H + 0.10f, W * 0.5f + 0.22f, Dep * 0.5f + 0.22f, 0.16f, D.Trim);
+
+		// ground-floor plinth, fascia band, corner pilasters
+		Box(Paint, SMid, SideF * (Fl - 0.10f), 0.30f, W * 0.5f + 0.02f, 0.13f, 0.30f, TrimDark);
+		Box(Paint, SMid, SideF * (Fl - 0.13f), 0.5f * (Fascia0 + Fascia1), W * 0.5f + 0.02f, 0.15f, 0.5f * (Fascia1 - Fascia0), D.Style == 2 ? D.Accent * 0.80f : D.Trim * 0.5f);
+		Box(Paint, S0 + 0.32f, SideF * (Fl - 0.12f), 2.36f, 0.32f, 0.17f, 2.20f, D.Trim);
+		Box(Paint, S1 - 0.32f, SideF * (Fl - 0.12f), 2.36f, 0.32f, 0.17f, 2.20f, D.Trim);
+
+		// ---- shop bays (1 or 2): warm shopfront glass + mullions + awning + fascia sign
+		const int32 Bays = (D.SignB >= 0) ? 2 : 1;
+		float BA[2] = { S0 + 0.74f, SMid + 0.44f };
+		float BB[2] = { SMid - 0.44f, S1 - 0.74f };
+		if (Bays == 1) { BA[0] = S0 + 0.74f; BB[0] = S1 - 0.74f; }
+		for (int32 b = 0; b < Bays; ++b)
+		{
+			const float A = BA[b], B = BB[b], M = 0.5f * (A + B), BW = B - A;
+			const int32 ShopSign = b == 0 ? D.SignA : D.SignB;
+			const int32 Panes = FMath::Max(2, FMath::RoundToInt(BW / 2.3f));
+			const bool bWarmShop = R.FRand() < 0.82f;
+			for (int32 p = 0; p < Panes; ++p)
+			{
+				const float PA = A + BW * p / Panes + 0.07f, PB = A + BW * (p + 1) / Panes - 0.07f;
+				const float T = R.FRand();
+				FLinearColor GC;
+				if (!bWarmShop) GC = (T < 0.6f ? G_GlassB : G_CoolB * 0.8f);
+				else GC = (T < 0.42f ? G_WarmA : (T < 0.70f ? G_WarmB * 0.9f : (T < 0.88f ? G_WarmC * 0.86f : FLinearColor(0.42f, 0.30f, 0.18f))));
+				GlowFace(PA, PB, Side, Fl - 0.04f, 0.62f, 2.95f, GC);
+				if (p > 0) Box(Paint, A + BW * p / Panes, SideF * (Fl - 0.07f), 1.75f, 0.050f, 0.11f, 1.25f, TrimDark);
+			}
+			Box(Paint, M, SideF * (Fl - 0.08f), 2.44f, BW * 0.5f, 0.10f, 0.045f, TrimDark);
+			Box(Paint, M, SideF * (Fl - 0.12f), 0.60f, BW * 0.5f, 0.12f, 0.07f, D.Trim);
+			// awning
+			Box(Paint, M, SideF * (Fl - 0.62f), 2.99f, BW * 0.46f, 0.60f, 0.065f, D.Accent);
+			Box(Paint, M, SideF * (Fl - 1.20f), 2.87f, BW * 0.46f, 0.045f, 0.13f, D.Accent * 0.68f);
+			if (ShopSign >= 0) SignFit(ShopSign, M, BW - 0.75f, 0.5f * (Fascia0 + Fascia1) + 0.03f, Side, Fl - 0.30f);
+		}
+
+		// ---- upper floors: window grid, sills / lintels / mullions, balconies, AC boxes
+		const int32 Cols = FMath::Max(3, FMath::RoundToInt(W / 2.9f));
+		const float Span = W - 1.5f, Pitch = Span / Cols;
+		for (int32 f = 0; f < D.Floors; ++f)
+		{
+			const float ZB = GroundH + f * FloorH;
+			if (D.Style == 2) Box(Paint, SMid, SideF * (Fl - 0.10f), ZB + 0.05f, W * 0.5f, 0.11f, 0.06f, D.Trim);
+			for (int32 c = 0; c < Cols; ++c)
+			{
+				const float Sc = S0 + 0.75f + Pitch * (c + 0.5f);
+				float WW = Pitch * 0.54f, WH = 1.62f, ZW = ZB + 0.95f;
+				if (D.Style == 1) { WW = Pitch * 0.72f; WH = 1.72f; ZW = ZB + 0.86f; }
+				else if (D.Style == 3) { WW = Pitch * 0.84f; WH = 2.30f; ZW = ZB + 0.62f; }
+				const float RT = R.FRand();
+				FLinearColor GC;
+				if (D.Style == 3)
+					GC = RT < 0.22f ? (R.FRand() < 0.55f ? G_CoolA * 0.85f : G_WarmB) : (R.FRand() < 0.45f ? G_GlassB : (RT < 0.5f ? G_Glass : G_GlassT));
+				else
+					GC = RT < 0.36f ? (R.FRand() < 0.8f ? PickWarm(R) : G_CoolA * 0.85f) : PickGlass(R);
+				GlowFace(Sc - WW * 0.5f, Sc + WW * 0.5f, Side, Fl - 0.035f, ZW, ZW + WH, GC);
+				Box(Paint, Sc, SideF * (Fl - 0.10f), ZW - 0.075f, WW * 0.5f + 0.15f, 0.13f, 0.065f, D.Style == 2 ? D.Trim : D.Trim * 0.8f);
+				if (D.Style == 2) Box(Paint, Sc, SideF * (Fl - 0.10f), ZW + WH + 0.09f, WW * 0.5f + 0.19f, 0.14f, 0.085f, D.Trim);
+				Box(Paint, Sc, SideF * (Fl - 0.07f), ZW + WH * 0.5f, 0.038f, 0.075f, WH * 0.5f, TrimDark);
+				if (D.Style == 0 && (c % 2 == 0) && f > 0)
+				{
+					Box(Paint, Sc, SideF * (Fl - 0.55f), ZB + 0.72f, WW * 0.5f + 0.55f, 0.55f, 0.075f, D.Trim);
+					Box(Paint, Sc, SideF * (Fl - 1.06f), ZB + 1.12f, WW * 0.5f + 0.55f, 0.05f, 0.35f, D.Trim * 0.70f);
+					Box(Paint, Sc, SideF * (Fl - 1.06f), ZB + 1.50f, WW * 0.5f + 0.55f, 0.07f, 0.04f, D.Accent * 0.82f);
+				}
+				if (R.FRand() < 0.14f) Box(Paint, Sc + 0.74f, SideF * (Fl - 0.24f), ZB + 0.55f, 0.34f, 0.19f, 0.22f, C_WarmGrey * 1.15f);
+			}
+		}
+		// vertical accent strips
+		if (D.Style == 1) Box(Paint, S0 + 0.64f, SideF * (Fl - 0.17f), 0.5f * (GroundH + H), 0.30f, 0.10f, 0.5f * (H - GroundH), D.Accent);
+		if (D.Style == 3)
+		{
+			Box(Paint, S0 + 0.68f, SideF * (Fl - 0.15f), 0.5f * (GroundH + H), 0.36f, 0.09f, 0.5f * (H - GroundH), D.Accent);
+			Box(Paint, S1 - 0.68f, SideF * (Fl - 0.15f), 0.5f * (GroundH + H), 0.36f, 0.09f, 0.5f * (H - GroundH), D.Accent);
+		}
+
+		// ---- rooftop clutter
+		const float RoofZ = H + 0.26f;
+		if (R.FRand() < 0.75f) Box(Paint, S0 + W * 0.28f + R.FRand() * 2.f, SideF * (Fl + Dep * 0.46f), RoofZ + 0.65f, 1.25f, 1.0f, 0.65f, D.Trim);
+		if (R.FRand() < 0.60f)
+		{
+			const float TkS = S1 - 2.6f;
+			Box(Paint, TkS, SideF * (Fl + Dep * 0.55f), RoofZ + 0.72f, 0.85f, 0.85f, 0.72f, D.Trim * 0.82f);
+			Box(Paint, TkS, SideF * (Fl + Dep * 0.55f), RoofZ + 1.50f, 0.65f, 0.65f, 0.10f, D.Accent * 0.7f);
+		}
+		if (R.FRand() < 0.35f)
+		{
+			Box(Paint, S0 + 1.6f, SideF * (Fl + 1.2f), RoofZ + 1.0f, 0.035f, 0.035f, 1.9f, C_Pole);
+			Box(Glow, S0 + 1.6f, SideF * (Fl + 1.2f), RoofZ + 2.95f, 0.06f, 0.06f, 0.06f, G_Red);
+		}
+
+		// ---- protruding vertical blade sign, facing both directions
+		if (D.Blade >= 0)
+		{
+			const FCitySignDef& SD = GCitySignDefs[D.Blade];
+			const float BH = 2.95f, BW = BH * SD.Aspect;
+			const float BS = S0 + 1.9f;
+			const float BLat = Fl - 1.42f;
+			Box(Paint, BS, SideF * BLat, 4.70f + BH * 0.5f, 0.14f, BW * 0.5f + 0.10f, BH * 0.5f + 0.10f, D.Trim * 0.55f);
+			const float Lat0 = SideF * BLat - BW * 0.5f, Lat1 = SideF * BLat + BW * 0.5f;
+			SignFront(D.Blade, BS - 0.165f, Lat0, Lat1, 4.70f, true);
+			SignFront(D.Blade, BS + 0.165f, Lat0, Lat1, 4.70f, false);
+			Box(Paint, BS, SideF * (Fl - 0.72f), 6.85f, 0.05f, 0.60f, 0.05f, C_Pole);
+			Box(Paint, BS, SideF * (Fl - 0.72f), 5.10f, 0.05f, 0.60f, 0.05f, C_Pole);
+		}
+	}
+
+	// =====================================================================================================================
+	//  STREET-FRONT LOTS (right + left of 中心大道 / 滨江大道)
+	// =====================================================================================================================
+	// Corner buildings at the 中心大道 × 滨江大道 crossing: dress the cross-street-facing side wall (otherwise a big blank
+	// rectangle dead ahead in the approach shots) with a window grid, shopfront, wall billboard, cornice and corner piers.
+	void FCityGeo::DressCornerWall(float Sw, int32 Side, float Fl, float Depth, float Floors, const FLinearColor& Body, const FLinearColor& Trim, const FLinearColor& Accent, int32 AdId, float AdZ, int32 ShopSign, uint32 Seed)
+	{
+		FRandomStream R((int32)Seed);
+		const float LatL = Side > 0 ? Fl : -(Fl + Depth);
+		const float LatR = Side > 0 ? Fl + Depth : -Fl;
+		const float LatC = 0.5f * (LatL + LatR), HalfW = 0.5f * (LatR - LatL);
+		const float H = 4.5f + Floors * 3.15f + 0.55f;
+		const FLinearColor TrimDark = Trim * 0.42f;
+		// base plinth, top cornice, corner piers
+		Box(Paint, Sw - 0.11f, LatC, 0.32f, 0.11f, HalfW, 0.32f, TrimDark);
+		Box(Paint, Sw - 0.14f, LatC, H - 0.28f, 0.14f, HalfW + 0.05f, 0.28f, Trim);
+		Box(Paint, Sw - 0.13f, LatL + 0.45f, 2.3f + 0.5f * (H - 4.6f), 0.13f, 0.45f, 0.5f * (H - 4.6f), Trim);
+		Box(Paint, Sw - 0.13f, LatR - 0.45f, 2.3f + 0.5f * (H - 4.6f), 0.13f, 0.45f, 0.5f * (H - 4.6f), Trim);
+		// upper floors: 4-column window grid with sills, lintels, mullions
+		const int32 Cols = 4;
+		for (int32 f = 0; f < (int32)Floors; ++f)
+		{
+			const float ZB = 4.5f + f * 3.15f;
+			for (int32 c = 0; c < Cols; ++c)
+			{
+				const float LC = LatL + 1.7f + (LatR - LatL - 3.4f) * ((float)c + 0.5f) / (float)Cols;
+				const float T = R.FRand();
+				const FLinearColor GC = T < 0.36f ? (R.FRand() < 0.8f ? PickWarm(R) : G_CoolA * 0.85f) : PickGlass(R);
+				GlowFront(Sw - 0.06f, LC - 1.02f, LC + 1.02f, ZB + 0.95f, ZB + 2.55f, GC, true);
+				Box(Paint, Sw - 0.10f, LC, ZB + 0.88f, 0.08f, 1.20f, 0.07f, Trim);
+				Box(Paint, Sw - 0.10f, LC, ZB + 2.62f, 0.08f, 1.20f, 0.07f, Trim);
+				Box(Paint, Sw - 0.08f, LC, ZB + 1.75f, 0.06f, 0.045f, 0.80f, TrimDark);
+			}
+			if (Floors >= 5) Box(Paint, Sw - 0.10f, LatC, ZB + 0.05f, 0.10f, HalfW, 0.06f, Trim * 0.8f);
+		}
+		// ground floor: three warm shopfront panes + fascia band + accent line
+		for (int32 p = 0; p < 3; ++p)
+		{
+			const float LA = LatL + 1.0f + (LatR - LatL - 2.0f) * (float)p / 3.f + 0.08f;
+			const float LB = LatL + 1.0f + (LatR - LatL - 2.0f) * (float)(p + 1) / 3.f - 0.08f;
+			const float T = R.FRand();
+			GlowFront(Sw - 0.05f, LA, LB, 0.80f, 3.12f, T < 0.45f ? G_WarmA : (T < 0.78f ? G_WarmB : G_WarmC * 0.84f), true);
+			if (p > 0) Box(Paint, Sw - 0.08f, LA - 0.08f, 2.0f, 0.09f, 0.06f, 1.2f, TrimDark);
+		}
+		Box(Paint, Sw - 0.13f, LatC, 3.74f, 0.13f, HalfW, 0.72f, Trim * 0.52f);
+		Box(Paint, Sw - 0.15f, LatC, 3.10f, 0.15f, HalfW, 0.08f, Accent);
+		if (ShopSign >= 0)
+		{
+			const FCitySignDef& SD = GCitySignDefs[ShopSign];
+			const float SW = FMath::Min(1.12f * SD.Aspect, HalfW * 2.f - 2.4f);
+			const float SH = SW / SD.Aspect;
+			SignFront(ShopSign, Sw - 0.27f, LatC - SW * 0.5f, LatC + SW * 0.5f, 3.72f - SH * 0.5f, true);
+		}
+		// big wall billboard (landmark ad seen when approaching the crossing)
+		if (AdId >= 0)
+		{
+			const FCitySignDef& SD = GCitySignDefs[AdId];
+			const float AW = FMath::Min(13.2f, HalfW * 2.f - 2.6f), AH = AW / SD.Aspect;
+			Box(Paint, Sw - 0.12f, LatC, AdZ + AH * 0.5f, 0.14f, AW * 0.5f + 0.30f, AH * 0.5f + 0.28f, C_DarkTrim);
+			SignFront(AdId, Sw - 0.29f, LatC - AW * 0.5f, LatC + AW * 0.5f, AdZ, true);
+			Box(Glow, Sw - 0.20f, LatC, AdZ + AH + 0.20f, 0.06f, AW * 0.5f, 0.05f, G_LampWarm);
+			Box(Paint, Sw - 0.26f, LatC - AW * 0.5f + 0.2f, AdZ + AH + 0.20f, 0.10f, 0.16f, 0.10f, C_Pole);
+			Box(Paint, Sw - 0.26f, LatC + AW * 0.5f - 0.2f, AdZ + AH + 0.20f, 0.10f, 0.16f, 0.10f, C_Pole);
+		}
+	}
+
+	void FCityGeo::BuildLots()
+	{
+		static const FLot RightLots[] = {
+			MkLot(60.f, 80.f, 4, 14.0f, C_SteelBlue, C_WhiteTrim, C_Orange, 1, CS_Logistics, -1, -1, 101),
+			MkLot(82.f, 101.f, 5, 13.9f, C_Cream, C_Terracotta, C_Orange, 0, CS_Convenience, CS_Bakery, CS_VCoffee, 102),
+			MkLot(112.f, 143.f, 6, 13.8f, C_Cream, C_Terracotta, C_Orange, 0, CS_Noodles, CS_Fruit, CS_VTea, 103),
+			MkLot(145.f, 175.f, 4, 13.8f, C_Sand, C_WhiteTrim, C_Orange, 2, CS_Convenience, CS_Bakery, CS_VCoffee, 104),
+			MkLot(177.f, 208.f, 7, 14.0f, C_DustyRose, C_WhiteTrim, C_Terracotta, 0, CS_Pharmacy, CS_Coffee, CS_VBook, 105),
+			// 210..246 市民广场 / 248..286 山海中心大厦 (built separately)
+			MkLot(288.f, 320.f, 5, 13.8f, C_Ochre, C_Terracotta, C_Terracotta, 2, CS_Hotpot, CS_Tea, CS_VHotpot, 106),
+			MkLot(322.f, 352.f, 6, 13.8f, C_SlateBlue, C_WhiteTrim, C_Orange, 1, CS_Cinema, CS_Bookstore, CS_VCinema, 107),
+			MkLot(354.f, 386.f, 9, 14.0f, C_Navy, C_Gold, C_Gold, 3, CS_Bank, CS_Mobile, -1, 108),
+			MkLot(388.f, 420.f, 5, 13.8f, C_Brick, C_WhiteTrim, C_Orange, 2, CS_Coffee, CS_Flower, CS_VCoffee, 109),
+			// cross street 420..456
+			MkLot(456.f, 488.f, 6, 13.8f, C_Cream, C_Terracotta, C_Terracotta, 0, CS_Supermarket, CS_Mobile, -1, 110),
+			MkLot(490.f, 524.f, 7, 13.8f, C_TealGrey, C_WhiteTrim, C_Orange, 1, CS_Tea, CS_Bakery, CS_VTea, 111),
+			MkLot(526.f, 560.f, 5, 13.8f, C_DustyRose, C_WhiteTrim, C_Terracotta, 2, CS_Flower, CS_Bookstore, CS_VBook, 112),
+			MkLot(562.f, 598.f, 8, 14.0f, C_Sand, C_WhiteTrim, C_Gold, 1, CS_Hotel, CS_Coffee, CS_VHotel, 113),
+			MkLot(600.f, 636.f, 6, 13.8f, C_WarmWhite, C_Terracotta, C_Orange, 0, CS_Fruit, CS_Pharmacy, -1, 114),
+			MkLot(638.f, 676.f, 7, 13.8f, C_Brick, C_WhiteTrim, C_Orange, 2, CS_Noodles, CS_Convenience, -1, 115),
+			MkLot(678.f, 712.f, 5, 13.8f, C_Ochre, C_Terracotta, C_Terracotta, 0, CS_Coffee, CS_Bakery, -1, 116),
+			MkLot(714.f, 750.f, 6, 13.8f, C_TealGrey, C_WhiteTrim, C_Orange, 1, CS_Tea, CS_Flower, CS_VTea, 117),
+			MkLot(752.f, 794.f, 8, 14.2f, C_SlateBlue, C_Gold, C_Gold, 3, CS_Convenience, CS_Bank, -1, 118),
+			// 798..846 滨江生鲜市场 / 852..912 滨江生鲜 + 城配月台 (built separately)
+			MkLot(916.f, 958.f, 5, 14.0f, C_Cream, C_Terracotta, C_Orange, 0, CS_Tea, CS_Convenience, -1, 119),
+		};
+		static const FLot LeftLots[] = {
+			MkLot(0.f, 34.f, 4, 13.8f, C_SteelBlue, C_WhiteTrim, C_Orange, 1, CS_Logistics, -1, -1, 201),
+			MkLot(36.f, 68.f, 6, 13.8f, C_Cream, C_Terracotta, C_Orange, 0, CS_Coffee, CS_Convenience, CS_VCoffee, 202),
+			MkLot(70.f, 101.f, 5, 13.8f, C_Sand, C_WhiteTrim, C_Orange, 2, CS_Hotel, CS_Tea, CS_VHotel, 203),
+			MkLot(112.f, 144.f, 6, 13.8f, C_DustyRose, C_WhiteTrim, C_Terracotta, 0, CS_Noodles, CS_Bakery, CS_VHotpot, 204),
+			MkLot(146.f, 178.f, 7, 13.8f, C_TealGrey, C_WhiteTrim, C_Orange, 1, CS_Tea, CS_Flower, CS_VTea, 205),
+			MkLot(180.f, 212.f, 5, 13.8f, C_Ochre, C_Terracotta, C_Terracotta, 2, CS_Hotpot, CS_Fruit, CS_VHotpot, 206),
+			MkLot(214.f, 246.f, 8, 14.2f, C_SlateBlue, C_Gold, C_Gold, 3, CS_Bank, CS_Mobile, CS_VCity, 207),
+			MkLot(248.f, 282.f, 6, 13.8f, C_Brick, C_WhiteTrim, C_Orange, 2, CS_Cinema, CS_Bookstore, CS_VCinema, 208),
+			MkLot(284.f, 320.f, 4, 13.8f, C_WarmWhite, C_Terracotta, C_Orange, 0, CS_Pharmacy, CS_Convenience, -1, 209),
+			MkLot(322.f, 356.f, 7, 13.8f, C_Cream, C_Terracotta, C_Orange, 1, CS_Supermarket, CS_Fruit, -1, 210),
+			MkLot(358.f, 390.f, 5, 13.8f, C_DustyRose, C_WhiteTrim, C_Terracotta, 0, CS_Coffee, CS_Flower, CS_VCoffee, 211),
+			MkLot(392.f, 420.f, 6, 13.8f, C_TealGrey, C_WhiteTrim, C_Orange, 2, CS_Hotel, CS_Noodles, -1, 212),
+			// cross street 420..456
+			MkLot(456.f, 488.f, 6, 13.8f, C_Sand, C_WhiteTrim, C_Orange, 0, CS_Bank, CS_Bakery, -1, 213),
+			MkLot(490.f, 522.f, 5, 13.8f, C_Ochre, C_Terracotta, C_Terracotta, 2, CS_Tea, CS_Fruit, CS_VTea, 214),
+			MkLot(524.f, 538.f, 3, 13.8f, C_Cream, C_Terracotta, C_Orange, 0, CS_Bookstore, CS_Flower, -1, 215),
+		};
+		for (const FLot& D : RightLots) Midrise(+1, D);
+		for (const FLot& D : LeftLots) Midrise(-1, D);
+		// cross-street-facing corner walls at the 中心大道 × 滨江大道 crossing (S=456): lit windows + shopfront + wall ads
+		{
+			const FLot& A = RightLots[9];
+			DressCornerWall(A.S0, +1, A.Fl, A.Depth, (float)A.Floors, A.Body, A.Trim, A.Accent, CS_AdShanhai, 15.9f, CS_Bakery, 901);
+			const FLot& B = LeftLots[12];
+			DressCornerWall(B.S0, -1, B.Fl, B.Depth, (float)B.Floors, B.Body, B.Trim, B.Accent, CS_AdSpring, 15.9f, CS_Coffee, 902);
+		}
+	}
+
+	// =====================================================================================================================
+	//  市民广场 (right, S 210..246): pocket plaza with fountain, trees, benches, supermarket backdrop + rooftop billboard
+	// =====================================================================================================================
+	void FCityGeo::BuildPlaza()
+	{
+		// paving
+		Box(Conc, 228.5f, 18.6f, 0.100f, 18.6f, 9.75f, 0.085f, FLinearColor::White, 2.0f);
+		// subtle contrasting paving bands
+		for (float S = 214.f; S < 244.f; S += 6.f) Box(Conc, S, 18.6f, 0.188f, 0.22f, 9.6f, 0.008f, FLinearColor(0.82f, 0.80f, 0.76f), 1.4f);
+		// backdrop supermarket building (8F, set back at lat 28.4) — uses the same Midrise kit
+		{
+			FLot D = MkLot(209.5f, 247.5f, 8, 28.4f, C_TealGrey, C_WarmWhite, C_Orange, 1, CS_Supermarket, -1, -1, 301);
+			D.Depth = 18.f;
+			Midrise(+1, D);
+			SignFacade(CS_Supermarket, 228.5f, 13.5f, +1, 28.05f, 24.0f);
+		}
+		// rooftop billboard on the supermarket: 周末去滨江 (facing approaching traffic)
+		{
+			SignFront(CS_AdWeekend, 210.4f, 29.6f, 40.6f, 31.6f, true);
+			Box(Paint, 210.9f, 35.1f, 31.9f, 0.14f, 5.8f, 2.0f, C_DarkTrim);
+			Box(Paint, 210.7f, 31.2f, 30.4f, 0.12f, 0.12f, 1.5f, C_Pole);
+			Box(Paint, 210.7f, 38.8f, 30.4f, 0.12f, 0.12f, 1.5f, C_Pole);
+			Box(Glow, 210.62f, 35.1f, 31.2f, 0.03f, 5.0f, 0.035f, G_LampWarm);
+		}
+		// plaza name monument at the front edge (S≈213)
+		{
+			Box(Paint, 213.7f, 14.3f, 0.68f, 0.24f, 3.45f, 0.56f, C_Stone);
+			Box(Paint, 213.7f, 14.3f, 1.30f, 0.30f, 3.55f, 0.07f, C_WhiteTrim);
+			SignFront(CS_Plaza, 213.42f, 11.15f, 17.45f, 1.40f, true);
+			Box(Glow, 213.30f, 11.2f, 1.34f, 0.03f, 3.1f, 0.03f, G_LampWarm);
+		}
+		// fountain (octagon ring + water disc + jet) at S=231.5, lat=19.6
+		{
+			const float FS = 231.5f, FL = 19.6f;
+			auto CirBox = [&](float S, float Lat, float Zc, float HA, float HC, float HZ, float YawOff, const FLinearColor& Col)
+			{
+				const FShanhaiRouteFrame F = Fr(S);
+				const FVector2D P = F.Pos + F.Right * Lat;
+				Paint.AddBox(FTransform(FQuat(FVector(0, 0, 1), F.Yaw + YawOff), FVector(P.X * 100.f, P.Y * 100.f, Zc * 100.f)), FVector(HC * 100.f, HA * 100.f, HZ * 100.f), Col, 1.4f);
+			};
+			for (int32 i = 0; i < 8; ++i)
+			{
+				const float A = (i + 0.5f) * PI * 0.25f;
+				CirBox(FS + FMath::Cos(A) * 2.35f, FL + FMath::Sin(A) * 2.35f, 0.56f, 1.02f, 0.30f, 0.40f, 0.f, C_Stone);
+				CirBox(FS + FMath::Cos(A) * 2.35f, FL + FMath::Sin(A) * 2.35f, 0.98f, 1.06f, 0.33f, 0.05f, 0.f, C_WhiteTrim);
+			}
+			// water disc (fan)
+			{
+				const FVector C = At(FS, FL, 0.70f);
+				const float R = 190.f;
+				for (int32 i = 0; i < 14; ++i)
+				{
+					const float A0 = (float)i / 14.f * 2.f * PI, A1 = (float)(i + 1) / 14.f * 2.f * PI;
+					const FVector P0 = At(FS + FMath::Cos(A0) * 1.9f, FL + FMath::Sin(A0) * 1.9f, 0.70f);
+					const FVector P1 = At(FS + FMath::Cos(A1) * 1.9f, FL + FMath::Sin(A1) * 1.9f, 0.70f);
+					WaterB.AddTri(C, P0, P1, FVector2D(0.5f, 0.5f), FVector2D(0.5f + 0.5f * FMath::Cos(A0), 0.5f + 0.5f * FMath::Sin(A0)), FVector2D(0.5f + 0.5f * FMath::Cos(A1), 0.5f + 0.5f * FMath::Sin(A1)), FLinearColor::White);
+				}
+				Box(Paint, FS, FL, 0.99f, 0.40f, 0.40f, 0.36f, C_Stone);
+				Box(Paint, FS, FL, 1.42f, 0.82f, 0.82f, 0.10f, C_WhiteTrim);
+				Box(Glow, FS, FL, 1.62f, 0.30f, 0.30f, 0.05f, G_NeonCyan * 0.9f);
+				// water jet (glowing column)
+				Box(Glow, FS, FL, 1.95f, 0.055f, 0.055f, 0.42f, G_NeonCyan * 0.85f);
+				Box(Glow, FS, FL, 2.42f, 0.11f, 0.11f, 0.08f, G_LampCool);
+				Box(Glow, FS + 0.75f, FL - 0.35f, 1.20f, 0.04f, 0.04f, 0.38f, G_NeonCyan * 0.65f);
+				Box(Glow, FS - 0.80f, FL + 0.30f, 1.14f, 0.04f, 0.04f, 0.34f, G_NeonCyan * 0.65f);
+			}
+			AddLampLight(FS, FL, 2.2f, FLinearColor(0.55f, 0.85f, 1.0f), 120.f, 1000.f);
+		}
+		// benches around the fountain (facing it) + planters
+		auto Bench = [&](float S, float Lat, bool bAlongLat)
+		{
+			if (bAlongLat) { Box(Paint, S, Lat, 0.66f, 0.24f, 1.05f, 0.06f, C_Wood); Box(Paint, S, Lat, 0.95f, 0.06f, 1.05f, 0.24f, C_Wood); }
+			else { Box(Paint, S, Lat, 0.66f, 1.05f, 0.24f, 0.06f, C_Wood); Box(Paint, S, Lat + 0.18f, 0.95f, 1.05f, 0.06f, 0.24f, C_Wood); }
+			for (int32 k = -1; k <= 1; k += 2) Box(Paint, S + (bAlongLat ? 0 : k * 0.85f), Lat + (bAlongLat ? k * 0.85f : 0), 0.48f, 0.06f, 0.06f, 0.16f, C_Pole);
+		};
+		Bench(226.6f, 14.6f, false); Bench(236.4f, 14.6f, false);
+		Bench(226.6f, 24.6f, false); Bench(236.4f, 24.6f, false);
+		// trees in square planters
+		auto PlanterTree = [&](float S, float Lat, int32 Kind, float Scale, int32 Seed)
+		{
+			Box(Paint, S, Lat, 0.30f, 0.82f, 0.82f, 0.15f, C_Planter);
+			Box(Paint, S, Lat, 0.455f, 0.70f, 0.70f, 0.02f, C_Hedge * 0.5f);
+			const FTransform Xf(FRotator(0, (float)((Seed * 37) % 360), 0), At(S, Lat, 0.42f), FVector(Scale));
+			if (Kind == 0) TreeCamphor.Add(Xf); else if (Kind == 1) TreeGinkgo.Add(Xf); else TreeMaple.Add(Xf);
+		};
+		PlanterTree(215.4f, 25.2f, 0, 0.56f, 11);
+		PlanterTree(243.0f, 25.0f, 0, 0.54f, 12);
+		PlanterTree(222.6f, 12.4f, 1, 0.52f, 13);
+		PlanterTree(239.0f, 12.4f, 1, 0.50f, 14);
+		PlanterTree(217.0f, 12.7f, 2, 0.50f, 15);
+		PlanterTree(244.8f, 12.7f, 2, 0.48f, 16);
+		// low hedges along the back of the plaza
+		for (float S = 210.f; S < 246.f; S += 3.2f)
+		{
+			if (S > 222.f && S < 240.f) continue;
+			Box(Paint, S + 1.5f, 27.4f, 0.52f, 1.5f, 0.42f, 0.34f, C_Hedge, 1.2f);
+			Box(Paint, S + 1.5f, 27.4f, 0.86f, 1.55f, 0.48f, 0.06f, C_Hedge * 1.3f, 1.2f);
+		}
+		AddLampLight(222.f, 18.5f, 5.2f, FLinearColor(1.0f, 0.74f, 0.44f), 160.f, 1300.f);
+		AddLampLight(240.f, 18.5f, 5.2f, FLinearColor(1.0f, 0.74f, 0.44f), 160.f, 1300.f);
+	}
+
+	// =====================================================================================================================
+	//  山海中心大厦 (right, S 248..286): 58 m glass office tower with podium, entrance canopy, rooftop billboard & crown sign
+	// =====================================================================================================================
+	// 山海中心大厦: dress the two -T-facing side walls (podium S=248 + tower S=256) that face 市民广场 and the approaching
+	// camera. Without this the 58 m tower read as a blank dark slab from the boulevard; now it is glazed on both faces and
+	// carries the 山海城 · 中央商务区 wall ad (moved here from the podium roof where the tower itself occluded it).
+	void FCityGeo::DressTowerSide()
+	{
+		FRandomStream R(77331);
+		const FLinearColor Frame(0.085f, 0.14f, 0.215f), FrameHi(0.16f, 0.23f, 0.31f), Accent(0.86f, 0.60f, 0.24f);
+		// ---------- podium side wall: S=248, lat 15.4..33.4, z 0..13.4
+		{
+			const float Sw = 248.f, L0 = 15.4f, L1 = 33.4f, Lc = 0.5f * (L0 + L1);
+			Box(Paint, Sw - 0.10f, Lc, 0.40f, 0.10f, (L1 - L0) * 0.5f, 0.40f, Frame * 0.6f);
+			Box(Paint, Sw - 0.12f, L0 + 0.5f, 6.6f, 0.12f, 0.5f, 6.6f, FrameHi);
+			Box(Paint, Sw - 0.12f, L1 - 0.5f, 6.6f, 0.12f, 0.5f, 6.6f, FrameHi);
+			// ground shopfront: 4 warm panes (bank lobby on the plaza side)
+			for (int32 p = 0; p < 4; ++p)
+			{
+				const float LA = L0 + 1.1f + (L1 - L0 - 2.2f) * (float)p / 4.f + 0.10f, LB = L0 + 1.1f + (L1 - L0 - 2.2f) * (float)(p + 1) / 4.f - 0.10f;
+				const float T = R.FRand();
+				const FLinearColor GC = (p == 1 || p == 2) ? (T < 0.55f ? G_CoolA * 0.78f : G_WarmB * 0.92f) : (T < 0.5f ? G_WarmA * 0.95f : (T < 0.8f ? G_WarmB : G_WarmC * 0.82f));
+				GlowFront(Sw - 0.05f, LA, LB, 0.64f, 4.10f, GC, true);
+				Box(Paint, Sw - 0.09f, LA - 0.10f, 2.36f, 0.09f, 0.08f, 1.86f, FrameHi);
+			}
+			Box(Paint, Sw - 0.12f, Lc, 2.42f, 0.12f, (L1 - L0) * 0.5f, 0.07f, Accent);
+			// fascia band + bank sign
+			Box(Paint, Sw - 0.14f, Lc, 5.32f, 0.13f, (L1 - L0) * 0.5f, 0.74f, FrameHi);
+			{
+				const FCitySignDef& SD = GCitySignDefs[CS_Bank];
+				const float W = 1.14f * SD.Aspect, H = 1.14f;
+				SignFront(CS_Bank, Sw - 0.30f, Lc - W * 0.5f, Lc + W * 0.5f, 5.32f - H * 0.5f, true);
+			}
+			// two rows of band windows
+			for (int32 f = 0; f < 2; ++f)
+			{
+				for (int32 c = 0; c < 6; ++c)
+				{
+					const float LA = L0 + 1.0f + (L1 - L0 - 2.0f) * (float)c / 6.f + 0.12f, LB = L0 + 1.0f + (L1 - L0 - 2.0f) * (float)(c + 1) / 6.f - 0.12f;
+					const float Z0 = 7.25f + f * 2.75f;
+					const float T = R.FRand();
+					GlowFront(Sw - 0.05f, LA, LB, Z0, Z0 + 2.05f, T < 0.30f ? (R.FRand() < 0.6f ? G_CoolA * 0.8f : G_WarmB) : (T < 0.62f ? G_GlassB : G_GlassT), true);
+				}
+			}
+			Box(Paint, Sw - 0.12f, Lc, 7.10f, 0.12f, (L1 - L0) * 0.5f, 0.10f, FrameHi);
+			Box(Paint, Sw - 0.12f, Lc, 9.66f, 0.12f, (L1 - L0) * 0.5f, 0.07f, FrameHi);
+			// glowing roofline trim above the plaza (podium crown at night)
+			GlowFront(Sw - 0.16f, L0 + 0.6f, L1 - 0.6f, 13.06f, 13.24f, G_LampWarm * 0.85f, true);
+		}
+		// ---------- tower side wall: S=256, lat 18.4..36.4, z 13.6..58 — glass grid above the 山海城 · 中央商务区 ad
+		{
+			const float Sw = 256.f, L0 = 18.4f, L1 = 36.4f, Lc = 0.5f * (L0 + L1);
+			{
+				const FCitySignDef& SD = GCitySignDefs[CS_AdCBD];
+				const float AW = 12.4f, AH = AW / SD.Aspect;
+				Box(Paint, Sw - 0.12f, Lc, 16.55f + AH * 0.5f, 0.14f, AW * 0.5f + 0.32f, AH * 0.5f + 0.28f, C_DarkTrim);
+				SignFront(CS_AdCBD, Sw - 0.30f, Lc - AW * 0.5f, Lc + AW * 0.5f, 16.55f, true);
+				Box(Glow, Sw - 0.22f, Lc, 16.55f + AH + 0.22f, 0.06f, AW * 0.5f, 0.055f, G_LampWarm);
+				Box(Glow, Sw - 0.22f, Lc, 16.36f, 0.06f, AW * 0.5f, 0.055f, G_LampWarm);
+			}
+			const int32 Cols = 7, Rows = 11;
+			const float ZTop = 56.9f, ZBot = 21.4f, CH = (ZTop - ZBot) / Rows;
+			for (int32 f = 0; f < Rows; ++f)
+			{
+				for (int32 c = 0; c < Cols; ++c)
+				{
+					const float LA = L0 + 0.55f + (L1 - L0 - 1.1f) * (float)c / Cols + 0.20f, LB = L0 + 0.55f + (L1 - L0 - 1.1f) * (float)(c + 1) / Cols - 0.20f;
+					const float ZA = ZBot + f * CH + 0.26f, ZB = ZBot + (f + 1) * CH - 0.26f;
+					const float T = R.FRand();
+					FLinearColor GC;
+					if (T < 0.20f) GC = (R.FRand() < 0.55f ? G_CoolA * 0.86f : G_WarmB * 0.95f);
+					else
+					{
+						const float RowT = (float)f / (float)Rows;
+						const bool bBand = ((c * 3 + f * 2 + 3) % 11) == 0 || ((c + f) % 13) == 4;
+						GC = bBand ? (RowT > 0.35f ? G_SkyReflect : G_SkyReflectCool) : (T < 0.55f ? G_GlassB : (T < 0.85f ? G_Glass : G_GlassT));
+						GC = GC * (0.75f + 0.5f * RowT);
+					}
+					GlowFront(Sw - 0.05f, LA, LB, ZA, ZB, GC, true);
+				}
+				Box(Paint, Sw - 0.08f, Lc, ZBot + f * CH + 0.10f, 0.08f, (L1 - L0) * 0.5f + 0.06f, 0.075f, FrameHi);
+			}
+			Box(Paint, Sw - 0.14f, L0 + 0.40f, 0.5f * (13.6f + 57.2f), 0.14f, 0.42f, 0.5f * (57.2f - 13.6f), FrameHi);
+			Box(Paint, Sw - 0.14f, L1 - 0.40f, 0.5f * (13.6f + 57.2f), 0.14f, 0.42f, 0.5f * (57.2f - 13.6f), FrameHi);
+			GlowFront(Sw - 0.12f, L0 + 0.8f, L1 - 0.8f, 57.30f, 57.50f, G_WarmC * 0.85f, true);
+		}
+	}
+
+	void FCityGeo::BuildOfficeTower()
+	{
+		FRandomStream R(88031);
+		const float S0 = 248.f, S1 = 286.f, SM = 267.f, W = S1 - S0;
+		const float Fl = 15.4f, Dep = 18.f, PH = 13.4f;
+		const FLinearColor Frame(0.085f, 0.14f, 0.215f), FrameHi(0.16f, 0.23f, 0.31f), Accent(0.86f, 0.60f, 0.24f);
+		// podium body + roof cap
+		Box(Paint, SM, Fl + Dep * 0.5f, PH * 0.5f, W * 0.5f, Dep * 0.5f, PH * 0.5f, Frame, 2.5f);
+		Box(Paint, SM, Fl + Dep * 0.5f, PH + 0.10f, W * 0.5f + 0.26f, Dep * 0.5f + 0.26f, 0.16f, FrameHi);
+		// podium ground floor: glazed lobby (warm/cool panes) + mullions
+		for (int32 p = 0; p < 12; ++p)
+		{
+			const float PA = 249.4f + p * 3.05f + 0.09f, PB = 249.4f + (p + 1) * 3.05f - 0.09f;
+			const float T = R.FRand();
+			FLinearColor GC = (p >= 3 && p <= 6) ? (T < 0.55f ? G_CoolA * 0.72f : G_WarmB * 0.92f) : (T < 0.5f ? G_WarmA * 0.95f : (T < 0.8f ? G_WarmB : G_WarmC * 0.8f));
+			GlowFace(PA, PB, +1, Fl - 0.04f, 0.55f, 4.35f, GC);
+			Box(Paint, 249.4f + p * 3.05f, Fl - 0.08f, 2.45f, 0.075f, 0.12f, 1.98f, FrameHi);
+		}
+		Box(Paint, SM, Fl - 0.10f, 2.55f, W * 0.5f, 0.12f, 0.055f, Accent);
+		// entrance canopy (S 258..276), slab + columns + downlights
+		Box(Paint, 267.f, 14.25f, 4.56f, 9.4f, 1.20f, 0.10f, Frame);
+		Box(Paint, 267.f, 13.09f, 4.50f, 9.4f, 0.08f, 0.16f, Accent);
+		for (int32 k = 0; k < 3; ++k) Box(Paint, 259.2f + k * 7.8f, 13.35f, 2.30f, 0.10f, 0.10f, 2.14f, FrameHi);
+		for (int32 k = 0; k < 4; ++k) Box(Glow, 261.2f + k * 3.8f, 14.3f, 4.44f, 0.75f, 0.36f, 0.035f, G_LampWarm);
+		// glass lobby doors (bright)
+		for (int32 k = 0; k < 3; ++k)
+		{
+			Box(Paint, 264.6f + k * 2.4f, Fl - 0.10f, 2.25f, 0.07f, 0.12f, 1.6f, Accent);
+		}
+		// podium fascia: bank + shop signs
+		Box(Paint, SM, Fl - 0.16f, 5.45f, W * 0.5f, 0.17f, 0.85f, FrameHi);
+		SignFit(CS_Bank, 256.4f, 9.5f, 5.42f, +1, Fl - 0.37f);
+		SignFit(CS_Convenience, 269.6f, 8.0f, 5.42f, +1, Fl - 0.37f);
+		SignFit(CS_Coffee, 280.4f, 6.4f, 5.42f, +1, Fl - 0.37f);
+
+		// podium band windows (z 7.2..12.6), 2 rows
+		for (int32 f = 0; f < 2; ++f)
+		{
+			for (int32 c = 0; c < 11; ++c)
+			{
+				const float PA = 249.9f + c * 3.25f + 0.12f, PB = 249.9f + (c + 1) * 3.25f - 0.12f;
+				const float Z0 = 7.25f + f * 2.75f;
+				const float T = R.FRand();
+				GlowFace(PA, PB, +1, Fl - 0.04f, Z0, Z0 + 2.05f, T < 0.30f ? (R.FRand() < 0.6f ? G_CoolA * 0.8f : G_WarmB) : (T < 0.62f ? G_GlassB : G_GlassT));
+			}
+		}
+
+		// ---- tower: S 256..280, facade lat 18.4, 58 m
+		const float TS0 = 256.f, TS1 = 280.f, TM = 268.f, TW = TS1 - TS0;
+		const float TFl = 18.4f, TDep = 18.f, TH = 58.f, TBase = 13.6f;
+		Box(Paint, TM, TFl + TDep * 0.5f, 0.5f * (TBase + TH), TW * 0.5f, TDep * 0.5f, 0.5f * (TH - TBase), Frame, 3.f);
+		const int32 CCols = 8, CRows = 13;
+		const float CellW = TW / CCols, CellH = (TH - 1.2f - TBase) / CRows;
+		for (int32 f = 0; f < CRows; ++f)
+		{
+			for (int32 c = 0; c < CCols; ++c)
+			{
+				const float PA = TS0 + c * CellW + 0.30f, PB = TS0 + (c + 1) * CellW - 0.30f;
+				const float ZA = TBase + f * CellH + 0.28f, ZB = TBase + (f + 1) * CellH - 0.28f;
+				const float T = R.FRand();
+				FLinearColor GC;
+				if (T < 0.20f) GC = (R.FRand() < 0.55f ? G_CoolA * 0.86f : G_WarmB * 0.95f);
+				else
+				{
+					const float RowT = (float)f / (float)CRows;
+					const bool bBand = ((c * 3 + f * 2) % 11) == 0 || ((c + f) % 13) == 4;
+					GC = bBand ? (RowT > 0.35f ? G_SkyReflect : G_SkyReflectCool) : (T < 0.55f ? G_GlassB : (T < 0.85f ? G_Glass : G_GlassT));
+					GC = GC * (0.75f + 0.5f * RowT);
+				}
+				GlowFace(PA, PB, +1, TFl - 0.04f, ZA, ZB, GC);
+			}
+			// slab band
+			Box(Paint, TM, TFl - 0.07f, TBase + f * CellH + 0.10f, TW * 0.5f + 0.08f, 0.09f, 0.08f, FrameHi);
+		}
+		// tower corner piers (proud, catching light)
+		for (int32 k = 0; k < 2; ++k)
+		{
+			const float SP = k == 0 ? TS0 + 0.42f : TS1 - 0.42f;
+			Box(Paint, SP, TFl - 0.12f, 0.5f * (TBase + TH), 0.42f, 0.14f, 0.5f * (TH - TBase), FrameHi);
+		}
+		// crown: wide band, setback crown block, spire + beacons
+		Box(Paint, TM, TFl + TDep * 0.5f, TH + 0.45f, TW * 0.5f + 0.45f, TDep * 0.5f + 0.45f, 0.55f, Accent);
+		Box(Paint, TM, TFl + TDep * 0.5f + 0.4f, TH + 1.65f, TW * 0.5f - 2.6f, TDep * 0.5f - 2.6f, 0.75f, FrameHi);
+		Box(Paint, TM, TFl + TDep * 0.5f + 0.4f, TH + 2.75f, 0.22f, 0.22f, 0.50f, FrameHi);
+		Box(Paint, TM, TFl + TDep * 0.5f + 0.4f, TH + 5.4f, 0.10f, 0.10f, 2.2f, C_Pole);
+		Box(Glow, TM, TFl + TDep * 0.5f + 0.4f, TH + 7.72f, 0.20f, 0.20f, 0.20f, G_Red);
+		Box(Glow, TM, TFl + TDep * 0.5f + 0.4f, TH + 4.1f, 0.12f, 0.12f, 0.12f, G_Red);
+		// crown sign 山海中心 facing approaching traffic
+		SignFront(CS_CentralTower, TS0 - 0.16f, 18.9f, 28.4f, TH - 3.4f, true);
+		// warm LED trim line under the crown, facing the road
+		GlowFace(TS0 + 0.6f, TS1 - 0.6f, +1, TFl - 0.10f, TH - 0.28f, TH - 0.10f, G_WarmC * 0.9f);
+
+		// ---- vertical blade 山海城 at the podium's upstream corner
+		{
+			const float BS = 250.6f, BLat = 14.35f;
+			const FCitySignDef& SD = GCitySignDefs[CS_VCity];
+			const float BH = 3.3f, BW = BH * SD.Aspect;
+			Box(Paint, BS, BLat, 7.3f, 0.15f, BW * 0.5f + 0.10f, BH * 0.5f + 0.10f, Frame * 0.6f);
+			SignFront(CS_VCity, BS - 0.17f, BLat - BW * 0.5f, BLat + BW * 0.5f, 5.65f, true);
+			SignFront(CS_VCity, BS + 0.17f, BLat - BW * 0.5f, BLat + BW * 0.5f, 5.65f, false);
+			Box(Paint, BS, 14.95f, 7.3f, 0.05f, 0.55f, 0.05f, C_Pole);
+			Box(Paint, BS, 14.95f, 5.9f, 0.05f, 0.55f, 0.05f, C_Pole);
+		}
+		// side walls facing 市民广场 / the approach: glazed tower + wall ad + bank shopfront
+		DressTowerSide();
+		// plaza light in front of the lobby
+		AddLampLight(262.f, 13.0f, 4.38f, FLinearColor(1.0f, 0.76f, 0.48f), 220.f, 1400.f);
+		AddLampLight(274.f, 13.0f, 4.38f, FLinearColor(1.0f, 0.76f, 0.48f), 200.f, 1400.f);
+	}
+
+	// =====================================================================================================================
+	//  INTERSECTION FURNITURE: signal poles with overhead heads (green for the boulevard), pedestrian signals, street signs
+	// =====================================================================================================================
+	void FCityGeo::BuildIntersection()
+	{
+		auto SignalHead = [&](float S, float Lat, float Zc, bool bFront, bool bGreen, float Scale = 1.f)
+		{
+			Box(Paint, S, Lat, Zc, 0.15f * Scale, 0.24f * Scale, 0.66f * Scale, FLinearColor(0.025f, 0.03f, 0.035f));
+			Box(Paint, S, Lat, Zc + 0.68f * Scale, 0.17f * Scale, 0.27f * Scale, 0.045f * Scale, C_PoleLight);
+			Box(Paint, S, Lat, Zc - 0.68f * Scale, 0.17f * Scale, 0.27f * Scale, 0.045f * Scale, C_PoleLight);
+			const float SL = S + (bFront ? -0.175f : 0.175f) * Scale;
+			GlowFront(SL, Lat - 0.115f * Scale, Lat + 0.115f * Scale, Zc + 0.34f * Scale, Zc + 0.52f * Scale, bGreen ? G_RedDim : G_Red, bFront);
+			GlowFront(SL, Lat - 0.115f * Scale, Lat + 0.115f * Scale, Zc - 0.09f * Scale, Zc + 0.09f * Scale, G_AmberDim, bFront);
+			GlowFront(SL, Lat - 0.115f * Scale, Lat + 0.115f * Scale, Zc - 0.52f * Scale, Zc - 0.34f * Scale, bGreen ? G_Green : G_GreenDim, bFront);
+		};
+		auto Pole = [&](float S, float Lat, float H)
+		{
+			Box(Conc, S, Lat, 0.42f, 0.36f, 0.36f, 0.42f, FLinearColor::White, 1.0f);
+			Box(Paint, S, Lat, 0.85f, 0.30f, 0.30f, 0.06f, C_PoleLight);
+			Box(Paint, S, Lat, 0.5f * (H + 0.9f), 0.11f, 0.11f, 0.5f * (H - 0.9f), C_Pole);
+		};
+		// far-right overhead pole (our direction): green
+		{
+			const float S = CrossS + CrossHalf + 4.4f, L0 = 10.6f;
+			Pole(S, L0, 7.2f);
+			Box(Paint, S, 6.65f, 6.74f, 0.075f, 3.95f, 0.075f, C_Pole);
+			Box(Paint, S, 10.55f, 6.62f, 0.085f, 0.11f, 0.24f, C_Pole);
+			SignalHead(S - 0.02f, 3.75f, 5.92f, true, true);
+			Box(Paint, S - 0.02f, 3.75f, 6.66f, 0.05f, 0.06f, 0.10f, C_Pole);
+			// pedestrian signal + pole-top head
+			SignalHead(S - 0.02f, L0 - 0.02f, 3.42f, true, true, 0.62f);
+			Box(Paint, S, L0 - 0.20f, 2.20f, 0.11f, 0.16f, 0.24f, FLinearColor(0.03f, 0.035f, 0.04f));
+			GlowFront(S - 0.125f, L0 - 0.29f, L0 - 0.11f, 2.12f, 2.32f, G_Red, true);
+		}
+		// far-left overhead pole (oncoming direction faces +T): green
+		{
+			const float S = CrossS + CrossHalf + 4.4f, L0 = -10.6f;
+			Pole(S, L0, 7.2f);
+			Box(Paint, S, -6.65f, 6.74f, 0.075f, 3.95f, 0.075f, C_Pole);
+			Box(Paint, S, -10.55f, 6.62f, 0.085f, 0.11f, 0.24f, C_Pole);
+			SignalHead(S + 0.02f, -3.75f, 5.92f, false, true);
+			Box(Paint, S + 0.02f, -3.75f, 6.66f, 0.05f, 0.06f, 0.10f, C_Pole);
+			SignalHead(S + 0.02f, L0 + 0.02f, 3.42f, false, true, 0.62f);
+		}
+		// near-right pole (before the crossing): red for our direction (far side shows green — near side is a pedestrian pole)
+		{
+			const float S = CrossS - CrossHalf - 8.9f, L0 = 10.5f;
+			Pole(S, L0, 5.2f);
+			SignalHead(S - 0.02f, L0 - 0.02f, 3.45f, true, false, 0.68f);
+			Box(Paint, S, L0 - 0.20f, 2.10f, 0.11f, 0.16f, 0.24f, FLinearColor(0.03f, 0.035f, 0.04f));
+			GlowFront(S - 0.125f, L0 - 0.29f, L0 - 0.11f, 2.22f, 2.42f, G_Green, true);
+		}
+		// near-left pole
+		{
+			const float S = CrossS - CrossHalf - 8.9f, L0 = -10.5f;
+			Pole(S, L0, 5.2f);
+			SignalHead(S + 0.02f, L0 + 0.02f, 3.45f, false, false, 0.68f);
+		}
+		// street-name signs on poles
+		auto StreetSign = [&](int32 Id, float S, float Side)
+		{
+			const float LatC = Side * 12.55f;
+			Box(Paint, S, LatC, 1.9f, 0.06f, 0.06f, 1.85f, C_Pole);
+			Box(Paint, S, LatC, 0.35f, 0.22f, 0.22f, 0.20f, C_Stone);
+			const FCitySignDef& SD = GCitySignDefs[Id];
+			const float W = 2.9f, H = W / SD.Aspect;
+			// backing board
+			Box(Paint, S - 0.08f, LatC, 3.55f, 0.045f, W * 0.5f + 0.08f, H * 0.5f + 0.08f, C_WhiteTrim);
+			SignFront(Id, S - 0.14f, LatC - W * 0.5f, LatC + W * 0.5f, 3.55f - H * 0.5f, true);
+		};
+		StreetSign(CS_StreetA, CrossS - CrossHalf - 8.9f + 0.9f, -1);
+		StreetSign(CS_StreetB, 606.f, +1);
+		StreetSign(CS_StreetC, 86.f, -1);
+	}
+
+	// =====================================================================================================================
+	//  RIVERSIDE: promenade + railings, 滨江码头 pier pavilion, river water, moored cruise boat, far bank & skyline
+	// =====================================================================================================================
+	void FCityGeo::BuildRiverside()
+	{
+		const float SEnd = L + 84.f;
+		// ----- promenade paving from lat -9 to -20 (plus the wedge at the pier bend, S 540..584) at z=0.17
+		for (float S = 540.f; S < SEnd; S += 6.f)
+		{
+			const float E = FMath::Min(S + 6.f, SEnd);
+			Box(Conc, 0.5f * (S + E), -14.5f, 0.085f, 0.5f * (E - S) + 0.05f, 5.52f, 0.085f, FLinearColor::White, 2.0f);
+		}
+		// wedge around 滨江码头: concrete quads from -20 out to the bank line
+		for (float S = 540.f; S < 586.f; S += 4.f)
+		{
+			const float b0 = NearBank(S), b1 = NearBank(S + 4.f);
+			Conc.AddQuad(At(S, FMath::Min(b0, b1) - 0.15f, 0.172f), At(S + 4.f, FMath::Min(b0, b1) - 0.15f, 0.172f), At(S + 4.f, -19.8f, 0.172f), At(S, -19.8f, 0.172f),
+				FVector2D(0, S / 3.f), FVector2D(0, (S + 4.f) / 3.f), FVector2D(6.f, (S + 4.f) / 3.f), FVector2D(6.f, S / 3.f), FLinearColor::White);
+		}
+		// stone bank edge + railing posts/rails along the bank line
+		{
+			float PrevS = 544.f;
+			float PrevB = NearBank(PrevS) + 0.30f;
+			for (float S = 548.f; S <= L + 66.f; S += 4.f)
+			{
+				const float B = NearBank(S) + 0.30f;
+				const float MS = 0.5f * (PrevS + S), MB = 0.5f * (PrevB + B);
+				const float Len = 0.5f * FVector2D::Distance(FVector2D(PrevS, PrevB), FVector2D(S, B)) + 0.12f;
+				const float YawOff = FMath::Atan2(B - PrevB, S - PrevS);
+				// low stone cap (using a rotated box so it follows the diagonal bank)
+				Paint.AddBox(FTransform(FQuat(FVector(0, 0, 1), Fr(MS).Yaw + YawOff), FVector(At(MS, MB, 0.30f).X, At(MS, MB, 0.30f).Y, 30.f)), FVector(28.f, Len * 100.f, 22.f), C_Stone, 1.6f);
+				// railing: posts every 4 m, two rails
+				Box(Paint, S, B, 1.12f, 0.055f, 0.055f, 0.62f, C_Pole);
+				Paint.AddBox(FTransform(FQuat(FVector(0, 0, 1), Fr(MS).Yaw + YawOff), FVector(At(MS, MB, 1.44f).X, At(MS, MB, 1.44f).Y, 144.f)), FVector(4.f, Len * 100.f, 3.4f), C_Pole, 1.f);
+				Paint.AddBox(FTransform(FQuat(FVector(0, 0, 1), Fr(MS).Yaw + YawOff), FVector(At(MS, MB, 0.92f).X, At(MS, MB, 0.92f).Y, 92.f)), FVector(3.f, Len * 100.f, 2.4f), C_Pole, 1.f);
+				if (FMath::Fmod(S, 16.f) < 0.5f)
+				{
+					// stone lantern post every 16 m
+					Box(Paint, S, B, 1.00f, 0.14f, 0.14f, 0.86f, C_Stone);
+					Box(Glow, S, B, 1.98f, 0.14f, 0.14f, 0.14f, G_Lantern * 0.85f);
+					Box(Paint, S, B, 2.18f, 0.20f, 0.20f, 0.06f, C_RoofDark);
+				}
+				PrevS = S; PrevB = B;
+			}
+		}
+
+		// ----- river water: from the near bank out to lat -240 (the concrete wedge covers the bulge; water passes underneath)
+		{
+			const float WEnd = SEnd + 26.f;
+			for (float S = 540.f; S < WEnd; S += 9.f)
+			{
+				const float E = FMath::Min(S + 9.f, WEnd);
+				for (int32 c = 0; c < 4; ++c)
+				{
+					const float L0 = -20.f + (-240.f + 20.f) * c / 4.f, L1 = -20.f + (-240.f + 20.f) * (c + 1) / 4.f;
+					WaterB.AddQuad(At(S, L0, -2.2f), At(E, L0, -2.2f), At(E, L1, -2.2f), At(S, L1, -2.2f),
+						FVector2D(S / 46.f, L0 / 46.f), FVector2D(E / 46.f, L0 / 46.f), FVector2D(E / 46.f, L1 / 46.f), FVector2D(S / 46.f, L1 / 46.f), FLinearColor::White);
+				}
+			}
+		}
+
+		// ----- sun-glitter on the water + elongated skyline reflections under the far bank (M_CityGlow, unlit, z = -2.12)
+		{
+			FRandomStream W(91207);
+			for (int32 i = 0; i < 190; ++i)
+			{
+				const float S0 = 550.f + W.FRand() * 440.f;
+				const float Lat0 = -22.f - W.FRand() * 205.f;
+				const float Len = 1.6f + W.FRand() * 7.5f;
+				const float Wid = 0.22f + W.FRand() * 0.45f;
+				const float T = W.FRand();
+				FLinearColor Col;
+				if (T < 0.62f) Col = FLinearColor(0.88f + W.FRand() * 0.12f, 0.68f + W.FRand() * 0.14f, 0.42f + W.FRand() * 0.12f) * (0.55f + 0.45f * W.FRand());
+				else if (T < 0.86f) Col = FLinearColor(0.52f, 0.60f, 0.68f) * (0.45f + 0.35f * W.FRand());
+				else Col = FLinearColor(0.06f, 0.10f, 0.12f) * (0.6f + 0.4f * W.FRand());
+				if (Lat0 > NearBank(S0) - 2.5f) continue;
+				const float A = W.FRand() * 0.9f - 0.45f;
+				const float dS = FMath::Cos(A), dL = FMath::Sin(A);
+				Glow.AddQuad(At(S0, Lat0, -2.12f), At(S0 + Len * dS, Lat0 + Len * dL, -2.12f), At(S0 + Len * dS, Lat0 + dL + Wid, -2.12f), At(S0, Lat0 + Wid, -2.12f),
+					FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1), Col);
+			}
+			for (int32 i = 0; i < 24; ++i)
+			{
+				const float S0 = 552.f + i * 17.5f + W.FRand() * 7.f;
+				const float Len = 22.f + W.FRand() * 28.f;
+				const float Wid = 1.6f + W.FRand() * 2.6f;
+				const float T = W.FRand();
+				FLinearColor Col = T < 0.50f ? FLinearColor(1.0f, 0.70f, 0.36f) : (T < 0.78f ? FLinearColor(0.55f, 0.78f, 0.95f) : (T < 0.90f ? FLinearColor(1.0f, 0.30f, 0.20f) : FLinearColor(1.0f, 0.40f, 0.60f)));
+				Col = Col * (0.26f + 0.26f * W.FRand());
+				const float L0 = -239.f, L1 = L0 + Len;
+				Glow.AddQuad(At(S0, L0, -2.11f), At(S0 + Wid, L0, -2.11f), At(S0 + Wid * 0.8f, L1, -2.11f), At(S0 + Wid * 0.2f, L1, -2.11f),
+					FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1), Col);
+			}
+			// a darker band of reflected embankment shadow along the near bank, so the water meets the quay cleanly
+			for (float S = 544.f; S < L + 60.f; S += 8.f)
+			{
+				const float E = FMath::Min(S + 8.f, L + 60.f);
+				const float B0 = NearBank(S) - 0.35f, B1 = NearBank(S) - 2.6f;
+				Glow.AddQuad(At(S, B0, -2.14f), At(E, B0, -2.14f), At(E, B1, -2.14f), At(S, B1, -2.14f), FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1), FLinearColor(0.10f, 0.105f, 0.085f));
+			}
+		}
+
+		// ----- 滨江码头 pier pavilion on the plaza (S 552..570, lat -27..-38)
+		{
+			const float PS0 = 551.5f, PS1 = 570.5f, PM = 0.5f * (PS0 + PS1), PL = -32.5f;
+			// wooden deck + step
+			Box(Paint, PM, PL, 0.30f, 9.6f, 5.6f, 0.13f, C_Wood, 1.2f);
+			Box(Paint, PS0 + 0.9f, PL, 0.22f, 0.5f, 5.6f, 0.10f, C_WoodDark, 1.2f);
+			for (float S = PS0 + 1.2f; S < PS1 - 0.8f; S += 1.8f) Box(Paint, S, PL, 0.44f, 0.04f, 5.55f, 0.012f, C_WoodDark, 1.f);
+			// 4 main posts
+			for (int32 a = 0; a < 2; ++a) for (int32 b = 0; b < 2; ++b)
+			{
+				const float SP = a == 0 ? PS0 + 2.2f : PS1 - 2.2f;
+				const float LP = b == 0 ? PL - 3.9f : PL + 3.9f;
+				Box(Paint, SP, LP, 1.95f, 0.19f, 0.19f, 1.55f, C_Terracotta * 0.8f);
+				Box(Paint, SP, LP, 0.55f, 0.30f, 0.30f, 0.28f, C_Stone);
+			}
+			// beams + roof (layered dark teal tiles, ridge, upturned tips)
+			Box(Paint, PM, PL, 3.55f, 9.9f, 4.5f, 0.12f, C_RoofDark);
+			Box(Paint, PM, PL, 3.86f, 8.9f, 3.5f, 0.22f, FLinearColor(0.035f, 0.085f, 0.09f));
+			Box(Paint, PM, PL, 4.13f, 7.9f, 2.3f, 0.16f, C_RoofDark);
+			Box(Paint, PM, PL, 4.34f, 8.3f, 0.16f, 0.10f, C_Gold);
+			for (int32 a = 0; a < 2; ++a)
+			{
+				const float SE = a == 0 ? PS0 - 0.35f : PS1 + 0.35f;
+				Box(Paint, SE, PL, 4.08f, 0.45f, 0.55f, 0.10f, C_Gold);
+				Box(Paint, SE, PL - 2.6f, 4.22f, 0.16f, 0.16f, 0.22f, C_Gold);
+				Box(Paint, SE, PL + 2.6f, 4.22f, 0.16f, 0.16f, 0.22f, C_Gold);
+			}
+			// hanging lanterns under the pavilion + warm light
+			for (int32 k = -1; k <= 1; ++k)
+			{
+				Box(Paint, PM, PL + k * 2.8f, 3.22f, 0.035f, 0.035f, 0.28f, C_Pole);
+				Box(Glow, PM, PL + k * 2.8f, 2.80f, 0.20f, 0.20f, 0.24f, G_Lantern * 0.95f);
+				Box(Paint, PM, PL + k * 2.8f, 3.05f, 0.12f, 0.12f, 0.045f, C_Gold);
+				Box(Glow, PM - 2.6f, PL + k * 2.8f, 2.48f, 0.10f, 0.10f, 0.15f, G_WarmA);
+				Box(Glow, PM + 2.6f, PL + k * 2.8f, 2.48f, 0.10f, 0.10f, 0.15f, G_WarmA);
+			}
+			// 滨江码头 sign board on the roof, facing approaching traffic
+			Box(Paint, PS0 + 0.15f, PL, 5.10f, 0.10f, 3.25f, 0.72f, C_DarkTrim);
+			Box(Paint, PS0 + 0.45f, PL - 2.6f, 4.55f, 0.07f, 0.07f, 0.55f, C_Pole);
+			Box(Paint, PS0 + 0.45f, PL + 2.6f, 4.55f, 0.07f, 0.07f, 0.55f, C_Pole);
+			SignFront(CS_Pier, PS0 + 0.01f, PL - 3.0f, PL + 3.0f, 4.58f, true);
+			// railings around the deck
+			for (int32 b = -1; b <= 1; b += 2)
+			{
+				for (float S = PS0 + 0.7f; S < PS1 - 0.5f; S += 2.2f) Box(Paint, S, PL + b * 5.35f, 0.92f, 0.05f, 0.05f, 0.52f, C_WoodDark);
+				Box(Paint, PM, PL + b * 5.35f, 1.40f, 9.2f, 0.06f, 0.055f, C_Wood);
+			}
+			AddLampLight(PM, PL, 3.0f, FLinearColor(1.0f, 0.70f, 0.40f), 240.f, 1600.f);
+			AddLampLight(PM - 2.6f, PL, 2.3f, FLinearColor(1.0f, 0.74f, 0.44f), 120.f, 1000.f);
+		}
+
+		// ----- river cruise boat moored on the river (S≈690, lat -52)
+		{
+			const float BS = 690.f, BL = -52.f;
+			const FShanhaiRouteFrame Fb = Fr(BS);
+			const float Yaw = Fb.Yaw + 0.30f;
+			const FQuat Q(FVector(0, 0, 1), Yaw);
+			auto BB = [&](FShanhaiMeshBuf& B, float Along, float Across, float Z, float HA, float HC, float HZ, const FLinearColor& Col)
+			{
+				const FVector2D P = Fb.Pos + Fb.Tangent * Along + Fb.Right * (BL + Across);
+				B.AddBox(FTransform(Q, FVector(P.X * 100.f, P.Y * 100.f, Z * 100.f)), FVector(HC * 100.f, HA * 100.f, HZ * 100.f), Col, 2.f);
+			};
+			const FLinearColor Hull(0.055f, 0.10f, 0.17f), White(0.86f, 0.84f, 0.78f), Red(0.62f, 0.11f, 0.07f), Wood(0.30f, 0.20f, 0.11f), Dark(0.035f, 0.045f, 0.06f);
+			// hull (waterline z=-2.2)
+			BB(Paint, 0.f, 0.f, -1.70f, 11.2f, 2.75f, 0.70f, Hull);
+			BB(Paint, 0.f, 0.f, -0.92f, 11.5f, 2.86f, 0.14f, White);
+			BB(Paint, 0.f, 0.f, -1.32f, 11.4f, 2.82f, 0.10f, Red);
+			BB(Paint, 9.2f, 0.f, -0.72f, 2.3f, 2.20f, 0.34f, White);   // bow deck
+			BB(Paint, 0.f, 0.f, -0.50f, 10.6f, 2.62f, 0.10f, Wood);    // main deck
+			// lower cabin
+			BB(Paint, -1.5f, 0.f, 0.80f, 8.6f, 2.30f, 1.20f, White);
+			BB(Paint, -1.5f, 0.f, 1.98f, 8.8f, 2.36f, 0.10f, Red);
+			for (int32 k = 0; k < 6; ++k)
+			{
+				const float Al = -8.4f + k * 2.5f;
+				BB(Glow, Al + 0.85f, 2.29f, 0.92f, 0.82f, 0.03f, 0.42f, k % 3 == 2 ? G_WarmB : G_WarmA);
+				BB(Glow, Al + 0.85f, -2.29f, 0.92f, 0.82f, 0.03f, 0.42f, k % 3 == 2 ? G_WarmB : G_WarmA);
+			}
+			// upper deck: open railing + roof canopy
+			BB(Paint, -1.5f, 0.f, 2.06f, 8.0f, 2.15f, 0.05f, Wood);
+			for (int32 b = -1; b <= 1; b += 2)
+			{
+				for (int32 k = 0; k < 8; ++k) BB(Paint, -9.0f + k * 2.1f, b * 2.15f, 2.48f, 0.045f, 0.045f, 0.38f, C_PoleLight);
+				BB(Paint, -1.6f, b * 2.15f, 2.88f, 8.0f, 0.055f, 0.05f, C_PoleLight);
+			}
+			BB(Paint, -1.5f, 0.f, 3.22f, 8.2f, 2.35f, 0.10f, Red);
+			BB(Paint, -1.5f, 0.f, 3.40f, 7.6f, 1.9f, 0.10f, White);
+			for (int32 k = 0; k < 5; ++k) BB(Glow, -8.2f + k * 3.2f, 0.f, 3.14f, 0.55f, 0.16f, 0.045f, G_LampWarm);
+			// wheelhouse + funnel + mast + flag
+			BB(Paint, 7.2f, 0.f, 2.55f, 1.35f, 1.70f, 0.80f, White);
+			BB(Paint, 7.2f, 0.f, 3.40f, 1.45f, 1.80f, 0.10f, Red);
+			BB(Glow, 8.50f, 0.f, 2.85f, 0.045f, 1.38f, 0.32f, G_GlassB);
+			BB(Glow, 7.2f, 1.70f, 2.85f, 0.9f, 0.03f, 0.28f, G_WarmB);
+			BB(Glow, 7.2f, -1.70f, 2.85f, 0.9f, 0.03f, 0.28f, G_WarmB);
+			BB(Paint, 3.6f, 0.f, 4.35f, 0.55f, 0.50f, 0.90f, Red);       // funnel
+			BB(Paint, 3.6f, 0.f, 5.30f, 0.60f, 0.55f, 0.09f, Dark);
+			BB(Paint, 9.8f, 0.f, 1.60f, 0.06f, 0.06f, 1.05f, C_PoleLight); // bow mast
+			BB(Glow, 9.8f, 0.f, 2.72f, 0.11f, 0.11f, 0.11f, G_LampWarm);
+			BB(Paint, -9.9f, 0.f, 0.2f, 0.10f, 0.10f, 1.3f, C_PoleLight);
+			BB(Paint, -9.6f, 0.f, 1.45f, 0.42f, 0.02f, 0.28f, Red);       // flag
+			// lifebuoys / benches on the deck
+			BB(Glow, 0.5f, 2.34f, 2.48f, 0.22f, 0.02f, 0.22f, FLinearColor(1.0f, 0.36f, 0.08f));
+			AddLampLight(BS, BL - 1.f, -0.2f, FLinearColor(1.0f, 0.72f, 0.42f), 260.f, 1900.f);
+		}
+
+		// ----- riverside planting: willows along the bank, ginkgo/camphor on the promenade
+		{
+			for (float S = 566.f; S < L + 46.f; S += 31.f)
+			{
+				const int32 k = (int32)((S - 566.f) / 31.f);
+				const float LatW = NearBank(S) + 3.6f;
+				TreeWillow.Add(FTransform(FRotator(0, (float)((k * 53 + 20) % 360), 0), At(S, LatW, 0.18f), FVector(0.92f + 0.04f * (k % 3))));
+			}
+			for (float S = 578.f; S < L + 52.f; S += 26.f)
+			{
+				const int32 k = (int32)((S - 578.f) / 26.f);
+				const FTransform Xf(FRotator(0, (float)((k * 71 + 40) % 360), 0), At(S + 10.f, -12.9f, 0.18f), FVector(0.52f + 0.03f * (k % 3)));
+				if (k % 2 == 0) TreeGinkgo.Add(Xf); else TreeCamphor.Add(Xf);
+			}
+			// bench pairs facing the river
+			for (float S = 600.f; S < L + 20.f; S += 54.f)
+			{
+				Box(Paint, S, -13.6f, 0.66f, 1.05f, 0.24f, 0.06f, C_Wood);
+				Box(Paint, S, -13.78f, 0.95f, 1.05f, 0.06f, 0.24f, C_Wood);
+				for (int32 k = -1; k <= 1; k += 2) Box(Paint, S + k * 0.85f, -13.6f, 0.48f, 0.06f, 0.06f, 0.16f, C_Pole);
+			}
+		}
+	}
+
+	// =====================================================================================================================
+	//  滨江生鲜市场 (S 798..846), outdoor produce stalls, 滨江生鲜 store + 城配月台 + AdFresh rooftop billboard (S 852..912)
+	// =====================================================================================================================
+	void FCityGeo::BuildMarket()
+	{
+		FRandomStream R(55217);
+		const FLinearColor MGreen(0.022f, 0.135f, 0.09f), MGreenHi(0.05f, 0.22f, 0.15f), MCream(0.86f, 0.80f, 0.66f), MWood(0.28f, 0.18f, 0.10f), MDark(0.055f, 0.065f, 0.06f), MOrange(0.95f, 0.40f, 0.10f);
+
+		// ---------------- 滨江生鲜市场 (market hall, S 798..846, facade 16.4, depth 22, H 9.8)
+		{
+			const float S0 = 798.f, S1 = 846.f, SM = 822.f, W = S1 - S0, Fl = 16.4f, Dep = 22.f, H = 9.8f;
+			Box(Paint, SM, Fl + Dep * 0.5f, H * 0.5f, W * 0.5f, Dep * 0.5f, H * 0.5f, MCream, 2.5f);
+			// green base + green cornice band
+			Box(Paint, SM, Fl - 0.10f, 0.62f, W * 0.5f + 0.03f, 0.14f, 0.62f, MGreen);
+			Box(Paint, SM, Fl - 0.14f, H - 0.55f, W * 0.5f + 0.10f, 0.17f, 0.55f, MGreen);
+			Box(Paint, SM, Fl + Dep * 0.5f, H + 0.15f, W * 0.5f + 0.3f, Dep * 0.5f + 0.3f, 0.16f, MGreenHi);
+			// big fascia sign 滨江生鲜市场 (green, 14 m)
+			SignFacade(CS_MarketHall, SM, 15.6f, +1, Fl - 0.30f, 6.15f);
+			Box(Paint, SM, Fl - 0.22f, 6.10f, W * 0.5f, 0.10f, 2.55f, MGreen);
+			Box(Paint, SM, Fl - 0.28f, 8.72f, W * 0.5f, 0.08f, 0.07f, MOrange);
+			// glazed produce hall front (warm interior panes) with green frames
+			for (int32 p = 0; p < 14; ++p)
+			{
+				const float PA = 799.6f + p * 3.28f + 0.10f, PB = 799.6f + (p + 1) * 3.28f - 0.10f;
+				const float T = R.FRand();
+				FLinearColor GC = T < 0.45f ? G_WarmA : (T < 0.75f ? G_WarmB : (T < 0.9f ? G_WarmC * 0.86f : G_CoolA * 0.75f));
+				GlowFace(PA, PB, +1, Fl - 0.04f, 0.62f, 3.85f, GC);
+				Box(Paint, 799.6f + p * 3.28f, Fl - 0.09f, 2.25f, 0.085f, 0.11f, 1.65f, MGreen);
+			}
+			Box(Paint, SM, Fl - 0.10f, 2.28f, W * 0.5f, 0.11f, 0.055f, MGreenHi);
+			// canopy over the front walkway (lat 13.5..16.4), with posts
+			Box(Paint, SM, 15.0f, 4.06f, 23.2f, 1.48f, 0.09f, MGreen);
+			Box(Paint, SM, 13.54f, 3.99f, 23.2f, 0.075f, 0.13f, MOrange);
+			for (float Sc = 800.6f; Sc < 846.f; Sc += 7.6f) Box(Paint, Sc, 13.66f, 2.10f, 0.09f, 0.09f, 1.92f, MCream);
+			for (int32 k = 0; k < 5; ++k) Box(Glow, 803.2f + k * 8.f, 14.8f, 3.96f, 0.8f, 0.34f, 0.03f, G_LampWarm);
+			// roof vents + small green roof tank
+			Box(Paint, 808.f, 26.f, 9.8f + 0.55f, 0.9f, 0.9f, 0.55f, MGreenHi);
+			Box(Paint, 834.f, 25.f, 9.8f + 0.7f, 1.4f, 1.1f, 0.7f, MCream);
+			Box(Paint, 834.f, 25.f, 10.7f, 1.5f, 1.2f, 0.12f, MGreen);
+			// warm interior light
+			AddLampLight(822.f, 13.0f, 3.6f, FLinearColor(1.0f, 0.72f, 0.42f), 240.f, 1600.f);
+		}
+
+		// ---------------- outdoor produce stalls in front of the market hall (S 801..843, lat ≈ 11.2)
+		{
+			const FLinearColor CanA(0.95f, 0.38f, 0.10f), CanB(0.18f, 0.42f, 0.26f), CanC(0.84f, 0.72f, 0.42f), Cream2(0.90f, 0.86f, 0.76f);
+			const FLinearColor CrateCols[6] = { FLinearColor(0.85f, 0.20f, 0.08f), FLinearColor(0.95f, 0.52f, 0.08f), FLinearColor(0.30f, 0.55f, 0.12f), FLinearColor(0.86f, 0.74f, 0.20f), FLinearColor(0.42f, 0.16f, 0.38f), FLinearColor(0.20f, 0.50f, 0.30f) };
+			for (int32 k = 0; k < 5; ++k)
+			{
+				const float S = 804.5f + k * 8.2f, Lat = 11.25f;
+				const FLinearColor Can = (k % 2 == 0) ? CanA : CanB;
+				// table + cloth
+				Box(Paint, S, Lat, 0.62f, 1.55f, 0.82f, 0.44f, MWood, 1.f);
+				Box(Paint, S, Lat, 1.07f, 1.62f, 0.88f, 0.05f, Cream2, 1.f);
+				// posts
+				for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2) Box(Paint, S + a * 1.52f, Lat + b * 0.82f, 1.70f, 0.045f, 0.045f, 0.62f, C_PoleLight);
+				// striped canopy: alternating strips
+				for (int32 st = 0; st < 5; ++st)
+				{
+					Box(Paint, S, Lat - 1.02f + st * 0.51f, 2.38f, 1.78f, 0.255f, 0.07f, (st % 2 == 0) ? Can : Cream2);
+				}
+				Box(Paint, S, Lat, 2.28f, 1.82f, 1.28f, 0.04f, Can * 0.8f);
+				// produce crates on the counter
+				for (int32 c = 0; c < 5; ++c)
+				{
+					const float cs = S - 1.15f + c * 0.58f;
+					Box(Paint, cs, Lat - 0.12f, 1.22f, 0.25f, 0.30f, 0.12f, FLinearColor(0.40f, 0.28f, 0.14f), 0.6f);
+					Box(Paint, cs, Lat - 0.12f, 1.37f, 0.23f, 0.28f, 0.085f, CrateCols[(k + c) % 6], 0.6f);
+				}
+				// price board + small lamp
+				Box(Paint, S + 1.25f, Lat + 0.55f, 2.10f, 0.26f, 0.04f, 0.20f, Cream2);
+				Box(Glow, S, Lat - 0.2f, 2.27f, 0.32f, 0.12f, 0.035f, G_LampWarm);
+			}
+			AddLampLight(820.f, 11.0f, 2.4f, FLinearColor(1.0f, 0.72f, 0.42f), 160.f, 1100.f);
+		}
+
+		// ---------------- 滨江生鲜 store + 城配月台 (S 852..912, facade 14.3, depth 20, H 11.8)
+		// Layout (M2.3 iter-2): west shopfront bays (852..869) → 城配月台 loading bay + canopy (869..895) → hero 滨江生鲜
+		// frontage with the big sign, bright glazing and entrance (895..912). The chase camera for the bay shot sits at
+		// S≈878, so the hero sign now sits AHEAD of the truck and reads clearly above the canopy edge.
+		{
+			const float S0 = 852.f, S1 = 912.f, SM = 882.f, W = S1 - S0, Fl = 14.3f, Dep = 20.f, H = 11.8f;
+			// body: cream walls, green base, green fascia band, cream parapet
+			Box(Paint, SM, Fl + Dep * 0.5f, H * 0.5f, W * 0.5f, Dep * 0.5f, H * 0.5f, MCream, 2.5f);
+			Box(Paint, SM, Fl - 0.10f, 0.42f, W * 0.5f + 0.03f, 0.15f, 0.42f, MGreen);
+			Box(Paint, SM, Fl - 0.16f, 6.72f, W * 0.5f + 0.05f, 0.19f, 1.82f, MGreen);
+			Box(Paint, SM, Fl - 0.18f, 8.56f, W * 0.5f + 0.06f, 0.20f, 0.075f, MOrange);
+			Box(Paint, SM, Fl - 0.18f, 4.88f, W * 0.5f + 0.06f, 0.20f, 0.075f, MOrange);
+			Box(Paint, SM, Fl + Dep * 0.5f, H + 0.14f, W * 0.5f + 0.3f, Dep * 0.5f + 0.3f, 0.16f, MGreenHi);
+			// top-floor window band (z 9.05..10.75): 11 windows, some lit
+			for (int32 c = 0; c < 11; ++c)
+			{
+				const float Sc = 855.2f + c * 5.05f;
+				const float T = R.FRand();
+				GlowFace(Sc - 1.75f, Sc + 1.75f, +1, Fl - 0.04f, 9.05f, 10.75f, T < 0.35f ? (R.FRand() < 0.7f ? PickWarm(R) : G_CoolA * 0.8f) : PickGlass(R));
+				Box(Paint, Sc, Fl - 0.09f, 8.98f, 1.88f, 0.13f, 0.075f, MGreen);
+				Box(Paint, Sc, Fl - 0.09f, 10.82f, 1.88f, 0.13f, 0.075f, MGreen);
+				Box(Paint, Sc, Fl - 0.07f, 9.9f, 0.045f, 0.08f, 0.9f, MGreen);
+			}
+			// timber slat accents at both ends of the upper wall
+			for (int32 e = 0; e < 2; ++e)
+			{
+				const float Se = e == 0 ? 854.2f : 909.8f;
+				for (int32 k = 0; k < 5; ++k) Box(Paint, Se, Fl - 0.07f, 9.0f + k * 0.44f, 0.14f, 0.06f, 0.16f, MWood);
+			}
+
+			// ---- west shopfront (S 853.4..868.6): 6 warm panes + green awning + vertical blade
+			for (int32 p = 0; p < 6; ++p)
+			{
+				const float PA = 853.4f + p * 2.56f + 0.09f, PB = 853.4f + (p + 1) * 2.56f - 0.09f;
+				const float T = R.FRand();
+				FLinearColor GC = T < 0.38f ? G_WarmA : (T < 0.66f ? G_WarmB : (T < 0.85f ? G_WarmC * 0.84f : G_CoolA * 0.8f));
+				GlowFace(PA, PB, +1, Fl - 0.04f, 0.55f, 4.18f, GC);
+				GlowFace(PA + 0.12f, PB - 0.12f, +1, Fl - 0.055f, 0.62f, 1.20f, G_WarmB * 0.55f);
+				if (p > 0) Box(Paint, 853.4f + p * 2.56f, Fl - 0.08f, 2.36f, 0.075f, 0.12f, 1.86f, MCream);
+			}
+			// green awning over the west shopfront
+			Box(Paint, 861.0f, 13.55f, 4.34f, 7.6f, 0.72f, 0.075f, MGreenHi);
+			Box(Paint, 861.0f, 12.86f, 4.19f, 7.6f, 0.055f, 0.15f, MGreen);
+			for (float Sa = 854.4f; Sa < 868.4f; Sa += 3.4f) Box(Paint, Sa, 13.14f, 2.2f, 0.055f, 0.055f, 2.0f, C_PoleLight);
+			// vertical 滨江生鲜 blade near the upstream corner
+			{
+				const float BS = 854.4f, BLat = Fl - 1.40f;
+				const FCitySignDef& SD = GCitySignDefs[CS_VFresh];
+				const float BH = 3.15f, BW = BH * SD.Aspect;
+				Box(Paint, BS, BLat, 5.40f + BH * 0.5f, 0.15f, BW * 0.5f + 0.10f, BH * 0.5f + 0.10f, MGreen);
+				SignFront(CS_VFresh, BS - 0.17f, BLat - BW * 0.5f, BLat + BW * 0.5f, 5.40f, true);
+				SignFront(CS_VFresh, BS + 0.17f, BLat - BW * 0.5f, BLat + BW * 0.5f, 5.40f, false);
+				Box(Paint, BS, Fl - 0.72f, 7.75f, 0.05f, 0.62f, 0.05f, C_Pole);
+				Box(Paint, BS, Fl - 0.72f, 5.80f, 0.05f, 0.62f, 0.05f, C_Pole);
+			}
+
+			// ---- 城配月台 loading bay: platform lat 9.5..13.7, S 871..895; doors at S 879 & 888; canopy over lat 10.6..14.4
+			Box(Conc, 883.f, 11.6f, 0.575f, 12.0f, 2.10f, 0.575f, FLinearColor::White, 1.8f);
+			Box(Paint, 883.f, 9.57f, 1.12f, 11.85f, 0.055f, 0.055f, C_YellowLine);
+			Box(Paint, 883.f, 9.64f, 1.20f, 11.85f, 0.018f, 0.10f, FLinearColor(0.06f, 0.07f, 0.08f));
+			for (int32 k = 0; k < 2; ++k)
+			{
+				const float Sd = 879.f + k * 9.f;
+				Box(Paint, Sd, Fl - 0.06f, 2.88f, 1.98f, 0.07f, 1.68f, FLinearColor(0.06f, 0.065f, 0.07f));
+				for (int32 r = 0; r < 6; ++r) Box(Paint, Sd, Fl - 0.11f, 1.50f + r * 0.53f, 1.95f, 0.035f, 0.045f, FLinearColor(0.14f, 0.15f, 0.165f));
+				Box(Paint, Sd, Fl - 0.11f, 1.15f, 2.11f, 0.07f, 0.10f, MOrange);
+				Box(Paint, Sd, Fl - 0.11f, 4.63f, 2.11f, 0.07f, 0.10f, MOrange);
+				Box(Paint, Sd - 2.06f, Fl - 0.11f, 2.90f, 0.09f, 0.07f, 1.76f, MOrange);
+				Box(Paint, Sd + 2.06f, Fl - 0.11f, 2.90f, 0.09f, 0.07f, 1.76f, MOrange);
+				Box(Glow, Sd - 1.0f, Fl - 0.16f, 4.86f, 0.22f, 0.035f, 0.075f, FLinearColor(0.15f, 1.0f, 0.42f));
+				for (int32 b = -1; b <= 1; b += 2) Box(Paint, Sd + b * 1.55f, 13.62f, 1.05f, 0.16f, 0.08f, 0.28f, FLinearColor(0.03f, 0.03f, 0.035f));
+			}
+			// canopy: slim roof slab (lat 10.6..14.4) + green fascia at its road edge + posts + ceiling lamps
+			Box(Paint, 883.f, 12.50f, 5.83f, 12.3f, 1.90f, 0.11f, MGreenHi);
+			Box(Paint, 883.f, 10.52f, 5.32f, 12.3f, 0.10f, 0.62f, MGreen);
+			Box(Paint, 883.f, 10.52f, 5.98f, 12.3f, 0.12f, 0.055f, MOrange);
+			for (float Sc = 872.2f; Sc < 895.f; Sc += 7.4f) Box(Paint, Sc, 10.68f, 2.86f, 0.11f, 0.11f, 2.70f, C_PoleLight);
+			for (int32 k = 0; k < 4; ++k) Box(Glow, 875.4f + k * 5.2f, 12.35f, 5.70f, 0.95f, 0.46f, 0.035f, G_LampWarm);
+			// 城配月台 sign on the canopy fascia (ahead-right of the bay camera)
+			SignFacade(CS_Dock, 884.6f, 4.7f, +1, 10.40f, 4.96f);
+			// crates & hand cart on the platform, just ahead of the truck
+			{
+				const FLinearColor CrateCols[5] = { FLinearColor(0.85f, 0.25f, 0.08f), FLinearColor(0.24f, 0.48f, 0.16f), FLinearColor(0.90f, 0.62f, 0.12f), FLinearColor(0.66f, 0.20f, 0.10f), FLinearColor(0.28f, 0.36f, 0.44f) };
+				for (int32 k = 0; k < 8; ++k) Box(Paint, 891.4f + (k % 4) * 0.9f, 12.2f + (k / 4) * 0.86f, 1.15f + 0.27f + (k == 1 ? 0.54f : 0.f), 0.38f, 0.32f, 0.27f, CrateCols[k % 5], 0.6f);
+				Box(Paint, 892.0f, 11.45f, 1.15f + 0.62f, 1.15f, 0.42f, 0.06f, C_PoleLight);
+				Box(Paint, 893.15f, 11.45f, 1.15f + 0.95f, 0.05f, 0.40f, 0.36f, C_PoleLight);
+				for (int32 k = -1; k <= 1; k += 2) Box(Paint, 892.0f, 11.45f + k * 0.36f, 1.15f + 0.18f, 0.16f, 0.05f, 0.16f, FLinearColor(0.03f, 0.03f, 0.035f));
+			}
+
+			// ---- east hero frontage (S 895.6..911.4): bright glazing + entrance portal + the big 滨江生鲜 sign above
+			for (int32 p = 0; p < 6; ++p)
+			{
+				const float PA = 895.9f + p * 2.56f + 0.09f, PB = 895.9f + (p + 1) * 2.56f - 0.09f;
+				const bool bEntrance = (p >= 2 && p <= 3);
+				const float T = R.FRand();
+				FLinearColor GC;
+				if (bEntrance) GC = T < 0.55f ? G_CoolA * 0.92f : (T < 0.82f ? G_WarmC : G_WarmA);
+				else GC = T < 0.42f ? G_WarmA : (T < 0.72f ? G_WarmB : (T < 0.88f ? G_WarmC * 0.86f : G_CoolA * 0.8f));
+				GlowFace(PA, PB, +1, Fl - 0.04f, 0.55f, 4.18f, GC);
+				GlowFace(PA + 0.12f, PB - 0.12f, +1, Fl - 0.055f, 0.62f, 1.24f, bEntrance ? G_GlassWarm : G_WarmB * 0.55f);
+				if (p > 0) Box(Paint, 895.9f + p * 2.56f, Fl - 0.08f, 2.36f, 0.075f, 0.12f, 1.86f, MCream);
+			}
+			// entrance portal (inside the 2 central panes)
+			Box(Paint, 900.95f, Fl - 0.14f, 2.45f, 0.13f, 0.20f, 2.0f, MGreen);
+			Box(Paint, 905.35f, Fl - 0.14f, 2.45f, 0.13f, 0.20f, 2.0f, MGreen);
+			Box(Paint, 903.15f, Fl - 0.14f, 4.40f, 2.30f, 0.22f, 0.13f, MGreen);
+			// threshold strip + door handles
+			Box(Paint, 903.15f, 13.9f, 0.19f, 2.3f, 0.45f, 0.035f, C_Stone);
+			// hero sign 滨江生鲜 (15 m, riding the green fascia above the entrance, fully visible from the bay camera)
+			SignFacade(CS_Fresh, 903.2f, 14.6f, +1, Fl - 0.42f, 5.30f);
+			// a small 城配专线 sub-sign at the west end of the fascia (above the shopfront/awning)
+			SignFit(CS_Logistics, 858.2f, 6.2f, 6.72f, +1, Fl - 0.42f);
+			// produce display crates + A-board by the entrance (on the sidewalk in front of the store)
+			{
+				const FLinearColor CrateCols[5] = { FLinearColor(0.85f, 0.25f, 0.08f), FLinearColor(0.24f, 0.48f, 0.16f), FLinearColor(0.90f, 0.62f, 0.12f), FLinearColor(0.66f, 0.20f, 0.10f), FLinearColor(0.28f, 0.36f, 0.44f) };
+				for (int32 k = 0; k < 6; ++k) Box(Paint, 897.4f + (k % 3) * 0.82f, 12.55f + (k / 3) * 0.72f, 0.64f + (k == 0 ? 0.36f : 0.f), 0.34f, 0.30f, 0.26f, CrateCols[k % 5], 0.6f);
+				Box(Paint, 899.4f, 12.0f, 0.72f, 0.05f, 0.42f, 0.52f, MWood);
+				Box(Paint, 899.4f, 12.0f, 1.28f, 0.035f, 0.40f, 0.26f, MCream);
+				// warm glow spilling on the pavement: thin emissive strip under the fascia
+				Box(Glow, 903.2f, Fl - 0.24f, 4.70f, 6.8f, 0.035f, 0.035f, G_WarmC * 0.8f);
+			}
+
+			// ---- rooftop billboard 早班鲜达 on the store roof, facing approaching traffic
+			{
+				SignFront(CS_AdFresh, 852.9f, 15.4f, 27.8f, 12.62f, true);
+				Box(Paint, 853.4f, 21.6f, 12.82f, 0.17f, 6.35f, 2.15f, C_DarkTrim);
+				Box(Paint, 853.25f, 17.2f, 12.0f, 0.12f, 0.12f, 0.72f, C_Pole);
+				Box(Paint, 853.25f, 26.0f, 12.0f, 0.12f, 0.12f, 0.72f, C_Pole);
+				Box(Glow, 853.12f, 21.6f, 12.02f, 0.035f, 5.4f, 0.04f, G_LampWarm);
+			}
+
+			// warm lights at the bay + storefront
+			AddLampLight(878.f, 11.6f, 4.98f, FLinearColor(1.0f, 0.74f, 0.44f), 300.f, 1700.f);
+			AddLampLight(888.f, 11.6f, 4.98f, FLinearColor(1.0f, 0.74f, 0.44f), 300.f, 1700.f);
+			AddLampLight(875.5f, 12.8f, 3.4f, FLinearColor(1.0f, 0.76f, 0.46f), 210.f, 1300.f);
+			AddLampLight(903.f, 12.6f, 3.6f, FLinearColor(1.0f, 0.76f, 0.46f), 230.f, 1400.f);
+		}
+	}
+
+	// =====================================================================================================================
+	//  STREET FURNITURE: lamp posts, banners, street trees, parked cars, city bus + bus stop, benches
+	// =====================================================================================================================
+	void FCityGeo::BuildFurniture()
+	{
+		// ---------------- lamp posts (both sides, every 28 m) with warm glowing heads, banners and point lights
+		{
+			const float Pitch = 28.f;
+			for (float S = 24.f; S < L + 48.f; S += Pitch)
+			{
+				for (int32 Side = -1; Side <= 1; Side += 2)
+				{
+					if (S > CrossGap0 - 2.f && S < CrossGap1 + 2.f) continue;
+					if (S > GateGap0 && S < GateGap1) continue;
+					if (Side > 0 && S > 870.f && S < 900.f) continue;       // market dock canopy zone
+					const float Lat = Side * 9.68f;
+					Box(Paint, S, Lat, 0.42f, 0.20f, 0.20f, 0.25f, C_Stone);
+					Box(Paint, S, Lat, 1.05f, 0.075f, 0.075f, 0.30f, C_Pole);
+					Box(Paint, S, Lat, 3.70f, 0.075f, 0.075f, 2.45f, C_Pole);
+					Box(Paint, S, Side * 8.80f, 6.78f, 0.065f, 0.95f, 0.065f, C_Pole);
+					Box(Paint, S, Side * 7.90f, 6.72f, 0.36f, 0.21f, 0.075f, C_Pole);
+					Box(Glow, S, Side * 7.90f, 6.625f, 0.30f, 0.155f, 0.028f, Side > 0 ? G_LampWarm : G_LampWarm * 0.95f);
+					// small banner on every 4th lamp (山海城 vertical)
+					const int32 K = FMath::RoundToInt(S / Pitch);
+					if ((K % 4) == 1 && Side < 0 && S < 560.f)
+					{
+						Box(Paint, S - 0.05f, Lat - 0.09f, 5.05f, 0.49f, 0.035f, 1.06f, C_Navy);
+						SignFacade(CS_VCity, S - 0.05f, 0.88f, -1, 9.50f, 3.96f);
+					}
+					const bool bLit = (S < 224.f) || (S > 760.f) || (S > 420.f && S < 560.f && (K % 2 == 0));
+					if (bLit)
+					{
+						AddLampLight(S, Side * 7.9f, 6.45f, FLinearColor(1.0f, 0.74f, 0.44f), 150.f, 1600.f);
+					}
+				}
+			}
+		}
+
+		// ---------------- street trees in square planters (sidewalk lat ±10.6)
+		{
+			auto Plant = [&](float S, float Lat, int32 Kind, float Scale, int32 Seed)
+			{
+				Box(Paint, S, Lat, 0.31f, 0.82f, 0.82f, 0.15f, C_Planter);
+				Box(Paint, S, Lat, 0.462f, 0.70f, 0.70f, 0.02f, C_Hedge * 0.45f);
+				const FTransform Xf(FRotator(0, (float)((Seed * 67 + 13) % 360), 0), At(S, Lat, 0.43f), FVector(Scale));
+				if (Kind == 0) TreeCamphor.Add(Xf); else if (Kind == 1) TreeGinkgo.Add(Xf); else TreeMaple.Add(Xf);
+			};
+			const float RightS[] = { 122.f, 158.f, 190.f, 252.f, 274.f, 312.f, 336.f, 360.f, 384.f, 410.f, 468.f, 492.f, 518.f, 544.f, 570.f, 596.f, 622.f, 648.f, 674.f, 700.f, 726.f, 752.f, 778.f, 936.f, 962.f };
+			for (int32 i = 0; i < UE_ARRAY_COUNT(RightS); ++i)
+			{
+				const float S = RightS[i];
+				if ((S > 282.f && S < 310.f)) continue;       // bus stop
+				if (S > 245.f && S < 287.f) continue;         // tower forecourt kept open
+				Plant(S, 10.7f, i % 3, i % 3 == 1 ? 0.52f : 0.50f, 500 + i);
+			}
+			const float LeftS[] = { 44.f, 74.f, 124.f, 158.f, 190.f, 222.f, 254.f, 286.f, 318.f, 350.f, 382.f, 412.f, 464.f, 492.f, 514.f, 532.f, 936.f, 962.f };
+			for (int32 i = 0; i < UE_ARRAY_COUNT(LeftS); ++i)
+			{
+				Plant(LeftS[i], -10.7f, (i + 1) % 3, (i % 3 == 0) ? 0.52f : 0.50f, 600 + i);
+			}
+			// low hedges / flowers at the start hub's opposite side & by the plaza corners (small shrubs)
+			for (int32 i = 0; i < 6; ++i)
+			{
+				const float S = 64.f + i * 5.4f;
+				Box(Paint, S, -12.2f, 0.50f, 2.4f, 0.45f, 0.33f, C_Hedge, 1.2f);
+				Box(Paint, S, -12.2f, 0.84f, 2.45f, 0.50f, 0.06f, C_Hedge * 1.25f, 1.2f);
+			}
+		}
+
+		// ---------------- parked cars (kerb-side parking lanes at lat ±7.55)
+		{
+			auto Car = [&](float Sc, float Lat, bool bFlip, bool bVan, const FLinearColor& Body, bool bTaxi)
+			{
+				const FShanhaiRouteFrame F = Fr(Sc);
+				const float Yaw = F.Yaw + (bFlip ? PI : 0.f);
+				const FQuat Q(FVector(0, 0, 1), Yaw);
+				const float Dir = bFlip ? -1.f : 1.f;
+				auto CB = [&](FShanhaiMeshBuf& B, float Along, float Across, float Z, float HA, float HC, float HZ, const FLinearColor& Col)
+				{
+					const FVector2D P = F.Pos + F.Tangent * (Along * Dir) + F.Right * (Lat + Across * Dir);
+					B.AddBox(FTransform(Q, FVector(P.X * 100.f, P.Y * 100.f, Z * 100.f)), FVector(HC * 100.f, HA * 100.f, HZ * 100.f), Col, 1.6f);
+				};
+				const FLinearColor Glass(0.026f, 0.040f, 0.058f), Dark(0.022f, 0.022f, 0.025f), Tail(0.32f, 0.035f, 0.03f), LHead(0.62f, 0.58f, 0.46f);
+				if (bVan)
+				{
+					CB(Paint, 0.f, 0.f, 1.02f, 2.2f, 0.92f, 0.60f, Body);
+					CB(Paint, 1.95f, 0.f, 0.62f, 0.42f, 0.88f, 0.22f, Body);
+					CB(Paint, 0.10f, 0.f, 1.64f, 1.9f, 0.88f, 0.05f, Body * 1.12f);
+					CB(Glow, 1.42f, 0.f, 1.40f, 0.06f, 0.76f, 0.20f, Glass);
+					CB(Glow, -1.35f, 0.f, 1.38f, 0.05f, 0.72f, 0.18f, Glass);
+					CB(Glow, 0.15f, 0.925f, 1.42f, 1.15f, 0.018f, 0.17f, Glass);
+					CB(Glow, 0.15f, -0.925f, 1.42f, 1.15f, 0.018f, 0.17f, Glass);
+					CB(Paint, 2.38f, 0.f, 0.52f, 0.06f, 0.88f, 0.14f, Dark);
+					CB(Paint, -2.28f, 0.f, 0.54f, 0.06f, 0.88f, 0.14f, Dark);
+					CB(Paint, 2.34f, 0.60f, 0.86f, 0.03f, 0.17f, 0.07f, LHead); CB(Paint, 2.34f, -0.60f, 0.86f, 0.03f, 0.17f, 0.07f, LHead);
+					CB(Paint, -2.26f, 0.58f, 0.88f, 0.03f, 0.16f, 0.07f, Tail); CB(Paint, -2.26f, -0.58f, 0.88f, 0.03f, 0.16f, 0.07f, Tail);
+					for (int32 sx = -1; sx <= 1; sx += 2) for (int32 sz = -1; sz <= 1; sz += 2)
+						CB(Paint, sz * 1.38f, sx * 0.86f, 0.32f, 0.33f, 0.12f, 0.32f, Dark);
+				}
+				else
+				{
+					CB(Paint, 0.f, 0.f, 0.58f, 2.14f, 0.86f, 0.24f, Body);
+					CB(Glow, 0.f, 0.f, 1.02f, 1.06f, 0.74f, 0.23f, Glass);
+					CB(Paint, 0.f, 0.f, 1.30f, 0.96f, 0.72f, 0.055f, Body * 1.08f);
+					CB(Paint, 2.16f, 0.f, 0.42f, 0.06f, 0.84f, 0.10f, Dark);
+					CB(Paint, -2.16f, 0.f, 0.42f, 0.06f, 0.84f, 0.10f, Dark);
+					CB(Paint, 2.14f, 0.60f, 0.64f, 0.03f, 0.17f, 0.06f, LHead); CB(Paint, 2.14f, -0.60f, 0.64f, 0.03f, 0.17f, 0.06f, LHead);
+					CB(Paint, -2.14f, 0.58f, 0.66f, 0.03f, 0.16f, 0.06f, Tail); CB(Paint, -2.14f, -0.58f, 0.66f, 0.03f, 0.16f, 0.06f, Tail);
+					for (int32 sx = -1; sx <= 1; sx += 2) for (int32 sz = -1; sz <= 1; sz += 2)
+						CB(Paint, sz * 1.36f, sx * 0.85f, 0.31f, 0.32f, 0.11f, 0.31f, Dark);
+					if (bTaxi) { CB(Glow, -0.10f, 0.f, 1.405f, 0.22f, 0.26f, 0.075f, FLinearColor(1.0f, 0.72f, 0.18f)); }
+				}
+			};
+			const FLinearColor Pal[8] = { FLinearColor(0.78f, 0.78f, 0.76f), FLinearColor(0.50f, 0.52f, 0.55f), FLinearColor(0.10f, 0.14f, 0.24f), FLinearColor(0.45f, 0.07f, 0.05f),
+				FLinearColor(0.035f, 0.04f, 0.05f), FLinearColor(0.06f, 0.22f, 0.24f), FLinearColor(0.78f, 0.58f, 0.10f), FLinearColor(0.08f, 0.20f, 0.11f) };
+			struct FPC { float S; int32 Col; int32 Kind; };   // kind 0 sedan, 1 van, 2 taxi
+			static const FPC RP[] = { {124,0,0},{141,1,1},{161,2,0},{179,6,2},{197,3,0},{268,4,0},{318,7,1},{337,0,0},{373,4,0},{405,6,0},{470,1,1},{504,5,0},{520,6,2},{556,2,0},{578,3,0},{612,0,1},{634,5,0},{670,4,0},{690,0,0},{706,7,1},{738,5,0},{770,4,0} };
+			static const FPC LP[] = { {52,2,0},{82,5,0},{118,5,0},{152,3,0},{168,0,1},{200,6,0},{232,6,2},{264,0,0},{296,5,0},{328,7,1},{346,3,0},{376,4,0},{402,0,0},{470,5,0},{486,2,0},{518,3,0},{534,0,1} };
+			for (int32 i = 0; i < UE_ARRAY_COUNT(RP); ++i) Car(RP[i].S, 7.52f, false, RP[i].Kind == 1, Pal[RP[i].Col], RP[i].Kind == 2);
+			for (int32 i = 0; i < UE_ARRAY_COUNT(LP); ++i) Car(LP[i].S, -7.52f, true, LP[i].Kind == 1, Pal[LP[i].Col], LP[i].Kind == 2);
+		}
+
+		// ---------------- city bus at the stop (S≈297, lat 7.22) + shelter + 公交站 sign
+		{
+			const float SB = 297.f, LB = 7.22f;
+			const FLinearColor BusCream(0.86f, 0.83f, 0.72f), BusTeal(0.045f, 0.30f, 0.31f), BusDark(0.03f, 0.035f, 0.04f), Glass(0.03f, 0.045f, 0.06f);
+			auto BB = [&](FShanhaiMeshBuf& B, float Along, float Across, float Z, float HA, float HC, float HZ, const FLinearColor& Col)
+			{
+				Box(B, SB + Along, LB + Across, Z, HA, HC, HZ, Col, 2.f);
+			};
+			BB(Paint, 0.f, 0.f, 2.15f, 5.25f, 1.24f, 1.18f, BusTeal);          // main body z 0.97..3.33
+			BB(Paint, 0.f, 0.f, 1.10f, 5.27f, 1.255f, 0.36f, BusCream);        // lower skirt
+			BB(Paint, 0.f, 0.f, 3.36f, 5.15f, 1.16f, 0.10f, BusCream);         // roof
+			BB(Paint, 0.4f, 0.f, 3.52f, 1.9f, 0.85f, 0.12f, FLinearColor(0.55f, 0.56f, 0.55f)); // roof AC
+			BB(Paint, 0.f, 0.f, 3.22f, 5.2f, 1.27f, 0.055f, FLinearColor(0.86f, 0.50f, 0.12f)); // orange waist stripe
+			// window band (glowing warm interior panes on both sides)
+			for (int32 k = 0; k < 5; ++k)
+			{
+				const float Al = -4.05f + k * 1.75f;
+				const float T = (k == 2) ? 0.1f : ((k * 37) % 10) / 10.f;
+				const FLinearColor GC = T < 0.3f ? G_CoolA * 0.8f : (T < 0.7f ? G_WarmB * 0.9f : G_GlassB);
+				BB(Glow, Al, 1.25f, 2.42f, 0.72f, 0.03f, 0.44f, GC);
+				BB(Glow, Al, -1.25f, 2.42f, 0.72f, 0.03f, 0.44f, GC);
+			}
+			// windscreen + destination board + lights
+			BB(Glow, 5.27f, 0.f, 2.52f, 0.035f, 1.08f, 0.58f, G_Glass);
+			BB(Glow, 5.24f, 0.f, 3.16f, 0.04f, 0.85f, 0.10f, FLinearColor(1.0f, 0.60f, 0.14f));
+			BB(Glow, -5.27f, 0.f, 2.55f, 0.035f, 1.02f, 0.50f, G_Glass);
+			for (int32 sx = -1; sx <= 1; sx += 2)
+			{
+				BB(Paint, 5.24f, sx * 0.82f, 0.88f, 0.05f, 0.20f, 0.10f, BusDark);
+				BB(Glow, 5.27f, sx * 0.82f, 0.92f, 0.03f, 0.16f, 0.07f, G_Head);
+				BB(Glow, -5.27f, sx * 0.82f, 0.96f, 0.03f, 0.16f, 0.08f, G_Tail);
+				for (int32 w = 0; w < 2; ++w) BB(Paint, w == 0 ? 3.35f : -3.05f, sx * 1.02f, 0.50f, 0.50f, 0.16f, 0.50f, BusDark);
+			}
+			BB(Paint, 5.36f, 0.f, 0.62f, 0.07f, 1.20f, 0.16f, BusDark);
+			BB(Paint, -5.36f, 0.f, 0.64f, 0.07f, 1.20f, 0.16f, BusDark);
+			// door seams
+			BB(Paint, 1.55f, 1.25f, 1.95f, 0.05f, 0.02f, 0.90f, BusDark);
+			BB(Paint, -1.4f, 1.25f, 1.95f, 0.05f, 0.02f, 0.90f, BusDark);
+
+			// bus stop shelter on the sidewalk (S 290..302, lat 10.8..12.4)
+			Box(Conc, 296.f, 11.8f, 0.176f, 6.4f, 1.15f, 0.01f, FLinearColor::White, 2.f);
+			for (int32 a = -1; a <= 1; a += 2) for (int32 b = -1; b <= 1; b += 2)
+				Box(Paint, 296.f + a * 5.6f, 11.85f + b * 0.62f, 1.42f, 0.06f, 0.06f, 1.26f, C_Pole);
+			Box(Paint, 296.f, 11.85f, 2.74f, 6.2f, 0.95f, 0.075f, C_SteelBlue);
+			Box(Paint, 296.f, 10.92f, 2.70f, 6.2f, 0.055f, 0.14f, C_Orange);
+			// back glass panel + frame
+			Box(Glow, 296.f, 12.42f, 1.48f, 5.4f, 0.025f, 0.86f, G_GlassB * 0.9f);
+			for (int32 k = -1; k <= 1; k += 2) Box(Paint, 296.f + k * 5.55f, 12.42f, 1.50f, 0.07f, 0.07f, 1.12f, C_Pole);
+			Box(Paint, 296.f, 12.42f, 2.48f, 5.6f, 0.07f, 0.06f, C_Pole);
+			// bench inside
+			Box(Paint, 295.2f, 11.95f, 0.56f, 2.2f, 0.24f, 0.055f, C_Wood);
+			for (int32 k = -1; k <= 1; k += 2) Box(Paint, 295.2f + k * 1.8f, 11.95f, 0.38f, 0.06f, 0.20f, 0.20f, C_Pole);
+			// shelter roof ad board: 云岭山泉
+			SignFacade(CS_AdSpring, 296.f, 4.6f, +1, 12.48f, 2.82f);
+			// 公交站 pole sign just before the shelter, facing approaching traffic
+			Box(Paint, 288.8f, 10.40f, 1.85f, 0.055f, 0.055f, 1.68f, C_Pole);
+			Box(Paint, 288.8f, 10.40f, 3.50f, 0.25f, 0.25f, 0.16f, C_SteelBlue);
+			Box(Paint, 289.02f, 10.40f, 2.82f, 0.05f, 1.12f, 0.40f, C_WhiteTrim);
+			SignFront(CS_BusStop, 288.95f, 9.30f, 11.50f, 2.63f, true);
+			AddLampLight(296.f, 11.3f, 2.55f, FLinearColor(1.0f, 0.78f, 0.50f), 140.f, 1100.f);
+		}
+
+		// ---------------- a few benches & litter bins along the boulevard
+		auto CityBench = [&](float S, float Lat, int32 Side)
+		{
+			Box(Paint, S, Lat, 0.66f, 1.05f, 0.24f, 0.06f, C_Wood);
+			Box(Paint, S, Lat + Side * 0.18f, 0.95f, 1.05f, 0.06f, 0.24f, C_Wood);
+			for (int32 k = -1; k <= 1; k += 2) Box(Paint, S + k * 0.85f, Lat, 0.48f, 0.06f, 0.06f, 0.16f, C_Pole);
+			if (Side > 0) Box(Paint, S + 1.6f, Lat + 0.25f, 0.68f, 0.20f, 0.20f, 0.34f, C_SteelBlue);
+		};
+		CityBench(204.f, 12.5f, +1); CityBench(336.f, 12.6f, +1); CityBench(478.f, 12.5f, +1); CityBench(660.f, 12.6f, +1); CityBench(742.f, 12.5f, +1);
+		CityBench(126.f, -12.5f, -1); CityBench(300.f, -12.6f, -1); CityBench(470.f, -12.5f, -1); CityBench(620.f, -12.6f, -1);
+		// planter boxes (shrubs) in front of a few shopfronts
+		for (int32 i = 0; i < 4; ++i)
+		{
+			const float S = 184.f + i * 2.2f;
+			Box(Paint, S, 12.5f, 0.42f, 0.95f, 0.34f, 0.26f, C_Planter);
+			Box(Paint, S, 12.5f, 0.82f, 0.85f, 0.30f, 0.20f, C_Hedge);
+		}
+		// two small kiosks (newsstand / flower stall) near the plaza & riverside
+		{
+			Box(Paint, 247.6f, 12.2f, 1.55f, 1.6f, 0.95f, 1.25f, C_Wood);
+			Box(Paint, 247.6f, 12.2f, 2.86f, 1.85f, 1.15f, 0.09f, C_Terracotta);
+			Box(Glow, 248.1f, 11.25f, 1.75f, 1.05f, 0.03f, 0.55f, G_WarmA);
+			SignFacade(CS_Flower, 247.6f, 2.6f, +1, 11.18f, 2.95f);
+			Box(Paint, 586.f, -11.8f, 1.45f, 1.5f, 0.85f, 1.15f, C_Wood);
+			Box(Paint, 586.f, -11.8f, 2.66f, 1.75f, 1.05f, 0.09f, C_GreenDeep);
+			Box(Glow, 586.4f, -10.95f, 1.65f, 1.0f, 0.03f, 0.52f, G_WarmC * 0.9f);
+		}
+	}
+
+	// =====================================================================================================================
+	//  SKYLINE: backdrop towers behind the street walls + far-bank towers across the river
+	// =====================================================================================================================
+	void FCityGeo::BackTower(int32 Side, float S0, float S1, float Fl, float Depth, float H, const FLinearColor& Frame, const FLinearColor& Accent, uint32 Seed, bool bBeacon, bool bFar)
+	{
+		FRandomStream R((int32)(Seed * 104729u + 31u));
+		const float SM = 0.5f * (S0 + S1), W = S1 - S0, SideF = (float)Side;
+		const FLinearColor FrameHi = Frame * 1.35f + FLinearColor(0.015f, 0.015f, 0.015f);
+		// body + plinth + crown band
+		Box(Paint, SM, SideF * (Fl + Depth * 0.5f), H * 0.5f, W * 0.5f, Depth * 0.5f, H * 0.5f, Frame, 3.f);
+		Box(Paint, SM, SideF * (Fl + Depth * 0.5f), 2.2f, W * 0.5f + 0.28f, Depth * 0.5f + 0.28f, 2.2f, Frame * 0.62f);
+		Box(Paint, SM, SideF * (Fl + Depth * 0.5f), H + 0.35f, W * 0.5f + 0.35f, Depth * 0.5f + 0.35f, 0.40f, Accent);
+		// facade glass grid facing the road / river
+		const int32 Cols = bFar ? FMath::Max(4, FMath::RoundToInt(W / 4.4f)) : FMath::Max(4, FMath::RoundToInt(W / 2.8f));
+		const int32 Rows = bFar ? FMath::Clamp(FMath::RoundToInt((H - 4.f) / 3.9f), 5, 15) : FMath::Clamp(FMath::RoundToInt((H - 4.f) / 3.2f), 6, 22);
+		const float Z0 = bFar ? 3.0f : 4.0f;
+		const float CH = (H - Z0 - 1.5f) / Rows, CW = (W - 1.2f) / Cols;
+		for (int32 f = 0; f < Rows; ++f)
+		{
+			for (int32 c = 0; c < Cols; ++c)
+			{
+				const float PA = S0 + 0.6f + c * CW + CW * 0.11f, PB = S0 + 0.6f + (c + 1) * CW - CW * 0.11f;
+				const float ZA = Z0 + f * CH + CH * 0.15f, ZB = Z0 + (f + 1) * CH - CH * 0.15f;
+				const float T = R.FRand();
+				const float RowT = (float)f / (float)Rows;
+				FLinearColor GC;
+				if (T < 0.26f) GC = (R.FRand() < 0.62f ? G_CoolA * 0.88f : PickWarm(R) * 0.95f);
+				else
+				{
+					const bool bBand = ((c * 5 + f * 3 + (int32)Seed) % 17) == 0;
+					GC = bBand ? (RowT > 0.30f ? G_SkyReflect : G_SkyReflectCool) : (T < 0.55f ? G_GlassB : (T < 0.86f ? G_Glass : G_GlassT));
+					GC = GC * (0.55f + 0.75f * RowT);
+				}
+				GlowFace(PA, PB, Side, Fl - 0.05f, ZA, ZB, GC);
+			}
+		}
+		// corner piers
+		Box(Paint, S0 + 0.36f, SideF * (Fl - 0.10f), H * 0.5f + 2.f, 0.36f, 0.12f, H * 0.5f - 2.f, FrameHi);
+		Box(Paint, S1 - 0.36f, SideF * (Fl - 0.10f), H * 0.5f + 2.f, 0.36f, 0.12f, H * 0.5f - 2.f, FrameHi);
+		// illuminated crown trim + roof beacon
+		const FLinearColor CrownCol = (Seed % 3 == 0) ? G_NeonCyan * 0.78f : ((Seed % 3 == 1) ? G_WarmC * 0.88f : G_NeonPink * 0.72f);
+		GlowFace(S0 + 0.9f, S1 - 0.9f, Side, Fl - 0.10f, H - 0.92f, H - 0.64f, CrownCol);
+		if (bBeacon)
+		{
+			Box(Paint, SM, SideF * (Fl + Depth * 0.5f), H + 2.5f, 0.12f, 0.12f, 2.0f, C_Pole);
+			Box(Glow, SM, SideF * (Fl + Depth * 0.5f), H + 4.65f, 0.30f, 0.30f, 0.30f, G_Red);
+		}
+	}
+
+	// =====================================================================================================================
+	//  SKYLINE: backdrop towers behind the street walls, CBD core towers, far-bank towers across the river
+	// =====================================================================================================================
+	void FCityGeo::BuildSkyline()
+	{
+		struct FT { float S0, S1, Fl, H; FLinearColor Frame, Accent; uint32 Seed; bool bBeacon; };
+		// ---- backdrop rows behind the street-front blocks (facade lat ≈ 45..48, depth 18)
+		static const FT RightBack[] = {
+			{ 66, 92, 46, 44, C_WarmWhite, C_Orange, 11, false },
+			{ 112, 140, 48, 60, C_SteelBlue, C_Gold, 12, true },
+			{ 168, 192, 45, 38, C_Cream, C_Terracotta, 13, false },
+			{ 270, 296, 46, 68, C_SlateBlue, C_Gold, 14, true },
+			{ 330, 352, 45, 50, C_WarmGrey, C_Orange, 15, false },
+			{ 386, 412, 48, 58, C_Sand, C_Terracotta, 16, false },
+			{ 466, 494, 46, 66, C_SteelBlue, C_Gold, 17, true },
+			{ 528, 552, 48, 46, C_Cream, C_Orange, 18, false },
+			{ 598, 626, 46, 74, C_Navy, C_Gold, 19, true },
+			{ 660, 684, 47, 52, C_WarmWhite, C_Terracotta, 20, false },
+			{ 722, 746, 45, 60, C_TealGrey, C_Orange, 21, false },
+			{ 780, 806, 48, 48, C_Sand, C_Terracotta, 22, false },
+			{ 966, 996, 44, 54, C_Cream, C_Orange, 23, false },
+			{ 1012, 1042, 48, 42, C_WarmGrey, C_Orange, 24, false },
+			{ 1056, 1086, 46, 62, C_SteelBlue, C_Gold, 25, true },
+		};
+		static const FT LeftBack[] = {
+			{ 14, 40, 46, 42, C_WarmWhite, C_Orange, 41, false },
+			{ 60, 86, 48, 56, C_SlateBlue, C_Gold, 42, true },
+			{ 112, 136, 46, 38, C_Sand, C_Terracotta, 43, false },
+			{ 162, 188, 48, 62, C_SteelBlue, C_Gold, 44, true },
+			{ 222, 246, 46, 50, C_Cream, C_Orange, 45, false },
+			{ 280, 306, 47, 70, C_Navy, C_Gold, 46, true },
+			{ 340, 366, 45, 46, C_WarmGrey, C_Orange, 47, false },
+			{ 400, 424, 48, 58, C_Sand, C_Terracotta, 48, false },
+			{ 466, 494, 46, 66, C_SteelBlue, C_Gold, 49, true },
+			{ 508, 536, 50, 40, C_Cream, C_Orange, 50, false },
+		};
+		// ---- CBD towers further back behind the right-hand blocks (facade lat ≈ 80-90, depth 20)
+		static const FT Core[] = {
+			{ 104, 132, 80, 82, C_SlateBlue, C_Gold, 61, true },
+			{ 170, 196, 86, 96, C_Navy, C_Gold, 62, true },
+			{ 236, 264, 82, 72, C_SteelBlue, C_Gold, 63, true },
+			{ 300, 328, 88, 104, C_Navy, C_Gold, 64, true },
+			{ 372, 400, 84, 86, C_SlateBlue, C_Gold, 65, true },
+			{ 452, 480, 86, 78, C_SteelBlue, C_Gold, 66, true },
+			{ 540, 570, 84, 90, C_Navy, C_Gold, 67, true },
+			{ 640, 668, 86, 84, C_SlateBlue, C_Gold, 68, true },
+			{ 742, 768, 84, 76, C_SteelBlue, C_Gold, 69, true },
+		};
+		for (const FT& T : RightBack) BackTower(+1, T.S0, T.S1, T.Fl, 18.f, T.H, T.Frame, T.Accent, T.Seed, T.bBeacon, false);
+		for (const FT& T : LeftBack) BackTower(-1, T.S0, T.S1, T.Fl, 18.f, T.H, T.Frame, T.Accent, T.Seed, T.bBeacon, false);
+		for (const FT& T : Core) BackTower(+1, T.S0, T.S1, T.Fl, 20.f, T.H, T.Frame, T.Accent, T.Seed, T.bBeacon, false);
+
+		// ---- far bank across the river: embankment strip (lat -240..-332, top z=2.0) + low-rise + towers
+		for (float S = 486.f; S < L + 160.f; S += 26.f)
+		{
+			Box(Paint, S + 13.f, -286.f, 0.25f, 13.4f, 46.f, 1.75f, FLinearColor(0.028f, 0.052f, 0.042f), 4.f);
+			// tree line / low bank wall band
+			Box(Paint, S + 13.f, -241.5f, 1.90f, 13.4f, 1.2f, 0.55f, C_Stone * 0.75f, 2.5f);
+		}
+		static const FT FarLow[] = {
+			{ 496, 512, 243, 12, C_Cream, C_Terracotta, 71, false },
+			{ 526, 546, 244, 16, C_Sand, C_Terracotta, 72, false },
+			{ 562, 580, 243, 11, C_WarmWhite, C_Orange, 73, false },
+			{ 646, 668, 244, 15, C_DustyRose, C_Terracotta, 74, false },
+			{ 686, 704, 243, 10, C_Cream, C_Orange, 75, false },
+			{ 760, 778, 244, 14, C_WarmWhite, C_Terracotta, 76, false },
+			{ 826, 850, 244, 16, C_Sand, C_Orange, 77, false },
+			{ 902, 924, 243, 12, C_Cream, C_Terracotta, 78, false },
+			{ 972, 992, 244, 15, C_DustyRose, C_Orange, 79, false },
+			{ 1016, 1038, 243, 11, C_WarmWhite, C_Terracotta, 80, false },
+			{ 1060, 1084, 244, 16, C_Sand, C_Orange, 81, false },
+			{ 1098, 1122, 243, 12, C_Cream, C_Terracotta, 82, false },
+		};
+		static const FT FarTowers[] = {
+			{ 514, 536, 250, 38, C_SlateBlue, C_Gold, 91, false },
+			{ 546, 572, 252, 56, C_SteelBlue, C_Gold, 92, true },
+			{ 580, 600, 250, 32, C_WarmGrey, C_Orange, 93, false },
+			{ 604, 630, 252, 70, C_Navy, C_Gold, 94, true },
+			{ 634, 654, 250, 44, C_Cream, C_Orange, 95, false },
+			{ 668, 692, 252, 60, C_SlateBlue, C_Gold, 96, true },
+			{ 704, 730, 252, 82, C_Navy, C_Gold, 97, true },
+			{ 738, 756, 250, 46, C_SteelBlue, C_Orange, 98, false },
+			{ 780, 812, 252, 94, C_Navy, C_Gold, 99, true },
+			{ 824, 846, 250, 50, C_SlateBlue, C_Gold, 100, false },
+			{ 858, 886, 252, 74, C_SteelBlue, C_Gold, 101, true },
+			{ 896, 914, 250, 42, C_WarmWhite, C_Orange, 102, false },
+			{ 926, 954, 252, 66, C_Navy, C_Gold, 103, true },
+			{ 964, 992, 252, 86, C_SlateBlue, C_Gold, 104, true },
+			{ 1002, 1024, 250, 52, C_SteelBlue, C_Gold, 105, false },
+			{ 1040, 1068, 252, 62, C_Navy, C_Gold, 106, true },
+			{ 1080, 1104, 250, 46, C_WarmGrey, C_Orange, 107, false },
+			{ 1116, 1146, 252, 58, C_SteelBlue, C_Gold, 108, true },
+			{ 1160, 1186, 250, 40, C_Sand, C_Orange, 109, false },
+		};
+		for (const FT& T : FarLow) BackTower(-1, T.S0, T.S1, T.Fl, 16.f, T.H, T.Frame, T.Accent, T.Seed, false, true);
+		for (const FT& T : FarTowers) BackTower(-1, T.S0, T.S1, T.Fl, 18.f, T.H, T.Frame, T.Accent, T.Seed, T.bBeacon, true);
+		// a couple of warm dots on the far bank (river lights)
+		for (int32 i = 0; i < 10; ++i)
+		{
+			const float S = 560.f + i * 57.f;
+			Box(Glow, S, -240.5f, 2.4f, 0.28f, 0.28f, 0.28f, (i % 2 == 0) ? G_LampWarm : G_WarmB);
+		}
+
+		// ---- end-of-avenue vista: ground + a distant tower cluster that closes the horizon beyond the bay (S 1000+)
+		Up(GrassB, 1002.f, 1240.f, -8.8f, 250.f, -0.05f, FLinearColor::White, 9.f);
+		Up(GrassB, 1030.f, 1240.f, -340.f, -8.8f, -0.05f, FLinearColor::White, 9.f);
+		static const FT EndCluster[] = {
+			{ 1010, 1042, 16, 64, C_SteelBlue, C_Gold, 111, true },
+			{ 1052, 1084, 17, 86, C_Navy, C_Gold, 112, true },
+			{ 1096, 1130, 18, 58, C_SlateBlue, C_Gold, 113, false },
+			{ 1144, 1176, 16, 74, C_SteelBlue, C_Orange, 114, true },
+			{ 1190, 1222, 18, 50, C_WarmGrey, C_Orange, 115, false },
+			{ 1018, 1052, -26, 54, C_SlateBlue, C_Gold, 116, false },
+			{ 1064, 1098, -32, 72, C_Navy, C_Gold, 117, true },
+			{ 1112, 1144, -24, 46, C_WarmWhite, C_Orange, 118, false },
+			{ 1158, 1194, -28, 62, C_SteelBlue, C_Gold, 119, true },
+		};
+		for (const FT& T : EndCluster) BackTower(T.Fl > 0 ? +1 : -1, T.S0, T.S1, FMath::Abs(T.Fl), 20.f, T.H, T.Frame, T.Accent, T.Seed, T.bBeacon, false);
+	}
+
+	void FCityGeo::BuildBayRing()
+	{
+		if (!Route) return;
+		const FVector C = At(DropS, 6.6f, 0.0f);
+		const float Z = 4.2f;
+		auto Ring = [&](float R0, float R1, float ZOff)
+		{
+			const int32 Segs = 64;
+			for (int32 i = 0; i < Segs; ++i)
+			{
+				const float A0 = (float)i / Segs * 2.f * PI, A1 = (float)(i + 1) / Segs * 2.f * PI;
+				const FVector P0(C.X + FMath::Cos(A0) * R0, C.Y + FMath::Sin(A0) * R0, Z + ZOff);
+				const FVector P1(C.X + FMath::Cos(A0) * R1, C.Y + FMath::Sin(A0) * R1, Z + ZOff);
+				const FVector P2(C.X + FMath::Cos(A1) * R1, C.Y + FMath::Sin(A1) * R1, Z + ZOff);
+				const FVector P3(C.X + FMath::Cos(A1) * R0, C.Y + FMath::Sin(A1) * R0, Z + ZOff);
+				GoldB.AddQuad(P0, P1, P2, P3, FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1), FLinearColor(1.f, 0.72f, 0.28f));
+			}
+		};
+		Ring(232.f, 258.f, 0.f);
+		Ring(292.f, 302.f, 0.f);
+		for (int32 i = 0; i < 4; ++i)
+		{
+			const float A = i * PI * 0.5f + PI * 0.25f;
+			const FVector Tk(C.X + FMath::Cos(A) * 272.f, C.Y + FMath::Sin(A) * 272.f, Z + 0.4f);
+			GoldB.AddBox(FTransform(FRotator(0.f, FMath::RadiansToDegrees(A) + 45.f, 0.f), Tk), FVector(22.f, 5.f, 0.6f), FLinearColor(1.f, 0.72f, 0.28f), 1.f);
+		}
+	}
+
+	void FCityGeo::BuildAll()
+	{
+		BuildGroundAndRoads();
+		BuildGate();
+		BuildStartHub();
+		BuildLots();
+		BuildPlaza();
+		BuildOfficeTower();
+		BuildIntersection();
+		BuildRiverside();
+		BuildMarket();
+		BuildFurniture();
+		BuildSkyline();
+		BuildBayRing();
+	}
+} // namespace
+
+// =========================================================================================================================
+//  ENTRY: called from BuildTruckWorld when bCityScene is set
+// =========================================================================================================================
+void AShanhaiGameMode::BuildCityDistrict()
+{
+	UMaterialInterface* MatVP = ShanhaiAssets::LoadMaterial(TEXT("M_VertexPaint"));
+	UMaterialInterface* MatGlow = ShanhaiAssets::LoadMaterial(TEXT("M_CityGlow"));
+	UMaterialInterface* MatSigns = ShanhaiAssets::LoadMaterial(TEXT("M_CitySigns"));
+	UMaterialInterface* MatRoad = ShanhaiAssets::LoadMaterial(TEXT("M_Road"));
+	UMaterialInterface* MatLine = ShanhaiAssets::LoadMaterial(TEXT("M_RoadLine"));
+	UMaterialInterface* MatConc = ShanhaiAssets::LoadMaterial(TEXT("M_Concrete"));
+	UMaterialInterface* MatGrass = ShanhaiAssets::LoadMaterial(TEXT("M_Grass"));
+	UMaterialInterface* MatWater = ShanhaiAssets::LoadMaterial(TEXT("M_Water"));
+	UMaterialInterface* MatGold = ShanhaiAssets::LoadMaterial(TEXT("M_Gold"));
+
+	FCityGeo G;
+	G.Route = &TruckRoute;
+	G.L = TruckRoute.Length;
+	G.DropS = Truck.DropS;
+	G.BuildAll();
+
+	auto Flush = [this](const FString& Name, FShanhaiMeshBuf& B, UMaterialInterface* Mat, bool bShadow)
+	{
+		if (B.NumVerts() == 0 || !Mat)
+		{
+			return;
+		}
+		UProceduralMeshComponent* Proc = MakeProc(Name);
+		Proc->SetCastShadow(bShadow);
+		B.Build(Proc, 0, Mat);
+	};
+	Flush(TEXT("CityRoad"), G.RoadB, MatRoad, false);
+	Flush(TEXT("CityPaving"), G.Conc, MatConc, true);
+	Flush(TEXT("CityGrass"), G.GrassB, MatGrass, false);
+	Flush(TEXT("CityMarkings"), G.LineB, MatLine, false);
+	Flush(TEXT("CityBuildings"), G.Paint, MatVP, true);
+	Flush(TEXT("CityGlow"), G.Glow, MatGlow, false);
+	Flush(TEXT("CitySigns"), G.Signs, MatSigns, false);
+	Flush(TEXT("CityWater"), G.WaterB, MatWater, false);
+	Flush(TEXT("CityGold"), G.GoldB, MatGold, false);
+
+	auto AddTrees = [this](const FString& Name, const FString& Group, const TArray<FTransform>& Xf)
+	{
+		if (Xf.Num() == 0)
+		{
+			return;
+		}
+		UInstancedStaticMeshComponent* H = MakeHism(Name, Group, TEXT(""), true);
+		if (!H)
+		{
+			return;
+		}
+		for (const FTransform& T : Xf)
+		{
+			H->AddInstance(T, false);
+		}
+	};
+	AddTrees(TEXT("CityCamphor"), TEXT("veg/camphor"), G.TreeCamphor);
+	AddTrees(TEXT("CityGinkgo"), TEXT("veg/ginkgo"), G.TreeGinkgo);
+	AddTrees(TEXT("CityMaple"), TEXT("veg/maple"), G.TreeMaple);
+	AddTrees(TEXT("CityWillow"), TEXT("veg/willow"), G.TreeWillow);
+
+	for (int32 i = 0; i < G.ExtraLights.Num(); ++i)
+	{
+		UPointLightComponent* L = NewObject<UPointLightComponent>(Stage, *FString::Printf(TEXT("CityLight_%02d"), i));
+		L->SetMobility(EComponentMobility::Movable);
+		L->SetupAttachment(StageRoot);
+		L->RegisterComponent();
+		L->SetWorldLocation(G.ExtraLights[i]);
+		L->SetIntensity(G.LightPower[i] * 2.4f); // city lamps: warm pools on the pavement/road at dusk & night
+		L->SetAttenuationRadius(G.LightRadii[i]);
+		L->SetLightColor(G.LightCols[i]);
+		L->SetSourceRadius(28.f);
+		L->SetCastShadows(false);
+		StageComps.Add(L);
+	}
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] City district built: route=%.1f m dropS=%.1f | verts paint=%d glow=%d signs=%d road=%d conc=%d water=%d | lights=%d trees=%d"),
+		G.L, G.DropS, G.Paint.NumVerts(), G.Glow.NumVerts(), G.Signs.NumVerts(), G.RoadB.NumVerts(), G.Conc.NumVerts(), G.WaterB.NumVerts(),
+		G.ExtraLights.Num(), G.TreeCamphor.Num() + G.TreeGinkgo.Num() + G.TreeMaple.Num() + G.TreeWillow.Num());
+}
+
+// M2.3: launch the 山海城 urban district (6th contract): the same truck / cockpit / mirrors / traffic / settlement code path.
+void AShanhaiGameMode::StartCity()
+{
+	State = EShanhaiState::Playing;
+	Mode = EShanhaiMode::Truck;
+	bHighwayScene = false;
+	bCoastalScene = false;
+	bCityScene = true;
+	View = EShanhaiView::Chase;
+	bCamInit = false;
+	PlayTime = 0.f; ShakeAmt = 0.f;
+	bSeatMenu = false;
+	ClearStage();
+	if (MirrorPods) MirrorPods->SetVisibility(false, true);
+	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.45f * MasterVolume, 1.0f);
+	BuildTruckWorld();
+	ResetTruckSim();
+	ShowToast(TEXT("山海城配 · 早班鲜达 · 出发"), TEXT("山海城中心仓 → 滨江生鲜门店  ·  城市干道约 0.9 km"), FLinearColor(1.f, 0.62f, 0.25f), 3.6f);
+	ApplyMood(EShanhaiMode::Truck);
+	if (PC) { PC->bShowMouseCursor = false; }
+	HintOverride.Reset();
+}
