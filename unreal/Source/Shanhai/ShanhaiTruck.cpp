@@ -563,6 +563,13 @@ void AShanhaiGameMode::ResetTruckSim()
 	Truck.TrailerYaw = F.Yaw;
 	Truck.Fuel = 0.86f;
 	Truck.Condition = 1.f;
+	// M3 cargo：新一程满货、所有计时清零（Truck = FTruckSim() 已带默认值，这里显式写出便于阅读）
+	Truck.CargoIntegrity = 100.f;
+	Truck.CargoWarnCooldown = 0.f;
+	Truck.BrakeHold = 0.f;
+	Truck.TurnHold = 0.f;
+	Truck.OverspeedTime = 0.f;
+	Truck.CargoEventCooldown = 0.f;
 	WheelSpinAccum = 0.f;
 	CabSteerSmoothed = 0.f;
 	bCamInit = false;
@@ -575,6 +582,9 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 	const float PowMul = 1.f + 0.08f * (float)Career.UpPower;   // M1.4 动力升级
 	const float MaxFwd = 22.2f * PowMul, MaxRev = 6.2f;
 	const float PrevSpeed = T.Speed;
+	// M3 cargo：按当前合同取规则（未知合同 = 无货损；找不到时保持满货）
+	const FShanhaiContractDef* CargoDef = ShanhaiCareer::FindContract(Career.ActiveContract);
+	const float CargoFrag = CargoDef ? CargoDef->Fragility : 0.f;
 
 	// Cruise control (optional): holds a relaxed highway speed, cancelled by pedals.
 	if (T.bCruise)
@@ -621,6 +631,10 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 		T.Speed = FMath::Clamp(T.Speed + Accel * Dt, -MaxRev, MaxFwd);
 	}
 
+	// M3 cargo：只量「制动/阻力」造成的减速度（在护栏/端点改写 Speed 之前取），避免把撞栏当急刹
+	const float SpeedAfterBrake = T.Speed;
+	const float BrakeDecel = (PrevSpeed - SpeedAfterBrake) / FMath::Max(Dt, 0.001f);
+
 	// Steering (ETS2-like weight): generous lock at walking pace, only a narrow band at highway speed,
 	// and a slower, heavier turn-in. Big steering-wheel animation carries the feedback instead of camera sway.
 	const float SpeedNorm = FMath::Clamp(FMath::Abs(T.Speed) / MaxFwd, 0.f, 1.f);
@@ -664,7 +678,19 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 			T.Speed *= 0.70f;
 			T.Shake = 0.55f;
 			T.ScrapeCooldown = 1.4f;
-			ShowToast(TEXT("与护栏发生剐蹭 · 减速慢行"), FString::Printf(TEXT("车况 -8%%  ·  当前 %d%%"), FMath::RoundToInt(T.Condition * 100.f)), Amber, 2.2f);
+			if (CargoDef)
+			{
+				const float HitDmg = ShanhaiCargo::HitDamage(*CargoDef);
+				T.CargoIntegrity = FMath::Clamp(T.CargoIntegrity - HitDmg, 0.f, 100.f);
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cargo hit: dmg=%.1f integrity=%.1f hits=%d"), HitDmg, T.CargoIntegrity, T.Hits);
+				ShowToast(TEXT("与护栏发生剐蹭 · 减速慢行"),
+					FString::Printf(TEXT("车况 -8%%  ·  当前 %d%%  ·  货物 -%d%% → %d%%"), FMath::RoundToInt(T.Condition * 100.f), FMath::RoundToInt(HitDmg), ShanhaiCargo::PctOf(T.CargoIntegrity)),
+					Amber, 2.2f);
+			}
+			else
+			{
+				ShowToast(TEXT("与护栏发生剐蹭 · 减速慢行"), FString::Printf(TEXT("车况 -8%%  ·  当前 %d%%"), FMath::RoundToInt(T.Condition * 100.f)), Amber, 2.2f);
+			}
 		}
 		T.Speed *= FMath::Max(0.f, 1.f - 1.8f * Dt);
 	}
@@ -690,6 +716,66 @@ void AShanhaiGameMode::TickTruck(float Dt, float Throttle, float Brake, float St
 	// Delivery bay: right lane, near dropS, almost stopped.
 	T.bAtBay = FMath::Abs(S - T.DropS) < 13.f && Lat > 0.7f && Lat < (bHighwayScene ? 7.8f : (bCityScene ? 8.55f : 4.7f));
 	T.bCanInteract = T.bAtBay && FMath::Abs(T.Speed) < 1.0f;
+
+	// =====================================================================================
+	//  M3 cargo integrity：急刹（易碎）→ 急转（易碎）→ 持续超速（温控）
+	// =====================================================================================
+	T.CargoWarnCooldown = FMath::Max(0.f, T.CargoWarnCooldown - Dt);
+	T.CargoEventCooldown = FMath::Max(0.f, T.CargoEventCooldown - Dt);
+	if (CargoDef)
+	{
+		if (CargoFrag > 0.f)
+		{
+			// (1) 急刹：接近踩死的制动 + 真实减速度 ≥7.5 m/s² + 连续 ≥0.30 s
+			const bool bHardBrake = (Brake >= ShanhaiCargo::BrakeInputMin) && (BrakeDecel >= ShanhaiCargo::BrakeDecelMin) && (T.CargoEventCooldown <= 0.f);
+			T.BrakeHold = bHardBrake ? (T.BrakeHold + Dt) : 0.f;
+			if (T.BrakeHold >= ShanhaiCargo::BrakeHoldSec)
+			{
+				const float Dmg = ShanhaiCargo::BrakeDamage(*CargoDef);
+				T.BrakeHold = 0.f;
+				T.CargoEventCooldown = ShanhaiCargo::EventCooldownSec;
+				T.CargoIntegrity = FMath::Clamp(T.CargoIntegrity - Dmg, 0.f, 100.f);
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cargo brake: dmg=%.1f integrity=%.1f"), Dmg, T.CargoIntegrity);
+				ShowToast(TEXT("急刹 · 易碎货物受震"), FString::Printf(TEXT("货物 -%d%%  ·  当前 %d%%"), FMath::RoundToInt(Dmg), ShanhaiCargo::PctOf(T.CargoIntegrity)), Amber, 2.2f);
+			}
+			// (2) 急转：|Speed × YawRate| ≥6.0 m/s² 连续 ≥0.25 s
+			const float LatAccel = FMath::Abs(T.Speed * YawRate);
+			const bool bHardTurn = (LatAccel >= ShanhaiCargo::TurnLatAccelMin) && (T.CargoEventCooldown <= 0.f);
+			T.TurnHold = bHardTurn ? (T.TurnHold + Dt) : 0.f;
+			if (T.TurnHold >= ShanhaiCargo::TurnHoldSec)
+			{
+				const float Dmg = ShanhaiCargo::TurnDamage(*CargoDef);
+				T.TurnHold = 0.f;
+				T.CargoEventCooldown = ShanhaiCargo::EventCooldownSec;
+				T.CargoIntegrity = FMath::Clamp(T.CargoIntegrity - Dmg, 0.f, 100.f);
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cargo turn: dmg=%.1f integrity=%.1f"), Dmg, T.CargoIntegrity);
+				ShowToast(TEXT("急转 · 易碎货物受挤"), FString::Printf(TEXT("货物 -%d%%  ·  当前 %d%%"), FMath::RoundToInt(Dmg), ShanhaiCargo::PctOf(T.CargoIntegrity)), Amber, 2.2f);
+			}
+		}
+		// (3) 持续超速（温控）：Speed > SafeSpeed 时每秒 −3.0×T；无回冷
+		if (CargoDef->SafeSpeed > 0.f && CargoDef->TempSensitivity > 0.f && T.Speed > CargoDef->SafeSpeed)
+		{
+			const int32 Before = ShanhaiCargo::GradeOfPct(ShanhaiCargo::PctOf(T.CargoIntegrity));
+			const float Rate = ShanhaiCargo::OverspeedDamagePerSec(*CargoDef);
+			T.OverspeedTime += Dt;
+			T.CargoIntegrity = FMath::Clamp(T.CargoIntegrity - Rate * Dt, 0.f, 100.f);
+			const int32 After = ShanhaiCargo::GradeOfPct(ShanhaiCargo::PctOf(T.CargoIntegrity));
+			if (T.CargoWarnCooldown <= 0.f)
+			{
+				T.CargoWarnCooldown = ShanhaiCargo::WarnIntervalSec;
+				ShowToast(TEXT("温控告急 · 持续超速"), FString::Printf(TEXT("冷机升温 -%.1f%%/秒  ·  当前 %d%%"), Rate, ShanhaiCargo::PctOf(T.CargoIntegrity)), Amber, 2.4f);
+			}
+			if (After > Before)
+			{
+				ShowToast(After >= 2 ? TEXT("货物重损 · 送达将扣 25% 基础运费") : TEXT("货物轻损 · 送达将扣 10% 基础运费"),
+					FString::Printf(TEXT("当前完好 %d%%  ·  松油门可停止升温"), ShanhaiCargo::PctOf(T.CargoIntegrity)), Amber, 2.6f);
+			}
+		}
+	}
+	else
+	{
+		T.BrakeHold = 0.f; T.TurnHold = 0.f; // 未知合同：不积攒
+	}
 }
 
 void AShanhaiGameMode::UpdateTruckVisuals(float Dt)

@@ -5,6 +5,15 @@
 
 #include "CoreMinimal.h"
 
+// M3 cargo classes (docs/DESIGN_M3_CARGO.md). 展示标签走 ShanhaiCargo::TypeTag；数值全部由 Fragility / TempSensitivity / SafeSpeed 决定。
+enum class EShanhaiCargoType : uint8
+{
+	General = 0,          // 重货 / 不易损
+	Fragile = 1,          // 易碎
+	ColdChain = 2,        // 温控
+	FragileColdChain = 3  // 温控 + 易碎（城市鲜配）
+};
+
 struct FShanhaiContractDef
 {
 	FString Id;
@@ -24,6 +33,12 @@ struct FShanhaiContractDef
 	float TimeLimit = 0.f; // M3.2 timed contract: arrive within this many seconds for TimeBonus
 	int32 TimeBonus = 0;
 	FString Weather;    // 预留: Clear / Dusk / Rain / Night
+	// ---- M3 cargo profile ----
+	EShanhaiCargoType CargoType = EShanhaiCargoType::General; // 货类（展示 + 归类）
+	FString CargoName;         // 短名：鲜货 / 急件 / 茶瓷 / 建材 / 海货 / 鲜配（HUD 条标签）
+	float Fragility = 0.f;     // 易碎系数 0..1：急刹、急转、磕碰的易碎分量
+	float TempSensitivity = 0.f; // 温控系数 0..1：持续超速、磕碰的温控分量
+	float SafeSpeed = 0.f;     // 温控安全速度 m/s；0 = 不启用持续超速
 };
 
 struct FShanhaiCareer
@@ -67,6 +82,50 @@ struct FShanhaiCareer
 	float XPForNextLevel() const { return 600.f * (float)Level; }
 };
 
+namespace ShanhaiCargo
+{
+	// 档位（按四舍五入后的整数百分比判定）
+	inline constexpr int32 IntactMinPct = 90;
+	inline constexpr int32 LightMinPct = 60;
+	// 货损扣款：基础运费的比例（只扣不加，完好档为 0）
+	inline constexpr float PenaltyLight = 0.10f;
+	inline constexpr float PenaltyHeavy = 0.25f;
+	// 单次事件伤害基数（再乘合同的 Fragility / TempSensitivity）
+	inline constexpr float HitBase = 4.f, HitFragile = 16.f, HitCold = 10.f;
+	inline constexpr float BrakeFragile = 6.f, TurnFragile = 5.f, CanalBrakeFragile = 4.f;
+	inline constexpr float OverspeedDrainPerSec = 3.0f;
+	// 判定阈值
+	inline constexpr float BrakeInputMin = 0.85f;   // 只认接近踩死的刹车/手刹；自动脚本 ≤0.6
+	inline constexpr float BrakeDecelMin = 7.5f;    // m/s²（卡车：真实制动减速度）
+	inline constexpr float BrakeHoldSec = 0.30f;
+	inline constexpr float TurnLatAccelMin = 6.0f;  // m/s²（卡车：|Speed × YawRate|）
+	inline constexpr float TurnHoldSec = 0.25f;
+	inline constexpr float CanalBrakeDecelMin = 2.2f;
+	inline constexpr float CanalBrakeHoldSec = 0.40f;
+	inline constexpr float EventCooldownSec = 2.0f; // 急刹/急转/急停共享冷却
+	inline constexpr float WarnIntervalSec = 4.0f;  // 超速 toast 最小间隔
+
+	inline int32 PctOf(float Integrity) { return FMath::Clamp(FMath::RoundToInt(Integrity), 0, 100); }
+	inline int32 GradeOfPct(int32 Pct) { return Pct >= IntactMinPct ? 0 : (Pct >= LightMinPct ? 1 : 2); }
+	inline const TCHAR* GradeName(int32 Grade) { return Grade <= 0 ? TEXT("完好") : (Grade == 1 ? TEXT("轻损") : TEXT("重损")); }
+	inline const TCHAR* TypeTag(EShanhaiCargoType Type)
+	{
+		switch (Type)
+		{
+		case EShanhaiCargoType::Fragile: return TEXT("易碎");
+		case EShanhaiCargoType::ColdChain: return TEXT("温控");
+		case EShanhaiCargoType::FragileColdChain: return TEXT("温控·易碎");
+		default: return TEXT("重货");
+		}
+	}
+	inline float PenaltyRate(int32 Grade) { return Grade == 1 ? PenaltyLight : (Grade == 2 ? PenaltyHeavy : 0.f); }
+	inline float HitDamage(const FShanhaiContractDef& D) { return HitBase + HitFragile * D.Fragility + HitCold * D.TempSensitivity; }
+	inline float BrakeDamage(const FShanhaiContractDef& D) { return BrakeFragile * D.Fragility; }
+	inline float TurnDamage(const FShanhaiContractDef& D) { return TurnFragile * D.Fragility; }
+	inline float CanalBrakeDamage(const FShanhaiContractDef& D) { return CanalBrakeFragile * D.Fragility; }
+	inline float OverspeedDamagePerSec(const FShanhaiContractDef& D) { return OverspeedDrainPerSec * D.TempSensitivity; }
+}
+
 namespace ShanhaiCareer
 {
 	// Built-in contract catalog (M1: 4 contracts across mountain / expressway / canal).
@@ -104,9 +163,13 @@ namespace ShanhaiCareer
 		int32 LevelAfter = 1;
 		TArray<FString> NewAchievements; // titles
 		int32 DriverIncome = 0;          // passive income from hired drivers this settlement
+		// ---- M3 cargo settlement（全部默认 0；ApplyRun 必定填）----
+		int32 CargoPct = 0;      // 结算时货物完好度整数百分比 0..100
+		int32 CargoGrade = 0;    // 0 完好 / 1 轻损 / 2 重损
+		int32 CargoPenalty = 0;  // 货损扣款（只扣不加）
 	};
 	// Apply a finished run to the career (updates money, XP/level, records, achievements). Contract id selects base reward.
-	FRunOutcome ApplyRun(FShanhaiCareer& Career, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition);
+	FRunOutcome ApplyRun(FShanhaiCareer& Career, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition, float CargoIntegrity = 100.f);
 
 	bool IsAchievementUnlocked(const FShanhaiCareer& Career, const FString& Id);
 	// Re-evaluate non-run achievements (fleet / capital / level) after purchases; returns newly unlocked titles.

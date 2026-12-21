@@ -28,6 +28,7 @@ namespace
 	const FLinearColor Teal = SR(94, 222, 194);
 	const FLinearColor Gold = SR(242, 198, 109);
 	const FLinearColor Good = SR(126, 226, 156);
+	const FLinearColor Bad = SR(255, 112, 96);
 	const FLinearColor Navy = SR(8, 12, 20);
 	const FLinearColor Ink = SR(20, 12, 7);
 }
@@ -371,6 +372,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 665, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
 		Text(L0 + 10, TEXT("W / S 选择合同  ·  1 – 6 直选  ·  Enter 接单出发  ·  Esc 返回   |   投资：Z 动力 · X 油箱 · C 舒适 · V 车库 · B 司机 · A 成就 · T 天气 · R 线路图"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励 + 车库分成 8% + 司机被动收入  ·  阴雨/夜晚出车运费 +10%  ·  每趟累计 XP、等级与成就"), 720, 746, 10.f, WithA(Cream, 0.40f), FontRegular, 0.5f);
+		Text(L0 + 10, TEXT("货物完好：≥90% 完好（不扣款） · 60–89% 轻损（扣 10% 基础运费） · <60% 重损（扣 25%） · 易碎怕磕碰/急刹/急转 · 温控怕持续超速"), 720, 770, 10.f, WithA(Cream, 0.46f), FontRegular, 0.5f);
 		// toast feedback for purchases / locked contracts / insufficient funds (garage has no in-game HUD toast)
 		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())
 		{
@@ -665,20 +667,35 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			}
 		}
 
-		// ---- status card (bottom-left)
+		// ---- status card (bottom-left)：燃油/车况 或 船体/航程 + M3 货物完好度 ----
 		{
-			const float SX = 28.f, SY = 796.f, SW = 300.f, SH = 78.f;
+			const float SX = 28.f, SY = 766.f, SW = 300.f, SH = 108.f; // 原 796/78：顶边上移 30，底边仍是 874
 			Box(L0 + 1, SX, SY, SW, SH, 16.f, SR(8, 11, 17, 0.62f), SR(255, 255, 255, 0.08f), 1.f);
-			auto Meter = [&](int32 Row, const FString& Label, float Value, const FLinearColor& Col, const FString& ValueText)
+			auto Meter = [&](int32 Row, const FString& Label, float Value, const FLinearColor& Col, const FString& ValueText, float BarW = 158.f)
 			{
 				const float RY = SY + 18.f + Row * 30.f;
 				Text(L0 + 2, Label, SX + 18, RY - 2, 11.5f, Muted, FontRegular);
-				Box(L0 + 2, SX + 62, RY + 4, 158, 5, 2.5f, SR(255, 255, 255, 0.12f));
-				Box(L0 + 3, SX + 62, RY + 4, 158 * FMath::Clamp(Value, 0.f, 1.f), 5, 2.5f, Col);
+				Box(L0 + 2, SX + 62, RY + 4, BarW, 5, 2.5f, SR(255, 255, 255, 0.12f));
+				Box(L0 + 3, SX + 62, RY + 4, BarW * FMath::Clamp(Value, 0.f, 1.f), 5, 2.5f, Col);
 				Text(L0 + 2, ValueText, SX + SW - 18, RY - 3, 12.5f, Cream, FontBold, 1.f);
 			};
 			Meter(0, bCanal ? TEXT("船体") : TEXT("燃油"), U.Fuel, bCanal ? Good : Amber, FString::Printf(TEXT("%d%%"), FMath::RoundToInt(U.Fuel * 100.f)));
 			Meter(1, bCanal ? TEXT("航程") : TEXT("车况"), U.Condition, bCanal ? Teal : Good, FString::Printf(TEXT("%d%%"), FMath::RoundToInt(U.Condition * 100.f)));
+			// M3 货物完好度：颜色随档位（绿/橙/红），标签用 CargoName（鲜货/急件/茶瓷/建材/海货/鲜配），值 = 百分比 + 档名
+			const FLinearColor CargoCol = (U.CargoGrade >= 2) ? Bad : (U.CargoGrade == 1 ? Amber : Good);
+			const FString CargoLabel = U.CargoLabel.IsEmpty() ? FString(TEXT("货物")) : U.CargoLabel;
+			const FString CargoTxt = FString::Printf(TEXT("%d%% %s"), FMath::RoundToInt(FMath::Clamp(U.Cargo, 0.f, 1.f) * 100.f), ShanhaiCargo::GradeName(U.CargoGrade));
+			Meter(2, CargoLabel, U.Cargo, CargoCol, CargoTxt, 132.f);
+		}
+
+		// ---- M3 cargo alert pill（左下，状态卡正上方；持续告警，不受 toast 冷却影响）----
+		if (U.State == EShanhaiState::Playing && !U.CargoAlert.IsEmpty())
+		{
+			const float Pulse = 0.5f + 0.5f * FMath::Sin(T * 6.0f);
+			const FLinearColor AC = (U.CargoGrade >= 2) ? Bad : Amber;
+			Box(L0 + 1, 28, 720, 320, 38, 12.f, SR(8, 11, 17, 0.80f), WithA(AC, 0.45f + 0.45f * Pulse), 1.4f);
+			Box(L0 + 2, 40, 732, 3.5f, 14, 1.75f, WithA(AC, 0.95f));
+			Text(L0 + 2, U.CargoAlert, 52, 731, 12.f, AC, FontBold);
 		}
 
 		// ---- speed gauge (bottom centre)
@@ -824,7 +841,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Text(L0 + 12, TEXT("休息一下"), 720, 284, 46.f, Cream, FontDisplay, 0.5f);
 		Text(L0 + 12, TEXT("路还长，风景不会跑。"), 720, 354, 14.f, WithA(Cream, 0.75f), FontRegular, 0.5f);
 		Box(L0 + 12, 500, 390, 440, 1, 0.f, SR(255, 255, 255, 0.10f));
-		Text(L0 + 12, TEXT("计时已暂停 · 碰撞与车况保持原样"), 720, 408, 12.5f, Muted, FontRegular, 0.5f);
+		Text(L0 + 12, TEXT("计时已暂停 · 碰撞、车况与货物保持原样"), 720, 408, 12.5f, Muted, FontRegular, 0.5f);
 		// resume button
 		Box(L0 + 12, 478, 546, 234, 52, 26.f, Accent);
 		Text(L0 + 13, TEXT("继续旅程"), 595, 559, 17.f, Ink, FontBold, 0.5f);
@@ -857,7 +874,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Box(L0 + 12, 440, 338, 560, 1, 0.f, SR(255, 255, 255, 0.10f));
 		for (int32 i = 0; i < U.ResultStats.Num(); ++i)
 		{
-			const float RY = 360.f + i * 39.f;
+			const float RY = 352.f + i * 36.f; // M3: 5 行明细（原 4 行 360+39）
 			FString Label = U.ResultStats[i], Value;
 			U.ResultStats[i].Split(TEXT("|"), &Label, &Value);
 			Text(L0 + 12, Label, 452, RY, 14.5f, Muted, FontRegular);

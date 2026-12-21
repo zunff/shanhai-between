@@ -76,7 +76,7 @@
 
 ### M3 · 交通与可玩性深化
 - [ ] M3.1 AI 车流升级：车型更多（轿车/厢式/卡车/大巴）、刹车灯、跟车/避让（至少不穿过玩家车与彼此）、高速/城市不同密度与速度。
-- [~] M3.2 合同/风险玩法（起步）：**阴雨 / 夜晚出车运费 +10%** 风险溢价已接入 `ApplyRun`（`WeatherBonus = 10% × 基础运费`，结算日志 `weather=`，与洁净奖励、车库分成、司机收入叠加；`WeatherDesc` 与车库底栏提示已说明）。结合 M2.1 的 `T` 时段切换形成「坏天气多赚 10%」的取舍。**02:58 追加 · 限时合同**：`hw_express 高速急件` 限时 90 秒、`hw_night 夜路建材` 限时 80 秒，提前送达分别 +¥280 / +¥320（`FRunOutcome.TimeBonus/bTimeMet`，结算日志 `time=` 字段，合同板胶囊显示「限时 N 秒 · 提前送达 +¥X」）；超时不扣款、仅失去时效奖金。**03:50 追加 · 连洁纪录**：`Career.BestStreak` 持久化（`bestStreak`），「成就与经营」新增一行「连洁纪录：当前 N 连 · 最佳 M 连（每连 +¥40，5 连封顶）」，启动/结算日志 `DebugSummary` 带 `streak=当前/最佳`。**03:35 追加 · 连洁奖金**：连续零剐蹭抵达每连 +¥40（1 连 ¥40 … 5 连封顶 ¥200），任何一次剐蹭清零重计；`CleanStreak` 持久化到存档（`cleanStreak`），结算日志 `streak=`，结算明细显示「+ 80 连洁(2连)」。**03:12 追加 · 节能驾驶奖金**：重卡行程结束油箱剩余 ≥78% 时 +¥120（`FRunOutcome.EcoBonus`，结算日志 `eco=`，结算明细显示「+ 120 节能」；运河船程不适用）。**03:02 追加 · 结算明细**：结算页金额下方显示逐项拆解「本程 ¥3066 = 2100 基础 + 480 洁净 + 206 车库 + 280 时效 · 司机 +780 · 累计 ¥… · 已完成 N 趟」（`Ui.LastRewardNote`，超时命中限时合同时提示「超时未获时效奖」），截图 `docs/screenshots/27b-invested-result.png`。**待做**：易碎/温控（货损与驾驶风格挂钩）、多停靠点、随机事件（修路/雾/检查站）。
+- [x] M3.2 合同/风险玩法：**阴雨 / 夜晚出车运费 +10%** 风险溢价已接入 `ApplyRun`（`WeatherBonus = 10% × 基础运费`，结算日志 `weather=`，与洁净奖励、车库分成、司机收入叠加；`WeatherDesc` 与车库底栏提示已说明）。结合 M2.1 的 `T` 时段切换形成「坏天气多赚 10%」的取舍。**02:58 追加 · 限时合同**：`hw_express 高速急件` 限时 90 秒、`hw_night 夜路建材` 限时 80 秒，提前送达分别 +¥280 / +¥320（`FRunOutcome.TimeBonus/bTimeMet`，结算日志 `time=` 字段，合同板胶囊显示「限时 N 秒 · 提前送达 +¥X」）；超时不扣款、仅失去时效奖金。**03:50 追加 · 连洁纪录**：`Career.BestStreak` 持久化（`bestStreak`），「成就与经营」新增一行「连洁纪录：当前 N 连 · 最佳 M 连（每连 +¥40，5 连封顶）」，启动/结算日志 `DebugSummary` 带 `streak=当前/最佳`。**03:35 追加 · 连洁奖金**：连续零剐蹭抵达每连 +¥40（1 连 ¥40 … 5 连封顶 ¥200），任何一次剐蹭清零重计；`CleanStreak` 持久化到存档（`cleanStreak`），结算日志 `streak=`，结算明细显示「+ 80 连洁(2连)」。**03:12 追加 · 节能驾驶奖金**：重卡行程结束油箱剩余 ≥78% 时 +¥120（`FRunOutcome.EcoBonus`，结算日志 `eco=`，结算明细显示「+ 120 节能」；运河船程不适用）。**03:02 追加 · 结算明细**：结算页金额下方显示逐项拆解「本程 ¥3066 = 2100 基础 + 480 洁净 + 206 车库 + 280 时效 · 司机 +780 · 累计 ¥… · 已完成 N 趟」（`Ui.LastRewardNote`，超时命中限时合同时提示「超时未获时效奖」），截图 `docs/screenshots/27b-invested-result.png`。**11:50 追加 · 货物完好度（易碎/温控）**：按 `docs/DESIGN_M3_CARGO.md` 落地——6 份合同加 `CargoType/CargoName/Fragility/TempSensitivity/SafeSpeed`；`FTruckSim/FCanalSim` 加 `CargoIntegrity`（100 起、0 下限、单调递减）与计时字段；伤害 = 磕碰 `4+16F+10T`、急刹 `6F`（Brake≥0.85 且真实减速度≥7.5 连续 0.30 s）、急转 `5F`（`|v·YawRate|`≥6.0 连续 0.25 s）、温控持续超速 `3.0T/秒`（>16.0 m/s=58 km/h，山路/海岸/城市）、运河急停 `4F`；档位 ≥90 完好 / 60–89 轻损（扣 10% 基础运费）/ <60 重损（扣 25%），**只扣不加**的 `CargoPenalty`（`FRunOutcome` + `CargoPct/CargoGrade/CargoPenalty` 默认 0；`ApplyRun` 末参 `CargoIntegrity=100`）⇒ `CleanBonus`/连洁/Eco 语义与既有 reward 不变；`FinalGrade=max(Hits 档,货档)`，重损→「货损抵达/货损靠泊」、轻损→「微损抵达/微损靠泊」。HUD 左下状态卡 3 行（燃油/车况/货物）+ 告警 pill；结算页第 5 行「货物」+ 明细注脚 `− N 货损`；Garage `P[1]` 货类前缀（`温控 ≤58 km/h` / `易碎` / `重货` / `温控·易碎`）+ 底栏第 3 行规则；结算日志尾部追加 `cargo=%d cargoGrade=%d cargoPenalty=%d cargoOver=%.1f`（既有前缀不动）+ 事件日志 `[Shanhai] Cargo hit/brake/turn`；**不改存档**（旧档零迁移）。新增 `-ShanhaiScript=cargo`（9 张 `ue-cg-00…08`；干净档 4 条 settle：reward 2260/3060/1975/2092、cargo 100/94/40/87、penalty 0/0/525/168、cargoOver 0/0/0/4.2）。**剩余（移至 §7）**：多停靠点、随机事件（修路/雾/检查站/路面颠簸）。
 - [ ] M3.3 键位/鼠标设置、画质预设（低/中/高），音量滑条；F4 面板鼠标可点。
 - [ ] M3.4 成就/里程碑提示、等级解锁反馈、结算页升级（经验条/公司等级）。
 
@@ -102,6 +102,13 @@
 - 磁盘：不要留 `unreal/Intermediate`、`unreal/Saved` 大缓存（保留 `shanhai_save.txt`/`shanhai_cockpit.txt`/`shanhai_career.json`）；`Binaries` 只留运行所需（约 29 MB）；详见 README「已知问题」清理说明。
 
 ## 6. 工作日志
+
+### 2026-12-21 11:50（续跑第 24 轮 · M3.2 货物完好度（易碎/温控）落地）
+- 按 `docs/DESIGN_M3_CARGO.md` 实现货损系统（合并后 6 合同/6 行板/新版结算页/速度弧/HUD 适配，保留 bench 与 city 逻辑）：`ShanhaiCareer.h/.cpp`（`EShanhaiCargoType`、5 个合同字段+6 份货类赋值、`ShanhaiCargo` 常量/helper、`FRunOutcome.CargoPct/CargoGrade/CargoPenalty`、`ApplyRun` 末参默认 `100.f`）；`ShanhaiGameMode.h`（`FTruckSim`+6、`FCanalSim`+3、`FShanhaiUi`+4、`cargo` 测试开关 2）；`ShanhaiTruck.cpp`/`ShanhaiCanal.cpp`（Reset 归位、Hit 扣货+新 toast+日志、`TickTruck` 末尾急刹/急转/持续超速、`TickCanal` 末尾满舵急停）；`ShanhaiGameMode.cpp`（`FinishRun` 统一数值/`FinalGrade`/标题/第 5 行 note/settle tail、`RefreshUi` cargo HUD 与 Garage `P[1]` 前缀、`BeginPlay` 白名单 `cargo`）；`ShanhaiUI.cpp`（`Bad` 色、左下状态卡 3 行 `766/108`、告警 pill `28,720,320×38`、Result 行 `352+36i`、Garage 底栏第 3 行、暂停副标题）；`ShanhaiAuto.cpp`（`bAutoFullThrottle/bAutoScriptedBrake` 覆盖、`ScrapeTruckOnPurpose`、`cargo` 分支 9 张 `ue-cg-00…08`）。
+- **验证（开发版 1440×900，`UnrealEditor.exe -game`；先备份原档、删档跑 `cargo` 后已还原）**：`-ShanhaiScript=cargo` **9 张**、4 条 settle 与设计逐项一致：`reward=2260/3060/1975/2092`、`cargo=100/94/40/87`、`cargoGrade=0/0/2/1`、`cargoPenalty=0/0/525/168`、`cargoOver=0.0/0.0/0.0/4.2`；事件日志 `Cargo brake: dmg=6.0 integrity=94.0` ×1、`Cargo hit: dmg=20.0 integrity=80.0/60.0/40.0 hits=1/2/3`；结果页「S 丝滑抵达 / S 丝滑抵达 94% / B 货损抵达 −525 / A 微损抵达 −168」。
+- **回归（同一存档副本，改前基线 `base-garage/base-city.log` 对比；其余按公式+tail）**：`garage` 14 张、两次 settle `reward=3386`（与改前逐字段一致）；`city` 11 张、`reward=3236`（与改前逐字段一致）；`highway` 6 张、`reward=3386`；`coast` 6 张、`reward=2804`；`shots` 16 张、`reward=2588/1971`（与 11:12 回归值一致）；`weather` 6 张。全部 `cargo=100 cargoGrade=0 cargoPenalty=0 cargoOver=0.0`、无 `Cargo` 事件、截图数不变、0 Fatal/Assertion（日志 `artifacts/ue/{cargo,reg-cargo-*,base-*}.log`）。
+- **截图/文档**：`docs/screenshots/55–63-cargo-*.png`（9 张；`ue-cg-*` 在 `artifacts/ue/`）；README 新增「货物完好度（M3.2）」、QA/已知问题/截图清单更新；本日志 + §4 M3.2 `[x]` + §7 更新；设计文档 `docs/DESIGN_M3_CARGO.md`（c87f173）为单一真源。未重打包（exe 仍 03:53 旧版，下次重打包后需复验 `cargo`/`garage`/`city`）。
+- 未做：多停靠点、随机事件（二期）；M3.1 车流行为仍为纯视觉。
 
 ### 2026-12-21 11:12（续跑第 23 轮 · M4.2 第一轮优化：High 阴影再平衡 + 默认 High + 9/9 达标）
 - **优化项**（`ShanhaiBench.cpp` / `ShanhaiTruck.cpp` / `ShanhaiGameMode.*` / `ShanhaiAuto.cpp`）：① **High 阴影再平衡**：预设表 High 由 stock `[ShadowQuality@2]` 的 4 CSM 级联 / CSM 2048 / DistanceScale 0.85 改为 **2 级联 / CSM 1024 / 0.70**（屏占比仍 100%，sg level 仍 2；Medium/Low 不变）。② `ScatterTruckTrees` 仅高树（松/杉/樟/枫/银杏）投影，草/花/灌木/芦苇/石关影；`TruckRoad`/`TruckShoulders`/`TruckGuardrail`/`HighwayMedian`/`HighwayFurniture` 设 `bNoShadow`；`TrafficCar` 关影（`TruckTerrain` 保留山体影）。③ HISM 地面植被 `SetCullDistances`：草/花/芦苇/灌木 3500→7500 cm、岩石 7000→12000 cm；高树不剔除。④ **默认 High**：`BeginPlay` 在 `InitEnvironmentActors()` 后 `Bench.ApplyPreset(World, QualityPreset)`（默认 0=High；`-ShanhaiQuality=low|medium|high` 覆盖），不再落到引擎隐式 Epic@3。⑤ bench 加 `-ShanhaiBenchScene=highway|city|canal` / `-ShanhaiBenchPreset=high|medium|low` 单任务 A/B 过滤。`ShanhaiEditor` 构建通过。
@@ -256,22 +263,22 @@
 - 已知待修：`ue-hw-05-bay` 镜头被雨棚遮挡/构图差；交通无碰撞；音效未人耳试听；高速与山路共用同一对场站；无天气/城市/车库/公司/经济循环（下一步 M1）。
 - 下一步：M1.1（ShanhaiCareer 数据模型 + JSON 存档）→ M1.2 车库枢纽屏 → M1.3 合同市场。
 
-## 7. 上架差距审计（2026-12-21 10:35，对照 §1 验收标准）
+## 7. 上架差距审计（2026-12-21 11:50，对照 §1 验收标准）
 
 **已达成 / 可验收**
 - 场景：山路冷链、山海高速、运河枫桥号、海岸公路（含灯塔/渔船/海面）、**山海城 · 城市配送（M2.3：中心大道街区/牌楼/市民广场/山海中心大厦/信号灯路口/滨江大道/城配月台，日景+夜街+夜江景）**、车库与成就经营/航线图（6 节点 5 线 6 单，可点选）界面；四时段天气（黄昏/正午/阴雨/蓝调月夜）可切换并持久化。
-- 核心循环：菜单 → 车库 → **6 份合同**（限时/等级解锁/城市干道）→ 驾驶/航行（3 视角、F4 座椅、右键环视、实时后视镜、车流）→ 结算（基础+洁净+车库分成+天气溢价+时效+节能+连洁+司机，逐项明细）→ 投资（动力/油箱/舒适/第二车库/第二辆车/雇司机）→ 成就 8/8 可达 → JSON 存档 + 旧档迁移 + 品牌色/公司改名。
-- 实机验证：`city` 11 / `garage` 14 / `coast` 6 本轮（10:12–10:27）全绿、0 Fatal/Assertion；历史 `shots` 16 / `highway` 6 / `weather` 6 在 03:32 全量回归通过（本轮未重跑）。打包 exe 仍为 03:53 版（`7eb4045`），**尚未含 M2.3 山海城与 M2.4 v2 地图**，下次重打包后需复验 `city`/`garage`/`coast`。
-- 文档：README（操作/场景/系统/工程结构/打包/已知问题/QA，含山海城章节与 11 张新截图）、ROADMAP、**55 张截图**（docs/screenshots，01–54 + 27b）。
+- 核心循环：菜单 → 车库 → **6 份合同**（限时/等级解锁/城市干道/货类：温控·易碎·重货·温控+易碎）→ 驾驶/航行（3 视角、F4 座椅、右键环视、实时后视镜、车流）→ 结算（基础+洁净+车库分成+天气溢价+时效+节能+连洁+**货物完好度扣款**+司机，逐项明细；货损档位 完好≥90 / 轻损 60–89 扣 10% / 重损 <60 扣 25%）→ 投资（动力/油箱/舒适/第二车库/第二辆车/雇司机）→ 成就 8/8 可达 → JSON 存档 + 旧档迁移 + 品牌色/公司改名。
+- 实机验证：**M3.2 货损（11:50）** `cargo` 9 张（4 条 settle：cargo 100/94/40/87、penalty 0/0/525/168、reward 2260/3060/1975/2092）全绿、0 Fatal/Assertion；同存档副本回归 `garage` 14（3386 与改前一致）/`city` 11（3236 一致）/`highway` 6（3386）/`coast` 6（2804）/`shots` 16（2588/1971）/`weather` 6，既有金额不变、tail 均 `cargo=100 cargoOver=0.0`。打包 exe 仍为 03:53 版（`7eb4045`），**尚未含 M2.3 山海城、M2.4 v2 地图、M4 优化与 M3.2 货损**，下次重打包后需复验 `cargo`/`city`/`garage`。
+- 文档：README（操作/场景/系统/工程结构/打包/已知问题/QA，含山海城章节、货损章节与截图）、ROADMAP、**64 张截图**（docs/screenshots，01–63 + 27b）、`docs/DESIGN_M3_CARGO.md`。
 
 **距"可上架"仍缺（按优先级）**
 1. **M2.5 雪原/更多地貌**（城市缺口已由 M2.3 补齐）；城市建筑细节（盒体/LOD/碰撞、山海中心侧墙）、跨江大桥/行人等排入 M4。
-2. **M3 玩法深度**：易碎/温控货损（与剐蹭/驾驶风格挂钩）、多停靠点、随机事件；车流行为（跟车/避让/夜灯）仍为纯视觉（城市 16 辆复用通用布局）。
+2. **M3 玩法深度**：**易碎/温控货损已落地（M3.2，11:50，`docs/DESIGN_M3_CARGO.md`）**；剩余：多停靠点、随机事件（修路/雾/检查站/路面颠簸）、M3.1 车流行为（跟车/避让/夜灯，城市 16 辆复用通用布局）。
 3. **M4 画质/性能**：**M4.1 [x] + M4.2 第一轮 [~]（见 `docs/PERF_BENCH.md` §8）**：Editor `-game` 1080p、1×25 s；优化前 8/9（highway/High 39.1 / 22.7 / 43.8 ms 未达标）→ **优化后 9/9 达建议门槛**：High highway **90.8 / 79.3 / 12.44 ms**、city **138.8 / 122.6 / 8.01**、canal **94.7 / 84.1 / 11.72**；Medium 133.5–164.4、Low 165.1–204.0；High 阴影再平衡（2 级联/1024/0.70）+ 小物体/路面/车流关影 + HISM 地面植被剔除；默认启动 High + `-ShanhaiQuality=low|medium|high`；回归 city 11 / shots 16 通过。**M4.2 剩余**：三桥 HISM/合批（702 组件）、建筑/船 LOD/实例化、后视镜降频/降分辨率（FP 另测 `highway-fp`）、TAA→TSR 评估、HISM 密度/LOD、`TruckTerrain` 阴影 A/B、canal 冷加载 1.8 s/场景缓存、**正式 2 次均值 + 打包版复测**（打包 exe 仍 03:53 旧版）。另：雨丝粒子、湿滑反光、真实车灯 SpotLight 与路灯光源自发光；运河小木船/蜿蜒水巷与连片瓦房改版；代码拆分（GameMode/Truck/Canal/UI/City 单文件过大）。
 4. **M5 发布**：Shipping 打包与瘦身、图标/启动画面、首次启动引导、存档异常处理、完整 QA 清单与上架物料（商店文案/版本号/许可）；**重打包并入 M2.3/M2.4 v2 并复验**。
 5. **残项**：司机履历/等级、车辆涂装与车型差异、公司名自定义输入（当前 3 预设循环）、音效人耳试听调音、旧 `shots` 山路/运河截图未随本轮 UI（6 行合同板/新速度弧）重拍。
 
-**结论**：当前为"内容与循环完整的可玩版本（Vertical Slice+）"，达到可演示/内测交付；M2.3 城市地貌与 M2.4 v2 地图交互落地后，§1 的"≥4 种地貌 + 6 份合同 + 可点选航线图"已满足（山路/高速/运河/海岸/城市），剩余缺口集中在 M2.5 雪原、M3 货损玩法、M4 美术/性能与 M5 发布物料。目标保持 active，后续按 M2.5 → M3 → M4 → M5 推进。
+**结论**：当前为"内容与循环完整的可玩版本（Vertical Slice+）"，达到可演示/内测交付；M2.3 城市地貌、M2.4 v2 地图交互与 M3.2 货物完好度落地后，§1 的"≥4 种地貌 + 6 份合同 + 可点选航线图"已满足（山路/高速/运河/海岸/城市），剩余缺口集中在 M2.5 雪原、M3 多停靠点/随机事件/车流行为、M4 美术/性能与 M5 发布物料。目标保持 active，后续按 M2.5 → M3 → M4 → M5 推进。
 
 ### 2026-12-21 03:58（续跑第 20 轮 · 目标轮 18）
 - 上架差距审计（见上 §7）+ 状态核对：工作树干净、远程 `main` = `633a740`、打包 exe 03:53 版与源码 `7eb4045` 对齐。本轮为审计/盘点轮，无代码改动；后续按 §7 优先队列推进。

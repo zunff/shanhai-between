@@ -78,7 +78,7 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
 
 	// M4.1 bench: optional quick-smoke overrides (defaults: 25 s sample, 2 repeats).
@@ -931,50 +931,62 @@ void AShanhaiGameMode::FinishRun()
 	bSeatMenu = false;
 	if (PC) PC->bShowMouseCursor = true;
 	if (SndChime) UGameplayStatics::PlaySound2D(this, SndChime, 0.85f * MasterVolume, 1.0f);
+
+	// ---- M3 cargo：本程数值（统一在此取，mode 分支与 ApplyRun/日志共用同一份）----
+	const bool bCanalRun = (Mode != EShanhaiMode::Truck);
+	const int32 RunHits = bCanalRun ? Canal.Hits : Truck.Hits;
+	const float RunElapsed = bCanalRun ? Canal.Elapsed : Truck.Elapsed;
+	const float RunFuel = bCanalRun ? Canal.Hull : Truck.Fuel;
+	const float RunCond = bCanalRun ? Canal.Hull : Truck.Condition;
+	const float RunCargo = bCanalRun ? Canal.CargoIntegrity : Truck.CargoIntegrity;
+	const float RunOver = bCanalRun ? 0.f : Truck.OverspeedTime;
+	const int32 CargoPct = ShanhaiCargo::PctOf(RunCargo);
+	const int32 CargoGrade = ShanhaiCargo::GradeOfPct(CargoPct);
+	const FString CargoStat = FString::Printf(TEXT("%d%% · %s"), CargoPct, ShanhaiCargo::GradeName(CargoGrade));
+	const int32 FinalGrade = FMath::Max((RunHits == 0) ? 0 : (RunHits <= 2 ? 1 : 2), CargoGrade);
+	Grade = (FinalGrade == 0) ? FString(TEXT("S")) : (FinalGrade == 1 ? FString(TEXT("A")) : FString(TEXT("B")));
+
 	if (Mode == EShanhaiMode::Truck)
 	{
-		const int32 Hits = Truck.Hits;
-		Grade = (Hits == 0) ? FString(TEXT("S")) : (Hits <= 2 ? FString(TEXT("A")) : FString(TEXT("B")));
-		ResultTitle = (Hits == 0) ? FString(TEXT("丝滑抵达")) : (Hits <= 2 ? FString(TEXT("稳稳抵达")) : FString(TEXT("平安抵达")));
+		ResultTitle = (CargoGrade == 2) ? FString(TEXT("货损抵达"))
+			: (CargoGrade == 1 ? FString(TEXT("微损抵达"))
+			: (RunHits == 0 ? FString(TEXT("丝滑抵达")) : (RunHits <= 2 ? FString(TEXT("稳稳抵达")) : FString(TEXT("平安抵达")))));
 		ResultSub = bCityScene ? TEXT("山海城配 SH-CT  ·  滨江生鲜门店 已签收") : (bCoastalScene ? TEXT("海岸专线 SH-C1  ·  云岭配送中心 已签收") : (bHighwayScene ? TEXT("山海高速 SH-EX  ·  云岭配送中心 已签收") : TEXT("冷链专线 SH-0427  ·  云岭配送中心 已签收")));
-		Reward = 1680 + (Hits == 0 ? 420 : (Hits <= 2 ? 180 : 0));
+		Reward = 1680 + (RunHits == 0 ? 420 : (RunHits <= 2 ? 180 : 0)); // 旧展示值；随后被 Out.Reward 覆盖（保持原样）
 		Money += Reward;
 		TruckRuns++;
 		BestTruck = (BestTruck <= 0.f) ? Truck.Elapsed : FMath::Min(BestTruck, Truck.Elapsed);
 		ResultStats = {
-			FString::Printf(TEXT("用时|%02d:%02d"), (int32)Truck.Elapsed / 60, ((int32)Truck.Elapsed) % 60),
-			FString::Printf(TEXT("剐蹭次数|%d 次"), Hits),
+			FString::Printf(TEXT("用时|%02d:%02d"), (int32)RunElapsed / 60, ((int32)RunElapsed) % 60),
+			FString::Printf(TEXT("剐蹭次数|%d 次"), RunHits),
 			FString::Printf(TEXT("车况|%d%%"), FMath::RoundToInt(Truck.Condition * 100.f)),
-			FString::Printf(TEXT("燃油|%d%%"), FMath::RoundToInt(Truck.Fuel * 100.f))
+			FString::Printf(TEXT("燃油|%d%%"), FMath::RoundToInt(Truck.Fuel * 100.f)),
+			FString::Printf(TEXT("货物|%s"), *CargoStat)
 		};
 	}
 	else
 	{
-		const int32 Hits = Canal.Hits;
-		Grade = (Hits == 0) ? FString(TEXT("S")) : (Hits <= 2 ? FString(TEXT("A")) : FString(TEXT("B")));
-		ResultTitle = (Hits == 0) ? FString(TEXT("丝滑靠泊")) : (Hits <= 2 ? FString(TEXT("稳妥靠泊")) : FString(TEXT("平安靠泊")));
+		ResultTitle = (CargoGrade == 2) ? FString(TEXT("货损靠泊"))
+			: (CargoGrade == 1 ? FString(TEXT("微损靠泊"))
+			: (RunHits == 0 ? FString(TEXT("丝滑靠泊")) : (RunHits <= 2 ? FString(TEXT("稳妥靠泊")) : FString(TEXT("平安靠泊")))));
 		ResultSub = TEXT("枫桥号  ·  午后航班  ·  枫桥码头 已系缆");
-		Reward = 1280 + (Hits == 0 ? 360 : (Hits <= 2 ? 120 : 0));
+		Reward = 1280 + (RunHits == 0 ? 360 : (RunHits <= 2 ? 120 : 0)); // 旧展示值；随后被 Out.Reward 覆盖
 		Money += Reward;
 		CanalRuns++;
 		BestCanal = (BestCanal <= 0.f) ? Canal.Elapsed : FMath::Min(BestCanal, Canal.Elapsed);
 		Canal.StageDone[3] = true;
 		ResultStats = {
-			FString::Printf(TEXT("用时|%02d:%02d"), (int32)Canal.Elapsed / 60, ((int32)Canal.Elapsed) % 60),
-			FString::Printf(TEXT("磕碰次数|%d 次"), Hits),
+			FString::Printf(TEXT("用时|%02d:%02d"), (int32)RunElapsed / 60, ((int32)RunElapsed) % 60),
+			FString::Printf(TEXT("磕碰次数|%d 次"), RunHits),
 			FString::Printf(TEXT("船体|%d%%"), FMath::RoundToInt(Canal.Hull * 100.f)),
-			FString::Printf(TEXT("三桥通过|%d / 3"), (Canal.StageDone[0] ? 1 : 0) + (Canal.StageDone[1] ? 1 : 0) + (Canal.StageDone[2] ? 1 : 0))
+			FString::Printf(TEXT("三桥通过|%d / 3"), (Canal.StageDone[0] ? 1 : 0) + (Canal.StageDone[1] ? 1 : 0) + (Canal.StageDone[2] ? 1 : 0)),
+			FString::Printf(TEXT("货物|%s"), *CargoStat)
 		};
 	}
 	// -------- career layer (M1): rewards, XP/level, records, achievements, drivers passive income, save --------
 	{
-		const bool bCanalRun = (Mode != EShanhaiMode::Truck);
-		const int32 RunHits = bCanalRun ? Canal.Hits : Truck.Hits;
-		const float RunElapsed = bCanalRun ? Canal.Elapsed : Truck.Elapsed;
-		const float RunFuel = bCanalRun ? Canal.Hull : Truck.Fuel;
-		const float RunCond = bCanalRun ? Canal.Hull : Truck.Condition;
 		const bool bHw = bHighwayScene && !bCanalRun;
-		const ShanhaiCareer::FRunOutcome Out = ShanhaiCareer::ApplyRun(Career, Career.ActiveContract, bCanalRun, bHw, RunHits, RunElapsed, RunFuel, RunCond);
+		const ShanhaiCareer::FRunOutcome Out = ShanhaiCareer::ApplyRun(Career, Career.ActiveContract, bCanalRun, bHw, RunHits, RunElapsed, RunFuel, RunCond, RunCargo);
 		// M3.2: human-readable breakdown for the result page (base + clean + garage + weather + time; drivers shown separately).
 		{
 			FString Note = FString::Printf(TEXT("本程 ¥%d = %d 基础 + %d 洁净"), Out.Reward, Out.BaseReward, Out.CleanBonus);
@@ -983,6 +995,7 @@ void AShanhaiGameMode::FinishRun()
 			if (Out.TimeBonus > 0) Note += FString::Printf(TEXT(" + %d 时效"), Out.TimeBonus);
 			if (Out.EcoBonus > 0) Note += FString::Printf(TEXT(" + %d 节能"), Out.EcoBonus);
 			if (Out.StreakBonus > 0) Note += FString::Printf(TEXT(" + %d 连洁(%d连)"), Out.StreakBonus, Out.CleanStreak);
+			if (Out.CargoPenalty > 0) Note += FString::Printf(TEXT(" − %d 货损"), Out.CargoPenalty);
 			if (Out.DriverIncome > 0) Note += FString::Printf(TEXT("  ·  司机 +%d"), Out.DriverIncome);
 			if (!Out.bTimeMet && Out.TimeBonus == 0 && (Career.ActiveContract == TEXT("hw_express") || Career.ActiveContract == TEXT("hw_night"))) Note += TEXT("  ·  超时未获时效奖");
 			Ui.LastRewardNote = Note;
@@ -997,9 +1010,9 @@ void AShanhaiGameMode::FinishRun()
 			ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *Out.NewAchievements[0]), FString::Printf(TEXT("山海联运 · 已解锁 %d / %d"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num()), Amber, 3.2f);
 		}
 		ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
-		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d time=%d eco=%d streak=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d | %s"),
+		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d time=%d eco=%d streak=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d cargo=%d cargoGrade=%d cargoPenalty=%d cargoOver=%.1f | %s"),
 			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.WeatherBonus, Out.TimeBonus, Out.EcoBonus, Out.StreakBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
-			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), *ShanhaiCareer::DebugSummary(Career));
+			(int32)Career.Achievements.Num(), (int32)ShanhaiCareer::Achievements().Num(), Out.CargoPct, Out.CargoGrade, Out.CargoPenalty, RunOver, *ShanhaiCareer::DebugSummary(Career));
 	}
 	SaveProgress();
 }
@@ -1304,6 +1317,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.ResultGrade = Grade; Ui.ResultTitle = ResultTitle; Ui.ResultSub = ResultSub; Ui.ResultStats = ResultStats;
 	Ui.bCanInteract = false; Ui.Stages.Reset(); Ui.StageDone.Reset();
 	Ui.Hint.Reset(); Ui.InteractText.Reset();
+	Ui.CargoAlert.Reset();
 
 	if (State == EShanhaiState::Result)
 	{
@@ -1333,7 +1347,11 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			const bool bLocked = Career.Level < D.MinLevel;
 			const bool bDone = Career.CompletedContracts.Contains(D.Id);
 			FString MetaStr = bLocked ? FString(TEXT("需联运等级 Lv.2 解锁")) : (D.TimeLimit > 0.f ? FString::Printf(TEXT("限时 %d 秒 · 提前送达 +¥%d%s"), (int32)D.TimeLimit, D.TimeBonus, bDone ? TEXT(" · 已完成") : TEXT("")) : (bDone ? FString(TEXT("已完成 · 可再次接单")) : (D.bCity ? FString(TEXT("城配专线 · 洁净抵达另含零磕碰奖励")) : FString(TEXT("洁净抵达另含零磕碰奖励")))));
-			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s  ·  %s|%s  →  %s|¥%d|%d|%s"), *D.Title, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : (D.bCoast ? TEXT("海岸") : (D.bCity ? TEXT("城配") : TEXT("山路")))), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, *MetaStr));
+			// M3 cargo：P[1] 前置货类（仍是 6 段 |，SP 索引不变；温控合同带安全车速上限）
+			const FString CargoTag = D.SafeSpeed > 0.f
+				? FString::Printf(TEXT("%s ≤%d km/h"), ShanhaiCargo::TypeTag(D.CargoType), FMath::RoundToInt(D.SafeSpeed * 3.6f))
+				: FString(ShanhaiCargo::TypeTag(D.CargoType));
+			Ui.ContractRows.Add(FString::Printf(TEXT("%s|%s · %s  ·  %s|%s  →  %s|¥%d|%d|%s"), *D.Title, *CargoTag, *D.Cargo, D.bCanal ? TEXT("运河") : (D.bHighway ? TEXT("高速") : (D.bCoast ? TEXT("海岸") : (D.bCity ? TEXT("城配") : TEXT("山路")))), *D.Origin, *D.Dest, D.BaseReward + D.CleanBonus, bLocked ? 1 : 0, *MetaStr));
 		}
 		Ui.GarageCanGo = Ui.ContractRows.IsValidIndex(Ui.GarageSel) && Ui.ContractRows[Ui.GarageSel].Contains(TEXT("|0|"));
 		// M1.4 investment cards
@@ -1447,6 +1465,10 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		return;
 	}
 
+	// M3 cargo HUD：货名 + 当前档位/告警（Result 已提前 return；Playing/Paused 走到这里）
+	const FShanhaiContractDef* CargoDef = ShanhaiCareer::FindContract(Career.ActiveContract);
+	Ui.CargoLabel = (CargoDef && !CargoDef->CargoName.IsEmpty()) ? CargoDef->CargoName : FString(TEXT("货物"));
+
 	if (Mode == EShanhaiMode::Truck)
 	{
 		Ui.bHighway = bHighwayScene;
@@ -1465,6 +1487,15 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Ui.Gear = Truck.Speed < -0.15f ? 0 : FMath::Clamp(1 + (int32)(Kmh / 13.f), 1, 6);
 		Ui.Fuel = Truck.Fuel;
 		Ui.Condition = Truck.Condition;
+		// ---- M3 cargo HUD ----
+		Ui.Cargo = FMath::Clamp(Truck.CargoIntegrity / 100.f, 0.f, 1.f);
+		Ui.CargoGrade = ShanhaiCargo::GradeOfPct(ShanhaiCargo::PctOf(Truck.CargoIntegrity));
+		if (CargoDef && CargoDef->SafeSpeed > 0.f && CargoDef->TempSensitivity > 0.f && Truck.Speed > CargoDef->SafeSpeed)
+		{
+			Ui.CargoAlert = FString::Printf(TEXT("超速 · 限 %d km/h · 冷机升温 −%.1f%%/秒"), FMath::RoundToInt(CargoDef->SafeSpeed * 3.6f), ShanhaiCargo::OverspeedDamagePerSec(*CargoDef));
+		}
+		else if (Ui.CargoGrade >= 2) Ui.CargoAlert = FString::Printf(TEXT("%s重损 · 送达将扣 25%% 基础运费"), *Ui.CargoLabel);
+		else if (Ui.CargoGrade == 1) Ui.CargoAlert = FString::Printf(TEXT("%s轻损 · 送达将扣 10%% 基础运费"), *Ui.CargoLabel);
 		Ui.bCruise = Truck.bCruise;
 		Ui.bCanInteract = Truck.bCanInteract;
 		Ui.InteractText = TEXT("按 E 靠台卸货  ·  结算运费");
@@ -1513,6 +1544,11 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		Ui.Gear = 1;
 		Ui.Fuel = Canal.Hull;
 		Ui.Condition = Ui.Progress;
+		// ---- M3 cargo HUD（运河无超速）----
+		Ui.Cargo = FMath::Clamp(Canal.CargoIntegrity / 100.f, 0.f, 1.f);
+		Ui.CargoGrade = ShanhaiCargo::GradeOfPct(ShanhaiCargo::PctOf(Canal.CargoIntegrity));
+		if (Ui.CargoGrade >= 2) Ui.CargoAlert = FString::Printf(TEXT("%s重损 · 送达将扣 25%% 基础运费"), *Ui.CargoLabel);
+		else if (Ui.CargoGrade == 1) Ui.CargoAlert = FString::Printf(TEXT("%s轻损 · 送达将扣 10%% 基础运费"), *Ui.CargoLabel);
 		Ui.bCruise = Canal.bCruise;
 		Ui.bCanInteract = Canal.bCanInteract;
 		Ui.InteractText = TEXT("按 E 系缆靠泊  ·  结算航次");

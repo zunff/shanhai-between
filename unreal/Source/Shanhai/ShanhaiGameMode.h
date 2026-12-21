@@ -108,6 +108,11 @@ struct FShanhaiUi
 	int32 MapHover = -1; // M2.3: contract index / node hovered on the route map
 	int32 MapGarages = 1;
 	FString LastRewardNote; // M3.2: per-run reward breakdown shown on the result page
+	// ---- M3 cargo HUD ----
+	float Cargo = 1.f;         // 0..1 归一化货物完好度
+	int32 CargoGrade = 0;      // 0 完好 / 1 轻损 / 2 重损
+	FString CargoLabel;        // 货物短名（鲜货/急件/茶瓷/建材/海货/鲜配）；空则「货物」
+	FString CargoAlert;        // 持续告警（超速 / 轻损 / 重损），空串 = 不画 pill
 };
 
 struct FPivotRig
@@ -141,6 +146,13 @@ struct FTruckSim
 	bool bAtBay = false;
 	bool bCanInteract = false;
 	bool bCruise = false;
+	// ---- M3 cargo（初始即满货；ResetTruckSim 的 Truck = FTruckSim() 也会归位）----
+	float CargoIntegrity = 100.f;   // 0..100 货物完好度
+	float CargoWarnCooldown = 0.f;  // 超速提示 toast 最小间隔（4 s）
+	float BrakeHold = 0.f;          // 连续满足急刹条件的秒数
+	float TurnHold = 0.f;           // 连续满足急转条件的秒数
+	float OverspeedTime = 0.f;      // 本程累计超速秒数（仅温控；诊断/日志 cargoOver）
+	float CargoEventCooldown = 0.f; // 急刹/急转共享冷却（2 s）
 };
 
 struct FCanalSim
@@ -168,6 +180,10 @@ struct FCanalSim
 	static constexpr int32 NumStages = 4;
 	float StageS[4] = { 80.f, 240.f, 400.f, 0.f };
 	bool StageDone[4] = { false, false, false, false };
+	// ---- M3 cargo（运河：仅易碎茶货的磕碰 + 满舵急停）----
+	float CargoIntegrity = 100.f;
+	float BrakeHold = 0.f;
+	float CargoEventCooldown = 0.f;
 };
 
 struct FTrafficCar
@@ -428,6 +444,9 @@ private:
 	FString AutoLog;
 	TSharedPtr<class SWidget> OverlayWidget;
 	bool bAutoShot = false;
+	// ---- M3 cargo test overrides (only set true by the `cargo` script; default false = no behavior change)
+	bool bAutoFullThrottle = false;
+	bool bAutoScriptedBrake = false;
 
 	// ---- M4.1 performance bench (-ShanhaiScript=bench; only used by the Auto bench branch)
 	FShanhaiBench Bench;

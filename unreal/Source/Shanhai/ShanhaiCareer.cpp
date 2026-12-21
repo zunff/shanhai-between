@@ -72,6 +72,16 @@ namespace ShanhaiCareer
 				if (D.Id == TEXT("hw_express")) { D.TimeLimit = 90.f; D.TimeBonus = 280; }
 				else if (D.Id == TEXT("hw_night")) { D.TimeLimit = 80.f; D.TimeBonus = 320; }
 			}
+			// ---- M3 cargo profiles（数值见 docs/DESIGN_M3_CARGO.md §2.3；改数值请同步文档）----
+			for (FShanhaiContractDef& D : List)
+			{
+				if (D.Id == TEXT("mtn_cold"))       { D.CargoType = EShanhaiCargoType::ColdChain;   D.CargoName = TEXT("鲜货"); D.Fragility = 0.00f; D.TempSensitivity = 1.00f; D.SafeSpeed = 16.0f; }
+				else if (D.Id == TEXT("hw_express")) { D.CargoType = EShanhaiCargoType::Fragile;     D.CargoName = TEXT("急件"); D.Fragility = 1.00f; D.TempSensitivity = 0.00f; D.SafeSpeed = 0.f; }
+				else if (D.Id == TEXT("canal_tea"))  { D.CargoType = EShanhaiCargoType::Fragile;     D.CargoName = TEXT("茶瓷"); D.Fragility = 0.80f; D.TempSensitivity = 0.00f; D.SafeSpeed = 0.f; }
+				else if (D.Id == TEXT("hw_night"))   { D.CargoType = EShanhaiCargoType::General;     D.CargoName = TEXT("建材"); D.Fragility = 0.00f; D.TempSensitivity = 0.00f; D.SafeSpeed = 0.f; }
+				else if (D.Id == TEXT("coast_run"))  { D.CargoType = EShanhaiCargoType::ColdChain;   D.CargoName = TEXT("海货"); D.Fragility = 0.00f; D.TempSensitivity = 0.80f; D.SafeSpeed = 16.0f; }
+				else if (D.Id == TEXT("city_run"))   { D.CargoType = EShanhaiCargoType::FragileColdChain; D.CargoName = TEXT("鲜配"); D.Fragility = 0.35f; D.TempSensitivity = 0.80f; D.SafeSpeed = 16.0f; }
+			}
 		}
 		return List;
 	}
@@ -226,7 +236,7 @@ namespace ShanhaiCareer
 		return C.Achievements.Contains(Id);
 	}
 
-	FRunOutcome ApplyRun(FShanhaiCareer& C, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition)
+	FRunOutcome ApplyRun(FShanhaiCareer& C, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition, float CargoIntegrity)
 	{
 		FRunOutcome Out;
 		const FShanhaiContractDef* D = FindContract(ContractId);
@@ -250,7 +260,11 @@ namespace ShanhaiCareer
 		Out.CleanStreak = C.CleanStreak;
 		Out.StreakBonus = FMath::Min(C.CleanStreak, 5) * 40;
 		C.BestStreak = FMath::Max(C.BestStreak, C.CleanStreak);
-		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus + Out.TimeBonus + Out.EcoBonus + Out.StreakBonus;
+		// M3 cargo settlement：完好档不扣款 ⇒ 既有自动演示 reward 逐分不变（只扣不加，扣款不进任何百分比基数）。
+		Out.CargoPct = ShanhaiCargo::PctOf(CargoIntegrity);
+		Out.CargoGrade = ShanhaiCargo::GradeOfPct(Out.CargoPct);
+		Out.CargoPenalty = FMath::RoundToInt(ShanhaiCargo::PenaltyRate(Out.CargoGrade) * (float)Out.BaseReward);
+		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus + Out.TimeBonus + Out.EcoBonus + Out.StreakBonus - Out.CargoPenalty;
 
 		C.Money += Out.Reward + Out.DriverIncome;
 		if (bCanal) { C.CanalRuns++; if (Elapsed >= 20.f) C.BestCanal = (C.BestCanal <= 0.f) ? Elapsed : FMath::Min(C.BestCanal, Elapsed); }

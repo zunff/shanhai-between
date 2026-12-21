@@ -864,6 +864,10 @@ void AShanhaiGameMode::ResetCanalSim()
 	Canal.Elapsed = 0.f;
 	Canal.ScrapeCooldown = 0.f;
 	Canal.Shake = 0.f;
+	// M3 cargo：新一程满货
+	Canal.CargoIntegrity = 100.f;
+	Canal.BrakeHold = 0.f;
+	Canal.CargoEventCooldown = 0.f;
 	Canal.bCanInteract = false;
 	Canal.bCruise = false;
 	Canal.Heave = 0.f;
@@ -898,6 +902,9 @@ void AShanhaiGameMode::TickCanal(float Dt, float Throttle, float Brake, float St
 	Brake = FMath::Clamp(Brake, 0.f, 1.f);
 	SteerAxis = FMath::Clamp(SteerAxis, -1.f, 1.f);
 
+	const float PrevSpeed = C.Speed; // M3 cargo：本帧初速度（急停减速度用；局部变量，不新增成员）
+	const FShanhaiContractDef* CargoDef = ShanhaiCareer::FindContract(Career.ActiveContract);
+	const float CargoFrag = CargoDef ? CargoDef->Fragility : 0.f;
 	C.Elapsed += Dt;
 	const float MaxFwd = 6.2f, MaxRev = 2.5f;
 
@@ -927,6 +934,10 @@ void AShanhaiGameMode::TickCanal(float Dt, float Throttle, float Brake, float St
 	{
 		C.Speed = FMath::Clamp(C.Speed + Accel * Dt, -MaxRev, MaxFwd);
 	}
+
+	// M3 cargo：真正由制动产生的减速度（端点 clamp 前取，避免把到尽头当急停）
+	const float SpeedAfterBrake = C.Speed;
+	const float BrakeDecel = (PrevSpeed - SpeedAfterBrake) / FMath::Max(Dt, 0.001f);
 
 	// ---- steering: yaw += Steer * 0.95 * sqrt(|Speed|/6.2), +Steer = right = yaw+ ----
 	// 低速时 sqrt 仍保留一定舵效；倒车时舵效为 0（按设计给定公式）。
@@ -977,9 +988,21 @@ void AShanhaiGameMode::TickCanal(float Dt, float Throttle, float Brake, float St
 			C.Speed *= 0.65f;
 			C.Shake = 0.5f;
 			C.ScrapeCooldown = 1.5f;
-			ShowToast(TEXT("船身擦到石驳岸 · 慢些转舵"),
-				FString::Printf(TEXT("船体 -7%%  ·  当前 %d%%"), FMath::RoundToInt(C.Hull * 100.f)),
-				CanalAmber, 2.2f);
+			if (CargoDef)
+			{
+				const float HitDmg = ShanhaiCargo::HitDamage(*CargoDef);
+				C.CargoIntegrity = FMath::Clamp(C.CargoIntegrity - HitDmg, 0.f, 100.f);
+				UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cargo hit: dmg=%.1f integrity=%.1f hits=%d"), HitDmg, C.CargoIntegrity, C.Hits);
+				ShowToast(TEXT("船身擦到石驳岸 · 慢些转舵"),
+					FString::Printf(TEXT("船体 -7%%  ·  当前 %d%%  ·  货物 -%d%% → %d%%"), FMath::RoundToInt(C.Hull * 100.f), FMath::RoundToInt(HitDmg), ShanhaiCargo::PctOf(C.CargoIntegrity)),
+					CanalAmber, 2.2f);
+			}
+			else
+			{
+				ShowToast(TEXT("船身擦到石驳岸 · 慢些转舵"),
+					FString::Printf(TEXT("船体 -7%%  ·  当前 %d%%"), FMath::RoundToInt(C.Hull * 100.f)),
+					CanalAmber, 2.2f);
+			}
 		}
 		C.Speed *= FMath::Max(0.f, 1.f - 1.6f * Dt);
 	}
@@ -1012,6 +1035,29 @@ void AShanhaiGameMode::TickCanal(float Dt, float Throttle, float Brake, float St
 	const bool bAtDock = FMath::Abs(C.S - C.DockS) < 13.f && FMath::Abs(Lat) < 2.75f;
 	C.StageDone[3] = bAtDock; // 第 4 段 UI 清单 = 靠泊
 	C.bCanInteract = bAtDock && FMath::Abs(C.Speed) < 0.8f;
+
+	// =====================================================================================
+	//  M3 cargo integrity：满舵急停（易碎）；运河不做超速/急转
+	// =====================================================================================
+	C.CargoEventCooldown = FMath::Max(0.f, C.CargoEventCooldown - Dt);
+	if (CargoDef && CargoFrag > 0.f)
+	{
+		const bool bHardAstern = (Brake >= ShanhaiCargo::BrakeInputMin) && (BrakeDecel >= ShanhaiCargo::CanalBrakeDecelMin) && (C.CargoEventCooldown <= 0.f);
+		C.BrakeHold = bHardAstern ? (C.BrakeHold + Dt) : 0.f;
+		if (C.BrakeHold >= ShanhaiCargo::CanalBrakeHoldSec)
+		{
+			const float Dmg = ShanhaiCargo::CanalBrakeDamage(*CargoDef);
+			C.BrakeHold = 0.f;
+			C.CargoEventCooldown = ShanhaiCargo::EventCooldownSec;
+			C.CargoIntegrity = FMath::Clamp(C.CargoIntegrity - Dmg, 0.f, 100.f);
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cargo brake: dmg=%.1f integrity=%.1f"), Dmg, C.CargoIntegrity);
+			ShowToast(TEXT("急停 · 易碎货物受震"), FString::Printf(TEXT("货物 -%d%%  ·  当前 %d%%"), FMath::RoundToInt(Dmg), ShanhaiCargo::PctOf(C.CargoIntegrity)), CanalAmber, 2.2f);
+		}
+	}
+	else
+	{
+		C.BrakeHold = 0.f;
+	}
 }
 
 // =====================================================================================================================

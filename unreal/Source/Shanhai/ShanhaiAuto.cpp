@@ -47,6 +47,9 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			AutoSteer = FMath::Clamp(FMath::UnwindRadians(DesiredYaw - Truck.Yaw) * 3.2f - Truck.Steer * 0.35f, -0.9f, 0.9f);
 			AutoThrottle = bCompiling ? 0.f : FMath::Clamp((((bHighwayScene ? 21.0f : 12.5f) + 1.0f * (float)Career.UpPower) - Truck.Speed) * 0.45f, 0.f, 1.f);
 			AutoBrake = bCompiling ? 0.55f : 0.f;
+			// M3 cargo 测试覆盖（仅 cargo 脚本把开关置 true；默认 false 时不改变上面任何行为）
+			if (bAutoScriptedBrake) { AutoThrottle = 0.f; AutoBrake = 1.f; }
+			else if (bAutoFullThrottle) { AutoThrottle = bCompiling ? 0.f : 1.f; AutoBrake = bCompiling ? 0.55f : 0.f; }
 		}
 		else if (Mode == EShanhaiMode::Canal && bAutoDrive)
 		{
@@ -104,6 +107,13 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		bCamInit = false;
 		AutoSteer = 0.f;
 		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Canal seeks S=%.1f (%s)"), S, *ViewName);
+	};
+	// M3 cargo 测试：把车横向甩到护栏外（下一帧 TickTruck 的 |Lat|>Limit 触发既有 Hit）
+	auto ScrapeTruckOnPurpose = [&]()
+	{
+		const float Limit = bHighwayScene ? 9.0f : (bCityScene ? 8.15f : 5.45f);
+		const FShanhaiRouteFrame F = TruckRoute.FrameAt(Truck.S);
+		Truck.Pos = F.Pos + F.Right * (Limit + 0.35f);
 	};
 
 	if (AutoScript == EAutoScript::Shots)
@@ -811,6 +821,52 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			AutoWait = 0.6f;
 			break;
 		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("cargo"))
+	{
+		// M3 货损验收：合同板货类 → 洁净(温控) → 急刹(易碎) → 三撞重损(易碎) → 全油门超速轻损(温控)
+		// 期望日志见 docs/DESIGN_M3_CARGO.md §7.3（干净档逐字；旧档看 R 表不变量）。
+		switch (AutoStep)
+		{
+		// ---- 0–1：合同板（货类前缀 + 底部规则行）；GarageSel=0 选山路冷链 ----
+		case 0: EnterGarage(); GarageSel = 0; AutoWait = 1.8f; break;
+		case 1: TakeShot(TEXT("ue-cg-00-board.png")); AutoWait = 0.7f; break;
+
+		// ---- A 洁净：mtn_cold（温控）普通自动巡航 4.2 s；不超速/不急刹/不撞 ----
+		// 期望：cargo=100 cargoGrade=0 cargoPenalty=0 cargoOver=0.0；S；丝滑抵达
+		case 2: StartContract(TEXT("mtn_cold")); bAutoDrive = true; bAutoFullThrottle = false; bAutoScriptedBrake = false; AutoWait = 4.2f; break;
+		case 3: TakeShot(TEXT("ue-cg-01-hud-clean.png")); AutoWait = 0.5f; break;
+		case 4: FinishRun(); AutoWait = 1.4f; break;
+		case 5: TakeShot(TEXT("ue-cg-02-result-clean.png")); AutoWait = 0.7f; break;
+
+		// ---- B 急刹：hw_express（易碎）自动加速 3.0 s 后满刹车 0.60 s → t≈3.30 触发 1 次 −6 → 94 完好 / S / 不扣款 ----
+		case 6: StartContract(TEXT("hw_express")); bAutoDrive = true; bAutoFullThrottle = false; bAutoScriptedBrake = false; AutoWait = 3.0f; break;
+		case 7: bAutoScriptedBrake = true; AutoWait = 0.60f; break;
+		case 8: TakeShot(TEXT("ue-cg-03-hud-brake.png")); bAutoScriptedBrake = false; AutoWait = 0.45f; break;
+		case 9: FinishRun(); AutoWait = 1.4f; break;
+		case 10: TakeShot(TEXT("ue-cg-04-result-brake.png")); AutoWait = 0.7f; break;
+
+		// ---- C 三撞重损：hw_express，t=3.0 / 4.8 / 6.6 s 各甩出护栏 1 次 → 3×−20 → 40 重损 / B / 扣 525 ----
+		case 11: StartContract(TEXT("hw_express")); bAutoDrive = true; bAutoFullThrottle = false; bAutoScriptedBrake = false; AutoWait = 3.0f; break;
+		case 12: ScrapeTruckOnPurpose(); AutoWait = 1.8f; break;
+		case 13: ScrapeTruckOnPurpose(); AutoWait = 1.8f; break;
+		case 14: ScrapeTruckOnPurpose(); AutoWait = 0.7f; break;
+		case 15: TakeShot(TEXT("ue-cg-05-hud-heavy.png")); AutoWait = 0.5f; break;
+		case 16: FinishRun(); AutoWait = 1.4f; break;
+		case 17: TakeShot(TEXT("ue-cg-06-result-heavy.png")); AutoWait = 0.7f; break;
+
+		// ---- D 超速轻损：mtn_cold 全油门 + lane assist 13.5 s → 超速 ~4.2 s → −12.6 → 87 轻损 / A / 扣 168 ----
+		case 18: StartContract(TEXT("mtn_cold")); bAutoDrive = true; bAutoFullThrottle = true; AutoWait = 13.5f; break;
+		case 19: TakeShot(TEXT("ue-cg-07-hud-overspeed.png")); bAutoFullThrottle = false; AutoWait = 0.f; break;
+		case 20: FinishRun(); AutoWait = 1.4f; break;
+		case 21: TakeShot(TEXT("ue-cg-08-result-overspeed.png")); AutoWait = 0.7f; break;
+
+		default:
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] Autopilot finished, exiting."));
 			FPlatformMisc::RequestExit(false);
 			break;
 		}
