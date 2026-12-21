@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""cd_kuanzhai.glb — 宽窄巷子 (Kuanzhai Alley) hero landmark, Chengdu.
-Scanned Megascans plaster-townhouses (S1/S2, decimated, 1024 textures) + C1 scanned tea shed
-+ mint.gg CC0 Chinese courtyard/restaurant/paifang + Poly Haven CC0 PBR paving + procedural lanterns/signs.
+"""cd_kuanzhai.glb (round 2) — 宽窄巷子 narrow-lane reconstruction.
+A 9.8 m wide, ~110 m long Qing-era lane (along Y) with two continuous rows of 2-storey plaster/timber shop-houses
+(Megascans S1/S2 + mint kyoto-machiya / wooden house / courtyard / restaurant), timber eave galleries with columns,
+hanging shop signs & facade plaques, strings of red lanterns across the lane, a side water rill with stone bridge,
+and large camphor/ginkgo/bamboo canopies overhanging the roofs; paifang gate at the lane mouth.
 Run: blender -b --factory-startup -P tools/blender/landmarks/cd_kuanzhai.py
 """
 import sys, os, math
@@ -10,196 +12,252 @@ from cd_common import *
 
 reset()
 SLUG = 'cd_kuanzhai'
-Z = 0.04
+FX_L, FX_R = -5.0, 4.9       # front wall planes of the two rows
+RY0, RY1 = -50.0, 54.0       # row extent along the lane
+COL_L, COL_R = -3.15, 3.15   # eave gallery column lines
+RILL_X0, RILL_X1 = -4.8, -3.6
 
-# ---- PBR ground materials (Poly Haven CC0) ----------------------------------------------------
-m_cobble = tex_mat('Mat_PaveCobble', 'cobblestone_floor_08')
-m_slab = tex_mat('Mat_PaveSlab', 'stone_tiles_02')
-m_brick = tex_mat('Mat_GreyBrick', 'brick_wall_001', tint=(0.68, 0.70, 0.72))
-m_stone = simple_mat('Mat_Stone', (0.30, 0.29, 0.27), rough=0.88)
-m_stone_d = simple_mat('Mat_StoneDark', (0.14, 0.14, 0.14), rough=0.86)
-m_wood = simple_mat('Mat_WoodBeam', (0.16, 0.09, 0.05), rough=0.7)
-m_warm = glow_mat('Mat_WarmStrip', (1.0, 0.60, 0.28), 6.0)
+# ---- materials (aged, darker) -----------------------------------------------------------------
+m_cobble = tex_mat('Mat_PaveCobble', 'cobblestone_floor_08', tint=(0.74, 0.72, 0.68), rough_scale=0.78)
+m_slab = tex_mat('Mat_PaveSlab', 'stone_tiles_02', tint=(0.62, 0.61, 0.58), rough_scale=0.82)
+m_brick = tex_mat('Mat_GreyBrick', 'brick_wall_13', tint=(0.78, 0.80, 0.84))
+m_plaster = tex_mat('Mat_OldPlaster', 'clay_plaster', tint=(0.86, 0.82, 0.74))
+m_darkwood = tex_mat('Mat_DarkWood', 'dark_wood', tint=(0.78, 0.66, 0.52))
+m_roof = tex_mat('Mat_GreyRoof', 'grey_roof_tiles', tint=(0.72, 0.73, 0.76))
+m_roof2 = tex_mat('Mat_RoofTile14', 'roof_tiles_14', tint=(0.80, 0.78, 0.74))
+m_stone = tex_mat('Mat_Stone', 'stone_tiles_02', tint=(0.60, 0.59, 0.55))
+m_rock = tex_mat('Mat_RockMoss', 'stone_tiles_02', tint=(0.52, 0.55, 0.46))
+m_warm = glow_mat('Mat_WarmStrip', (1.0, 0.60, 0.28), 3.2)
+m_eave = glow_mat('Mat_EaveWarm', (1.0, 0.58, 0.24), 2.0)
+m_red = simple_mat('Mat_RedLacquer', (0.36, 0.055, 0.035), rough=0.56)
+m_porcelain = simple_mat('Mat_Porcelain', (0.84, 0.84, 0.80), rough=0.18)
+m_clay = simple_mat('Mat_ClayBrown', (0.18, 0.08, 0.045), rough=0.36)
+m_leaf = simple_mat('Mat_BambooLeaf', (0.07, 0.17, 0.045), rough=0.6)
 
-# ---- ground / lane ---------------------------------------------------------------------------
-plane('Ground_Cobble', -70, 70, -24, 34, 0.0, m_cobble, tile=2.6)
-plane('Lane_Slab', -67, 67, -6.6, 7.45, 0.035, m_slab, tile=2.0)
-plane('CrossLane', -4.2, 4.2, 7.45, 26.0, 0.036, m_slab, tile=2.0)
-# kerb stones around the slab lane
-box('Kerb_Front', -67, 67, -6.95, -6.6, 0.0, 0.13, m_stone, tile=1.2)
-box('Kerb_Front2', -67, 67, -6.6, -6.4, 0.0, 0.075, m_stone_d, tile=1.2)
+# ---- ground: lane paving + rill + outer ground ------------------------------------------------
+plane('Ground_Outer', -28, 28, -72, 80, -0.02, m_slab, tile=4.0)
+plane('Lane_Paving', -5.2, 5.2, -68, 66, 0.02, m_cobble, tile=1.7)
+plane('Lane_CenterSlab', -1.35, 1.35, -58, 62, 0.035, m_slab, tile=1.5)
+# rill (side stream) on the left under the eave
+box('Rill_Bed', RILL_X0, RILL_X1, -38, 42, -0.22, -0.14, simple_mat('Mat_RillBed', (0.03, 0.045, 0.035), rough=0.8), tile=1.0)
+water_plane('Rill_Water', RILL_X0 + 0.05, RILL_X1 - 0.05, -38, 42, -0.075, color=(0.010, 0.038, 0.032), rough=0.045)
+box('Rill_KerbOuter', RILL_X0 - 0.22, RILL_X0, -38.3, 42.3, 0.0, 0.17, m_stone, tile=1.0)
+box('Rill_KerbInner', RILL_X1, RILL_X1 + 0.24, -38.3, 42.3, 0.0, 0.17, m_stone, tile=1.0)
+# arched stone slab bridge over the rill at y=-22
+for nm, x0, x1, zt in [('BrStepA', -5.05, -4.62, 0.16), ('BrStepB', -4.62, -4.12, 0.26), ('BrTop', -4.12, -3.62, 0.34), ('BrStepC', -3.62, -3.18, 0.26), ('BrStepD', -3.18, -2.75, 0.16)]:
+    box('StoneBridge_' + nm, x0, x1, -23.8, -20.2, 0.0, zt, m_stone, tile=1.0)
+for yy in (-23.8, -20.45):
+    box('StoneBridge_Rail_%d' % int(yy * 10), -4.55, -3.2, yy, yy + 0.16, 0.34, 0.80, m_rock, tile=0.8)
+    box('StoneBridge_RailCap_%d' % int(yy * 10), -4.62, -3.13, yy - 0.05, yy + 0.21, 0.80, 0.90, m_stone, tile=0.8)
 
-# ---- assets ----------------------------------------------------------------------------------
-S2 = A('S2_OldShopfront', decimate=0.065)
-S1 = A('S1_OldPlasterHouse', decimate=0.07)
-C1 = A('C1_MountainTeaShed', decimate=0.13)
+# ---- assets -----------------------------------------------------------------------------------
+S2 = A('S2_OldShopfront', decimate=0.05)
+S1 = A('S1_OldPlasterHouse', decimate=0.05)
+KYOTO = A('kyoto-machiya-townhouse')
+JHOUSE = A('japanese-wooden-house')
 COURT = A('chinese-courtyard-house')
 REST = A('chinese-restaurant')
 ANCH = A('ancient-chinese-house')
 PAIFANG = A('chinese-paifang-archway')
-BAMBOO = A('bamboo-grove-cluster')
+PAGODA = A('chinese-pagoda')
 TEA_TABLE = A('chinese-tea-table')
 STOOL = A('chinese-wooden-stool')
 ARMCHAIR = A('chinese-wooden-armchair')
-UMBRELLA = A('patio-umbrella')
 BENCH = A('wooden-park-bench')
-PLANTER = A('potted-chinese-evergreen')
-LION = A('stone-lion-garden-statue')
-STONE_LANTERN = A('stone-pagoda-lantern')
+EVER = A('potted-chinese-evergreen')
+STONEL = A('stone-pagoda-lantern')
 CART = A('street-food-cart')
-STALL = A('wooden-market-stall')
-m_porcelain = simple_mat('Mat_Porcelain', (0.86, 0.87, 0.84), rough=0.16)
-m_clay = simple_mat('Mat_ClayBrown', (0.20, 0.09, 0.05), rough=0.34)
-
-
-def pf(asset, x, front_y, z=Z, target_h=None, target_w=None, sz_mul=1.0, rotz=0.0, name=None):
-    s = (target_h / asset.h) if target_h is not None else (target_w / asset.w)
-    c = clone(asset, 0, 0, 0, rotz=rotz, sx=s, sy=s, sz=s * sz_mul, name=name)
-    mn, mx = objs_bbox([c])
-    c.matrix_world = Matrix.Translation((x - (mn.x + mx.x) * 0.5, front_y - mn.y, z - mn.z)) @ c.matrix_world
-    return c
-
+WGB = A('wooden-garden-bridge')
+# vegetation kit (public/models/vegetation, old CC0/self-built kit with leaf-card textures; cheap & dense)
+CAMPHOR = A('camphor'); GINKGO = A('ginkgo'); MAPLE = A('maple'); WILLOW = A('willow'); BAMBOO = A('bamboo')
+SHRUB = A('shrub'); ROCK = A('rock'); REEDS = A('reeds'); FLOWERS = A('flowers')
+tint_asset(CAMPHOR, (0.78, 0.88, 0.72)); tint_asset(GINKGO, (0.95, 0.86, 0.66)); tint_asset(BAMBOO, (0.72, 0.86, 0.66))
+tint_asset(WILLOW, (0.82, 0.92, 0.74)); tint_asset(SHRUB, (0.74, 0.86, 0.66))
 
 SIGN_GROUP = {'kz_kailu': 2, 'kz_shaocheng': 2, 'kz_huoguo': 4, 'kz_kuanzhai': 3}
 
 
-def sign(key, x, front_y, z, w, emission=2.0, rotz=0.0, name=None):
-    grp = SIGN_GROUP.get(key, 3)
-    h = {2: w / 1.6, 3: w / 3.0, 4: w / 4.0}[grp]
-    return sign_box(name or ('Sign_' + key), key, x, front_y, z, w, h, depth=0.12, rotz=rotz, emission=emission)
+def ssign(key, x, y, z, w, emission=2.3, rotz=0.0, name=None):
+    w2, h2 = sign_size(key, w)
+    return sign_box(name or ('Sign_' + key), key, x, y, z, w2, h2, depth=0.10, rotz=rotz, emission=emission)
 
-# ---- main row (front faces at y≈7.5, facing -Y) ----------------------------------------------
-ROW = [
-    ('S2', -56.0, 7.55, dict(target_h=7.0), 'kz_kuan', 2.9, 3.35),
-    ('S1', -49.9, 7.75, dict(target_h=6.7), 'kz_tangyuan', 2.9, 3.05),
-    ('REST', -42.6, 7.10, dict(target_h=8.8), 'kz_huoguo', 3.9, 3.55),
-    ('COURT', -33.6, 7.35, dict(target_w=10.2, sz_mul=1.42), 'kz_ear', 2.6, 3.15),
-    ('COURT', -27.3, 7.35, dict(target_w=9.8, sz_mul=1.50), 'kz_dandan', 2.7, 3.05),
-    ('COURT', -19.6, 7.35, dict(target_w=11.0, sz_mul=1.42), 'kz_kuanzhai', 3.4, 3.15),
-    ('COURT', 8.3, 7.35, dict(target_w=10.4, sz_mul=1.42), 'kz_jiaozi', 2.9, 2.95),
-    ('S2', 15.4, 7.50, dict(target_h=7.0), 'kz_longchaoshou', 3.1, 3.20),
-    ('ANCH', 22.3, 7.20, dict(target_w=8.6, sz_mul=1.55), 'kz_chuanchuan', 2.9, 3.05),
-    ('COURT', 29.8, 7.35, dict(target_w=11.2, sz_mul=1.42), 'kz_xiaochi', 3.1, 3.00),
-    ('S1', 37.6, 7.70, dict(target_h=6.7), 'kz_sandapao', 2.9, 3.25),
-    ('S2', 44.6, 7.50, dict(target_h=7.0), 'kz_chaguan', 3.1, 3.05),
-    ('ANCH', 51.8, 7.20, dict(target_w=8.0, sz_mul=1.60), 'kz_tea', 2.9, 3.00),
-]
-ROW = [r for r in ROW if r[1] != 52.8]
-ASSET = {'S2': S2, 'S1': S1, 'REST': REST, 'COURT': COURT, 'ANCH': ANCH}
-for kind, x, fy, kw, skey, sw, sz in ROW:
-    pf(ASSET[kind], x, fy, **kw, name='Row_%s_%d' % (kind, int(x)))
-    if skey:
-        sign(skey, x, fy - 0.02, sz, sw, emission=2.2, name='ShopSign_%s' % skey)
-        # warm eave strip just under the sign
-        box('EaveGlow_%d' % int(x), x - sw * 0.5, x + sw * 0.5, fy - 0.09, fy - 0.04, sz - sw / 3.0 * 0.5 - 0.12, sz - sw / 3.0 * 0.5 - 0.05, m_warm)
-# last house placed above in ROW (ANCH at 51.8)
 
-# ---- central paifang + courtyard behind ------------------------------------------------------
-pf(PAIFANG, 0.0, 4.6, z=0.12, target_h=7.2, name='Paifang_Kuanzhai')
-sign('kz_kuanzhai', 0.0, 4.55, 6.42, 4.2, emission=2.6, name='Paifang_Plaque')
-# small hanging bay plaques on the side bays
-sign('kz_kuan', -2.75, 4.55, 4.55, 1.55, emission=2.0, name='BaySign_Kuan')
-sign('kz_zhai', 2.75, 4.55, 4.55, 1.55, emission=2.0, name='BaySign_Zhai')
-sign('kz_jing', -34.0, -13.0, 3.35, 1.75, emission=2.0, name='LaneSign_Jing')  # replaced/removed below if floating
+# ---- row houses (two continuous rows facing the lane) -----------------------------------------
+def pside(asset, side, front_x, cy, z=0.04, target_h=None, target_w=None, sz_mul=1.0, name=None):
+    if target_h is not None:
+        s = target_h / asset.h
+    else:
+        s = target_w / asset.w
+    c = clone(asset, 0, 0, 0, rotz=(90 if side < 0 else -90), sx=s, sy=s, sz=s * sz_mul, name=name)
+    mn, mx = objs_bbox([c])
+    tx = (front_x - mx.x) if side < 0 else (front_x - mn.x)
+    c.matrix_world = Matrix.Translation((tx, cy - (mn.y + mx.y) * 0.5, z - mn.z)) @ c.matrix_world
+    return c, (mx.y - mn.y)
 
-# remove floating lane sign (kept off; signs live on facades)
-for o in list(bpy.context.scene.objects):
-    if o.name == 'LaneSign_Jing':
-        bpy.data.objects.remove(o, do_unlink=True)
 
-pf(COURT, 0.0, 13.2, target_w=11.2, sz_mul=1.42, name='Courtyard_Rear_0')
-sign('kz_shaocheng', 0.0, 13.18, 3.0, 2.4, emission=2.0, name='Courtyard_Plaque')
+ROW_L = [('S2', 7.1), ('S1', 7.0), ('KYOTO', 6.7), ('S2', 7.2), ('JHOUSE', 7.0), ('S1', 7.0), ('COURT', 9.2), ('S2', 7.1), ('KYOTO', 6.8),
+         ('S1', 7.0), ('JHOUSE', 6.9), ('S2', 7.2), ('COURT', 8.8), ('S1', 7.0), ('S2', 7.0)]
+ROW_R = [('S1', 7.0), ('S2', 7.1), ('JHOUSE', 7.0), ('S1', 7.0), ('KYOTO', 6.8), ('S2', 7.2), ('COURT', 9.0), ('S1', 7.0), ('S2', 7.1),
+         ('JHOUSE', 6.9), ('S1', 7.0), ('KYOTO', 6.8), ('S2', 7.2), ('S1', 7.0), ('S2', 7.0)]
+ASSET = {'S2': S2, 'S1': S1, 'KYOTO': KYOTO, 'JHOUSE': JHOUSE, 'COURT': COURT}
+SIGNS_L = ['kz_kuan', 'kz_tangyuan', 'kz_chaguan', 'kz_huoguo', 'kz_ear', 'kz_dandan', 'kz_shaocheng', 'kz_longchaoshou', 'kz_chuanchuan',
+           'kz_jiaozi', 'kz_kuanzhai', 'kz_tea', 'kz_xiaochi', 'kz_sandapao', 'kz_kuan']
+SIGNS_R = ['kz_zhai', 'kz_sandapao', 'kz_longchaoshou', 'kz_tea', 'kz_kailu', 'kz_tangyuan', 'kz_dandan', 'kz_huoguo', 'kz_xiaochi',
+           'kz_ear', 'kz_chuanchuan', 'kz_jiaozi', 'kz_chaguan', 'kz_shaocheng', 'kz_jing']
+PLAQUES_L = [None, 'kz_kuan', None, None, None, None, 'kz_kuanzhai', None, None, None, None, None, 'kz_shaocheng', None, None]
+PLAQUES_R = [None, None, None, None, None, 'kz_kuan', None, None, None, None, 'kz_kuan', None, None, None, 'kz_jing']
 
-# back-row roof silhouettes (x, front_y)
-for x, fy, tw in [(-45.0, 18.0, 11.5), (-30.0, 19.5, 10.5), (28.0, 18.5, 11.0), (42.5, 19.0, 11.5), (54.0, 18.0, 10.0)]:
-    pf(COURT, x, fy, target_w=tw, sz_mul=1.5, name='BackRow_%d' % int(x))
-# bamboo clumps between / behind roofs
-for x, y, th in [(-60.0, 12.0, 8.0), (-38.5, 11.8, 8.8), (-23.5, 12.4, 8.0), (3.5, 20.0, 9.0), (20.5, 12.2, 8.5),
-                 (34.0, 12.0, 8.4), (48.0, 12.0, 8.6)]:
-    place_center(BAMBOO, x, y, z=0.0, target_h=th, name='Bamboo_%d' % int(x))
 
-# ---- scanned tea shed C1 + tea garden in the plaza -------------------------------------------
-pf(C1, -35.2, -11.2, z=0.03, target_w=7.6, name='TeaShed_C1')
-sign('kz_tea', -35.2, -11.24, 3.38, 3.1, emission=2.3)
-box('TeaShed_Glow', -37.6, -32.8, -11.32, -11.26, 2.72, 2.80, m_warm)
+def build_row(side, spec, signs, plaques):
+    cy = RY0
+    n = 0
+    for i, (kind, val) in enumerate(spec):
+        a = ASSET[kind]
+        kw = dict(target_w=val, sz_mul=1.95) if kind == 'COURT' else dict(target_h=val)
+        c, width = pside(a, side, FX_L if side < 0 else FX_R, 0.0, name='Row%s_%s_%02d' % ('L' if side < 0 else 'R', kind, i), **kw)
+        c.matrix_world = Matrix.Translation((0, cy + width * 0.5 - (objs_bbox([c])[0].y + objs_bbox([c])[1].y) * 0.5, 0)) @ c.matrix_world
+        by = cy + width * 0.5
+        n += 1
+        # hanging shop sign projecting over the lane (faces down-lane toward the entrance camera)
+        sk = signs[i % len(signs)]
+        hx = side * 3.85
+        ssign(sk, hx, by - 0.15 + (0.12 if side > 0 else 0.0), 3.02, 1.82, emission=2.4, name='HangSign_%s_%02d' % ('L' if side < 0 else 'R', i))
+        box('HangRod_%s_%02d' % ('L' if side < 0 else 'R', i), min(side * 4.95, side * 2.86), max(side * 4.95, side * 2.86), by - 0.19, by - 0.11, 3.31, 3.37, m_darkwood, tile=0.7)
+        for dxr in (-0.62, 0.62):
+            box('HangWire_%s_%02d_%d' % ('L' if side < 0 else 'R', i, int(dxr * 10)), hx + dxr - 0.015, hx + dxr + 0.015, by - 0.17, by - 0.14, 3.37, 3.52, m_darkwood, tile=0.5)
+        # facade plaque above the eave on selected bays, facing into the lane
+        pkey = plaques[i]
+        if pkey:
+            ssign(pkey, side * 4.86, by, 5.05, 2.7, emission=2.2, rotz=(90 if side < 0 else -90), name='FacadePlaque_%s_%02d' % ('L' if side < 0 else 'R', i))
+        # eave up-light strip at the base of the facade
+        box('BaseWash_%s_%02d' % ('L' if side < 0 else 'R', i), side * 4.62, side * 4.7, by - width * 0.34, by + width * 0.34, 0.10, 0.17, m_warm)
+        cy += width + 0.10
 
-# tea tables / stools / armchairs / cups / teapot
-TABLES = [(-40.8, -15.3), (-37.2, -16.2), (-33.2, -15.4), (-30.2, -16.6)]
-for i, (tx, ty) in enumerate(TABLES):
-    place_center(TEA_TABLE, tx, ty, z=Z, s=1.22, rotz=8 * i, name='TeaTable_%d' % i)
-    # stools around the table
-    for j, (dx, dy, rz) in enumerate([(-0.72, 0.0, 20), (0.72, 0.05, 200), (0.0, -0.68, 100), (0.05, 0.70, 280)]):
-        if i % 2 == 0 and j == 3:
-            place_center(ARMCHAIR, tx + dx, ty + dy, z=Z, s=0.56, rotz=rz, name='Chair_%d_%d' % (i, j))
+
+build_row(-1, ROW_L, SIGNS_L, PLAQUES_L)
+build_row(1, ROW_R, SIGNS_R, PLAQUES_R)
+
+# ---- timber eave galleries (continuous lean-to roofs + rafters + fascia + round columns) -------
+def eave_gallery(side):
+    colx = COL_L if side < 0 else COL_R
+    wallx = FX_L if side < 0 else FX_R
+    outx = colx - side * 0.22          # outer eave edge
+    # sloped tile roof quad (double-sided material), wall side high 3.74 -> eave low 3.30
+    vs = [(wallx, RY0 - 1.5, 3.80), (outx, RY0 - 1.5, 3.30), (outx, RY1 + 1.5, 3.30), (wallx, RY1 + 1.5, 3.80)]
+    uv = [(0, 0), (-1.9, 0), (-1.9, 76), (0, 76)]
+    add_mesh('EaveRoof_%s' % ('L' if side < 0 else 'R'), vs, [(0, 1, 2, 3)], m_roof, uv=uv)
+    vs2 = [(wallx, RY0 - 1.5, 3.84), (outx, RY0 - 1.5, 3.34), (outx, RY1 + 1.5, 3.34), (wallx, RY1 + 1.5, 3.84)]
+    add_mesh('EaveRoofTop_%s' % ('L' if side < 0 else 'R'), vs2, [(3, 2, 1, 0)], m_roof2, uv=[(0, 76), (-1.9, 76), (-1.9, 0), (0, 0)])
+    # fascia beam + wall plate
+    box('EaveFascia_%s' % ('L' if side < 0 else 'R'), min(outx, outx + side * 0.16), max(outx, outx + side * 0.16), RY0 - 1.5, RY1 + 1.5, 3.22, 3.42, m_darkwood, tile=1.2)
+    box('EaveWallPlate_%s' % ('L' if side < 0 else 'R'), min(wallx - side * 0.02, wallx - side * 0.14), max(wallx - side * 0.02, wallx - side * 0.14), RY0 - 1.5, RY1 + 1.5, 3.60, 3.84, m_darkwood, tile=1.2)
+    # rafters under the roof every 1.9 m
+    yy = RY0 - 1.2
+    k = 0
+    while yy < RY1 + 1.2:
+        box('Rafter_%s_%02d' % ('L' if side < 0 else 'R', k), min(outx, wallx), max(outx, wallx), yy - 0.055, yy + 0.055, 3.34, 3.42, m_darkwood, tile=1.0)
+        yy += 1.9; k += 1
+    # round columns on stone bases
+    yy = RY0 - 0.4
+    k = 0
+    while yy < RY1 + 0.6:
+        cylinder('EaveCol_%s_%02d' % ('L' if side < 0 else 'R', k), colx, yy, 0.24, 3.34, 0.145, 0.13, m_red, seg=12, tile=0.8)
+        cylinder('EaveColBase_%s_%02d' % ('L' if side < 0 else 'R', k), colx, yy, 0.04, 0.26, 0.24, 0.20, m_stone, seg=12, tile=0.7)
+        box('EaveBracket_%s_%02d' % ('L' if side < 0 else 'R', k), colx - 0.48, colx + 0.48, yy - 0.07, yy + 0.07, 3.26, 3.38, m_darkwood, tile=0.9)
+        yy += 4.85; k += 1
+
+
+eave_gallery(-1)
+eave_gallery(1)
+
+# ---- lane-mouth paifang + far-end landmark house + pagoda + backdrop roofs --------------------
+c = clone(PAIFANG, 0, 0, 0, target_h=7.1, name='Paifang_Kuanzhai')
+mn, mx = objs_bbox([c])
+c.matrix_world = Matrix.Translation((0.0 - (mn.x + mx.x) * 0.5, -53.2 - mn.y, 0.06 - mn.z)) @ c.matrix_world
+ssign('kz_kuanzhai', 0.0, -53.26, 6.28, 3.6, emission=3.0, name='Paifang_Plaque')
+lantern(-3.35, -53.0, 4.2, r=0.42, name='PaifangLantern_L')
+lantern(3.35, -53.0, 4.2, r=0.42, name='PaifangLantern_R')
+# far end of the lane: 2-storey green-roof tea/restaurant house + pagoda + trees to close the vista
+c = clone(REST, 0, 0, 0, target_h=10.6, name='LaneEnd_TeaHouse')
+mn, mx = objs_bbox([c])
+c.matrix_world = Matrix.Translation((0.4 - (mn.x + mx.x) * 0.5, 57.5 - mn.y, 0.05 - mn.z)) @ c.matrix_world
+ssign('kz_chaguan', 0.4, 57.43, 5.3, 4.6, emission=2.8, name='LaneEnd_Plaque')
+for dx in (-4.6, 4.6):
+    lantern(0.4 + dx, 57.0, 4.6, r=0.38, name='LaneEndLantern_%d' % int(dx))
+c = clone(PAGODA, 0, 0, 0, target_h=23.0, name='Backdrop_Pagoda')
+mn, mx = objs_bbox([c])
+c.matrix_world = Matrix.Translation((8.0 - (mn.x + mx.x) * 0.5, 70.0 - (mn.y + mx.y) * 0.5, 0.0 - mn.z)) @ c.matrix_world
+# back-row roofs behind both rows (layered roofscape above the street wall)
+for i, (bx, by) in enumerate([(-14.5, -34.0), (14.8, -28.0), (-14.8, -8.0), (14.5, 0.0), (-14.5, 18.0), (14.8, 26.0), (-14.8, 42.0), (14.5, 46.0)]):
+    c = clone(COURT, 0, 0, 0, sx=6.4, sy=6.4, sz=10.6, rotz=(12 if i % 2 else -10), name='BackRoof_%d' % i)
+    mn, mx = objs_bbox([c])
+    c.matrix_world = Matrix.Translation((bx - (mn.x + mx.x) * 0.5, by - (mn.y + mx.y) * 0.5, 0.02 - mn.z)) @ c.matrix_world
+
+# ---- vegetation: big camphor canopies over the lane, ginkgo/maple colour, bamboo, shrubs ---------
+TREES = [('CAMPHOR', -9.8, -33.0, 14.6), ('CAMPHOR', 9.9, -29.0, 14.9), ('CAMPHOR', -9.9, -16.0, 14.2), ('CAMPHOR', 9.9, -10.0, 14.6),
+         ('CAMPHOR', -9.7, 1.0, 14.8), ('CAMPHOR', 9.8, 5.0, 14.4), ('GINKGO', -9.5, 17.0, 13.8), ('MAPLE', 9.9, 20.0, 13.6),
+         ('CAMPHOR', -9.8, 32.0, 14.6), ('CAMPHOR', 9.9, 36.0, 14.5), ('GINKGO', -9.5, 46.0, 13.8), ('CAMPHOR', 9.6, 54.0, 14.8),
+         ('CAMPHOR', -8.6, 60.0, 15.0), ('CAMPHOR', 0.0, 69.0, 15.2), ('CAMPHOR', -8.8, -60.0, 12.0), ('CAMPHOR', 9.2, -61.0, 12.4)]
+LEAF_G = [simple_mat('Mat_LeafDark', (0.032, 0.080, 0.022), rough=0.66), simple_mat('Mat_LeafMid', (0.062, 0.135, 0.032), rough=0.62), simple_mat('Mat_LeafLight', (0.110, 0.205, 0.052), rough=0.58)]
+LEAF_GOLD = [simple_mat('Mat_LeafDark', (0.110, 0.105, 0.022), rough=0.66), simple_mat('Mat_LeafMid', (0.250, 0.200, 0.035), rough=0.62), simple_mat('Mat_LeafLight', (0.400, 0.310, 0.060), rough=0.58)]
+for i, (kind, tx, ty, th) in enumerate(TREES):
+    canopy_tree('CanopyTree_%02d' % i, tx, ty, h=th, spread=th * 0.44, seed=11 + i * 5, mats=(LEAF_G if kind == 'CAMPHOR' else LEAF_GOLD), n=270, leaf_size=0.74)
+# bamboo clumps at the rill & lane ends, behind rows
+for i, (bx, by, bh) in enumerate([(-5.6, -39.5, 7.2), (-5.4, 43.5, 7.8), (5.9, 56.5, 8.2), (-6.0, 56.0, 8.4), (-12.0, -52.0, 8.8), (12.2, 12.0, 8.2), (-12.6, 10.0, 8.4),
+                                  (-15.0, -18.0, 9.0), (15.2, -10.0, 9.0), (-15.2, 30.0, 9.2), (15.0, 36.0, 9.0)]):
+    place_center(BAMBOO, bx, by, z=0.0, target_h=bh, rotz=30 * i, name='BambooClump_%02d' % i)
+    leaf_spray('BambooLeaves_%02d' % i, bx, by, bh * 0.30, bh * 1.0, n=64, spread=1.9, size=0.85, seed=300 + i, leaf_mat=m_leaf)
+
+# rill-side detail: rocks, reeds, shrubs, flowers, small bamboo
+for i, yy in enumerate([-36, -31, -26, -18, -11, -5, 1, 8, 17, 24, 30, 35, 40]):
+    place_center(ROCK, RILL_X0 - 0.25 + 0.3 * math.sin(i * 2.1), yy, z=0.14, target_h=0.36 + 0.12 * (i % 3), rotz=i * 37, name='RillRock_%02d' % i)
+for i, yy in enumerate([-34.5, -28, -16, -3, 11, 21, 33]):
+    place_center(REEDS, RILL_X1 + 0.1, yy, z=0.12, target_h=0.9 + 0.2 * (i % 2), rotz=i * 53, name='Reeds_%02d' % i)
+for i, (sx_, sy_, sh) in enumerate([(-5.6, -44.0, 0.95), (-5.5, 46.0, 1.0), (5.6, -48.0, 0.9), (-12.0, -24.0, 1.2), (12.2, 2.0, 1.15), (-12.2, 20.0, 1.2), (12.4, 30.0, 1.15), (-12.0, 44.0, 1.2), (12.2, 50.0, 1.1)]):
+    place_center(SHRUB, sx_, sy_, z=0.02, target_h=sh, rotz=25 * i, name='Shrub_%02d' % i)
+for i, (fx, fy) in enumerate([(-4.55, -48.0), (-4.55, -40.0), (-4.55, -14.0), (-4.55, -6.0), (-4.55, 20.0), (-4.55, 32.0)]):
+    # flowers in stone pots on the inner kerb of the rill
+    cylinder('FlowerPot_%d' % i, fx, fy, 0.2, 0.48, 0.18, 0.22, m_clay, seg=10, tile=0.5)
+    place_center(FLOWERS, fx, fy, z=0.46, target_h=0.42, rotz=i * 40, name='RillFlowers_%d' % i)
+
+# ---- lane furniture: tea sets, snack cart, benches, stone lantern, potted evergreens -------------
+for i, (tx, ty) in enumerate([(2.35, -19.0), (2.3, -14.2)]):
+    place_center(TEA_TABLE, tx, ty, z=0.04, s=1.22, rotz=10 * i, name='TeaTable_%d' % i)
+    for j, (dx, dy, rz) in enumerate([(-0.70, 0.0, 20), (0.70, 0.04, 200), (0.02, -0.66, 100)]):
+        if j == 2 and i == 0:
+            place_center(ARMCHAIR, tx + dx, ty + dy, z=0.04, s=0.56, rotz=rz, name='Chair_%d' % i)
         else:
-            place_center(STOOL, tx + dx, ty + dy, z=Z, s=0.70, rotz=rz, name='Stool_%d_%d' % (i, j))
-    # gaiwan tea bowls + saucers (procedural porcelain) and a clay teapot on each table
-    for k, (dx, dy, rr) in enumerate([(-0.16, 0.10, 0.07), (0.22, -0.12, 0.07), (0.02, 0.28, 0.07)]):
-        cylinder('GaiwanSaucer_%d_%d' % (i, k), tx + dx, ty + dy, Z + 0.612, Z + 0.624, rr * 1.25, rr * 1.05, m_porcelain, seg=12, tile=0.2)
-        cylinder('GaiwanBowl_%d_%d' % (i, k), tx + dx, ty + dy, Z + 0.624, Z + 0.678, rr * 0.62, rr * 1.0, m_porcelain, seg=12, tile=0.2)
-    sphere('ClayPot_%d' % i, tx + 0.02, ty - 0.02, Z + 0.715, 0.095, m_clay, seg=12, rings=8, sz=0.82)
-    cylinder('ClayPotLid_%d' % i, tx + 0.02, ty - 0.02, Z + 0.785, Z + 0.80, 0.032, 0.028, m_clay, seg=8, tile=0.2)
-    cylinder('ClayPotSpout_%d' % i, tx + 0.115, ty - 0.02, Z + 0.72, Z + 0.76, 0.024, 0.014, m_clay, seg=8, tile=0.2, roty=-38)
-# umbrellas
-place_center(UMBRELLA, -42.8, -13.2, z=0.02, target_h=2.55, name='Umbrella_a')
-place_center(UMBRELLA, -31.2, -18.2, z=0.02, target_h=2.55, name='Umbrella_b')
+            place_center(STOOL, tx + dx, ty + dy, z=0.04, s=0.70, rotz=rz, name='Stool_%d_%d' % (i, j))
+    for k, (dx, dy) in enumerate([(-0.14, 0.10), (0.20, -0.12)]):
+        cylinder('GaiwanSaucer_%d_%d' % (i, k), tx + dx, ty + dy, 0.655, 0.667, 0.075, 0.062, m_porcelain, seg=12, tile=0.2)
+        cylinder('GaiwanBowl_%d_%d' % (i, k), tx + dx, ty + dy, 0.667, 0.72, 0.038, 0.06, m_porcelain, seg=12, tile=0.2)
+    sphere('ClayPot_%d' % i, tx + 0.02, ty - 0.04, 0.76, 0.095, m_clay, seg=12, rings=8, sz=0.82)
+place_center(CART, 2.25, -32.5, z=0.04, target_h=2.15, rotz=8, name='SnackCart')
+ssign('kz_sandapao', 2.25, -33.45, 2.72, 2.0, emission=2.3, name='CartSign_Sandapao')
+place_center(WGB, -4.25, 14.0, z=0.0, sx=1.18, sy=1.9, sz=0.78, name='WoodBridge_Rill')
+for i, (bx, by, rz) in enumerate([(3.95, 4.0, 90), (3.95, 32.0, 90)]):
+    place_center(BENCH, bx, by, z=0.04, target_w=1.75, rotz=rz, name='LaneBench_%d' % i)
+for i, (px, py) in enumerate([(4.25, -44.0), (4.2, -26.0), (4.25, -6.0), (4.2, 12.0), (4.25, 24.0), (4.2, 40.0), (4.25, 50.0), (-2.55, -44.5), (-2.55, 8.0)]):
+    place_center(EVER, px, py, z=0.04, target_h=1.35 + 0.1 * (i % 2), rotz=i * 20, name='Evergreen_%d' % i)
+for i, (sx_, sy_, th) in enumerate([(-2.72, -36.0, 2.2), (2.8, -33.2, 2.3), (-2.72, 44.5, 2.3)]):
+    place_center(STONEL, sx_, sy_, z=0.04, target_h=th, name='StoneLantern_%d' % i)
 
-# ---- street food stalls / benches / planters / stone lions / lanterns ------------------------
-place_center(CART, 23.2, -11.4, z=0.02, target_h=2.15, rotz=12, name='SnackCart_Sandapao')
-sign('kz_sandapao', 23.2, -12.35, 2.72, 2.0, emission=2.2, name='CartSign_Sandapao')
-place_center(STALL, 40.2, -12.0, z=0.02, target_h=2.6, rotz=-8, name='SnackStall_Xiaochi')
-sign('kz_xiaochi', 40.2, -13.12, 3.12, 2.6, emission=2.2, name='StallSign_Xiaochi')
-place_center(UMBRELLA, 46.8, -15.0, z=0.02, target_h=2.6, name='Umbrella_c')
-place_center(UMBRELLA, 17.0, -15.6, z=0.02, target_h=2.6, name='Umbrella_d')
-
-for i, (bx, by) in enumerate([(-13.5, -10.5), (8.5, -11.5), (30.0, -18.0)]):
-    place_center(BENCH, bx, by, z=0.02, target_w=1.85, rotz=180, name='Bench_%d' % i)
-for i, (px, py, th) in enumerate([(-46.5, -7.4, 1.6), (-12.5, -6.9, 1.5), (7.4, -6.9, 1.6), (49.0, -6.9, 1.55), (-21.0, 5.5, 1.35), (32.5, 5.5, 1.35)]):
-    place_center(PLANTER, px, py, z=0.03, target_h=th, name='Planter_%d' % i)
-
-# stone lions flanking the paifang
-place_center(LION, -5.7, 2.4, z=0.03, target_h=1.95, name='StoneLion_L')
-place_center(LION, 5.7, 2.4, z=0.03, target_h=1.95, name='StoneLion_R')
-# stone lanterns
-for i, (sx, sy, th) in enumerate([(-8.2, 0.6, 2.4), (8.2, 0.6, 2.4), (-28.0, -8.2, 2.2), (14.2, -8.0, 2.2), (36.0, -8.3, 2.2)]):
-    place_center(STONE_LANTERN, sx, sy, z=0.03, target_h=th, name='StoneLantern_%d' % i)
-
-# hitching posts / 拴马石 (procedural stone bollards with ring, PBR stone_tiles)
-m_bollard = tex_mat('Mat_BollardStone', 'stone_tiles_02', tint=(0.78, 0.76, 0.72))
-for i, bx in enumerate([-6.8, 6.8, -11.5, 11.5]):
-    cylinder('HitchPost_%d' % i, bx, -2.2, 0.0, 1.15, 0.17, 0.14, m_bollard, seg=10, tile=0.6)
-    cylinder('HitchCap_%d' % i, bx, -2.2, 1.15, 1.28, 0.21, 0.10, m_bollard, seg=10, tile=0.6)
-    cylinder('HitchRing_%d' % i, bx + 0.19, -2.2, 0.86, 0.92, 0.13, 0.13, m_stone_d, seg=10, tile=0.6, rotx=0)
-# brick-culture wall / 照壁 at the right-front and left-front
-box('Zhaobi_Right', 47.0, 61.0, -20.4, -19.8, 0.0, 2.5, m_brick, tile=1.6)
-box('Zhaobi_Right_Cap', 46.7, 61.3, -20.65, -19.55, 2.5, 2.72, tex_mat('Mat_GreyRoof', 'grey_roof_tiles'), tile=1.4)
-sign('kz_kuanzhai', 54.0, -20.42, 1.55, 3.4, emission=1.6, name='WallPlaque_Kuanzhai')
-box('Zhaobi_Left', -62.0, -47.0, -20.4, -19.8, 0.0, 2.5, m_brick, tile=1.6)
-box('Zhaobi_Left_Cap', -62.3, -46.7, -20.65, -19.55, 2.5, 2.72, tex_mat('Mat_GreyRoof', 'grey_roof_tiles'), tile=1.4)
-sign('kz_shaocheng', -54.5, -20.42, 1.55, 2.7, emission=1.6, name='WallPlaque_Shaocheng')
-
-# ---- lanterns & light strings (procedural, emissive) -----------------------------------------
-for i in range(25):
-    x = -58.0 + i * 4.6
-    if -4.5 < x < 4.5:
-        continue
-    lantern(x, 6.85, 4.35 + 0.15 * math.sin(i * 1.7), r=0.23, name='EaveLantern_%d' % i)
-for i, lx in enumerate([-38.6, -36.6, -34.6, -32.6, -30.8]):
-    lantern(lx, -11.25, 3.15, r=0.20, name='ShedLantern_%d' % i)
-lantern(-3.35, 4.35, 4.95, r=0.25, name='PaifangLantern_L')
-lantern(3.35, 4.35, 4.95, r=0.25, name='PaifangLantern_R')
-# larger feature lanterns at the tea garden / gate (procedural, r=0.38)
-for i, (lx, ly, lz) in enumerate([(-43.6, -12.6, 3.3), (-27.2, -12.2, 3.3), (2.6, 5.4, 4.1), (-2.6, 5.4, 4.1)]):
-    lantern(lx, ly, lz, r=0.38, name='BigLantern_%d' % i)
-
-# strings across the lane from the roofs to the plaza / between roof eaves
-for i, (x0, x1) in enumerate([(-48.0, -46.5), (-39.5, -38.5), (-29.5, -28.5), (11.5, 12.5), (24.8, 25.6), (33.8, 34.6), (41.8, 42.6), (51.0, 51.8)]):
-    string_lights('RoofString_%d' % i, (x0, 6.95, 5.35), (x1, 6.95, 5.35), n=8, sag=0.55, color=(1.0, 0.66, 0.32), strength=8.0, r=0.05, wire=True)
-for i, (xa, xb) in enumerate([(-48.5, -45.0), (-40.0, -36.2), (-30.5, -27.0), (12.0, 15.5), (24.0, 27.6), (41.0, 44.5)]):
-    string_lights('LaneString_%d' % i, (xa, 7.05, 6.05), (xb, -12.6, 4.35), n=14, sag=1.0, color=(1.0, 0.70, 0.36), strength=8.0, r=0.055, wire=True)
-
-# warm ground up-light strips along the front row base
-for x in [-56.0, -42.6, -33.6, -19.6, 8.3, 15.4, 29.8, 37.6, 44.6, 52.8]:
-    box('UpLight_%d' % int(x), x - 1.6, x + 1.6, 7.15, 7.22, 0.08, 0.16, m_warm)
+# ---- lanterns, strings, lights -----------------------------------------------------------------
+# red lanterns under both eaves
+for side, colx in ((-1, -3.45), (1, 3.45)):
+    yy = RY0 + 2.0
+    k = 0
+    while yy < RY1 - 1.0:
+        lantern(colx, yy, 2.92 + 0.06 * math.sin(k * 1.7), r=0.22, name='EaveLantern_%s_%02d' % ('L' if side < 0 else 'R', k))
+        yy += 5.0; k += 1
+# strings of warm bulbs + red lanterns across the lane
+for i, sy_ in enumerate([-48.0, -41.0, -34.0, -27.0, -20.0, -13.0, -6.0, 1.0, 8.0, 15.0, 22.0, 29.0, 36.0, 43.0, 49.0]):
+    string_lights('LaneString_%02d' % i, (-3.1, sy_, 5.72), (3.1, sy_ + 0.9, 5.72), n=11, sag=0.72, color=(1.0, 0.68, 0.34), strength=8.5, r=0.055, wire=True)
+    t = 0.30 if i % 2 == 0 else 0.68
+    px = -3.1 + 6.2 * t
+    lantern(px, sy_ + 0.9 * t, 5.72 - 0.72 * 4 * t * (1 - t) - 0.42, r=0.27, name='StringLantern_%02d' % i)
+# warm wash strips along the eave fascia over selected bays
+for side, xw in ((-1, -3.02), (1, 3.02)):
+    box('EaveEdgeLED_%s' % ('L' if side < 0 else 'R'), xw - 0.03, xw + 0.03, RY0 - 1.2, RY1 + 1.2, 3.20, 3.255, m_eave)
 
 finish(SLUG)

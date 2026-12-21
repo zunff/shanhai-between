@@ -1,210 +1,182 @@
 # -*- coding: utf-8 -*-
-"""cd_global_center.glb — 新世纪环球中心 (New Century Global Center, Chengdu).
-mint.gg CC0 modern shopping mall (scaled to a 360 m × 120 m × 88 m mega-mall) + mall wings + office backdrop
-+ Poly Haven CC0 stone PBR + procedural glass facade mullions, wave roofline, glowing ribbed dome, golden sign,
-entrance canopies, fountain plaza, palm planters & LED lighting.
+"""cd_global_center.glb (round 2) — 新世纪环球中心: compact mega-mall (main hall 170 m wide + recessed wings, ~210 m
+overall) whose WHOLE front is a red-orange LED media wall (self-drawn `led_global.png`: sunbird medallions, opera
+masks, vertical ribbons) under a blue sinusoidal wave crown; big gold 「环球中心 GLOBAL CENTER」 sign; warm-red lit
+fountain plaza, banners, trees, lamps and people; dusk-night hero (reference angle, low & wide).
 Run: blender -b --factory-startup -P tools/blender/landmarks/cd_global_center.py
 """
-import sys, os, math
+import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cd_common import *
 
 reset()
 SLUG = 'cd_global_center'
+rng = random.Random(120)
 
-m_dark = tex_mat('Mat_DarkApron', 'cobblestone_floor_08', tint=(0.50, 0.50, 0.54))
-m_pave = tex_mat('Mat_PlazaPave', 'stone_tiles_02', tint=(0.94, 0.91, 0.86))
-m_stone = simple_mat('Mat_Stone', (0.33, 0.32, 0.30), rough=0.82)
-m_silver = simple_mat('Mat_SilverClad', (0.66, 0.69, 0.73), rough=0.34, metal=0.65)
-m_metal = simple_mat('Mat_DarkMetal', (0.045, 0.05, 0.06), rough=0.4, metal=0.8)
-m_glass = simple_mat('Mat_DomeGlass', (0.055, 0.125, 0.21), rough=0.07, metal=0.78)
-m_warm = glow_mat('Mat_WarmStrip', (1.0, 0.68, 0.36), 6.5)
-m_gold = glow_mat('Mat_GoldGlow', (1.0, 0.76, 0.34), 8.0)
-m_cyan = glow_mat('Mat_CyanLED', (0.16, 0.78, 1.0), 8.0)
-m_mag = glow_mat('Mat_MagentaLED', (1.0, 0.22, 0.62), 8.0)
-m_white = glow_mat('Mat_WhiteLED', (0.90, 0.94, 1.0), 8.0)
-m_jet = glow_mat('Mat_FountainJet', (0.70, 0.86, 1.0), 2.4)
-m_palm_leaf = simple_mat('Mat_PalmLeaf', (0.07, 0.16, 0.05), rough=0.6)
+m_dark = tex_mat('Mat_DarkApron', 'cobblestone_floor_08', tint=(0.46, 0.46, 0.50))
+m_pave = tex_mat('Mat_PlazaPave', 'stone_tiles_02', tint=(0.88, 0.85, 0.80))
+m_stone = simple_mat('Mat_Stone', (0.32, 0.31, 0.29), rough=0.82)
+m_silver = simple_mat('Mat_SilverClad', (0.60, 0.63, 0.67), rough=0.36, metal=0.65)
+m_metal = simple_mat('Mat_DarkMetal', (0.035, 0.04, 0.05), rough=0.42, metal=0.8)
+m_glass = simple_mat('Mat_DomeGlass', (0.045, 0.10, 0.17), rough=0.07, metal=0.78)
+m_warm = glow_mat('Mat_WarmStrip', (1.0, 0.66, 0.32), 4.2)
+m_gold = glow_mat('Mat_GoldGlow', (1.0, 0.72, 0.28), 6.5)
+m_red = glow_mat('Mat_RedGlow', (1.0, 0.26, 0.08), 6.0)
+m_blue = glow_mat('Mat_BlueWave', (0.06, 0.24, 1.0), 7.5)
+m_blue2 = glow_mat('Mat_BlueWave2', (0.20, 0.48, 1.0), 5.0)
+m_jet = glow_mat('Mat_FountainRed', (1.0, 0.36, 0.14), 3.0)
+m_jet2 = glow_mat('Mat_FountainGold', (1.0, 0.70, 0.28), 3.2)
+m_water = simple_mat('Mat_PoolWater', (0.045, 0.014, 0.010), rough=0.045, spec=0.95)
 
-# ---- ground / plaza ---------------------------------------------------------------------------
-plane('Ground_Base', -200, 200, -95, 150, -0.02, m_dark, tile=5.0)
-plane('Plaza_Pave', -84, 84, -80, -13.6, 0.0, m_pave, tile=3.2)
-box('Plaza_Kerb', -84.5, 84.5, -14.0, -13.6, 0.0, 0.16, m_stone, tile=1.8)
+# ---- ground / plaza -----------------------------------------------------------------------------
+FX = -12.0
+plane('Ground_Base', -108, 108, -84, 110, -0.03, m_dark, tile=5.0)
+plane('Plaza_Pave', -92, 92, -80, FX + 0.5, 0.0, m_pave, tile=3.0)
+box('Plaza_Kerb', -92.5, 92.5, FX + 0.2, FX + 0.7, 0.0, 0.18, m_stone, tile=1.8)
+for k in range(9):
+    # radiating warm paving inlays in front of the entrances
+    box('Plaza_Inlay_%d' % k, -80 + k * 20 - 0.35, -80 + k * 20 + 0.35, -62, FX - 4, 0.012, 0.03, m_gold)
 
-# ---- assets -----------------------------------------------------------------------------------
-MALL = A('modern-shopping-mall')
-MALL2 = A('shopping-mall-building')
-TOWER = A('glass-office-building')
-TOWER2 = A('modern-office-building')
-PLANTER = A('concrete-street-planter')
-BALL = A('topiary-ball-tree-planter')
-BENCH = A('wooden-park-bench')
-LAMP = A('modern-led-street-light')
-CART = A('street-food-cart')
-UMB = A('patio-umbrella')
-TEA_TABLE = A('chinese-tea-table')
-STOOL = A('chinese-wooden-stool')
-tint_asset(MALL, (0.50, 0.66, 0.86))
-tint_asset(MALL2, (0.56, 0.70, 0.86))
+# ---- assets ------------------------------------------------------------------------------------
+MALL = A('modern-shopping-mall'); MALL2 = A('shopping-mall-building')
+TOWER = A('glass-office-building'); TOWER2 = A('modern-office-building')
+PLANTER = A('concrete-street-planter'); BALL = A('topiary-ball-tree-planter'); BENCH = A('wooden-park-bench')
+LAMP = A('modern-led-street-light'); CART = A('street-food-cart'); EVER = A('potted-chinese-evergreen'); PALM = A('hanging-basket-planter')
+MAN1 = A('chinese-man-in-casual-clothes'); WOMAN1 = A('chinese-woman-in-casual-clothes'); COUPLE = A('couple-holding-hands')
+tint_asset(MALL, (0.42, 0.46, 0.56)); tint_asset(MALL2, (0.46, 0.50, 0.60)); tint_asset(TOWER, (0.34, 0.40, 0.52)); tint_asset(TOWER2, (0.36, 0.42, 0.54))
 
-# ---- mega mall body: 360 x 120 x 88 m main hall + two 150 m wings ------------------------------
-FX = -14.0  # front facade y
-place_center(MALL, 0.0, FX + 60.0, 0.0, sx=360.0 / MALL.w, sy=120.0 / MALL.d, sz=88.0 / MALL.h, name='MegaMall_MainHall')
-for i, sx_ in enumerate((-1, 1)):
-    place_center(MALL2, sx_ * 104.0, FX + 62.0, 0.0, sx=150.0 / MALL2.w, sy=118.0 / MALL2.d, sz=72.0 / MALL2.h, name='MegaMall_Wing_%d' % i)
+# ---- mega mall body: 170 x 88 x 90 m main hall + recessed 30 m wings (overall ~210 m) -----------
+MW, MD, MH = 170.0, 88.0, 90.0
+place_center(MALL, 0.0, FX + MD * 0.5, 0.0, sx=MW / MALL.w, sy=MD / MALL.d, sz=MH / MALL.h, name='MegaMall_MainHall')
+for i, sgn in enumerate((-1, 1)):
+    place_center(MALL2, sgn * 92.0, FX + 52.0, 0.0, sx=32.0 / MALL2.w, sy=76.0 / MALL2.d, sz=68.0 / MALL2.h, name='MegaMall_Wing_%d' % i)
+    # wing warm lobby + gold band
+    box('WingLobbyGlow_%d' % i, sgn * 80.0 if sgn > 0 else -106.0, 106.0 if sgn > 0 else -80.0, FX + 13.4, FX + 13.7, 1.2, 5.2, m_warm)
+    box('WingBandGlow_%d' % i, min(sgn * 76.0, sgn * 108.0), max(sgn * 76.0, sgn * 108.0), FX + 13.2, FX + 13.6, 24.0, 25.4, m_gold)
+    box('WingBandGlow2_%d' % i, min(sgn * 76.0, sgn * 108.0), max(sgn * 76.0, sgn * 108.0), FX + 13.2, FX + 13.6, 48.0, 49.4, m_gold)
 
-# ---- silver glass-curtain mullions + horizontal bands on the main facade ----------------------
-for k in range(28):
-    xx = -172.2 + k * 12.75
-    box('Mullion_%d' % k, xx - 0.26, xx + 0.26, FX - 0.34, FX - 0.04, 4.5, 88.0, m_silver, tile=2.4)
-for k, zz in enumerate((17.5, 35.5, 53.5, 71.5, 84.0)):
-    box('FacadeBand_%d' % k, -178.0, 178.0, FX - 0.38, FX - 0.06, zz, zz + 0.95, m_silver, tile=2.4)
-# vertical LED accent fins every 4 bays
-for k, xx in enumerate((-170.0, -119.0, -68.0, 68.0, 119.0, 170.0)):
-    box('FacadeLED_%d' % k, xx - 0.32, xx + 0.32, FX - 0.50, FX - 0.16, 5.0, 88.0, [m_cyan, m_mag, m_gold, m_gold, m_mag, m_cyan][k])
-# entrance-level warm lobby glazing bands on both wings
-for i, (xa, xb) in enumerate([(-170.0, -36.0), (36.0, 170.0)]):
-    box('WingLobbyGlow_%d' % i, xa, xb, FX - 2.25, FX - 2.1, 1.2, 4.6, m_warm)
-    box('WingBand_%d' % i, xa, xb, FX - 2.3, FX - 2.0, 62.0, 63.0, m_gold)
+# ---- red-orange LED media wall filling the whole front, behind a slim silver grid --------------
+LW0, LW1, LZ0, LZ1 = -MW * 0.5 + 2.4, MW * 0.5 - 2.4, 9.0, 88.5
+led_panel('LED_MediaWall', 'led_global', 0.0, FX - 0.42, LZ0, LZ1, LW1 - LW0, emission=2.15, tile_v=1.0)
+# side returns of the LED wrap (main hall left/right)
+led_panel('LED_SideL', 'led_global', -MW * 0.5 - 0.42, FX + 20.0, LZ0, LZ1, 36.0, emission=1.6, tile_v=1.0, rotz=-90)
+led_panel('LED_SideR', 'led_global', MW * 0.5 + 0.42, FX + 20.0, LZ0, LZ1, 36.0, emission=1.6, tile_v=1.0, rotz=90)
+# slim silver curtain-wall grid over the LED wall (vertical mullions + horizontal transoms)
+for k in range(29):
+    xx = LW0 + k * (LW1 - LW0) / 28.0
+    box('LED_Mullion_%02d' % k, xx - 0.14, xx + 0.14, FX - 0.74, FX - 0.50, LZ0 - 0.3, LZ1 + 0.3, simple_mat('Mat_SilverGrid', (0.34, 0.30, 0.26), rough=0.42, metal=0.6), tile=2.0)
+for k in range(10):
+    zz = LZ0 + k * (LZ1 - LZ0) / 9.0
+    box('LED_Transom_%02d' % k, LW0 - 0.2, LW1 + 0.2, FX - 0.78, FX - 0.52, zz - 0.16, zz + 0.16, simple_mat('Mat_SilverGrid', (0.34, 0.30, 0.26), rough=0.42, metal=0.6), tile=2.0)
+# dark silver end piers + base plinth with gold door glows
+for ex in (LW0 - 1.4, LW1 + 1.4):
+    box('LED_EndPier_%d' % int(ex), ex - 1.0, ex + 1.0, FX - 1.05, FX - 0.2, 0.0, MH + 2.0, m_silver, tile=2.4)
+    box('LED_EndPierGlow_%d' % int(ex), ex - 0.24, ex + 0.24, FX - 1.12, FX - 1.0, 3.0, MH, m_gold)
+box('LED_Plinth', -MW * 0.5, MW * 0.5, FX - 1.2, FX - 0.2, 0.0, 3.2, m_metal, tile=2.4)
+for k in range(8):
+    xa = -70.0 + k * 20.0
+    box('Entrance_Warm_%d' % k, xa - 7.5, xa + 7.5, FX - 1.32, FX - 1.18, 3.2, 7.6, m_warm if k in (2, 5) else m_gold)
+    box('Entrance_Canopy_%d' % k, xa - 8.6, xa + 8.6, FX - 4.6, FX - 1.1, 7.9, 8.35, m_silver, tile=2.0)
+    box('Entrance_CanopyGlow_%d' % k, xa - 8.2, xa + 8.2, FX - 4.3, FX - 1.2, 7.72, 7.82, m_warm if k not in (2, 5) else m_red)
 
-# ---- wave roofline (smooth sinusoidal parapet + golden LED crown) -----------------------------
-for i in range(72):
-    x0 = -180.0 + i * 5.0
-    x1 = x0 + 5.0
-    zt = 88.0 + 4.8 + 3.8 * math.sin(i * 0.26 + 0.4)
-    zt2 = 88.0 + 4.8 + 3.8 * math.sin((i + 1) * 0.26 + 0.4)
-    zm = max(zt, zt2) + 0.1
-    box('WaveRoof_%d' % i, x0 - 0.06, x1 + 0.06, FX - 0.9, FX + 0.6, 84.0, zm, m_silver, tile=2.4)
-    box('WaveGlow_%d' % i, x0 - 0.06, x1 + 0.06, FX - 1.05, FX - 0.86, zt - 0.14, zt + 0.26, m_gold)
+# ---- golden names + blue sinusoidal wave crown above the LED wall ------------------------------
+w2, h2 = sign_size('gc_global', 50.0)
+sign_box('Sign_GlobalCenter_CN_EN', 'gc_global', 0.0, FX - 1.38, 73.5, w2, h2, depth=0.22, rotz=0.0, emission=2.9)
+box('Sign_BackGlow', -27.5, 27.5, FX - 1.16, FX - 1.08, 65.6, 81.4, glow_mat('Mat_SignBack', (0.55, 0.16, 0.04), 0.9))
+w3, h3 = sign_size('gc_new', 30.0)
+sign_box('Sign_GlobalCenter_Sub', 'gc_new', 0.0, FX - 1.34, 59.0, w3, h3, depth=0.16, rotz=0.0, emission=2.8)
+# silver crown fascia
+box('Crown_Fascia', -MW * 0.5 - 1.2, MW * 0.5 + 1.2, FX - 0.7, FX + 6.0, MH - 0.4, MH + 3.2, m_silver, tile=2.6)
+# blue sinusoidal wave crown (two offset ribbons + gold hairline)
+for i in range(56):
+    xa = -MW * 0.5 - 1.0 + i * (MW + 2.0) / 56.0
+    xb = xa + (MW + 2.0) / 56.0
+    za = MH + 3.6 + 2.9 * math.sin((xa + MW * 0.5) * 0.062 + 0.3)
+    zb = MH + 3.6 + 2.9 * math.sin((xb + MW * 0.5) * 0.062 + 0.3)
+    zm = max(za, zb)
+    box('BlueWave_%02d' % i, xa - 0.05, xb + 0.05, FX - 1.35, FX - 0.55, zm - 1.05, zm, m_blue)
+    box('BlueWave2_%02d' % i, xa - 0.05, xb + 0.05, FX - 0.62, FX - 0.2, MH + 0.15, MH + 1.15, m_blue2)
+    if i % 2 == 0:
+        box('GoldWave_%02d' % i, xa - 0.05, xb + 0.05, FX - 0.85, FX - 0.70, zm + 0.10, zm + 0.34, m_gold)
 for sgn in (-1, 1):
-    for i in range(22):
-        xa = sgn * (30.0 + i * 5.0)
-        xb = xa + sgn * 5.0
-        zt = 72.0 + 3.4 + 2.6 * math.sin(i * 0.30 + 0.8)
-        zt2 = 72.0 + 3.4 + 2.6 * math.sin((i + 1) * 0.30 + 0.8)
-        x0, x1 = min(xa, xb), max(xa, xb)
-        box('WingWave_%d_%d' % (sgn, i), x0 - 0.06, x1 + 0.06, FX - 2.35, FX - 1.5, 69.0, max(zt, zt2) + 0.1, m_silver, tile=2.4)
-        box('WingWaveGlow_%d_%d' % (sgn, i), x0 - 0.06, x1 + 0.06, FX - 2.50, FX - 2.34, zt - 0.12, zt + 0.22, m_cyan if sgn < 0 else m_mag)
+    x0, x1 = (76.0, 110.0) if sgn > 0 else (-110.0, -76.0)
+    for i in range(9):
+        xa = x0 + (x1 - x0) * i / 9.0; xb = x0 + (x1 - x0) * (i + 1) / 9.0
+        zm = 69.0 + 2.4 * math.sin((xa + 110.0) * 0.16)
+        box('WingBlueWave_%d_%d' % (sgn, i), xa, xb, FX + 13.0, FX + 13.7, zm, zm + 1.0, m_blue2)
 
-# ---- glowing ribbed glass dome protruding from the roof ---------------------------------------
-DCX, DCY, DCZ, DRX, DRY, DRZ = 34.0, FX + 54.0, 86.5, 56.0, 36.0, 23.0
-verts = []
-seg, rings = 28, 8
-verts.append((DCX, DCY, DCZ + DRZ))  # apex
-for r in range(1, rings + 1):
-    th = (math.pi * 0.5) * r / rings
-    for s in range(seg):
-        ph = 2 * math.pi * s / seg
-        verts.append((DCX + DRX * math.sin(th) * math.cos(ph), DCY + DRY * math.sin(th) * math.sin(ph), DCZ + DRZ * math.cos(th)))
-faces = []
-for s in range(seg):
-    faces.append((0, 1 + s, 1 + (s + 1) % seg))
-for r in range(1, rings):
-    b0 = 1 + (r - 1) * seg; b1 = 1 + r * seg
-    for s in range(seg):
-        s2 = (s + 1) % seg
-        faces.append((b0 + s, b1 + s, b1 + s2, b0 + s2))
-add_mesh('Dome_Glass', verts, faces, m_glass, tile=2.0, smooth=True)
-# glowing meridian ribs + base ring
-def tube(name, pts, r, mat):
-    for j in range(len(pts) - 1):
-        a = Vector(pts[j]); b = Vector(pts[j + 1]); v = b - a; ln = v.length; mid = (a + b) * 0.5
-        ob = cylinder('%s_%d' % (name, j), 0, 0, -ln * 0.5 - 0.12, ln * 0.5 + 0.12, r, r, mat, seg=6, tile=0.8)
-        q = Vector((0, 0, 1)).rotation_difference(v.normalized())
-        ob.matrix_world = Matrix.Translation(mid) @ q.to_matrix().to_4x4()
+# ---- glowing ribbed glass dome behind the wave roof --------------------------------------------
+DCX, DCY, DCZ, DRX, DRY, DRZ = -34.0, FX + 56.0, 90.0, 40.0, 24.0, 15.0
+for s in range(36):
+    a = 2 * math.pi * s / 36
+    # meridian ribs of a half ellipsoid
+    prev = None
+    for r in range(13):
+        th = (math.pi * 0.5) * r / 12
+        p = (DCX + DRX * math.cos(th) * math.cos(a), DCY + DRY * math.cos(th) * math.sin(a), DCZ + DRZ * math.sin(th))
+        if prev:
+            mx_ = (p[0] + prev[0]) * 0.5; my_ = (p[1] + prev[1]) * 0.5; mz_ = (p[2] + prev[2]) * 0.5
+            box('DomeRib_%02d_%02d' % (s, r), mx_ - 0.32, mx_ + 0.32, my_ - 0.32, my_ + 0.32, mz_ - 0.30, mz_ + 0.30, m_blue2 if r % 2 else m_glass, tile=2.0)
+        prev = p
+box('Dome_BaseGlow', DCX - DRX * 0.82, DCX + DRX * 0.82, DCY - DRY * 0.5, DCY - DRY * 0.42, DCZ - 0.4, DCZ + 0.5, m_gold)
 
-for k in range(7):
-    ph = math.radians(-90 + k * 30)
-    pts = []
-    for r in range(0, rings + 1):
-        th = (math.pi * 0.5) * r / rings + 0.04
-        pts.append((DCX + DRX * math.sin(th) * math.cos(ph), DCY + DRY * math.sin(th) * math.sin(ph), DCZ + DRZ * math.cos(th) + 0.18))
-    tube('DomeRib_%d' % k, pts, 0.30, m_white if k % 2 else m_cyan)
-# dome base ring glow
-ring_pts = [(DCX + (DRX + 0.2) * math.cos(2 * math.pi * i / 28), DCY + (DRY + 0.2) * math.sin(2 * math.pi * i / 28), DCZ + 0.35) for i in range(29)]
-tube('DomeBaseGlow', ring_pts, 0.36, m_gold)
+# ---- backdrop office towers (dim, warm window bits) -------------------------------------------
+for i, (tx, ty, th, a, rz) in enumerate([(-70.0, 84.0, 80.0, TOWER, -6), (68.0, 86.0, 88.0, TOWER, 6), (-40.0, 88.0, 72.0, TOWER2, -4), (38.0, 90.0, 76.0, TOWER2, 4),
+                                          (0.0, 94.0, 68.0, TOWER, 0), (-86.0, 70.0, 60.0, TOWER2, -8), (86.0, 72.0, 64.0, TOWER2, 8)]):
+    place_center(a, tx, ty, z=0.0, target_h=th, rotz=rz, name='BackTower_%d' % i)
+    ww = 12.0
+    for k in range(3):
+        zz = 14.0 + k * th * 0.24
+        side = -1 if tx > 0 else 1
+        box('BackTowerWin_%d_%d' % (i, k), tx - ww * 0.5, tx + ww * 0.5, ty + side * (ww * 0.55), ty + side * (ww * 0.55 + 0.16), zz, zz + 1.3, m_warm if (i + k) % 2 else m_red)
 
-# ---- golden 「环球中心 GLOBAL CENTER」 sign + wing signs ---------------------------------------
-box('SignBoard_Frame', -33.5, 33.5, FX - 0.72, FX - 0.2, 53.6, 71.4, m_metal, tile=2.0)
-sign_auto('gc_global', 0.0, FX - 0.82, 62.5, 62.0, emission=3.6, name='Sign_GlobalCenter')
-box('SignBoard_TopLED', -33.2, 33.2, FX - 0.92, FX - 0.74, 71.4, 71.85, m_gold)
-box('SignBoard_BotLED', -33.2, 33.2, FX - 0.92, FX - 0.74, 53.15, 53.6, m_gold)
-sign_auto('gc_water', 104.0, FX - 2.36, 47.0, 19.0, emission=3.2, name='Sign_ParadiseIsland')
-sign_auto('gc_mall', -104.0, FX - 2.36, 43.0, 17.0, emission=3.0, name='Sign_GlobalMall')
-box('WingSignFrame_L', -114.0, -94.0, FX - 2.34, FX - 2.05, 38.6, 47.4, m_metal, tile=2.0)
-box('WingSignFrame_R', 93.5, 114.5, FX - 2.34, FX - 2.05, 43.6, 50.4, m_metal, tile=2.0)
-
-# ---- three entrance canopies + warm door glass -------------------------------------------------
-for ci, cxx in enumerate((-62.0, 0.0, 62.0)):
-    box('Canopy_Roof_%d' % ci, cxx - 15.0, cxx + 15.0, FX - 10.0, FX, 8.3, 8.95, m_silver, tile=2.0)
-    box('Canopy_FasciaGlow_%d' % ci, cxx - 15.0, cxx + 15.0, FX - 10.14, FX - 9.98, 8.42, 8.72, m_gold)
-    for k, dx in enumerate((-13.8, -4.6, 4.6, 13.8)):
-        box('CanopyCol_%d_%d' % (ci, k), cxx + dx - 0.24, cxx + dx + 0.24, FX - 9.6, FX - 9.12, 0.0, 8.32, m_metal, tile=1.4)
-    box('CanopyUnderGlow_%d' % ci, cxx - 13.5, cxx + 13.5, FX - 8.4, FX - 6.8, 8.08, 8.26, m_warm)
-    box('DoorLobbyGlow_%d' % ci, cxx - 9.0, cxx + 9.0, FX - 0.5, FX - 0.36, 0.25, 6.4, m_warm)
-    for k, dx in enumerate((-9.1, 0.0, 9.1)):
-        box('DoorMullion_%d_%d' % (ci, k), cxx + dx - 0.11, cxx + dx + 0.11, FX - 0.56, FX - 0.32, 0.2, 6.5, m_metal, tile=1.2)
-sign_auto('gc_in', 0.0, FX - 10.2, 8.55, 5.6, emission=2.8, name='Sign_Entrance')
-sign_auto('gc_in', -62.0, FX - 10.2, 8.55, 4.6, emission=2.6, name='Sign_Entrance_W')
-sign_auto('gc_in', 62.0, FX - 10.2, 8.55, 4.6, emission=2.6, name='Sign_Entrance_E')
-
-# ---- fountain pool in front of the entrance ----------------------------------------------------
-PX0, PX1, PY0, PY1 = -27.0, 27.0, -50.0, -36.0
-water_plane('PlazaFountain_Water', PX0 + 0.5, PX1 - 0.5, PY0 + 0.5, PY1 - 0.5, 0.10, color=(0.012, 0.034, 0.055), rough=0.05)
-for nm, x0, x1, y0, y1 in [('S', PX0, PX1, PY0 - 0.6, PY0), ('N', PX0, PX1, PY1, PY1 + 0.6), ('W', PX0 - 0.6, PX0, PY0 - 0.6, PY1 + 0.6), ('E', PX1, PX1 + 0.6, PY0 - 0.6, PY1 + 0.6)]:
-    box('FountainRim_' + nm, x0, x1, y0, y1, 0.0, 0.42, m_stone, tile=1.6)
-for i in range(9):
-    jx = -23.0 + i * 5.75
-    hh = 4.6 + 2.8 * (0.5 + 0.5 * math.sin(i * 1.4 + 0.5))
-    cylinder('FountainJet_%d' % i, jx, -43.0, 0.10, hh, 0.22, 0.07, m_jet, seg=8, tile=1.0, caps=True)
-    sphere('FountainSpray_%d' % i, jx, -43.0, hh + 0.14, 0.34, m_jet, seg=8, rings=6)
-for i in range(10):
-    sphere('PoolLight_%d' % i, PX0 + 1.0 + i * (PX1 - PX0 - 2.0) / 9.0, PY1 - 0.9, 0.48, 0.11, m_gold, seg=8, rings=5)
-    sphere('PoolLightS_%d' % i, PX0 + 1.0 + i * (PX1 - PX0 - 2.0) / 9.0, PY0 + 0.9, 0.48, 0.11, m_gold, seg=8, rings=5)
-
-# ---- plaza planting, lamps, benches, kiosks ---------------------------------------------------
-def palm(name, x, y, h=6.2):
-    cylinder(name + '_trunk', x, y, 0.0, h, 0.24, 0.16, tex_mat('Mat_PalmTrunk', 'dark_wooden_planks', tint=(0.9, 0.82, 0.68)), seg=10, tile=0.9)
-    for k in range(9):
-        a = 2 * math.pi * k / 9 + 0.3
-        ln = 2.6 + 0.4 * math.sin(k * 1.7)
-        dx, dy = math.cos(a), math.sin(a)
-        px, py, pz = x + dx * ln * 0.5, y + dy * ln * 0.5, h + 0.5
-        ob = add_mesh('%s_leaf_%d' % (name, k), [(x, y, h), (x + dx * ln - dy * 0.42, y + dy * ln + dx * 0.42, h - 1.3), (x + dx * ln * 1.05, y + dy * ln * 1.05, h - 0.2), (x + dx * ln + dy * 0.42, y + dy * ln - dx * 0.42, h - 1.3)], [(0, 1, 2, 3)], m_palm_leaf, tile=1.0)
-    sphere(name + '_crown', x, y, h + 0.1, 0.5, m_palm_leaf, seg=8, rings=5)
-
-
-for i, (tx, ty) in enumerate([(-76.0, -17.0), (-46.0, -17.0), (-30.0, -17.0), (30.0, -17.0), (46.0, -17.0), (76.0, -17.0)]):
-    place_center(BALL, tx, ty, z=0.02, target_h=2.0, name='Topiary_%d' % i)
-for i, (tx, ty) in enumerate([(-68.0, -29.0), (-36.0, -29.0), (39.0, -29.0), (68.0, -29.0), (-86.0, -34.0), (86.0, -34.0)]):
-    place_center(PLANTER, tx, ty, z=0.02, target_h=1.1, name='Planter_%d' % i)
-for i, (px, py, ph) in enumerate([(-74.0, -22.5, 7.2), (74.0, -22.5, 7.2), (-40.0, -34.0, 6.2), (40.0, -34.0, 6.2), (-30.0, -52.5, 6.2), (30.0, -52.5, 6.2), (-58.0, -58.0, 6.2), (58.0, -58.0, 6.2)]):
-    palm('Palm_%d' % i, px, py, ph)
-for i, (lx, ly) in enumerate([(-78.0, -38.0), (-50.0, -55.0), (-16.0, -63.0), (16.0, -63.0), (50.0, -55.0), (78.0, -38.0), (-62.0, -24.0), (62.0, -24.0)]):
-    place_center(LAMP, lx, ly, z=0.02, target_h=6.6, rotz=0, name='Lamp_%d' % i)
-    sphere('LampGlow_%d' % i, lx, ly - 0.7, 6.55, 0.24, m_warm, seg=8, rings=6)
-for i, (bx, by) in enumerate([(-52.0, -42.0), (-8.0, -58.0), (8.0, -58.0), (52.0, -42.0)]):
-    place_center(BENCH, bx, by, z=0.02, target_w=2.0, rotz=180, name='Bench_%d' % i)
-for i, (cx, cy) in enumerate([(36.0, -26.0), (52.0, -24.0)]):
-    place_center(CART, cx, cy, z=0.02, target_h=2.2, rotz=12 - 24 * i, name='KioskCart_%d' % i)
-    place_center(UMB, cx + 3.2, cy - 1.2, z=0.02, target_h=2.7, name='Umbrella_%d' % i)
-    place_center(TEA_TABLE, cx + 3.2, cy - 1.2, z=0.02, s=1.25, name='CafeTable_%d' % i)
-    place_center(STOOL, cx + 2.4, cy - 1.3, z=0.02, s=0.7, name='CafeStool_%d' % i)
-# parking sign post at right-front
-cylinder('ParkSignPost', 62.0, -46.0, 0.0, 4.6, 0.10, 0.085, m_metal, seg=8, tile=0.8)
-sign_auto('gc_park', 62.0, -46.08, 4.2, 2.0, emission=2.4, name='Sign_Parking')
-
-# ---- backdrop city blocks behind the mall -----------------------------------------------------
-for i, (tx, ty, th, ast, rz) in enumerate([(-72.0, 126.0, 62.0, TOWER, -6), (74.0, 128.0, 68.0, TOWER2, 8), (0.0, 138.0, 56.0, TOWER2, 0), (-128.0, 118.0, 48.0, TOWER, 4), (132.0, 116.0, 52.0, TOWER, -4)]):
-    place_center(ast, tx, ty, z=0.0, target_h=th, rotz=rz, name='Backdrop_%d' % i)
-
-# ---- LED / glow trims: crown, plaza ground strips, canopy beams --------------------------------
-box('CrownGlow_L', -178.0, -100.0, FX - 1.05, FX - 0.9, 87.0, 88.0, m_cyan)
-box('CrownGlow_R', 100.0, 178.0, FX - 1.05, FX - 0.9, 87.0, 88.0, m_mag)
-for i, (xa, xb) in enumerate([(-80.0, -30.0), (-24.0, -4.0), (4.0, 24.0), (30.0, 80.0)]):
-    box('PlazaGroundGlow_%d' % i, xa, xb, -33.0, -32.7, 0.02, 0.07, m_gold)
+# ---- fountain pool (red & gold lit jets) + plaza furniture, banners, people -------------------
+FCX, FCY, FR = 0.0, -42.0, 12.6
+ring_wall('Fountain_Rim', FCX, FCY, FR, FR + 0.9, 0.0, 0.72, m_stone, tile=1.8, seg=56)
+disc('Fountain_Pool', FCX, FCY, 0.36, FR, m_water, tile=2.0, seg=56)
+disc('Fountain_RimGlow', FCX, FCY, 0.74, FR + 0.6, m_gold, tile=2.0, seg=56, r0=FR + 0.18)
+for i in range(16):
+    a = 2 * math.pi * (i + 0.5) / 16
+    jx, jy = FCX + 7.4 * math.cos(a), FCY + 7.4 * math.sin(a)
+    hh = 4.2 + 2.6 * (0.5 + 0.5 * math.sin(i * 1.9 + 0.6))
+    cylinder('FountainJet_%02d' % i, jx, jy, 0.36, hh, 0.20, 0.06, m_jet if i % 2 else m_jet2, seg=8, tile=1.0)
+    sphere('FountainSpray_%02d' % i, jx, jy, hh + 0.14, 0.32, m_jet if i % 2 else m_jet2, seg=8, rings=6)
 for i in range(6):
-    xa = -75.0 + i * 30.0
-    string_lights('ForecourtString_%d' % i, (xa, -16.0, 8.0), (xa + 14.0, -34.0, 4.6), n=12, sag=1.0, color=(1.0, 0.76, 0.44), strength=8.0, r=0.065, wire=True)
+    a = 2 * math.pi * i / 6 + 0.3
+    jx, jy = FCX + 2.6 * math.cos(a), FCY + 2.6 * math.sin(a)
+    cylinder('CenterJet_%d' % i, jx, jy, 0.36, 7.8, 0.24, 0.08, m_jet2, seg=8, tile=1.0)
+    sphere('CenterSpray_%d' % i, jx, jy, 7.96, 0.40, m_gold, seg=8, rings=6)
+for i in range(24):
+    a = 2 * math.pi * i / 24
+    sphere('PoolLight_%02d' % i, FCX + (FR - 0.4) * math.cos(a), FCY + (FR - 0.4) * math.sin(a), 0.42, 0.13, m_red if i % 2 else m_gold, seg=8, rings=5)
+
+# plaza rows: planters with small canopies, lamps, benches, banners
+for i, ang in enumerate([-62, -52, 52, 62, -112, 112, -148, 148]):
+    a = math.radians(ang + 90)
+    px = 78.0 * math.cos(a) if abs(ang) > 100 else (44.0 if ang > 0 else -44.0)
+    py = -58.0 + 0.0
+    px = (44.0 if ang > 0 else -44.0) if abs(ang) < 70 else (60.0 if ang > 0 else -60.0)
+    py = [-64.0, -30.0, -64.0, -30.0, -22.0, -22.0, -6.0, -6.0][i]
+    place_center(PLANTER, px, py, z=0.03, target_h=1.6, name='Planter_%d' % i)
+    if i < 4:
+        place_center(EVER, px, py + 2.4, z=0.03, target_h=2.3, name='PlazaEver_%d' % i)
+    else:
+        canopy_tree('PlazaTree_%d' % i, px, py + 2.6, h=8.4, spread=3.6, seed=140 + i, mats=[simple_mat('Mat_PalmDark', (0.035, 0.085, 0.025), rough=0.66), simple_mat('Mat_PalmMid', (0.065, 0.14, 0.035), rough=0.62), simple_mat('Mat_PalmLight', (0.11, 0.20, 0.05), rough=0.58)], n=220, leaf_size=0.64)
+for i, (lx, ly) in enumerate([(-36.0, -66.0), (-12.0, -66.0), (12.0, -66.0), (36.0, -66.0), (-58.0, -44.0), (58.0, -44.0), (-84.0, -40.0), (84.0, -40.0)]):
+    place_center(LAMP, lx, ly, z=0.03, target_h=6.6, name='PlazaLamp_%d' % i)
+    sphere('PlazaLampGlow_%d' % i, lx, ly - 0.5, 6.62, 0.24, m_warm, seg=8, rings=6)
+for i, (bx, by, rz) in enumerate([(-26.0, -32.0, 170), (26.0, -32.0, 190), (-50.0, -58.0, 175), (50.0, -58.0, 185)]):
+    place_center(BENCH, bx, by, z=0.03, target_w=1.95, rotz=rz, name='PlazaBench_%d' % i)
+# red-gold banners on tall poles flanking the approach
+for i, (bx, by) in enumerate([(-22.0, -56.0), (22.0, -56.0), (-48.0, -52.0), (48.0, -52.0)]):
+    cylinder('BannerPole_%d' % i, bx, by, 0.0, 9.2, 0.10, 0.07, m_metal, seg=8, tile=0.8)
+    box('Banner_Red_%d' % i, bx + 0.12, bx + 1.28, by - 0.04, by + 0.04, 4.6, 8.7, glow_mat('Mat_BannerRed', (0.85, 0.12, 0.05), 1.5))
+    box('Banner_Gold_%d' % i, bx + 0.46, bx + 0.94, by - 0.07, by - 0.03, 5.2, 8.1, m_gold)
+    sphere('BannerLamp_%d' % i, bx, by - 0.2, 9.3, 0.16, m_warm, seg=8, rings=5)
+for i, (ax, ay, th, rz, a) in enumerate([(-12.0, -52.0, 1.74, 20, MAN1), (-10.7, -52.6, 1.65, -15, WOMAN1), (8.0, -49.0, 1.72, 160, MAN1), (9.4, -49.6, 1.64, 175, WOMAN1),
+                                         (0.6, -32.0, 1.74, 10, COUPLE), (-30.0, -50.0, 1.70, 60, MAN1), (-31.4, -50.6, 1.63, 80, WOMAN1), (34.0, -60.0, 1.70, -40, WOMAN1)]):
+    place_center(a, ax, ay, z=0.03, target_h=th, rotz=rz, name='Pedestrian_%d' % i)
+place_center(CART, -40.0, -40.0, z=0.03, target_h=2.2, rotz=14, name='PlazaCart_A')
+sphere('CartLamp', -40.0, -40.6, 2.72, 0.16, m_warm, seg=8, rings=5)
 
 finish(SLUG)

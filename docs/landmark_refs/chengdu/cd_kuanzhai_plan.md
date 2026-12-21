@@ -1,35 +1,44 @@
-# 宽窄巷子 复刻规划（cd_kuanzhai）
+# 宽窄巷子 复刻规划（cd_kuanzhai · 第 2 轮重做版）
 
 - **真实对象**：清康熙五十七年（1718）满城少城遗存；宽巷子约 7 m、窄巷子约 5 m 宽；沿街院落 1–2 层、檐高 5–8 m；核心保护区约 80 亩，由宽巷子/窄巷子/井巷子三条平行青石板巷与 70 余座川西四合院组成。
 - **参考图**：`cd_kuanzhai_ref_1.jpg`（宽巷子青石板巷、川西民居街景（日景全景））；`cd_kuanzhai_ref_2.jpg`（青砖墙窄巷、石板路（近景材质））；`cd_kuanzhai_ref_night.jpg`（老街夜景：红灯笼、暖光店面与木构楼阁（夜景氛围））。来源/许可见 `SOURCES.md`。
-- **真实尺寸**：见上（依据：公开资料/参考图估算，游戏尺度做取舍）。
-- **复刻目标 bbox**：约 140 × 58 × 9.0 m（140 m 巷段 + 20 m 前景茶座/小吃摊；S1/S2 扫描楼 6.7–7.0 m、绿瓦茶馆 8.8 m、院落/牌坊 5–7 m，总高 9.0 m）。
+- **第 1 轮 lead 复审结论**：**FAIL** —— 第 1 轮 80 m 宽空广场上一排 9 m 矮平房 + 红布条，完全没有「巷子」围合；2 层立面不连续、树冠/遮荫缺、店面像玩具陈列。
+- **第 2 轮整改要点**：
+  1. 空间结构重做：改为沿 Y 轴 9.8 m 宽（净步行 6 m + 左侧 1.2 m 溪沟）、约 112 m 长的窄巷；两侧各 15 开间连续 2 层立面（S2×8、S1×8、kyoto-machiya×4、japanese-wooden-house×3、川西院落×3、茶馆/餐馆×1 = 30 开间）
+  2. 木构檐廊：两侧连续挑檐（灰瓦/瓦14 PBR）+ 红漆圆柱 24 根 + 石柱础 + 椽条 ~56 + 深木檐枋/墙板；檐口 LED 灯带调暗（强度 2.0）
+  3. 店招系统：30 块垂直悬挂木/红木招牌（朝巷口 -Y 纵深可见）+ 「宽巷子/窄巷子/井巷子/恺庐/少城/盖碗茶」立面匾；入口「宽窄巷子」牌坊置巷口外侧
+  4. 巷道纵深：巷口跨巷牌坊（宽窄巷子）+ 巷尾 2 层绿瓦茶馆 + 23.5 m 塔 + 后排 8 组院落屋脊 + 16 株程序化叶云大树冠（+2 银杏/枫暖色）从两侧屋檐上方交叠遮荫
+  5. 水巷/石桥：左侧檐廊下 1.2 m 宽溪沟（低粗糙反射水面 + 石驳岸 + 苔石/芦苇/花盆），巷内两座桥——青石阶拱桥（y≈-22）+ 木园桥（y≈+14），茶馆竹椅/方桌/盖碗/陶壶、三大炮摊车、石灯、长椅、盆栽沿巷布置
+  6. 夜景去霓虹：换暖色——26+ 盏檐下红灯笼、跨巷暖光灯泡串 15 道×11 颗、吊牌自发光（2.3–2.5）、洗墙灯/檐口灯带减弱；蓝调 HDRI 天空 + 树冠轮廓
+- **复刻目标 bbox（实测）**：约 56 × 152 × 23.2 m（巷段 9.8 m 宽 × 112 m 长，两侧 2 层立面高 6.8–7.2 m；檐廊出挑 1.4 m；牌坊高 7.1 m；巷尾茶馆 10.6 m、塔 23 m；大树冠高 14–15 m；含巷口前场与外围地面）；实际：**56.0 × 152.0 × 23.22 m**（56.0×152.0×23.22）。
 - **关键识别特征（验收逐条对）**：
-  1. 青灰砖墙 + 小青瓦坡屋顶的 1–2 层川西院落连续界面，屋脊错落
-  2. 多组院落门头与匾额：宽巷子/窄巷子/井巷子路牌、恺庐式黑底金字匾、宽窄巷子牌坊
-  3. 青石板巷面 + 路缘石，茶馆前木桌竹椅摆到巷边
-  4. 茶馆：C1 雕木茶棚（扫描件）+ 方桌/竹椅/盖碗茶/陶壶 + 遮阳伞
-  5. 成都小吃店招与摊车：钟水饺/赖汤圆/担担面/三大炮/串串香/老成都火锅/龙抄手/掏耳朵
-  6. 红灯笼成排 + 跨巷暖光灯串；石狮、石灯、拴马石、砖文化墙/照壁
+  1. 9.8 m 宽、约 112 m 长的窄巷围合：两侧连续 2 层川西木构/青瓦立面（30 开间），屋檐/树冠遮住大半天空
+  2. 沿巷连续木构檐廊：灰瓦挑檐 + 红漆圆柱 + 木枋 + 檐下灯带；悬挂店招成排（三大炮/赖汤圆/担担面/钟水饺/龙抄手/老成都火锅/盖碗茶/掏耳朵/少城茶馆…）
+  3. 入口「宽窄巷子」牌坊（歇山绿瓦红柱）+ 巷尾绿瓦茶馆/塔作为对景
+  4. 左侧檐廊下溪沟 + 石驳岸 + 两座桥（青石拱桥/木桥）+ 苔石/芦苇/花盆
+  5. 青石板巷道 + 中央石板带；茶馆方桌/竹椅/盖碗/陶壶/三大炮摊车/石灯/长椅/盆栽
+  6. 两侧大树冠（程序化叶云，深绿/银杏暖色）自屋檐上方交叠遮荫 + 竹丛点缀
+  7. 夜景：成排红灯笼 + 跨巷暖光灯串 + 洗墙灯/檐口弱灯带，蓝调暮色
 
-## 结构拆分 & 素材映射
+## 结构拆分 & 素材映射（第 2 轮实际使用）
 
 | 部件 | 用到的扫描件/CC0/套件 | 来源 | 处理（缩放/复制/减面/换贴图） |
 |---|---|---|---|
-| 青石板巷面、院落地坪、路缘石 | cobblestone_floor_08 / stone_tiles_02 PBR | Poly Haven CC0 | 程序化平面/盒体，UV 按 2.0–2.6 m 平铺 |
-| 沿街民居（S2×3、S1×3） | S2_OldShopfront / S1_OldPlasterHouse | public/models/scanned（Megascans 扫描件拼装） | Decimate 0.085/0.09 控面，实例共享；高 6.7–7.0 m，正面朝 -Y |
-| 茶馆主屋（绿瓦重檐） | chinese-restaurant | mint.gg CC0 | target_h 8.8 m 置于巷中段 |
-| 川西院落（前排 3 + 后排 6） | chinese-courtyard-house | mint.gg CC0（city_assets 已入库同款） | target_w 10.4–11.2 m，z 向 1.42–1.5 倍加高形成 1–2 层/后排屋脊 |
-| 牌坊门楼 | chinese-paifang-archway | mint.gg CC0 | target_h 7.2 m，跨巷口；挂「宽窄巷子」匾 |
-| 茶棚 + 茶具 | C1_MountainTeaShed（扫描）+ chinese-tea-table/wooden-stool/wooden-armchair + 程序化盖碗/陶壶/茶壶 | scanned + mint.gg CC0 + 程序化 | C1 Decimate 0.13、target_w 7.6 m；茶桌 s=1.22、竹椅 s=0.56–0.70、盖碗/陶壶为低面程序化道具 |
-| 小吃摊/老成都生活馆 | street-food-cart、wooden-market-stall、ancient-chinese-house、patio-umbrella、wooden-park-bench、potted-chinese-evergreen、stone-lion-garden-statue、stone-pagoda-lantern | mint.gg CC0 | 按实物尺度摆放；石狮 1.95 m、石灯 2.2–2.4 m |
-| 红灯笼、灯串、暖光条、招牌 | 程序化低面灯笼/灯串/发光条 + cd_signs.py 生成的 20 张匾额店招（红木/黑漆/石质） | 程序化 + 自绘 PNG 图集 | 灯笼 r=0.20–0.25、26 盏檐下 + 7 盏茶棚 + 灯串 100 颗；店招 1.8–4.2 m 自发光 1.6–2.6 |
-| 拴马石、照壁/砖文化墙 | 程序化石柱/砖墙 + brick_wall_001 / grey_roof_tiles PBR | Poly Haven CC0 | 照壁高 2.5 m + 瓦顶压边，挂「宽窄巷子」「少城」石匾 |
+| 巷面/中央石板/溪沟驳岸 | cobblestone_floor_08 + stone_tiles_02 PBR；程序化水面/石阶桥/木桥 | Poly Haven CC0 + 程序化 | 巷宽 10.4 m 铺装、溪沟 1.2 m 宽 80 m 长；两座桥：青石五段阶拱桥 + wooden-garden-bridge（缩放 5.8×2.0×1.12） |
+| 两侧连续 2 层立面（30 开间） | S2_OldShopfront ×4/侧、S1_OldPlasterHouse ×4/侧、kyoto-machiya-townhouse ×2/侧、japanese-wooden-house ×2(左1右2)、chinese-courtyard-house ×3（sz×1.95 加高）、chinese-restaurant ×1、chinese-pagoda ×1 | Megascans 扫描件（S1/S2 Decimate 0.05，实例共享）+ mint.gg CC0 | 逐开间按 6.7–7.2 m 檐高沿 Y 密排，正面对巷；宽 4.3–9.2 m/间，合计约 106 m/侧；院落/木屋着色深木做旧 |
+| 木构檐廊（连续） | 程序化：灰瓦挑檐（grey_roof_tiles/roof_tiles_14 PBR 双面）+ 红漆圆柱 24 + 石础 + 椽条 + 檐枋/墙板 + 檐下灯带 | 程序化结构件（PBR 贴图） | 柱距 4.85 m、出挑 1.4–1.9 m、檐口高 3.3 m；红柱 r 0.145 m、榫枋 0.96 m |
+| 悬挂店招 + 立面匾（36 块） | cd_signs.py 自绘：kz_kuan/kz_kuanzhai/kz_zhai/kz_jing/kz_kailu/kz_shaocheng/kz_huoguo/kz_chaguan/kz_tea/kz_ear/kz_dandan/kz_jiaozi/kz_tangyuan/kz_longchaoshou/kz_chuanchuan/kz_xiaochi/kz_sandapao 等 | 自绘 PNG 图集（自发光 2.2–2.5） | 吊牌 1.82 m 宽（3:1/4:1 组）、立面匾 2.7 m；木/红木/黑漆底金字 |
+| 红灯笼/灯串/灯带 | 程序化低面灯笼 + string_lights + 自发光条 | 程序化 + 自发光材质 | 檐下灯笼约 46 盏（r 0.22）+ 跨巷灯串 15 道（每道 11 颗灯泡 + 1 灯笼）+ 牌坊/巷尾大灯笼；檐口灯带 + 墙脚洗墙灯 |
+| 溪沟/桥/两岸小品 | 程序化水面/石驳岸/阶拱桥 + wooden-garden-bridge + 苔石 rock / 芦苇 reeds / 花盆+flowers / 灌木 shrub | 程序化 + Poly Haven PBR + 公共 vegetation 旧套件（CC0） | 溪沟 y −38…+42；青石拱桥 2.4 m 宽、木桥 2.2 m；苔石 13、芦苇 7、花盆 6、灌木 9 |
+| 茶馆/小吃/街具 | C1 未用（本轮改巷道）；chinese-tea-table ×2、wooden-stool ×6、wooden-armchair ×1 + 程序化盖碗/陶壶；street-food-cart「三大炮」；wooden-park-bench ×2；potted-chinese-evergreen ×9；stone-pagoda-lantern ×3 | mint.gg CC0 + 程序化 | 茶桌 s 1.22、竹椅 0.56–0.70；摊车 2.15 m；石灯 2.2–2.3 m |
+| 大树冠 + 竹丛 + 灌木 | 程序化 canopy_tree（树干/枝 + 3 色叶云；油纸/樟绿 14 株 + 银杏/枫暖色 4 株）+ bamboo 竹丛 ×11 + 程序化竹叶簇 | 程序化（叶云替代旧 kit 叶片在近景的硬片感） | 树高 12–15 m、冠幅 10–13 m，沿 x≈±9.8 m 交叠遮巷；竹丛高 7–8 m |
+| 巷口牌坊 + 后排屋脊 | chinese-paifang-archway（7.1 m）+「宽窄巷子」匾 + 两侧大灯笼；后排 chinese-courtyard-house ×8（sz×1.95，错落屋脊） | mint.gg CC0 | 牌坊宽 9.6 m 跨巷口；后排屋脊在 x≈±14.8 m 形成层叠轮廓 |
 
-- **程序化部分声明**：地坪、路缘石、拴马石、照壁/砖墙、灯笼、灯串、暖光条、招牌底板与文字贴图（招牌图集由 PIL 绘制，属允许的标识文字）；所有建筑体量均为扫描件或 mint.gg CC0 模型，无盒楼充数。
-- **朝向/原点/尺度**：米制 1 unit = 1 m；正面 **+Y**（Blender 中为 -Y，glTF 导出后 +Z→UE +Y）；底 **z = 0**；X/Y 以整体 bbox 居中。
-- **贴图/体积预算**：全部贴图 ≤1024²（内嵌 JPEG，`cd_optimize.py` 去重/降采样）；单件 ≤80 MB；三角面目标 ≤400k（扫描件 Decimate + 实例共享；manifest 同时记录唯一网格面数与实例面数）。
-- **夜景设计**：深蓝夜空 + 冷月光；26 盏檐下红灯笼、5 盏茶棚灯笼、牌坊双灯笼、4 盏 mint 纸灯笼（自发光 5–6）、约 100 颗暖光灯泡（1.0,0.66,0.32 / 强度 8）、店招（自发光 2.2）、檐下/墙脚暖光条（强度 6）；青石板反射暖光。
-- **风险/替代方案**：S1/S2 原始 56–65 万面/栋 → Decimate 0.085–0.09 并实例共享（唯一网格统计）；若面数仍高则减少 S1/S2 实例、以院落补位。
+- **程序化部分声明**：地坪/巷道/溪沟水面与驳岸/两座桥/檐廊挑檐木构/柱础/椽枋/吊牌底板/红灯笼/灯串/灯泡/洗墙灯/大树干枝叶云/竹叶簇/盖碗陶壶均为程序化结构件（PBR 或自发光）；所有建筑体量均为 Megascans 扫描件或 mint.gg CC0 模型，无盒楼。
+- **朝向/原点/尺度**：米制 1 unit = 1 m；正面 **+Y**；底 **z = 0**；X/Y 以整体 bbox 居中（`finish()` 记录 shift，`cd_render.py` 按 shift 对齐相机）。
+- **导出/优化（world-core 要求）**：`<slug>.py` → raw GLB → `cd_merge.py` 按材质桶合并程序化小件（Foliage/Wood/Ground/Roof/Lights/Props），保留共享网格实例（扫描楼/竹丛/重复道具）→ unique mesh ≤ 约 25 个 → `cd_optimize.py`（1024² JPEG 去重）→ `public/models/landmarks/chengdu/<slug>.glb`。
+- **贴图/体积预算**：全部贴图 ≤1024²（内嵌 JPEG）；单件 ≤80 MB；唯一网格面数目标 ≤400k。
+- **夜景设计**：蓝调 HDRI 天空 + 树冠暗轮廓；暖色为主：成排红灯笼（约 46 盏，强度 4.5）+ 跨巷暖光灯泡串 15 道（1.0,0.68,0.34 / 8.5）+ 悬挂店招自发光 2.3–2.5 + 檐口/墙脚暖灯带（减弱至 2.0/3.2）+ 石灯/裁茶棚暖光；青石板反射暖光，无青/粉霓虹。
+- **风险/替代方案**：旧 VEG 树叶片在近景呈硬片 → 已换程序化叶云树冠；巷段长度/开间数多 → 扫描楼 Decimate 0.05 且实例共享（GLB 只存 2 个扫描网格）；导出后按材质桶合并程序化小件（≤30 网格）控制 world-core 导入时间。
 
-> 流程：参考图 → 本规划 → `blender -b --factory-startup -P tools/blender/landmarks/cd_kuanzhai.py`（拼装 → `artifacts/landmarks_cd/raw/`）→ `python tools/blender/landmarks/cd_optimize.py`（1024 JPEG 去重）→ `cd_render.py`（front/f34/night）→ `cd_docs.py`（review/compare/manifest）。本规划先于拼装写入。
+> 流程：参考图 → 第 1 轮规划/拼装/验收 → lead FAIL → 本第 2 轮整改（空间/素材/灯色/镜头）→ 重建 → 合并/优化/渲染/对比 → 复验。

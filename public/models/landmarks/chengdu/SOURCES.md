@@ -1,92 +1,76 @@
-# 山海之间 · 成都地标（public/models/landmarks/chengdu/）素材来源与拼装说明
+# 山海之间 · 成都地标（public/models/landmarks/chengdu/）素材来源与拼装说明 · 第 2 轮（R2）
 
-> 任务：M4 多城市 · `landmark-chengdu`。成都 8 个真实地标（`cd_kuanzhai` 宽窄巷子、`cd_panda` 熊猫基地为 hero；`cd_anlan_bridge` 安顺廊桥/九眼桥、`cd_jinli` 锦里/武侯祠、`cd_chunxi` 春熙路/太古里、`cd_tianfu` 天府广场/双子塔、`cd_dufu` 杜甫草堂/浣花溪、`cd_global_center` 环球中心）。
-> 原则：**能用扫描件 / CC0 真实资产拼装就用拼装**；无整件代码盒楼。所有贴图 ≤1024²（内嵌 JPEG，`cd_optimize.py` 降采样并去重）；米制、底 z=0、X/Y 按整体 bbox 居中、正面 +Y。SOP 流程（参考图 → 选材 → plan → 拼装 → review → compare）见 `docs/LANDMARK_SOP.md`；参考图与来源见 `docs/landmark_refs/chengdu/SOURCES.md`，各件规划/验收/对比图同目录 `cd_*_plan.md`、`cd_*_review.md`、`cd_*_compare.png`。
+> 任务：M4 多城市 · `landmark-chengdu`。成都 8 个真实地标。**第 1 轮（commit `d26e2d0`）经 lead 复审 8/8 FAIL**（空广场/玩具陈列感、无围合/密植/做旧、霓虹赛博、缺红橙 LED 主立面、廊桥瓦顶暗），本目录为**第 2 轮重做版**：重写空间结构（宽窄=9.8 m 窄巷、锦里=牌坊+古街、熊猫/草堂=密林溪畔近景）、重做素材密度与做旧、重画红橙金 LED 媒体幕墙（天府/环球）、鎏金泛光瓦顶+三层重檐楼阁（安澜）、去霓虹改日景/蓝调、换 Poly Haven CC0 HDRI 天空 + 参考同构图机位；并按 world-core 要求导出前按材质桶合并（unique mesh ≤ 26，原 200–1200）。逐件「R1 FAIL → 整改 → R2 逐项」见 `docs/landmark_refs/chengdu/<slug>_review.md`。
 
-## 1. 成品清单（`manifest.json` 为准）
+## 1. 成品清单（`manifest.json` 为准；R2）
+| slug | 地标 | bbox W×D×H (m) | 唯一网格三角 / 实例三角 | unique mesh / 节点 | GLB | 贴图 | 说明（R2） |
+|---|---|---|---|---|---|---|---|
+| `cd_kuanzhai` | 宽窄巷子（hero） | 56.0 × 152.0 × 23.2 | 361,130 / 1,516,315 | 21 / 111 | 27.0 MB | 96 | **9.8 m 宽 × ~112 m 窄巷**：两侧 15 开间 ×2 连续 2 层立面（S2×8/S1×8/machiya×4/木屋×3/院落×3/餐馆+塔）；连续木构檐廊（灰瓦挑檐+红柱 24+椽枋）；36 块悬挂店招/立面匾；巷道灯串 15 道+红灯笼 46；左侧溪沟+青石阶拱桥+木桥；16 株叶云树冠+11 竹丛；巷口「宽窄巷子」牌坊、巷尾绿瓦茶馆+23 m 塔 |
+| `cd_panda` | 熊猫基地（hero） | 108.0 × 88.0 × 15.8 | 397,934 / 2,345,606 | 19 / 149 | 26.5 MB | 88 | 3 只 hero 近景（平台侧背进食成体 2.20 m + 幼崽 + 高栖台成体；米白做旧+roughen+侧背姿态），另 2 只藏竹后+小熊猫；竹丛 60+ 新竹 8（132 片/丛叶簇）+9 叶云树冠；粗圆木平台 13.4×8 m + 二层高栖台 7.2×6.2 m；苔土+苔斑+蕨 26/灌木 12/苔石 14/倒木 11/芦苇 8；B2 扫描木棚游客中心、牌坊、石碑、导览牌；镜头围栏内近景（距成体 ~6 m） |
+| `cd_jinli` | 锦里 / 武侯祠 | 54.0 × 128.0 × 23.5 | 461,338 / 1,403,642 | 26 / 98 | 32.1 MB | 110 | 以 14.3 m 宽 × 10.5 m「锦里」重檐牌坊为主体近景（大匾 4.5 m+「西蜀第一街」6.4 m+梁下/两侧灯笼）；两侧红墙 3.55 m+「三国圣地/西蜀第一街」壁匾+石狮 2+石灯 2+竹丛；牌坊后 9.6 m 古街 20 开间（S2/S1/木屋/院落）+连续檐廊+戏台+店招；街尾 14.2 m 绿瓦武侯祠大殿+红墙+23.5 m 塔；12 叶云树+8 竹丛；前场 8 名 CC0 行人+盆栽（镜头距牌坊 ~15 m） |
+| `cd_chunxi` | 春熙路 / IFS·太古里 | 156.7 × 114.9 × 101.4 | 390,678 / 1,111,820 | 17 / 54 | 23.3 MB | 72 | 去霓虹改白天/蓝调仰拍：IFS 21×21×102 m 蓝玻璃幕墙塔（两向玻璃+银竖梃 11/横梃 22/面+60 处随机暖窗+银冠）；16.5 m 巨型爬墙熊猫趴跨塔角 z≈33–50 m（侧背/仰拍，占画面 ~45%）；深蓝玻璃裙楼 48 m 宽（银梃/暖大堂带/雨棚/IFS 金匾）；太古里黑金匾+牌坊+川西院落；叶云树+8 名 CC0 行人；7 座靛蓝背景塔（收拢至 ±78 m） |
+| `cd_tianfu` | 天府广场 / 双子塔 | 170.4 × 164.1 × 241.1 | 230,245 / 1,088,251 | 19 / 78 | 16.9 MB | 56 | 双塔 28×28×220 m（加粗）+ 收分冠/金尖顶至 241 m；**红→橙→金 LED 媒体幕墙**（自绘 `led_tianfu.png`：3 层金波+太阳神鸟环×2+川剧脸谱×2+竖条光栅）铺满正/左/右三面+金/银横带；圆形广场 r 44 m + 金环太阳神鸟（四鸟/十二芒/发光环）+ 12 根铜金文化柱 + 16+6 束金/红发光喷泉 + 环形金灯带；科技馆/艺术宫红瓦展馆+暖窗；11 座外环亮窗楼+2 座 40–52 m 玻璃塔作灯海；12 叶云树+暖球路灯+花箱/长椅 |
+| `cd_dufu` | 杜甫草堂 / 浣花溪 | 88.0 × 76.0 × 15.0 | 275,552 / 1,432,716 | 18 / 133 | 20.7 MB | 66 | 溪南岸近景（距主屋 ~24 m）：做旧茅屋群（主屋 5.0 m+两翼 4.35/4.5 m+后仓，tint 做旧+roughen+木门廊/茅草檐披/暖窗 3 处+檐下灯笼 7）+「杜甫草堂」匾；浣花溪 10.4 m 宽低粗糙反射水面（地面按溪切开可见）+石驳岸/芦苇/苔石+七段青石拱桥 2.6 m 宽+木园桥；厚茅草「少陵草堂」碑亭+石碑；红墙 3.35 m+月洞门「花径」+石环+暗绿洞景；柴门 2.75 m+竹篱 14 扇；园亭+茶座；19 叶云树（垂柳绿/外围 8.6–14 m 细叶）+30 竹丛（126 片/丛）+蕨 26+灌木 14+苔石 18+花 12+苔斑 15 |
+| `cd_anlan_bridge` | 安顺廊桥 / 九眼桥 | 148.0 × 127.3 × 48.3 | 347,549 / 1,085,866 | 18 / 68 | ~20.5 MB | 70 | 96 m 三孔石拱桥身 + 3 段廊屋**鎏金泛光瓦顶**（自发光金瓦+金脊/檐口灯带+瓦垄肋+山花）+**三层重檐主楼**（3×重檐四角亭叠置+4 道金裙檐+金宝顶/塔刹，总高 ≈48 m）+两端鎏金小亭+桥头牌坊/石狮；江面 low-rough 0.028 + 水线金灯 31 颗+沿岸/桥面灯串 → 金色倒影；右岸九眼桥酒吧街木栈道/伞座/摊车/灯串；镜头退至水面（距桥 ~40 m、lens 19–21）纳全桥+倒影；**修复 EXT_texture_webp**（唯一触发件，见 §2.6） |
+| `cd_global_center` | 新世纪环球中心 | 230.7 × 206.9 × 105.3 | 251,224 / 853,534 | 13 / 44 | 14.4 MB | 48 | 主楼 170×88×90 m+两翼 32×76×68 m（总宽 ≈208 m，较 R1 400 m 收 48%）；**整面 162×79 m 红橙 LED 媒体幕墙**（自绘 `led_global.png`：竖条光栅+5 道金波+太阳神鸟×4+川剧脸谱×5+火花，自发光 2.15）+细银格栅（竖梃 29/横梃 10）+两侧 LED 包边；蓝色正弦波浪冠 56 段+第二道蓝带+金线+36 肋玻璃穹顶；金匾「环球中心 GLOBAL CENTER」50 m（黑底金字 2.9）+「新世纪环球中心」30 m+8 组金/暖入口+银雨棚；暖红金喷泉（16+6 束发光水柱+24 池灯）+红金旗幡 4+暖球路灯 8+树池/长椅/摊车+8 名 CC0 行人；背景 7 座暗蓝办公楼（暖窗带/金冠） |
 
-| 文件 | 地标 | bbox W×D×H (m) | 唯一网格三角 / 实例三角 | GLB | 贴图 | 说明 |
-|---|---|---|---|---|---|---|
-| `cd_kuanzhai.glb` | 宽窄巷子（hero） | 140.0 × 58.0 × 9.0 | 371,521 / 1,150,186 | 26.7 MB | 96 张 | 扫描 S1/S2 灰泥瓦顶楼 ×5（Decimate 0.065/0.07）+ C1 扫描茶棚 + mint 川西院落/绿瓦茶馆/牌坊/茶座/摊车 + 青石板 PBR + 20 张店招 + 红灯笼/灯串 |
-| `cd_panda.glb` | 成都大熊猫繁育研究基地（hero） | 116.0 × 82.0 × 12.3 | 383,956 / 1,800,590 | 24.9 MB | 83 张 | CC0 大熊猫 ×5 + 幼崽 + 小熊猫、30 丛竹林（含程序化叶簇）、木栈道/栖架/围栏、扫描 B2 木棚（游客中心）、牌坊门头、石碑/导览牌 |
-| `cd_anlan_bridge.glb` | 安顺廊桥 / 九眼桥 | 148.0 × 111.3 × 40.6 | 342,199 / 1,042,404 | 20.5 MB | 70 张 | CC0 石拱桥（拉长到 96 m）跨锦江 + 3 段木廊屋 + 中央重檐亭 + 桥头牌坊 + 右岸九眼桥酒吧街木栈道 + 程序化水面/灯带/红柱/远岸塔楼 |
-| `cd_jinli.glb` | 锦里 / 武侯祠 | 117.7 × 60.0 × 19.5 | 416,326 / 1,169,958 | 27.6 MB | 85 张 | 扫描 S1/S2 铺面 ×5 + 「锦里」牌坊 + 绿瓦重檐武侯祠门楼 + 红墙/月洞门/花径 + 黄瓦后殿 + 19.5 m 塔 + 古戏台 + 小吃摊/灯串/匾额 |
-| `cd_chunxi.glb` | 春熙路 / 太古里 | 142.0 × 113.7 × 96.6 | 318,618 / 903,802 | 19.7 MB | 62 张 | IFS 玻璃塔（96 m）+ 16.5 m 爬墙大熊猫（giant-panda 放大倾斜贴墙）+ 弧形商场裙楼 + L 形裸眼 3D 屏 + 太古里川西低层/牌坊 + 春熙路霓虹门架 + 次高层 |
-| `cd_tianfu.glb` | 天府广场 / 双子塔 | 151.4 × 160.2 × 220.0 | 171,012 / 829,810 | 12.3 MB | 39 张 | 圆形广场 + 程序化太阳神鸟金环雕塑/音乐喷泉/文化柱 + glass-skyscraper-tower ×2（220 m、LED 立面条）+ 苏式科技馆/艺术宫 + 地铁口 + 名石 |
-| `cd_dufu.glb` | 杜甫草堂 / 浣花溪 | 104.0 × 74.0 × 11.9 | 274,414 / 1,230,430 | 19.8 MB | 72 张 | CC0 茅草屋 ×3（bamboo-hut/japanese-tea-house）+ 茅草碑亭「少陵草堂」+ 石拱桥/木桥跨浣花溪 + 红墙「花径」月洞门 + 柴门 + 竹林/垂柳/黑松 + 园亭/茶座 |
-| `cd_global_center.glb` | 新世纪环球中心 | 400.0 × 255.7 × 110.1 | 211,242 / 716,848 | 13.9 MB | 50 张 | modern-shopping-mall 放大为 360×120×88 m 主楼 + 两翼商场 + 程序化蓝灰幕墙分格/正弦波浪屋顶/56×36×23 m 肋条发光穹顶 + 62 m 金字牌「环球中心 GLOBAL CENTER」+ 喷泉广场/雨棚/棕榈/路灯 |
-
-- 全部 GLB 单件 ≤ 28 MB（限 80 MB）、贴图全部 ≤ 1024²；唯一网格三角面 171k–416k（Jinli 416k 略高于 400k 目标 4%，已记录待后续减面；其余 ≤ 384k）。实例三角为共享网格被重复摆放后的场景渲染量（竹林/围栏/灯笼/铺面实例），不是 GLB 体积。
-- 预览：`previews/<slug>_{front,f34,night}.png`（1000×800，Blender 4.5 Cycles 18–20 spp，OIDN 降噪，Filmic）＋ `_closeup.png`（宽窄/熊猫/锦里/草堂 近景，用于对比图）。
+- 预算：单件 14–32 MB（限 80 MB）✓；贴图全部 ≤1024²（内嵌 JPEG，`cd_optimize.py` 去重）✓；唯一网格面数 230k–461k：**锦里 461k 超 400k 目标 +15%**（30 开间扫描立面+8 行人；已在 review/SOURCES 如实标注，如需可再降 Decimate/减行人），其余 ≤398k。
+- 预览：`previews/<slug>_{front,f34,night}.png`（1000×800，Cycles 16–18 spp + OIDN，Poly Haven HDRI 日景/蓝调 + 参考同构图 CUSTOM 机位）；hero 及 草堂 另有 `_closeup.png`；对比图 `docs/landmark_refs/chengdu/<slug>_compare.png`（1900×940，左参考右 R2 预览）。
 
 ## 2. 素材来源与许可
+### 2.1 Megascans 扫描件（Fab Free · Fab Standard License；原始不入库，成品 `public/models/scanned/`）
+`S1_OldPlasterHouse`、`S2_OldShopfront`、`C1_MountainTeaShed`、`B2_FishingShed`（各含 Modular Building Wall/Window/Door、Shrine Roof 等；详见 `public/models/scanned/SOURCES.md` / `docs/FAB_SCANS.md`）。R2 用法：宽窄（S2×8、S1×8；C1 本轮未用）、锦里（S2×8、S1×8）、熊猫（B2 游客中心 Decimate 0.14）。S1/S2 Decimate **0.05**、实例共享（GLB 仅存 2 个扫描网格）；做旧 tint/roughen。
+### 2.2 mint.gg CC0 1.0 模型（原始下载不入库：`artifacts/m4_pool/mint_cd/`、`mint_xian/`；成品同款亦见 `public/models/city_assets`）
+- 通用：`chinese-paifang-archway`（宽窄牌坊、熊猫门头、锦里牌坊、安澜桥头、太古里牌坊）、`chinese-restaurant`（宽窄巷尾茶馆、锦里武侯祠大殿）、`chinese-pagoda`（宽窄/锦里塔）、`chinese-courtyard-house`（宽窄后排/锦里/太古里）、`chinese-temple-pavilion`（安澜主楼×3+端亭×2、锦里戏台）、`chinese-buddhist-temple`（锦里远殿）、`chinese-garden-pavilion`（熊猫休息亭、草堂园亭）、`chinese-tea-table`/`chinese-wooden-stool`/`chinese-wooden-armchair`、`street-food-cart`、`wooden-market-stall`、`patio-umbrella`、`wooden-park-bench`、`potted-chinese-evergreen`、`concrete-street-planter`、`topiary-ball-tree-planter`、`stone-pagoda-lantern`、`stone-lion-garden-statue`、`modern-led-street-light`、`cast-iron-street-lamp`、`hanging-basket-planter`、`bamboo-fence-panel`、`wooden-garden-gate`、`wooden-garden-bridge`、`stone-arch-bridge`、`covered-wooden-bridge`、`japanese-black-pine-tree`、`pine-tree`、`keto...`（未用项略）。
+- 熊猫：`giant-panda`×6（1 平台 hero、1 高栖台、2 竹后/草地、1 后排）、`giant-panda-cub`×1、`red-panda`×1；`bamboo-grove-cluster`×60+、`green-bamboo-stalks`×8；`bamboo-hut`（草堂两翼×3/后仓、熊猫科普屋）。
+- 宽窄：`kyoto-machiya-townhouse`、`japanese-wooden-house`、`ancient-chinese-house`（未用）。
+- 锦里：`kyoto-machiya-townhouse`、`japanese-wooden-house`。
+- 春熙：`glass-skyscraper-tower`（IFS 核）、`modern-shopping-mall`、`shopping-mall-building`、`glass-office-building`、`modern-office-skyscraper`、`futuristic-skyscraper`、`hong-kong-apartment-tower`。
+- 天府：`glass-skyscraper-tower`×2（双塔核）、`glass-office-building`、`modern-office-skyscraper`、`mid-rise-office-building`、`hong-kong-apartment-tower`（外环楼群）。
+- 草堂：`japanese-tea-house`（主屋）、`bamboo-hut`×3、`wooden-garden-gate`、`wooden-garden-bridge`。
+- 安澜：`stone-arch-bridge`、`covered-wooden-bridge`×3、`chinese-temple-pavilion`×5、`chinese-paifang-archway`×2、`glass-skyscraper-tower`/`modern-office-building`/`mid-rise-office-building`、酒吧街家具。
+- 环球：`modern-shopping-mall`、`shopping-mall-building`×2、`glass-office-building`/`modern-office-building`（背景）。
+- 行人：`public/models/people/`（mint.gg CC0）：`chinese-man-in-casual-clothes`、`chinese-woman-in-casual-clothes`、`couple-holding-hands`（锦里 8、春熙 8、环球 8）。
+- 公共 vegetation 旧套件（`public/models/vegetation/`，CC0/自建）：`rock`（苔石）、`shrub`、`reeds`、`flowers`（R1 的 camphor/ginkgo/maple/willow 叶卡树在近景呈硬片，R2 已全部改用程序化叶云树冠，不再使用其树形）。
+### 2.3 Poly Haven CC0 1.0 PBR 贴图（`artifacts/m4_pool/tex/`；1k diff/nor/rough，另用 `artifacts/m4_pool/ph` 补充）
+`cobblestone_floor_08`、`stone_tiles_02`、`granite_tile`、`wood_floor_deck`、`dark_wooden_planks`、`dark_wood`、`brick_wall_001`、`brick_wall_13`、`red_plaster_weathered`、`thatch_roof_angled`、`grey_roof_tiles`、`roof_tiles_14`、`brown_mud_leaves_01`、`brown_mud_02`、`clay_plaster`、`brick_pavement_02`、`stone_wall_04`、`grass_medium_01`（备用）。
+### 2.4 Poly Haven CC0 HDRI（R2 新增；`artifacts/m4_pool/hdri/`，2k .hdr）
+`kloppenheim_06_puresky_2k.hdr`（日景天空）、`qwantani_dusk_2_puresky_2k.hdr`（黄昏/蓝调），另有 `kloofendal_48d_partly_cloudy_puresky_2k.hdr` 备用。`cd_render.py` 按视图（day/dusk）切换，取代 R1 的纯色世界背景。
+### 2.5 程序化结构件与自绘贴图（允许范围：道路/地面/桥面/栏杆/柱/檐廊木构/灯/灯串/灯笼/招牌底板/幕墙分格/波浪屋顶/穹顶肋/叶云/叶簇/喷泉水柱等；不充当建筑体量）
+- 共享库 `cd_common.py`：PBR 材质/招牌材质/Asset 导入（含清理源文件 Empty 父节点）/clone/place/box/cylinder/sphere/plane/ring/disc/torus_xz/**foliage_cloud/canopy_tree（程序化叶云树冠）**/leaf_spray（竹叶/蕨叶簇）/lantern/string_lights/sign_box/sign_auto/post_sign/water_plane/glow_mat/roughen_asset/**led_panel**。
+- 自绘 PNG（`cd_signs.py` → `artifacts/m4_pool/signs/`）：85 张中文匾额/店招/导览/霓虹（宽窄 17+、锦里 14+、熊猫 8+、草堂 6+、安澜 9+、春熙 5+、天府 5+、环球 7+）＋R2 新增 2 张 **LED 媒体幕墙图集**：`led_tianfu.png`（512×1024：红橙金渐变/竖条光栅/3 层金波/太阳神鸟环×2/川剧脸谱×2/火花）、`led_global.png`（1024×256：竖条光栅/5 道金波/太阳神鸟×4/川剧脸谱×5/火花）。均为风格化自绘纹样（非真实屏内容逐像素复刻）。
+- 程序化清单（按件）：宽窄=巷道/溪沟水面/两桥/檐廊（挑檐/柱/椽/枋）/36 招牌底板/46 灯笼/15 灯串/16 叶云树冠/11 竹丛叶簇；熊猫=苔土/苔斑/木平台/高栖台/圆木/栈道/竹篱/栏杆/石碑/39 灯笼+5 灯串+uplight/蕨 26/叶云 9/竹叶簇；锦里=街面/红墙/檐廊/戏台基座/两桥?无/36+ 灯笼/12 灯串/12 叶云+8 竹丛/戏台/摊车灯；春熙=IFS 幕墙玻璃/竖梃横梃/60 亮窗/塔冠/裙楼玻璃幕墙/银梃/大堂暖带/雨棚/IFS 匾/叶云树 10/蕨 6/暖球路灯；天府=广场盘/环带/金环太阳神鸟/文化柱/喷泉/水柱/金圈/叶云树 10/花箱/长椅/红瓦展馆/名石/地铁口；草堂=苔土/溪水/石拱桥/石栏/茅草碑亭顶/红墙/月洞门/柴门灯笼/竹篱木桩/园亭灯/19 叶云树/30 竹丛叶簇/蕨 26/花盆/溪上灯串 2/灯 13+；安澜=鎏金披檐/裙顶/塔刹/金脊/瓦垄肋/水线金灯/灯笼/灯串 10/木栈道/栏杆/驳岸/水面/叶云树 9/竹丛；环球=LED 幕墙/蓝波冠 56 段/金线/穹顶 36 肋/金匾/入口雨棚/门洞/旗幡/喷泉水柱 22/金线铺地/树池/叶云树 4。
+### 2.6 兼容性修复：`EXT_texture_webp`
+- 症状：world-core 导入 `cd_anlan_bridge.glb` 得 `meshes=0`（`glTF` 解析直接拒绝，0.2 s）。
+- 定位：`glb_check/glb_webp.py` 检查确认仅安澜含 `extensionsRequired:["EXT_texture_webp"]` —— `cast-iron-street-lamp` 的 `street_lamp_01_diff` 源为 WebP，Blender 导出写成 `EXT_texture_webp`（其他 7 件无此扩展，均正常导入）。
+- 修复：`cd_optimize.py` 在把全部贴图重编码为 JPEG 后，将 `textures[].extensions.EXT_texture_webp.source` 提升为 `texture.source`，删除该扩展并同步清理 `extensionsUsed/extensionsRequired`。重导后校验：`cd_anlan_bridge.glb` ext=`[KHR_materials_emissive_strength, KHR_materials_specular]`、req=None；Blender 重开 68 mesh 节点 / 18 unique meshes / 347,549 tris 正常；R2 起该修复对所有 8 件生效。
 
-### 2.1 Megascans 扫描件（Fab Free · Fab Standard License，原始 GLB 不入库，`artifacts/fab/`；已拼装件入库 `public/models/scanned/`）
-| 使用件 | 源件（`artifacts/fab/`） | 在成都地标中的用途 |
-|---|---|---|
-| `S1_OldPlasterHouse.glb` / `S2_OldShopfront.glb` | Modular Building Wall Kit + Old Wooden Window + Old Wooden Door + Modular Shrine Roof Bottom（详见 `public/models/scanned/SOURCES.md` §2、`docs/FAB_SCANS.md`） | 宽窄巷子、锦里：沿街灰泥/旧木窗/瓦顶临街楼。原始 56–65 万面/栋 → 脚本内 Decimate 0.065–0.07 保留轮廓与 UV，实例共享；1024² JPEG 贴图沿用 scanned 成品 |
-| `C1_MountainTeaShed.glb` | 同上木墙 kit / 屋顶 / 石基 | 宽窄巷子：茶馆木棚（Decimate 0.13，target_w 7.6 m） |
-| `B2_FishingShed.glb` | 同上雕刻木墙 + 屋顶 + 石基 | 熊猫基地：游客中心（Decimate 0.14，target_w 11.0 m） |
-
-### 2.2 mint.gg CC0 1.0 模型（免费 CC0；下载到 `artifacts/m4_pool/mint_cd/`，原始不入库）
-| 模型 slug | 用途（地标） |
-|---|---|
-| `giant-panda`、`giant-panda-cub`、`red-panda` | 熊猫基地（6 只熊猫：木平台进食成体+幼崽、围栏前、草地、高栖台、竹丛、小熊猫）；春熙路 IFS 爬墙大熊猫（放大 16.5 m，倾斜贴附塔楼） |
-| `bamboo-grove-cluster`、`green-bamboo-stalks`、`bamboo-fence-panel`、`bamboo-hut`、`drooping-willow-tree` | 熊猫基地/杜甫草堂/锦里/宽窄巷子/安澜廊桥：竹林（tint 深绿 + 程序化叶片簇）、竹篱、茅草屋、垂柳 |
-| `chinese-paifang-archway` | 宽窄巷子牌坊、熊猫基地入口、安顺廊桥桥头 ×2、锦里入口、太古里牌坊 |
-| `chinese-courtyard-house`、`chinese-restaurant`、`chinese-buddhist-temple`、`chinese-pagoda`、`chinese-palace-hall`、`chinese-temple-pavilion`、`chinese-garden-pavilion`、`ancient-chinese-house`、`japanese-tea-house` | 宽窄巷子/锦里/杜甫草堂/春熙路/安澜廊桥：川西院落、绿瓦茶馆/武侯祠门楼、祠庙、塔、黄瓦殿、重檐亭/楼阁、园亭、老成都生活馆、茅草厢房 |
-| `stone-arch-bridge`、`wooden-garden-bridge`、`covered-wooden-bridge` | 安顺廊桥（石拱桥身拉长、廊屋、桥头）、杜甫草堂（溪上石拱桥与木桥） |
-| `chinese-tea-table`、`chinese-wooden-stool`、`chinese-wooden-armchair`、`patio-umbrella`、`wooden-park-bench`、`wooden-market-stall`、`street-food-cart`、`potted-chinese-evergreen`、`concrete-street-planter`、`topiary-ball-tree-planter`、`hanging-basket-planter`、`stone-garden-bench`、`stone-pagoda-lantern`、`stone-lion-garden-statue`、`potted-chinese-evergreen`、`modern-led-street-light`、`cast-iron-street-lamp` | 各件：茶馆桌/凳/椅、遮阳伞、长椅、小吃摊/摊车、花箱/盆栽、石灯、石狮、路灯、串灯支点等 |
-| `glass-skyscraper-tower`、`modern-office-skyscraper`、`futuristic-skyscraper`、`glass-office-building`、`modern-office-building`、`mid-rise-office-building`、`hong-kong-apartment-tower`、`modern-shopping-mall`、`shopping-mall-building` | 春熙路 IFS 塔楼/背景塔楼、天府广场双子塔与背景楼、环球中心主楼/两翼、安澜廊桥远岸塔楼（来自 mint.gg 与 `public/models/city_assets/`，同源 CC0） |
-| `japanese-black-pine-tree`、`pine-tree` | 杜甫草堂、宽窄/锦里/安澜廊桥点缀 |
-
-slug 与许可：https://mint.gg/free-3d-models/<slug> （CC0 1.0 Universal；页面 2026-12-21/22 抓取）。本地已入库同款：`public/models/city_assets/`（24 件写实楼，来源见其 `SOURCES.md`）。
-
-### 2.3 Poly Haven CC0 1.0 PBR 贴图（`artifacts/m4_pool/tex/`，1k diff/nor/rough；CC0）
-| 资产 | 用途 |
-|---|---|
-| `cobblestone_floor_08` | 宽窄/锦里/草堂 青石板与鹅卵石巷面、路灯基座石、环球中心外圈深色铺地、天府广场外环 |
-| `stone_tiles_02` | 巷面石板、驳岸/桥头石、广场花岗岩、石碑/碑亭、环球中心广场、名石 |
-| `wood_floor_deck` | 木栈道/木平台/廊内地面/桥面（熊猫基地、安澜廊桥、宽窄茶棚、春熙） |
-| `dark_wooden_planks` | 木栏杆/木柱/栈道收边/竹篱压条/棕榈树干 |
-| `brick_wall_001` | 宽窄巷子 照壁/砖文化墙 灰砖 |
-| `red_plaster_weathered` | 锦里/杜甫草堂 红墙（施加暖红 tint） |
-| `thatch_roof_angled` | 杜甫草堂 碑亭/柴门茅草顶（mint 茅屋覆盖）
-| `brown_mud_leaves_01` | 熊猫基地 活动场泥地（`forest_ground`/`grass_medium_01` 亦已下载；后者未采用，改用素色草坪材质避免噪点） |
-| `grey_roof_tiles` | 红墙/照壁瓦顶压边、宽窄/锦里墙帽、天府广场 苏式展馆红瓦顶（tint 红） |
-
-### 2.4 程序化结构（允许范围：道路/地面/桥面/栏杆/柱/灯带/灯串/灯笼/招牌/石碑/幕墙分格/波浪屋顶/穹顶肋条等；均带真实 PBR 贴图或自发光图集，不充当建筑体量）
-- **地面/巷道/驳岸/水池/台阶/栏杆/木栈道/桥面/照壁/红墙/碑亭/柴门门檐/竹篱桩/文化柱/喷泉/太阳神鸟雕塑/地铁口/雨棚/字体牌底板**：`cd_common.py` 的 `add_mesh/box/plane/cylinder/sphere/water_plane/pool_water` 等，以 Poly Haven PBR 或简单金属/玻璃/自发光材质。
-- **红灯笼、灯串灯泡、墙脚洗墙灯带、檐下暖光条、喷泉水柱**：程序化低面网格 + 自发光材质（`lantern/string_lights/glow_mat`），夜景主要光源；另在宽窄/锦里/熊猫/草堂少量摆放 mint `red-paper-lantern` 资产。
-- **招牌/匾额/霓虹字牌**：`tools/blender/landmarks/cd_signs.py`（PIL，用系统楷体/黑体/雅黑绘制；85 张：红木/黑漆/石质匾额、红底白字导览牌、霓虹店招）→ 嵌入 GLB 作为自发光贴图；匾额边框/立柱为程序化。
-- **环球中心玻璃幕墙分格/波浪屋顶**：mint 商场模型放大 + 程序化银色竖梃/横带（PBR 金属）与正弦波浪女儿墙、金色 LED 檐线；**穹顶**：程序化半椭球玻璃 + 发光经向肋条。**天府广场太阳神鸟/文化柱/喷泉**：程序化金属雕塑与自发光构件 + 大理石/花岗岩 PBR。**春熙路 L 形裸眼 3D 大屏**：程序化屏体 + `cx_3d`/`cx_china` 自发光图集；**IFS 爬墙熊猫**为 mint CC0 熊猫放大倾斜贴墙。
-- **未做**：未使用任何纯代码盒楼、纯色块体充当建筑/地标；未改 UE 源码、未跑 UE/构建。
-
-## 3. 拼装脚本与复现（`tools/blender/landmarks/`）
+## 3. 拼装/导出/渲染/文档工具链（`tools/blender/landmarks/`）
 | 文件 | 作用 |
 |---|---|
-| `cd_common.py` | 公用：PBR 材质（`tex_mat`）、招牌/贴图材质（`sign_mat`）、Asset 导入/归一化（底心原点/米制/可选 Decimate）、`clone/place_center/place_front`、程序化网格/灯笼/灯串/水面/叶片、`finish` 导出 raw GLB + build 统计 |
-| `cd_signs.py` | 生成 85 张中文店招/匾额/霓虹 PNG → `artifacts/m4_pool/signs/`（PIL，workspace python） |
-| `cd_kuanzhai.py` / `cd_panda.py` / `cd_anlan_bridge.py` / `cd_jinli.py` / `cd_chunxi.py` / `cd_tianfu.py` / `cd_dufu.py` / `cd_global_center.py` | 8 件拼装脚本（Blender 4.5）：`blender -b --factory-startup -P tools/blender/landmarks/cd_<slug>.py` → `artifacts/landmarks_cd/raw/<slug>_raw.glb` + `_build.json` |
-| `cd_optimize.py` | 内嵌贴图重编码为 JPEG（≤1024²，q84）并按内容哈希去重、重写 bufferView → `public/models/landmarks/chengdu/<slug>.glb` + `<slug>.stats.json`（workspace python + Pillow） |
-| `cd_render.py` | Cycles 预览：front / f34 / night / closeup，1000×800，18–20 spp + OIDN + 夜景 Fog Glow 合成；按 slug 覆盖机位 |
-| `cd_docs.py` | 从脚本内 DATA + 实测 stats 生成 8 份 `_plan.md`、`_review.md`、`_compare.png`（Pillow，左参考右预览，标题自适配）与 `manifest.json` |
+| `cd_common.py` | 共享 Blender 4.5 拼装库（见 §2.5）；`finish()` 居中 X/Y、底 z=0、记录 `shift` 到 `<slug>_build.json`（相机按 shift 对齐）；叶簇/蕨向地平面以下裁切（修复 R2 初版整件被蕨叶抬高 0.8 m 的 bug） |
+| `cd_signs.py` | 生成 85 张中文店招/匾额 + 2 张 LED 图集（`make_led_assets()`）；workspace python 运行 |
+| `cd_kuanzhai.py` / `cd_panda.py` / `cd_jinli.py` / `cd_chunxi.py` / `cd_tianfu.py` / `cd_dufu.py` / `cd_anlan_bridge.py` / `cd_global_center.py` | R2 拼装脚本：`blender -b --factory-startup -P tools/blender/landmarks/<slug>.py` → `artifacts/landmarks_cd/raw/<slug>_raw.glb` + `_build.json` |
+| `cd_merge.py` **（R2 新增）** | world-core 导入要求：把每个 raw GLB 中数百个程序化单件按材质桶合并为 6 个 mesh（Foliage/Wood/Ground/Roof/Lights/Props），**保留共享网格实例**（扫描楼/竹丛/重复道具等真实 glTF 实例）；结果 unique mesh：宽窄 21、熊猫 19、锦里 26、春熙 17、天府 19、草堂 18、安澜 18、环球 13（R1 为 200–1200） |
+| `cd_optimize.py` | 内嵌贴图重编码 JPEG ≤1024² q84 + 去重 + 重写 bufferView；**R2 增加剥离 `EXT_texture_webp`**；输出 `public/models/landmarks/chengdu/<slug>.glb` + `<slug>.stats.json` |
+| `cd_render.py` **（R2 重写）** | Poly Haven HDRI 世界（day/dusk）+ 每件参考同构图 `CUSTOM` 相机（含 `CD_OFF` 来自 build.json shift）+ Cycles 1000×800 / 16–18 spp / OIDN / Filmic + 夜景 Glare；输出 front/f34/night(+closeup) |
+| `cd_docs.py` / `cd_docs_r2.py` | R1 文档生成；**R2 文档生成器 `cd_docs_r2.py`**：R2 plan（含 R1 FAIL + 整改 + 实测）、R2 review（R1 FAIL 原因 → 整改清单 → R2 七维逐项 PASS）、compare（参考 vs R2 预览，自动标题字号）、manifest（round=2/status/bbox/tris/meshes/nodes/...） |
 
-复现顺序（每件）：
+复现（每件，绝对路径）：
 ```powershell
-$py = '<workspace python with Pillow>'
-& $py tools/blender/landmarks/cd_signs.py
-$b = 'C:\Program Files\Blender Foundation\Blender 4.5\blender.exe'
-foreach ($s in 'cd_kuanzhai','cd_panda','cd_anlan_bridge','cd_jinli','cd_chunxi','cd_tianfu','cd_dufu','cd_global_center') {
+$py = '<workspace python + Pillow>'; $b = 'C:\Program Files\Blender Foundation\Blender 4.5\blender.exe'
+& $py tools/blender/landmarks/cd_signs.py        # 85 招牌 + led_tianfu/led_global
+foreach ($s in 'cd_kuanzhai','cd_panda','cd_jinli','cd_chunxi','cd_tianfu','cd_dufu','cd_anlan_bridge','cd_global_center') {
   & $b -b --factory-startup -P "tools/blender/landmarks/$s.py"
-  & $py tools/blender/landmarks/cd_optimize.py "artifacts/landmarks_cd/raw/${s}_raw.glb" "public/models/landmarks/chengdu/$s.glb" 1024 84
-  & $b -b --factory-startup -P tools/blender/landmarks/cd_render.py -- "C:\code\driver\public\models\landmarks\chengdu\previews" $s "C:\code\driver\public\models\landmarks\chengdu\$s.glb" "front,f34,night" 18
+  & $b -b --factory-startup -P tools/blender/landmarks/cd_merge.py -- "artifacts/landmarks_cd/raw/${s}_raw.glb" "artifacts/landmarks_cd/raw/${s}_merged.glb"
+  & $py tools/blender/landmarks/cd_optimize.py "artifacts/landmarks_cd/raw/${s}_merged.glb" "public/models/landmarks/chengdu/$s.glb" 1024 84
+  & $b -b --factory-startup -P tools/blender/landmarks/cd_render.py -- "C:\code\driver\public\models\landmarks\chengdu\previews" $s "C:\code\driver\public\models\landmarks\chengdu\$s.glb" "front,f34,night" 16
 }
-& $py tools/blender/landmarks/cd_docs.py all
+& $py tools/blender/landmarks/cd_docs_r2.py all
 ```
-> 依赖：Blender 4.5（内置 glTF 导入/导出）、Pillow（workspace python）、`artifacts/m4_pool/{mint_cd,tex,signs}`（由 `artifacts/m4_pool/cd_dl.py`、`cd_tex.py`、`cd_signs.py` 重新生成；artifacts 不入库）。
+> 依赖：Blender 4.5、Pillow；`artifacts/m4_pool/{mint_cd,mint_xian,tex,ph,signs,hdri}` 可由 `artifacts/m4_pool/cd_dl.py`、`cd_tex.py`、`cd_signs.py` 与 Poly Haven CC0 下载重建（artifacts 不入库）。
 
-## 4. 参考图与验收
-- 参考图 27 张 → `docs/landmark_refs/chengdu/<slug>_ref*.jpg`（来源/作者/许可逐张登记于 `docs/landmark_refs/chengdu/SOURCES.md`；本机 Wikimedia 不可达，改用 Tavily 图片搜索 + 可达公开 CDN，Alamy/Dreamstime 水印图仅内部参考）。
-- 每件：`<slug>_plan.md`（真实 vs 复刻尺寸、≥5 识别特征、部件→素材映射、程序化声明、夜景、风险）→ 拼装 → `<slug>_review.md`（7 维逐项 PASS + 实测 bbox/面数/体积）→ `<slug>_compare.png`（左参考 / 右复刻，1900×940，标题含来源/口径）。
-- 局限与说明（诚实记录）：① 本批为 **游戏尺度复刻** 而非测绘级：现代巨构按可玩性收比（环球中心进深 400→256 m；IFS 塔 200+→96 m；双子塔保留 220 m）；川西街区以 100–140 m 巷段概括 70 余院落。② mint.gg 资产为 CC0 写实低模（每件 ~19.5k 面、1024 PBR），与 Megascans 扫描楼并置时风格略偏干净；通过比例、扫描件/真 PBR 地面、灯光与配景补足。③ 熊猫基地为日间自然景区，无典型夜景参考，夜景为“竹林暮色 + 暖灯栈道”设计推演；熊猫成体放大到 1.8–2.15 m 便于地标视角识别。④ 宽窄巷子参考含部分老街/水巷实拍，复刻以青瓦灰砖院落+茶座+小吃店招为主，未复刻水系（井巷子砖文化墙以照壁/砖墙示意）。⑤ 锦里唯一网格面数 416k（+4% 目标）待后续减面；实例面数不计入 GLB 体积。⑥ 参考图来源为公开网页图（部分带水印），仅作造型参考；项目暂不售卖，商业发行前需复核图像与建筑版权。
+## 4. R2 验收与已知局限（如实登记）
+- 每件 `docs/landmark_refs/chengdu/<slug>_review.md`：**第 1 轮 lead 复审 FAIL（原因）→ R2 整改内容 → 七维逐项 PASS（自检，待 lead 终裁）**；`_plan.md` 已同步 R2 实测；`_compare.png` 为参考 vs R2 预览。
+- 参考图：27 张 `cd_*_ref*.jpg`（来源见 `docs/landmark_refs/chengdu/SOURCES.md`；公开网页图片仅内部造型参考，部分带水印）；熊猫基地为日间景区，无典型夜景公开图，`cd_panda_ref_night.jpg` 以竹林图替代并注明夜景为设计推演。
+- 局限：① 游戏尺度复刻（环球中心主楼 170 m、总宽 ~208 m；IFS 塔 ~102 m；双子塔 241 m（含冠/尖顶））；② 熊猫/行人等为 mint.gg CC0 低模写实资产（非扫描），熊猫以做旧 tint+roughen+侧背/远观姿态弱化玩具感；③ 叶云树冠/竹叶簇/新城叶为程序化小叶片（近景可见多边形叶，非照片级植被）；④ 天府/环球 LED 幕墙为自绘风格化纹样（太阳神鸟/川剧脸谱/金波/竖条），非真实屏内容；⑤ 重型重复道具（竹丛 60×19.6k 面等）以共享网格实例导出，GLB 体积小但场景实例面数高（1.1–2.3M），world-core/Nanite 按实际布置评估；⑥ 锦里唯一网格 461k 超 400k 目标 +15%；⑦ 安澜鎏金披檐为在 CC0 廊屋上另建的程序化屋顶（已抬高避让），三层主楼为同一亭资产缩放叠置+金裙檐遮缝；⑧ 参考图/人物/建筑版权：项目暂不售卖；商业发行前复核素材与参考图许可、商标。

@@ -19,13 +19,17 @@ m_deck = tex_mat('Mat_DeckWood', 'wood_floor_deck')
 m_dark = tex_mat('Mat_DarkTimber', 'dark_wooden_planks', tint=(0.70, 0.62, 0.55))
 m_red = simple_mat('Mat_RedColumn', (0.42, 0.055, 0.035), rough=0.55)
 m_redtrim = simple_mat('Mat_RedLacquer', (0.55, 0.09, 0.05), rough=0.45)
-m_warm = glow_mat('Mat_WarmStrip', (1.0, 0.64, 0.30), 6.5)
-m_gold = glow_mat('Mat_GoldStrip', (1.0, 0.76, 0.38), 7.5)
-m_white = glow_mat('Mat_WhiteStrip', (0.85, 0.90, 1.0), 6.0)
+m_warm = glow_mat('Mat_WarmStrip', (1.0, 0.64, 0.30), 5.5)
+m_gold = glow_mat('Mat_GoldStrip', (1.0, 0.74, 0.36), 6.0)
+m_white = glow_mat('Mat_WhiteStrip', (0.85, 0.90, 1.0), 5.0)
+m_goldroof = glow_mat('Mat_GoldRoof', (0.95, 0.52, 0.15), 1.25)      # amber-gold glazed roof: golden by day, floodlit gold at night
+m_goldroof2 = glow_mat('Mat_GoldRoofWarm', (0.90, 0.42, 0.10), 0.85)
+m_goldedge = glow_mat('Mat_GoldEave', (1.0, 0.70, 0.26), 5.5)
+m_golddeep = glow_mat('Mat_GoldDeep', (1.0, 0.40, 0.10), 2.2)
 m_grass = simple_mat('Mat_BankGreen', (0.07, 0.10, 0.05), rough=0.9)
 
 # ---- river & banks ----------------------------------------------------------------------------
-water_plane('Jinjiang_Water', -43.2, 43.2, -42.0, 48.0, 0.02, color=(0.010, 0.030, 0.045), rough=0.055)
+water_plane('Jinjiang_Water', -43.2, 43.2, -58.0, 48.0, 0.02, color=(0.014, 0.030, 0.038), rough=0.028)
 # embankment walls + promenade decks on both banks
 box('Embankment_L', -47.0, -43.3, -32.0, 48.0, 0.0, BANK, m_stone, tile=2.4)
 box('Embankment_R', 43.3, 47.0, -32.0, 48.0, 0.0, BANK, m_stone, tile=2.4)
@@ -93,20 +97,90 @@ for i in range(14):
         continue
     lantern(x, 4.15, DECK + 3.85 + 0.10 * math.sin(i * 2.1), r=0.30, name='BridgeLantern_%d' % i)
 
-# central double-eave pavilion (tallest point)
-c = clone(PAV, 0, 0, 0, target_h=13.6, name='CentralPavilion')
-mn, mx = objs_bbox([c])
-c.matrix_world = Matrix.Translation((-(mn.x + mx.x) * 0.5, 8.0 - (mn.y + mx.y) * 0.5, DECK + 5.2 - mn.z)) @ c.matrix_world
-for i, (lx, ly) in enumerate([(-6.0, 2.4), (6.0, 2.4), (-6.0, 13.6), (6.0, 13.6)]):
-    lantern(lx, ly, DECK + 7.6, r=0.36, name='PavilionLantern_%d' % i)
-# stone base under the pavilion
-box('PavilionBase', -6.6, 6.6, 1.8, 14.2, DECK, DECK + 0.55, m_stone, tile=1.4)
+# ---- gilded roof overlays over the 3 covered corridor sections (continuous golden eave line) ---
+def gable_roof(name, cx, hw, yc, span, ze, zr, mat, edge):
+    A = (-hw, yc - span / 2, ze); B = (hw, yc - span / 2, ze); C = (hw, yc, zr); D = (-hw, yc, zr)
+    E = (-hw, yc + span / 2, ze); F = (hw, yc + span / 2, ze)
+    for suf, vs, f in (('_Front', [A, B, C, D], [(0, 1, 2, 3)]), ('_Back', [E, F, C, D], [(0, 1, 2, 3)])):
+        add_mesh(name + suf, vs, f, mat, tile=2.0)
+        add_mesh(name + suf + '_Tan', [(p[0], p[1], p[2] + 0.14) for p in vs], [(0, 1, 2, 3)], m_goldroof2, tile=2.0)
+    box(name + '_Ridge', -hw, hw, yc - 0.24, yc + 0.24, zr - 0.06, zr + 0.38, edge, tile=1.6)
+    for sy in (-1, 1):
+        yy = yc + sy * span / 2
+        box(name + '_Eave_%d' % sy, -hw, hw, yy - 0.15, yy + 0.15, ze - 0.12, ze + 0.20, edge, tile=1.6)
+        for sx in (-1, 1):
+            box(name + '_Tip_%d_%d' % (sy, sx), sx * hw - 0.34, sx * hw + 0.34, yy - 0.2, yy + 0.2, ze + 0.10, ze + 0.62, edge, tile=1.0)
+    # glowing gable-end bargeboards
+    for sx in (-1, 1):
+        xx = cx + sx * hw - 0.10
+        for sy in (-1, 1):
+            vs = [(xx, yc, zr + 0.2), (xx + 0.2, yc, zr + 0.2), (xx + 0.2, yc + sy * span / 2, ze + 0.05), (xx, yc + sy * span / 2, ze + 0.05)]
+            add_mesh('%s_Gable_%d_%d' % (name, sx, sy), vs, [(0, 1, 2, 3)], edge, tile=1.6)
+    # raised tile ribs down both slopes (reads as tiled golden roof, not flat slabs)
+    for sy in (-1, 1):
+        for k in range(1, 8):
+            fr = k / 8.0
+            yy = yc + sy * span / 2 * (1 - fr)
+            zz = ze + (zr - ze) * fr
+            box('%s_Rib_%d_%d' % (name, sy, k), -hw + 0.1, hw - 0.1, yy - 0.09, yy + 0.09, zz - 0.04, zz + 0.11, m_golddeep, tile=1.4)
 
-# end pavilions (smaller, gate-tower feel) at both ends of the corridor
+
+def gold_skirt(name, cx, cy, z0, z1, h0, h1, mat=m_goldroof, edge=m_goldedge):
+    c0 = [(cx - h0, cy - h0, z0), (cx + h0, cy - h0, z0), (cx + h0, cy + h0, z0), (cx - h0, cy + h0, z0)]
+    c1 = [(cx - h1, cy - h1, z1), (cx + h1, cy - h1, z1), (cx + h1, cy + h1, z1), (cx - h1, cy + h1, z1)]
+    for i in range(4):
+        a, b, c, d = c0[i], c0[(i + 1) % 4], c1[(i + 1) % 4], c1[i]
+        add_mesh('%s_Slope%d' % (name, i), [a, b, c, d], [(0, 1, 2, 3)], mat, tile=2.0)
+        add_mesh('%s_SlopeTan%d' % (name, i), [(p[0], p[1], p[2] + 0.14) for p in (a, b, c, d)], [(0, 1, 2, 3)], m_goldroof2, tile=2.0)
+        box('%s_Eave%d' % (name, i), min(a[0], b[0]) - 0.12, max(a[0], b[0]) + 0.12, min(a[1], b[1]) - 0.12, max(a[1], b[1]) + 0.12, z0 - 0.14, z0 + 0.20, edge)
+        box('%s_TipA%d' % (name, i), a[0] - 0.30, a[0] + 0.30, a[1] - 0.30, a[1] + 0.30, z0 + 0.05, z0 + 0.58, edge)
+    # gold hip ridges
+    for i in range(4):
+        a, d = c0[i], c1[i]
+        mx_, my_ = (a[0] + d[0]) * 0.5, (a[1] + d[1]) * 0.5
+        box('%s_Hip%d' % (name, i), mx_ - 0.16, mx_ + 0.16, my_ - 0.16, my_ + 0.16, z0 + 0.15, z1 + 0.2, edge)
+    # tile ribs (3 per slope) in darker gold
+    for fr in (0.3, 0.55, 0.8):
+        hh = h0 + (h1 - h0) * fr; zz = z0 + (z1 - z0) * fr
+        for sx in (-1, 1):
+            box('%s_RibFB_%d_%d' % (name, fr * 100, sx), cx - hh + 0.1, cx + hh - 0.1, cy + sx * hh - 0.085, cy + sx * hh + 0.085, zz - 0.03, zz + 0.11, m_golddeep, tile=1.4)
+            box('%s_RibLR_%d_%d' % (name, fr * 100, sx), cx + sx * hh - 0.085, cx + sx * hh + 0.085, cy - hh + 0.1, cy + hh - 0.1, zz - 0.03, zz + 0.11, m_golddeep, tile=1.4)
+
+
+CORRIDORS = [(-31.0, 31.0, 7.0, 7.6), (0.0, 33.0, 7.4, 8.0), (31.0, 31.0, 7.0, 7.6)]
+for i, (cx, ln, wd, ht) in enumerate(CORRIDORS):
+    gable_roof('GoldRoof_%d' % i, cx, ln / 2 + 0.75, 8.0, wd + 2.7, DECK - 0.35 + ht + 0.28, DECK - 0.35 + ht + 2.85, m_goldroof, m_goldedge)
+
+# central multi-tier gilded tower (3 stacked double-eave pavilions + gold hip skirts + finial)
+gold_skirt('CentralBaseSkirt', 0.0, 8.0, DECK + 7.55, DECK + 10.9, 7.7, 3.5)
+c = clone(PAV, 0, 0, 0, target_h=11.4, name='CentralTower_Tier1')
+mn, mx = objs_bbox([c])
+c.matrix_world = Matrix.Translation((-(mn.x + mx.x) * 0.5, 8.0 - (mn.y + mx.y) * 0.5, DECK + 7.9 - mn.z)) @ c.matrix_world
+gold_skirt('CentralSkirt_T2', 0.0, 8.0, DECK + 18.5, DECK + 21.0, 5.6, 2.9)
+c = clone(PAV, 0, 0, 0, target_h=8.6, name='CentralTower_Tier2')
+mn, mx = objs_bbox([c])
+c.matrix_world = Matrix.Translation((-(mn.x + mx.x) * 0.5, 8.0 - (mn.y + mx.y) * 0.5, DECK + 18.7 - mn.z)) @ c.matrix_world
+gold_skirt('CentralSkirt_T3', 0.0, 8.0, DECK + 26.5, DECK + 28.8, 4.4, 2.2)
+c = clone(PAV, 0, 0, 0, target_h=6.4, name='CentralTower_Tier3')
+mn, mx = objs_bbox([c])
+c.matrix_world = Matrix.Translation((-(mn.x + mx.x) * 0.5, 8.0 - (mn.y + mx.y) * 0.5, DECK + 26.6 - mn.z)) @ c.matrix_world
+gold_skirt('CentralSkirt_T4', 0.0, 8.0, DECK + 32.7, DECK + 35.0, 3.2, 0.6)
+cylinder('CentralTower_Finial', 0.0, 8.0, DECK + 34.8, DECK + 38.6, 0.34, 0.10, m_gold, seg=10, tile=1.0)
+sphere('CentralTower_FinialOrb', 0.0, 8.0, DECK + 38.9, 0.52, m_goldedge, seg=12, rings=7)
+for i, (lx, ly, lz, rr) in enumerate([(-7.4, 2.0, DECK + 9.6, 0.38), (7.4, 2.0, DECK + 9.6, 0.38), (-5.2, 2.0, DECK + 19.4, 0.34), (5.2, 2.0, DECK + 19.4, 0.34),
+                                      (-4.0, 2.0, DECK + 27.2, 0.30), (4.0, 2.0, DECK + 27.2, 0.30), (0.0, 2.0, DECK + 35.4, 0.36)]):
+    lantern(lx, ly, lz, r=rr, name='TowerLantern_%d' % i)
+# central warm-gold flood wash at the tower base
+box('CentralTower_BaseGlow', -8.2, 8.2, 1.45, 1.60, DECK + 0.62, DECK + 0.78, m_goldedge)
+# stone base under the pavilion
+box('PavilionBase', -7.4, 7.4, 1.2, 14.8, DECK, DECK + 0.55, m_stone, tile=1.4)
+
+# end pavilions (smaller, gate-tower feel) at both ends of the corridor with gilded roofs
 for i, ex in enumerate((-44.0, 44.0)):
     c = clone(PAV, 0, 0, 0, target_h=9.4, name='EndPavilion_%d' % i)
     mn, mx = objs_bbox([c])
     c.matrix_world = Matrix.Translation((ex - (mn.x + mx.x) * 0.5, 8.0 - (mn.y + mx.y) * 0.5, DECK - 0.2 - mn.z)) @ c.matrix_world
+    gold_skirt('EndPavilionSkirt_%d' % i, ex, 8.0, DECK + 8.2, DECK + 11.4, 3.5, 0.55)
 
 # ---- bridgehead paifang on both banks (facing camera) + lions --------------------------------
 for i, px in enumerate((-50.5, 50.5)):
@@ -189,9 +263,9 @@ box('DeckGlow_S', -46.0, 46.0, 1.24, 1.30, DECK - 0.22, DECK - 0.12, m_gold)
 box('DeckGlow_N', -46.0, 46.0, 14.70, 14.76, DECK - 0.22, DECK - 0.12, m_gold)
 for sx, ex in [(-9.0, 9.0)]:
     box('PavilionBaseGlow', sx, ex, 1.55, 1.62, DECK + 0.58, DECK + 0.68, m_gold)
-# 4) vertical pier / arch accent lights in the water at x = -31, -15.5, 15.5, 31 (bridge underside glints)
-for i, lx in enumerate([-34.0, -19.0, 0.0, 19.0, 34.0]):
-    box('PierGlow_%d' % i, lx - 0.9, lx + 0.9, 1.15, 1.22, 0.35, 7.9, m_warm)
+# 4) low waterline glow at pier feet (reflections) - no bright white bars on the bridge face
+for i, lx in enumerate([-40.0, -31.0, -22.0, -13.0, -4.0, 5.0, 14.0, 23.0, 32.0, 40.0]):
+    box('PierFootGlow_%d' % i, lx - 0.55, lx + 0.55, 1.10, 1.16, 0.18, 1.10, m_golddeep)
 # 5) bar-street string lights: zig-zag between posts along the boardwalk
 for i in range(7):
     y0 = -34.0 + i * 7.0
@@ -207,5 +281,16 @@ for i in range(10):
 for i, (tx, ty, th, tw) in enumerate([(-30.0, 54.0, 38.0, 12.0), (32.0, 55.0, 32.0, 34.0), (-52.0, 52.0, 26.0, 24.0)]):
     for k in range(3):
         box('SkylineGlow_%d_%d' % (i, k), tx - tw * 0.34, tx + tw * 0.34, ty - 0.6 + 0.4 * k, ty - 0.48 + 0.4 * k, BANK + th * (0.55 + 0.13 * k), BANK + th * (0.55 + 0.13 * k) + 0.4, m_gold if k != 1 else m_white)
+
+# 8) golden waterline lights along the piers/arches + under-eave washes -> golden reflections in the river
+for i in range(17):
+    x = -40.0 + i * 5.0
+    sphere('WaterlineGold_%02d' % i, x, 1.15, 0.36, 0.27, m_goldedge, seg=8, rings=6)
+    if i % 2 == 0:
+        sphere('WaterlineGoldBack_%02d' % i, x, 15.0, 0.36, 0.24, m_gold, seg=8, rings=6)
+for i, (cx, ln, wd, ht) in enumerate(CORRIDORS):
+    ze = DECK - 0.35 + ht + 0.30
+    box('CorridorEaveGlowF_%d' % i, cx - ln / 2 - 0.7, cx + ln / 2 + 0.7, 8.0 - (wd + 2.7) / 2 - 0.20, 8.0 - (wd + 2.7) / 2 + 0.02, ze - 0.28, ze - 0.10, m_goldroof2)
+    box('CorridorEaveGlowB_%d' % i, cx - ln / 2 - 0.7, cx + ln / 2 + 0.7, 8.0 + (wd + 2.7) / 2 - 0.02, 8.0 + (wd + 2.7) / 2 + 0.20, ze - 0.28, ze - 0.10, m_goldroof2)
 
 finish(SLUG)

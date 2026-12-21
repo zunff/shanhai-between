@@ -83,13 +83,13 @@ SPECS = {
     # ---- Chunxi ----
     'cx_chunxi': ('春熙路', 'neon_gold', 'yahei', 3, 'CHUNXI ROAD'),
     'cx_taikoo': ('太古里', 'black', 'kai', 3, 'TAIKOO LI'),
-    'cx_ifs': ('IFS', 'neon', 'yahei', 2, '国际金融中心'),
+    'cx_ifs': ('IFS', 'neon_gold', 'yahei', 2, '国际金融中心'),
     'cx_panda': ('I AM HERE', 'neon', 'yahei', 3, '爬墙熊猫'),
     'cx_3d': ('裸眼3D', 'neon', 'yahei', 2, 'CHENGDU 3D SCREEN'),
     'cx_mall': ('春熙商圈', 'neon_gold', 'yahei', 3, 'SHOPPING DISTRICT'),
     'cx_china': ('中国成都', 'neon', 'yahei', 3, 'CHENGDU CHINA'),
     'cx_longchaoshou': ('龙抄手', 'neon_gold', 'kai', 3),
-    'cx_hotpot': ('蜀大侠火锅', 'neon', 'kai', 4),
+    'cx_hotpot': ('蜀大侠火锅', 'wood_red', 'kai', 4),
     'cx_coffee': ('熊猫咖啡', 'neon_gold', 'yahei', 3, 'PANDA COFFEE'),
     # ---- Tianfu ----
     'tf_plaza': ('天府广场', 'stone', 'kai', 4),
@@ -298,11 +298,139 @@ def make(key, text, style, fnt, group, sub=None):
     im.save(os.path.join(OUT, key + '.png'), optimize=True)
 
 
+def _vgrad(W, H, stops):
+    """vertical gradient image from stops [(t, (r,g,b)), ...] (t 0=top,1=bottom)."""
+    im = Image.new('RGB', (W, H)); px = im.load()
+    for y in range(H):
+        t = y / max(1, H - 1)
+        for k in range(len(stops) - 1):
+            t0, c0 = stops[k]; t1, c1 = stops[k + 1]
+            if t0 <= t <= t1:
+                u = (t - t0) / max(1e-6, t1 - t0)
+                c = tuple(int(c0[i] + (c1[i] - c0[i]) * u) for i in range(3)); break
+        else:
+            c = stops[-1][1]
+        for x in range(W):
+            px[x, y] = c
+    return im
+
+
+def _sunbird(d, cx, cy, R, col=(255, 214, 120), w=6):
+    """stylized Sun & Immortal Bird ring: outer ring, 12 rays, 4 birds, inner swirl."""
+    cx, cy, R, w = int(cx), int(cy), int(R), max(1, int(w))
+    for rr, ww in ((R, w), (int(R * 0.62), max(1, int(w * 0.7)))):
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=col, width=ww)
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        x0, y0 = cx + R * math.cos(a), cy + R * math.sin(a)
+        x1, y1 = cx + R * 1.28 * math.cos(a), cy + R * 1.28 * math.sin(a)
+        d.line([x0, y0, x1, y1], fill=col, width=max(3, w // 2))
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        bx, by = cx + R * 0.82 * math.cos(a), cy + R * 0.82 * math.sin(a)
+        tx, ty = -math.sin(a), math.cos(a)
+        nx, ny = math.cos(a), math.sin(a)
+        L = R * 0.42
+        d.polygon([(bx - tx * L, by - ty * L), (bx + nx * L * 0.42, by + ny * L * 0.42), (bx + tx * L * 1.35, by + ty * L * 1.35), (bx - nx * L * 0.3, by - ny * L * 0.3)], fill=col)
+
+
+def _mask(d, cx, cy, R, col=(255, 220, 130), accent=(255, 70, 40)):
+    """stylized Sichuan opera mask (symmetrical brows / eyes / nose / mouth)."""
+    cx, cy, R = int(cx), int(cy), int(R)
+
+    def mir(pts):
+        return [(cx + x * R, cy + y * R) for x, y in pts] + [(cx - x * R, cy + y * R) for x, y in reversed(pts)]
+    # forehead crown
+    d.polygon(mir([(0.0, -1.05), (0.45, -0.95), (0.72, -0.62), (0.62, -0.30), (0.0, -0.52)]), outline=col, fill=None, width=max(3, int(R * 0.06)))
+    # brows
+    d.polygon(mir([(0.10, -0.46), (0.55, -0.68), (0.86, -0.50), (0.70, -0.32), (0.34, -0.36)]), fill=col)
+    # eye patches
+    d.polygon(mir([(0.20, -0.18), (0.68, -0.28), (0.78, 0.05), (0.42, 0.16), (0.18, 0.05)]), fill=accent)
+    d.ellipse([int(cx + R * 0.38 - R * 0.16), int(cy + R * 0.0 - R * 0.07), int(cx + R * 0.38 + R * 0.16), int(cy + R * 0.0 + R * 0.07)], fill=col)
+    d.ellipse([int(cx - R * 0.38 - R * 0.16), int(cy + R * 0.0 - R * 0.07), int(cx - R * 0.38 + R * 0.16), int(cy + R * 0.0 + R * 0.07)], fill=col)
+    # nose bridge + cheeks
+    d.polygon([(cx, cy - R * 0.50), (cx + R * 0.12, cy + R * 0.05), (cx + R * 0.05, cy + R * 0.38), (cx - R * 0.05, cy + R * 0.38), (cx - R * 0.12, cy + R * 0.05)], outline=col, width=max(3, int(R * 0.05)))
+    d.polygon(mir([(0.30, 0.30), (0.78, 0.22), (0.86, 0.48), (0.42, 0.62), (0.20, 0.48)]), fill=accent)
+    # mouth / beard
+    d.polygon(mir([(0.06, 0.58), (0.40, 0.60), (0.62, 0.84), (0.34, 1.02), (0.10, 0.86)]), fill=col)
+    d.line([cx - R * 0.22, cy + R * 0.68, cx + R * 0.22, cy + R * 0.68], fill=accent, width=max(3, int(R * 0.07)))
+
+
+def make_led_assets():
+    """Red/gold Sichuan-pattern LED facade atlases for Tianfu twin towers + Global Center (emissive, night heroes)."""
+    rng = random.Random(77)
+    # ---------- Tianfu tower LED: 512x1024 (tall facade panel, used at 22m x 176m) ----------
+    W, H = 512, 1024
+    im = _vgrad(W, H, [(0.0, (150, 14, 8)), (0.18, (226, 46, 12)), (0.40, (255, 104, 18)), (0.58, (236, 58, 14)),
+                       (0.78, (255, 128, 26)), (1.0, (170, 22, 10))])
+    px = im.load()
+    # vertical LED ribbon modulation (red-orange columns, varying brightness) + fine pixel grid
+    for y in range(H):
+        for x in range(W):
+            col = 0.72 + 0.28 * math.sin(x * 0.11 + 0.6 * math.sin(y * 0.012)) ** 2
+            col *= 0.90 + 0.10 * math.sin(y * 0.09)
+            if (x // 8) % 2 == 0 and (y // 8) % 2 == 0:
+                col *= 0.86
+            r, g, b = px[x, y]
+            px[x, y] = (min(255, int(r * col)), min(255, int(g * col)), min(255, int(b * col)))
+    d = ImageDraw.Draw(im, 'RGBA')
+    # flowing golden wave ribbons
+    for k in range(7):
+        pts = [(x, H * 0.10 + k * H * 0.13 + 26 * math.sin(x * 0.022 + k * 0.9)) for x in range(0, W + 8, 8)]
+        d.line(pts, fill=(255, 206, 96, 150), width=5)
+    # sunbird medallions + opera masks stacked (designed for tall panel)
+    _sunbird(d, W * 0.5, H * 0.215, 128, col=(255, 220, 120, 235), w=7)
+    _mask(d, W * 0.5, H * 0.47, 108, col=(255, 224, 132, 235), accent=(255, 78, 36, 235))
+    _sunbird(d, W * 0.5, H * 0.70, 112, col=(255, 224, 132, 220), w=6)
+    _mask(d, W * 0.5, H * 0.885, 76, col=(255, 214, 120, 210), accent=(255, 70, 32, 220))
+    # sparkle dots
+    for k in range(160):
+        x, y = rng.randint(0, W - 1), rng.randint(0, H - 1)
+        rr = rng.choice([1, 2, 2, 3]); v = rng.randint(180, 255)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(v, int(v * 0.82), int(v * 0.45), 220))
+    # side borders
+    for xx in (0, W - 12):
+        d.rectangle([xx, 0, xx + 12, H], fill=(255, 190, 80, 230))
+    im.save(os.path.join(OUT, 'led_tianfu.png'), optimize=True)
+
+    # ---------- Global Center LED media wall: 1024x256 (4:1, used at 340m x 76m) ----------
+    W, H = 1024, 256
+    im = _vgrad(W, H, [(0.0, (170, 16, 12)), (0.22, (232, 54, 18)), (0.5, (255, 96, 20)), (0.78, (236, 60, 16)), (1.0, (150, 12, 10))])
+    px = im.load()
+    for y in range(H):
+        for x in range(W):
+            col = 0.68 + 0.32 * math.sin(x * 0.045 + 1.1 * math.sin(x * 0.006)) ** 2
+            col *= 0.88 + 0.12 * math.sin(y * 0.10 + x * 0.004)
+            if (x // 6) % 2 == 0:
+                col *= 0.82
+            r, g, b = px[x, y]
+            px[x, y] = (min(255, int(r * col)), min(255, int(g * col)), min(255, int(b * col)))
+    d = ImageDraw.Draw(im, 'RGBA')
+    # sweeping sine wave bands across the facade
+    for k in range(5):
+        pts = [(x, H * (0.18 + 0.16 * k) + 22 * math.sin(x * 0.014 + k * 0.8)) for x in range(0, W + 8, 8)]
+        d.line(pts, fill=(255, 206, 96, 120), width=4)
+    # sunbird medallions repeated + opera masks between
+    for cx in (96, 256, 768, 928):
+        _sunbird(d, cx, H * 0.5 + 34 * math.sin(cx * 0.014 + 1.0), 66 if cx in (96, 928) else 54, col=(255, 222, 128, 225), w=5)
+    for cx in (176, 352, 512, 672, 848):
+        _mask(d, cx, H * 0.5 + 32 * math.sin(cx * 0.014 + 0.4), 60, col=(255, 224, 132, 215), accent=(255, 74, 34, 220))
+    for k in range(260):
+        x, y = rng.randint(0, W - 1), rng.randint(0, H - 1)
+        rr = rng.choice([1, 2, 2]); v = rng.randint(190, 255)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(v, int(v * 0.82), int(v * 0.45), 220))
+    for yy in (0, H - 12):
+        d.rectangle([0, yy, W, yy + 12], fill=(255, 196, 86, 235))
+    im.save(os.path.join(OUT, 'led_global.png'), optimize=True)
+    print('LED atlases ->', OUT)
+
+
 def main():
     for key, spec in SPECS.items():
         text, style, fnt, group = spec[:4]
         sub = spec[4] if len(spec) > 4 else None
         make(key, text, style, fnt, group, sub)
+    make_led_assets()
     print('SIGNS', len(SPECS), '->', OUT)
 
 

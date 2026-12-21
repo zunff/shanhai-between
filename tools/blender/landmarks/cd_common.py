@@ -14,6 +14,8 @@ MINT = os.path.join(ROOT, 'artifacts', 'm4_pool', 'mint_cd')
 MINT_X = os.path.join(ROOT, 'artifacts', 'm4_pool', 'mint_xian')
 CITY = os.path.join(ROOT, 'public', 'models', 'city_assets')
 SCAN = os.path.join(ROOT, 'public', 'models', 'scanned')
+VEG = os.path.join(ROOT, 'public', 'models', 'vegetation')
+PEOPLE = os.path.join(ROOT, 'public', 'models', 'people')
 TEX = os.path.join(ROOT, 'artifacts', 'm4_pool', 'tex')
 SIGNS = os.path.join(ROOT, 'artifacts', 'm4_pool', 'signs')
 OUT = os.path.join(ROOT, 'public', 'models', 'landmarks', 'chengdu')
@@ -148,6 +150,8 @@ class Asset:
         bpy.context.view_layer.objects.active = objs[0]
         if len(objs) > 1:
             bpy.ops.object.join()
+        for x in [x for x in bpy.context.scene.objects if x not in before and x is not o]:
+            bpy.data.objects.remove(x, do_unlink=True)
         o = bpy.context.view_layer.objects.active
         o.select_set(False)
         self.obj = o
@@ -191,7 +195,7 @@ def A(key, path=None, decimate=None, smooth=False):
     ck = (key, decimate)
     if ck not in _ASSETS:
         if path is None:
-            for base in (MINT, MINT_X, CITY, SCAN):
+            for base in (MINT, MINT_X, CITY, SCAN, VEG, PEOPLE):
                 p = os.path.join(base, key + '.glb')
                 if os.path.exists(p):
                     path = p
@@ -435,6 +439,36 @@ def tint_asset(asset, rgb):
                     nt.links.new(mix.outputs['Color'], inp)
 
 
+def roughen_asset(asset, min_rough=0.72, spec=0.22):
+    """Raise roughness floor / cut specular on all materials of an asset (aged, non-glossy look: pandas, thatch...)."""
+    for slot in asset.obj.material_slots:
+        m = slot.material
+        if not m or not m.use_nodes:
+            continue
+        nt = m.node_tree
+        for b in nt.nodes:
+            if b.type == 'BSDF_PRINCIPLED':
+                inp = b.inputs['Roughness']
+                if inp.is_linked:
+                    src = inp.links[0].from_socket
+                    mx = nt.nodes.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; mx.inputs[1].default_value = min_rough
+                    nt.links.new(src, mx.inputs[0]); nt.links.new(mx.outputs['Value'], inp)
+                else:
+                    inp.default_value = max(inp.default_value, min_rough)
+                if 'Specular IOR Level' in b.inputs:
+                    b.inputs['Specular IOR Level'].default_value = spec
+
+
+def led_panel(name, key, x, y, z0, z1, w, emission=3.2, tile_v=1.0, rotz=0.0):
+    """Emissive LED media-facade plane facing -Y, UV 0..1 horizontally / 0..tile_v vertically."""
+    mat = sign_mat('Mat_LED_' + key, key, emission=emission)
+    hw = w * 0.5; zc = (z0 + z1) * 0.5; hh = (z1 - z0) * 0.5
+    loc = [(-hw, 0, -hh), (hw, 0, -hh), (hw, 0, hh), (-hw, 0, hh)]
+    R = Matrix.Rotation(math.radians(rotz), 3, 'Z')
+    vs = [tuple(R @ Vector(p) + Vector((x, y, zc))) for p in loc]
+    return add_mesh(name, vs, [(0, 1, 2, 3)], mat, uv=[(0, 0), (1, 0), (1, tile_v), (0, tile_v)])
+
+
 def leaf_spray(name, cx, cy, z0, z1, n=42, spread=2.0, leaf_mat=None, size=0.6, seed=1):
     """Procedural bamboo-leaf blade clusters around a culm clump (thin drooping quads, cheap geometry, green PBR)."""
     rng = random.Random(seed)
@@ -454,13 +488,114 @@ def leaf_spray(name, cx, cy, z0, z1, n=42, spread=2.0, leaf_mat=None, size=0.6, 
         nx, ny = -dy, dx
         droop = -(0.35 + 0.55 * rng.random()) * ln
         p0 = (px - dx * ln * 0.5, py - dy * ln * 0.5, z)
-        p1 = (px + nx * wd, py + ny * wd, z + droop * 0.30)
-        p2 = (px + dx * ln * 0.5, py + dy * ln * 0.5, z + droop)
-        p3 = (px - nx * wd, py - ny * wd, z + droop * 0.30)
+        p1 = (px + nx * wd, py + ny * wd, max(0.06, z + droop * 0.30))
+        p2 = (px + dx * ln * 0.5, py + dy * ln * 0.5, max(0.04, z + droop))
+        p3 = (px - nx * wd, py - ny * wd, max(0.06, z + droop * 0.30))
         bi = len(verts)
         verts += [p0, p1, p2, p3]
         faces.append((bi, bi + 1, bi + 2, bi + 3))
     return add_mesh(name, verts, faces, lm, tile=1.0)
+
+
+def foliage_cloud(name, cx, cy, cz, rx, ry, rz, n=260, size=0.62, seed=1, leaf_mat=None, droop=0.30):
+    """Airy canopy foliage: n small leaf quads scattered through an ellipsoid (cheap, no leaf-card shards)."""
+    rng = random.Random(seed)
+    verts = []; faces = []
+    for i in range(n):
+        while True:
+            x, y, z = rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)
+            d = x * x + y * y + z * z
+            if 0.08 < d <= 1.0:
+                break
+        px, py, pz = cx + x * rx, cy + y * ry, cz + z * rz
+        ang = rng.random() * 2 * math.pi
+        tilt = rng.uniform(-0.7, 0.7)
+        ln = size * (0.62 + 0.80 * rng.random())
+        wd = ln * (0.34 + 0.16 * rng.random())
+        dx, dy = math.cos(ang) * math.cos(tilt), math.sin(ang) * math.cos(tilt)
+        dz = math.sin(tilt) * 0.75 - droop
+        nx, ny = -math.sin(ang), math.cos(ang)
+        p0 = (px - dx * ln * 0.5, py - dy * ln * 0.5, pz - dz * ln * 0.5)
+        p1 = (px + nx * wd, py + ny * wd, pz + 0.16 * wd)
+        p2 = (px + dx * ln * 0.5, py + dy * ln * 0.5, pz + dz * ln * 0.5)
+        p3 = (px - nx * wd, py - ny * wd, pz - 0.16 * wd)
+        bi = len(verts); verts += [p0, p1, p2, p3]; faces.append((bi, bi + 1, bi + 2, bi + 3))
+    return add_mesh(name, verts, faces, leaf_mat, tile=1.0)
+
+
+def canopy_tree(name, x, y, h=13.0, spread=5.6, seed=1, z=0.0, trunk_mat=None, mats=None, n=260, leaf_size=0.66):
+    """Trunk + a few branches + overlapping ellipsoid foliage clouds (three greens). Replaces close-up leaf-card shards."""
+    tm = trunk_mat or tex_mat('Mat_TreeBark', 'dark_wooden_planks', tint=(0.46, 0.38, 0.30), normal_strength=1.2)
+    if mats is None:
+        mats = [simple_mat('Mat_LeafDark', (0.030, 0.072, 0.020), rough=0.66),
+                simple_mat('Mat_LeafMid', (0.058, 0.125, 0.030), rough=0.62),
+                simple_mat('Mat_LeafLight', (0.100, 0.185, 0.048), rough=0.58)]
+    rng = random.Random(seed)
+    cylinder(name + '_Trunk', x, y, z, z + h * 0.62, 0.34, 0.24, tm, seg=10, tile=1.0)
+    for b in range(4):
+        a = b * math.pi / 2 + rng.uniform(-0.4, 0.4)
+        bx, by, bz = x + math.cos(a) * spread * 0.62, y + math.sin(a) * spread * 0.62, z + h * 0.76
+        v = Vector((bx - x, by - y, bz - (z + h * 0.52))); ln = v.length; mid = Vector(((x + bx) / 2, (y + by) / 2, (z + h * 0.52 + bz) / 2))
+        ob = cylinder('%s_Branch_%d' % (name, b), 0, 0, -ln * 0.5, ln * 0.5, 0.13, 0.07, tm, seg=7, tile=0.8)
+        q = Vector((0, 0, 1)).rotation_difference(v.normalized())
+        ob.matrix_world = Matrix.Translation(mid) @ q.to_matrix().to_4x4()
+    # 4 overlapping clouds: lower ring + main top
+    for k, (ox, oy, oz, f) in enumerate([(spread * 0.55, 0.0, h * 0.66, 0.66), (-spread * 0.50, spread * 0.22, h * 0.68, 0.66),
+                                          (spread * 0.10, -spread * 0.55, h * 0.70, 0.64), (0.0, 0.0, h * 0.86, 0.80)]):
+        foliage_cloud('%s_Canopy_%d' % (name, k), x + ox, y + oy, z + oz, spread * f, spread * f, h * 0.19 * (0.8 + 0.25 * f),
+                      n=int(n * (0.78 + 0.22 * f)), size=leaf_size * (0.85 + 0.25 * rng.random()), seed=seed * 17 + k, leaf_mat=mats[(k + seed) % 3], droop=0.22 + 0.12 * (k % 2))
+
+
+def disc(name, cx, cy, z, r, mat, tile=2.0, seg=72, r0=0.0):
+    """Flat disc / annulus on the XY plane (UV world-planar)."""
+    verts = []; uvs = []
+    if r0 <= 0:
+        verts.append((cx, cy, z)); uvs.append((cx / tile, cy / tile))
+        for i in range(seg):
+            a = 2 * math.pi * i / seg
+            x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+            verts.append((x, y, z)); uvs.append((x / tile, y / tile))
+        faces = [(0, 1 + i, 1 + (i + 1) % seg) for i in range(seg)]
+    else:
+        for rr in (r0, r):
+            for i in range(seg):
+                a = 2 * math.pi * i / seg
+                x, y = cx + rr * math.cos(a), cy + rr * math.sin(a)
+                verts.append((x, y, z)); uvs.append((x / tile, y / tile))
+        faces = [(i, (i + 1) % seg, seg + (i + 1) % seg, seg + i) for i in range(seg)]
+    return add_mesh(name, verts, faces, mat, uv=uvs)
+
+
+def ring_wall(name, cx, cy, r0, r1, z0, z1, mat, tile=1.4, seg=64):
+    """Cylindrical ring wall of thickness (r1-r0) between z0..z1."""
+    verts = []
+    for i in range(seg):
+        a = 2 * math.pi * i / seg
+        ca, sa = math.cos(a), math.sin(a)
+        verts += [(cx + r0 * ca, cy + r0 * sa, z0), (cx + r1 * ca, cy + r1 * sa, z0), (cx + r1 * ca, cy + r1 * sa, z1), (cx + r0 * ca, cy + r0 * sa, z1)]
+    faces = []
+    for i in range(seg):
+        j = (i + 1) % seg
+        a, b = i * 4, j * 4
+        faces += [(a + 1, b + 1, b + 2, a + 2), (a + 3, b + 3, b + 0, a + 0), (a + 2, b + 2, b + 3, a + 3), (a + 0, b + 0, b + 1, a + 1)]
+    return add_mesh(name, verts, faces, mat, tile=tile)
+
+
+def torus_xz(name, cx, cy, cz, R, r, mat, sm=44, sn=8, ry=1.0):
+    """Torus in the XZ plane (facing -Y) with optional vertical squash ry."""
+    verts = []; faces = []
+    for i in range(sm):
+        a = 2 * math.pi * i / sm
+        for j in range(sn):
+            b = 2 * math.pi * j / sn
+            rr = R + r * math.cos(b)
+            verts.append((cx + rr * math.cos(a), cy + r * math.sin(b) * ry, cz + rr * math.sin(a)))
+    for i in range(sm):
+        for j in range(sn):
+            a0 = i * sn + j; a1 = i * sn + (j + 1) % sn
+            b0 = ((i + 1) % sm) * sn + j; b1 = ((i + 1) % sm) * sn + (j + 1) % sn
+            faces.append((a0, b0, b1, a1))
+    return add_mesh(name, verts, faces, mat, tile=0.8, smooth=True)
 
 
 def water_plane(name, x0, x1, y0, y1, z, color=(0.012, 0.04, 0.055), rough=0.06):
@@ -607,6 +742,8 @@ def scene_stats():
 def finish(slug, center=True, z0=0.0, log=True):
     """Center assembled scene on X/Y (optional, req: X/Y centred), ground at z0, export raw GLB + stats."""
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    bpy.context.view_layer.update()
+    SHIFT = [0.0, 0.0, 0.0]
     if center:
         mn = Vector((1e9, 1e9, 1e9))
         mx = Vector((-1e9, -1e9, -1e9))
@@ -619,11 +756,13 @@ def finish(slug, center=True, z0=0.0, log=True):
         dx = -(mn.x + mx.x) * 0.5
         dy = -(mn.y + mx.y) * 0.5
         dz = z0 - mn.z
+        SHIFT = [dx, dy, dz]
         M = Matrix.Translation((dx, dy, dz))
         for o in objs:
             o.matrix_world = M @ o.matrix_world
     bpy.context.view_layer.update()
     st = scene_stats()
+    st['shift'] = [round(v, 4) for v in SHIFT]
     os.makedirs(RAW, exist_ok=True)
     raw = os.path.join(RAW, slug + '_raw.glb')
     bpy.ops.object.select_all(action='DESELECT')

@@ -85,6 +85,22 @@ def main():
         elif i in new_off:
             bv['byteOffset'] = new_off[i]
     j['buffers'] = [{'byteLength': len(new_bin)}]
+    # strip EXT_texture_webp (unsupported by UE / some engines): every image is already re-encoded as JPEG above,
+    # so promote the webp source to the core texture.source and drop the extension declaration entirely.
+    for t in j.get('textures', []):
+        e = t.get('extensions', {})
+        if 'EXT_texture_webp' in e:
+            src = e['EXT_texture_webp'].get('source')
+            if src is not None:
+                t['source'] = src
+            e.pop('EXT_texture_webp', None)
+            if not e:
+                t.pop('extensions', None)
+    for k in ('extensionsUsed', 'extensionsRequired'):
+        if k in j:
+            j[k] = [x for x in j[k] if x != 'EXT_texture_webp']
+            if not j[k]:
+                j.pop(k, None)
     write_glb(dst, j, bytes(new_bin))
     # stats
     mn = [1e9] * 3; mx = [-1e9] * 3

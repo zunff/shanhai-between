@@ -1,33 +1,40 @@
-# 春熙路 / 太古里 复刻规划（cd_chunxi）
+# 春熙路 / 太古里 复刻规划（cd_chunxi · 第 2 轮重做版）
 
 - **真实对象**：春熙路为成都核心步行商圈；IFS 国际金融中心 7 层屋顶花园外墙有 15 m 高不锈钢大熊猫雕塑「I Am Here」呈攀爬姿态；太古里为川西青瓦坡顶低层街区与玻璃幕墙商场混搭。
 - **参考图**：`cd_chunxi_ref_1.jpg`（IFS 爬墙大熊猫近景（玻璃幕墙/石材墙））；`cd_chunxi_ref_2.jpg`（爬墙熊猫特写）；`cd_chunxi_ref_3.jpg`（IFS 爬墙熊猫 + 春熙商圈拼图）。来源/许可见 `SOURCES.md`。
-- **真实尺寸**：见上（依据：公开资料/参考图估算，游戏尺度做取舍）。
-- **复刻目标 bbox**：约 142 × 114 × 96.6 m（IFS 玻璃塔楼约 21 × 21 × 96 m + 16.5 m 爬墙熊猫；商场裙楼 46 × 22 m + 右翼商场 30 m；太古里川西低层 3 组 + 后排 3 组；L 形裸眼 3D 大屏约 18 × 19 m）。
+- **第 1 轮 lead 复审结论**：**FAIL** —— 第 1 轮粉/青霓虹描边赛博塔，中央熊猫太小；未表现参考的蓝天/玻璃幕墙下 IFS 楼角巨型爬墙熊猫。
+- **第 2 轮整改要点**：
+  1. 去掉全部粉/青霓虹灯带、霓虹门架与「3D 裸眼屏」赛博元素；改白天/蓝调（HDRI 日景/黄昏天空）
+  2. IFS 塔：蓝色玻璃幕墙（两向玻璃立面 + 银白竖梃 11 根/面 + 横梃 22 道/面 + 转角竖梃 + 顶冠银带 + 60 个随机暖色亮窗）+ 96 m 主体/102 m 冠
+  3. 巨型爬墙大熊猫：giant-panda 放大到 16.5 m（x 7.7 / y 4.9 / z 8.75 拉伸，rotz −16°/roty −13°/rotx −7° 趴跨塔角），米白做旧 tint + satin 粗糙度；置塔正面/侧面转角 z≈29–46 m，仰拍时占画面约 45%（参考同 pose/构图）
+  4. 裙楼改造：原白墙全部包深蓝玻璃幕墙 + 银竖梃 + 横梃 + 暖色大堂玻璃带 + 入口雨棚 + IFS 金匾（裙楼）+「IFS 国际金融中心」塔身金字（z≈66 m）+ 檐口暖光
+  5. 街景：春熙路黑色+金「春熙路」匾/太古里黑金「太古里」牌坊 + 川西低层院落/茶馆/咖啡/火锅木匾（无霓虹）+ 9 株叶云树 + 花箱/长椅/路灯（暖球）+ 摊车/伞座 + 8 名 mint CC0 行人
+  6. 背景：7 座靛蓝玻璃塔楼/公寓塔 + 2 座白壳商场翼 + 石铺广场 + 深色车道；仰拍近景从街角看 IFS 塔与熊猫
+- **复刻目标 bbox（实测）**：约 157 × 115 × 101 m（IFS 塔 21×21×96 m + 幕墙/冠至 102 m；巨型熊猫 11×8×16.5 m 趴跨塔角 z≈33–50 m；裙楼 24×13.5×21.5 m；背景塔 46–80 m @ y 32–52 m）；实际：**156.656 × 114.902 × 101.42 m**（156.656×114.902×101.42）。
 - **关键识别特征（验收逐条对）**：
-  1. IFS 玻璃幕墙塔楼 + 攀爬其上的 15 m 大熊猫（黑白，头朝上/四肢扒墙）
-  2. 裸眼 3D 大屏（发光面片/图集）与春熙路霓虹店招
-  3. 现代商场裙楼：玻璃/金属幕墙、入口雨棚、橱窗暖光
-  4. 太古里川西风低层：青瓦坡顶、灰砖/木构、院落式街区
-  5. 「春熙路」商圈名牌/雕塑 + 街灯、花箱、长椅、观光车/摊位
-  6. 夜景霓虹与 LED 大屏、塔楼窗灯、广场人流灯光氛围
+  1. IFS 蓝玻璃幕墙塔（102 m）：密竖梃/横梃 + 随机暖色亮窗 + 银冠 +「IFS 国际金融中心」金字
+  2. 16.5 m 巨型爬墙大熊猫趴跨塔正面/侧面转角（参考同姿态与仰拍视角），占画面约 1/3–1/2
+  3. 裙楼深蓝玻璃幕墙 + 暖色大堂带 + 雨棚 + IFS 金匾（去白墙）
+  4. 春熙路/太古里：黑金匾额与牌坊 + 川西低层院落 + 暖色街灯/摊车/伞座 + 叶云树 + 行人（无粉/青霓虹）
+  5. 背景蓝玻璃塔群/白色商场翼 + 石铺广场 + 白天/蓝调天空
 
-## 结构拆分 & 素材映射
+## 结构拆分 & 素材映射（第 2 轮实际使用）
 
 | 部件 | 用到的扫描件/CC0/套件 | 来源 | 处理（缩放/复制/减面/换贴图） |
 |---|---|---|---|
-| IFS 塔楼 + 爬墙熊猫 | glass-skyscraper-tower（mint.gg CC0）+ giant-panda（放大 15 m、贴附幕墙） | mint.gg CC0 | 塔楼 target_h 94 m；熊猫 target_h 15 m 旋转 90° 四肢贴墙、头朝上，置于塔楼正面 28–43 m 高处 |
-| 商场裙楼 | modern-shopping-mall + shopping-mall-building + chinese-restaurant 改色? | mint.gg CC0 | modern-shopping-mall target_w 62 m（弧形白壳+玻璃带）作 IFS 裙楼；shopping-mall-building 20 m 高作次楼 |
-| 裸眼 3D 大屏 | 程序化发光面片 + 自绘图集（裸眼3D 画面/熊猫/星云） | 程序化 + 自绘 PNG | 24 × 14 m 转角 L 形屏，自发光 3.2；另设 14 × 9 m 副屏 |
-| 太古里川西低层 | chinese-courtyard-house ×2 + japanese-tea-house + chinese-paifang-archway + chinese-garden-pavilion | mint.gg CC0 | 青瓦坡顶低层 5–7 m 位于前场左右；牌坊 8 m 高作街区入口「太古里」 |
-| 广场/街具 | 程序化石材地坪 + concrete-street-planter、topiary-ball-tree-planter、wooden-park-bench、modern-led-street-light ×6、cast-iron-street-lamp、street-food-cart、patio-umbrella | mint.gg CC0 + Poly Haven PBR | 广场 112 × 60 m；花箱/长椅沿轴线；路灯 6 m |
-| 塔楼群/天际线 | modern-office-skyscraper ×2、futuristic-skyscraper ×1、hong-kong-apartment-tower ×2 | mint.gg CC0 | 50–80 m 次高层围合，夜窗自发光 |
-| 霓虹店招/标识 | cd_signs.py：cx_chunxi/cx_taikoo/cx_ifs/cx_panda/cx_3d/cx_mall/cx_china/cx_longchaoshou/cx_hotpot/cx_coffee | 自绘 PNG 图集 | 「春熙路」主名牌 6 × 1.8 m 金色霓虹；店招 2.4–3.6 m 自发光 2.6 |
+| IFS 主塔（蓝玻璃幕墙） | glass-skyscraper-tower（核心）+ 程序化玻璃幕墙：Mat_BlueGlass 两向立面 + silver 竖梃/横梃/转梃/塔冠 + 随机暖窗 60 处 | mint.gg CC0 + 程序化 + PBR | 塔 21×21×96 m（核）+ 幕墙到 z 99 m + 冠 102 m；竖梃 11/面、横梃 22/面 |
+| 爬墙大熊猫（16.5 m） | giant-panda（clone sx 7.7 / sy 4.9 / sz 8.75，倾斜） | mint.gg CC0 | tint（0.82,0.76,0.64）做旧 + roughen 0.42/0.32；置塔角 z 29.6–46.2 m；四角暖色泛光灯 |
+| 裙楼 + 商场右翼 + 入口 | modern-shopping-mall + shopping-mall-building + 程序化深蓝玻璃幕墙/银竖梃 15 根/横梃 2 道/暖色大堂带/雨棚/IFS 金匾 | mint.gg CC0 + 程序化 | 裙楼 48×21.5 m、深蓝玻璃覆面 z 0.3–21.8 m；大堂暖光带 z 0.42–4.9 m；雨棚 z 5.35–5.75 m |
+| 太古里 + 春熙路街景 | chinese-courtyard-house ×6（前排 3 茶馆/咖啡/火锅 + 后排 3）+ chinese-paifang-archway（8.8 m「太古里」）+ 自绘黑金匾（cx_taikoo/cx_longchaoshou/cx_hotpot/cx_coffee/cx_chunxi） | mint.gg CC0 + 自绘 PNG | 黑底金字/木底金字，自发光 2.0–2.4；无霓虹 |
+| 街道家具/行人/植物 | modern-led-street-light ×7（暖球）、concrete-street-planter ×8、topiary/everygreen、wooden-park-bench ×4、street-food-cart ×2、patio-umbrella ×2；chinese-man/woman/couple 等 mint people ×8；程序化叶云树 ×10（h 10–12 m）+ 蕨/灌木 | mint.gg CC0 + 程序化 | 树池/花箱沿广场两侧；行人 1.63–1.74 m 作尺度参照 |
+| 背景塔群 | glass-office-building、modern-office-skyscraper、futuristic-skyscraper、hong-kong-apartment-tower ×7 + shopping-mall-building ×2 | mint.gg CC0（tint 靛蓝） | 高 46–80 m，置 y 30–52 m；避免遮挡 IFS 主塔 |
+| 地面/广场 | stone_tiles_02 + cobblestone_floor_08 PBR；程序化广场/车道/花池 | Poly Haven CC0 | 广场 92×58 m 浅花岗岩；外圈深色车道 |
 
-- **程序化部分声明**：广场地坪/水景/大屏 LED 面/塔楼 LED 灯带/灯具/花箱基座/招牌骨架为程序化（PBR/自发光）；塔楼、商场、川西低层、熊猫、街具均为 mint.gg CC0。
-- **朝向/原点/尺度**：米制 1 unit = 1 m；正面 **+Y**（Blender 中为 -Y，glTF 导出后 +Z→UE +Y）；底 **z = 0**；X/Y 以整体 bbox 居中。
-- **贴图/体积预算**：全部贴图 ≤1024²（内嵌 JPEG，`cd_optimize.py` 去重/降采样）；单件 ≤80 MB；三角面目标 ≤400k（扫描件 Decimate + 实例共享；manifest 同时记录唯一网格面数与实例面数）。
-- **夜景设计**：深蓝夜空；IFS 塔楼竖向 LED 灯带与窗灯、熊猫被暖白投光（边缘灯）、裸眼 3D 大屏自发光（青/品红/金）、商场橱窗暖光、霓虹店招（春熙路/IFS/太古里/龙抄手/火锅）、路灯与广场地灯。
-- **风险/替代方案**：无 IFS 实拍级扫描件 → 用 mint 玻璃塔楼 + 放大熊猫 + 自绘 3D 屏/霓虹招牌重建识别特征；低层川西街区用 mint courtyard/tea-house 补足。
+- **程序化部分声明**：IFS 幕墙玻璃/竖梃/横梃/亮窗/裙楼幕墙/大堂暖带/雨棚/塔冠/广场地面/花池/伞座/暖球灯头/叶云树冠均为程序化结构件（PBR 或自发光）；塔/裙楼/商场翼/熊猫/院落/牌坊/背景塔/街道家具/行人为 mint.gg CC0 模型，无盒楼、无霓虹。
+- **朝向/原点/尺度**：米制 1 unit = 1 m；正面 **+Y**；底 **z = 0**；X/Y 以整体 bbox 居中（`finish()` 记录 shift，`cd_render.py` 按 shift 对齐相机）。
+- **导出/优化（world-core 要求）**：`<slug>.py` → raw GLB → `cd_merge.py` 按材质桶合并程序化小件（Foliage/Wood/Ground/Roof/Lights/Props），保留共享网格实例（扫描楼/竹丛/重复道具）→ unique mesh ≤ 约 25 个 → `cd_optimize.py`（1024² JPEG 去重）→ `public/models/landmarks/chengdu/<slug>.glb`。
+- **贴图/体积预算**：全部贴图 ≤1024²（内嵌 JPEG）；单件 ≤80 MB；唯一网格面数目标 ≤400k。
+- **夜景设计**：蓝调 HDRI 黄昏天空；IFS 幕墙随机暖窗 60 处 + 裙楼大堂暖光带 + 雨棚/檐口暖灯带 + IFS 金匾 + 塔角熊猫四角泛光灯 + 街灯暖球 7 + 太古里黑金匾/木匾（暖色自发光 2.0–2.4）+ 店招暖光；无粉/青霓虹。
+- **风险/替代方案**：CC0 熊猫是坐姿玩偶型 → 以 16.5 m 放大、倾斜趴跨塔角、只露侧背/远观（仰拍）弱化五官；幕墙分格需密（竖梃 2.1 m 间距）才像 IFS；镜头从街角仰拍（lens 23–25）使塔占满画幅。
 
-> 流程：参考图 → 本规划 → `blender -b --factory-startup -P tools/blender/landmarks/cd_chunxi.py`（拼装 → `artifacts/landmarks_cd/raw/`）→ `python tools/blender/landmarks/cd_optimize.py`（1024 JPEG 去重）→ `cd_render.py`（front/f34/night）→ `cd_docs.py`（review/compare/manifest）。本规划先于拼装写入。
+> 流程：参考图 → 第 1 轮规划/拼装/验收 → lead FAIL → 本第 2 轮整改（空间/素材/灯色/镜头）→ 重建 → 合并/优化/渲染/对比 → 复验。

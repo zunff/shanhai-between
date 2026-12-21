@@ -1,6 +1,7 @@
 {
  "city": "chengdu",
  "title": "山海之间 · 成都地标",
+ "round": 2,
  "updated": "2026-12-22",
  "count": 8,
  "landmarks": [
@@ -8,31 +9,36 @@
    "slug": "cd_kuanzhai",
    "file": "public/models/landmarks/chengdu/cd_kuanzhai.glb",
    "title": "宽窄巷子",
+   "round": 2,
+   "status": "PASS (round 2 self-check; lead audit pending)",
    "bbox_m": [
-    140.0,
-    58.0,
-    9.008
+    56.0,
+    152.0,
+    23.22
    ],
-   "tris": 371521,
-   "tris_instanced": 1150186,
-   "bytes": 26733308,
+   "tris": 361130,
+   "tris_instanced": 1516315,
+   "meshes": 21,
+   "nodes": 111,
+   "bytes": 26980356,
    "images": 96,
-   "materials": 71,
+   "materials": 85,
    "sources": [
-    "cobblestone_floor_08 / stone_tiles_02 PBR",
-    "S2_OldShopfront / S1_OldPlasterHouse",
-    "chinese-restaurant",
-    "chinese-courtyard-house",
-    "chinese-paifang-archway",
-    "C1_MountainTeaShed（扫描）+ chinese-tea-table/wooden-stool/wooden-armchair + 程序化盖碗/陶壶/茶壶",
-    "street-food-cart、wooden-market-stall、ancient-chinese-house、patio-umbrella、wooden-park-bench、potted-chinese-evergreen、stone-lion-garden-statue、stone-pagoda-lantern",
-    "程序化低面灯笼/灯串/发光条 + cd_signs.py 生成的 20 张匾额店招（红木/黑漆/石质）",
-    "程序化石柱/砖墙 + brick_wall_001 / grey_roof_tiles PBR"
+    "cobblestone_floor_08 + stone_tiles_02 PBR；程序化水面/石阶桥/木桥",
+    "S2_OldShopfront ×4/侧、S1_OldPlasterHouse ×4/侧、kyoto-machiya-townhouse ×2/侧、japanese-wooden-house ×2(左1右2)、chinese-courtyard-house ×3（sz×1.95 加高）、chinese-restaurant ×1、chinese-pagoda ×1",
+    "程序化：灰瓦挑檐（grey_roof_tiles/roof_tiles_14 PBR 双面）+ 红漆圆柱 24 + 石础 + 椽条 + 檐枋/墙板 + 檐下灯带",
+    "cd_signs.py 自绘：kz_kuan/kz_kuanzhai/kz_zhai/kz_jing/kz_kailu/kz_shaocheng/kz_huoguo/kz_chaguan/kz_tea/kz_ear/kz_dandan/kz_jiaozi/kz_tangyuan/kz_longchaoshou/kz_chuanchuan/kz_xiaochi/kz_sandapao 等",
+    "程序化低面灯笼 + string_lights + 自发光条",
+    "程序化水面/石驳岸/阶拱桥 + wooden-garden-bridge + 苔石 rock / 芦苇 reeds / 花盆+flowers / 灌木 shrub",
+    "C1 未用（本轮改巷道）；chinese-tea-table ×2、wooden-stool ×6、wooden-armchair ×1 + 程序化盖碗/陶壶；street-food-cart「三大炮」；wooden-park-bench ×2；potted-chinese-evergreen ×9；stone-pagoda-lantern ×3",
+    "程序化 canopy_tree（树干/枝 + 3 色叶云；油纸/樟绿 14 株 + 银杏/枫暖色 4 株）+ bamboo 竹丛 ×11 + 程序化竹叶簇",
+    "chinese-paifang-archway（7.1 m）+「宽窄巷子」匾 + 两侧大灯笼；后排 chinese-courtyard-house ×8（sz×1.95，错落屋脊）"
    ],
    "previews": [
     "previews/cd_kuanzhai_front.png",
     "previews/cd_kuanzhai_f34.png",
-    "previews/cd_kuanzhai_night.png"
+    "previews/cd_kuanzhai_night.png",
+    "previews/cd_kuanzhai_closeup.png"
    ],
    "refs": [
     "docs/landmark_refs/chengdu/cd_kuanzhai_ref_1.jpg",
@@ -40,36 +46,43 @@
     "docs/landmark_refs/chengdu/cd_kuanzhai_ref_night.jpg"
    ],
    "compare": "docs/landmark_refs/chengdu/cd_kuanzhai_compare.png",
-   "review": "docs/landmark_refs/chengdu/cd_kuanzhai_review.md"
+   "review": "docs/landmark_refs/chengdu/cd_kuanzhai_review.md",
+   "plan": "docs/landmark_refs/chengdu/cd_kuanzhai_plan.md",
+   "sources_md": "public/models/landmarks/chengdu/SOURCES.md"
   },
   {
    "slug": "cd_panda",
    "file": "public/models/landmarks/chengdu/cd_panda.glb",
    "title": "成都大熊猫繁育研究基地",
+   "round": 2,
+   "status": "PASS (round 2 self-check; lead audit pending)",
    "bbox_m": [
-    116.0,
-    82.0,
-    12.3
+    108.0,
+    88.0,
+    15.773
    ],
-   "tris": 383956,
-   "tris_instanced": 1800590,
-   "bytes": 24924428,
-   "images": 83,
-   "materials": 49,
+   "tris": 397934,
+   "tris_instanced": 2345606,
+   "meshes": 19,
+   "nodes": 149,
+   "bytes": 26457608,
+   "images": 88,
+   "materials": 61,
    "sources": [
-    "giant-panda / giant-panda-cub / red-panda",
-    "bamboo-grove-cluster ×30、green-bamboo-stalks ×6、drooping-willow-tree ×2 + 程序化竹叶簇（每丛 96 片）/食竹束",
-    "程序化木板/圆木 + wood_floor_deck / dark_wooden_planks / stone_tiles PBR",
-    "B2_FishingShed（扫描木棚，Decimate 0.14）+ chinese-paifang-archway + bamboo-hut + chinese-garden-pavilion",
-    "程序化石碑（stone_tiles_02 PBR）+ cd_signs.py 的 pd_stele/pd_base/pd_guide/pd_villa/pd_red/pd_in/pd_out/pd_tower",
-    "bamboo-fence-panel ×10 + 程序化木桩",
-    "wooden-park-bench ×4、street-food-cart、bamboo-hut、wooden-lantern、red-paper-lantern、程序化竹笋/竹竿",
-    "程序化低面灯笼 + 灯串 + 自发光暖光条"
+    "giant-panda ×5、giant-panda-cub ×1、red-panda ×1",
+    "bamboo-grove-cluster ×60、green-bamboo-stalks ×8 + 程序化竹叶簇（132 片/丛，size 0.44）",
+    "程序化 canopy_tree（树干/枝 + 3 色叶云，n≈260/株）",
+    "程序化圆木（dark_wooden_planks / dark_wood PBR）+ wood_floor_deck 台面",
+    "brown_mud_leaves_01 PBR（苔绿 tint）+ 苔斑 + 蕨（程序化叶簇 ×26）+ shrub ×12 + rock ×14 + reeds ×8 + flowers ×6",
+    "bamboo-fence-panel ×12 + 程序化木桩/栏杆 + wood_floor_deck 栈道 + B2_FishingShed（Decimate 0.14，做旧）+ chinese-paifang-archway + bamboo-hut + chinese-garden-pavilion",
+    "程序化石碑（stone_tiles_02 PBR）+ 自绘 pd_stele/pd_base/pd_guide/pd_villa/pd_red/pd_bamboo/pd_in/pd_center",
+    "程序化灯笼 + string_lights + 自发光条/球"
    ],
    "previews": [
     "previews/cd_panda_front.png",
     "previews/cd_panda_f34.png",
-    "previews/cd_panda_night.png"
+    "previews/cd_panda_night.png",
+    "previews/cd_panda_closeup.png"
    ],
    "refs": [
     "docs/landmark_refs/chengdu/cd_panda_ref_1.jpg",
@@ -79,31 +92,36 @@
     "docs/landmark_refs/chengdu/cd_panda_ref_night.jpg"
    ],
    "compare": "docs/landmark_refs/chengdu/cd_panda_compare.png",
-   "review": "docs/landmark_refs/chengdu/cd_panda_review.md"
+   "review": "docs/landmark_refs/chengdu/cd_panda_review.md",
+   "plan": "docs/landmark_refs/chengdu/cd_panda_plan.md",
+   "sources_md": "public/models/landmarks/chengdu/SOURCES.md"
   },
   {
    "slug": "cd_anlan_bridge",
    "file": "public/models/landmarks/chengdu/cd_anlan_bridge.glb",
    "title": "安顺廊桥 / 九眼桥",
+   "round": 2,
+   "status": "PASS (round 2 self-check; lead audit pending)",
    "bbox_m": [
     148.0,
-    111.282,
-    40.55
+    127.282,
+    48.32
    ],
-   "tris": 342199,
-   "tris_instanced": 1042404,
-   "bytes": 20540408,
+   "tris": 347549,
+   "tris_instanced": 1085866,
+   "meshes": 18,
+   "nodes": 68,
+   "bytes": 20502416,
    "images": 70,
-   "materials": 59,
+   "materials": 62,
    "sources": [
-    "stone-arch-bridge（mint.gg CC0）+ stone_tiles_02 PBR 桥墩/驳岸",
-    "covered-wooden-bridge ×3 + chinese-temple-pavilion（中央楼阁）+ 程序化红柱连廊",
-    "chinese-paifang-archway ×2 + chinese-pagoda（远景）",
-    "wood_floor_deck PBR + stone_tiles_02",
-    "程序化水面（低粗糙度反射+噪声凹凸）+ 石砌驳岸",
-    "程序化木栈道 + patio-umbrella ×4 + wooden-market-stall ×2 + street-food-cart + wooden-park-bench + cast-iron-street-lamp ×4 + chinese-tea-table/stool",
-    "程序化红灯笼 ×20、灯串 ×10、桥拱/檐口轮廓暖光条、水面倒影由 Cycles 反射",
-    "cd_signs.py：an_bridge/an_bridge2/an_jiuyan/an_hejiang/an_bar/an_tea/an_wine/an_cruise/an_lantern"
+    "stone-arch-bridge（sx 50.5/sy 8.4/sz 15.2 → 96 m 长）+ 程序化低粗糙水面（0.028）+ 石驳岸/木栈道",
+    "covered-wooden-bridge ×3（各 31–33 m 长、7–7.4 m 宽、7.6–8.0 m 高）+ 程序化 gable_roof 鎏金瓦顶（Mat_GoldRoof 自发光 1.7）+ 金脊/檐口/戗脊灯带 + 山花板 + 檐口暖洗条",
+    "chinese-temple-pavilion ×3 叠置（11.4 / 8.6 / 6.4 m）+ 程序化 gold_skirt 腰檐 ×4（基座 15.4 m 宽、T2 11.2、T3 8.8、顶 6.4）+ 金尖顶/金球 + 塔刹",
+    "chinese-temple-pavilion ×2（9.4 m）+ gold_skirt 鎏金攒尖披顶；chinese-paifang-archway ×2（8.4 m）+ 自绘「安顺廊桥」「九眼桥」+ 石狮 ×4 + 红灯笼",
+    "程序化木栈道/栏杆 + patio-umbrella ×5 + chinese-tea-table ×5 + wooden-stool ×10 + wooden-market-stall ×2 + street-food-cart + wooden-park-bench ×3 + cast-iron-street-lamp ×4 + 叶云树/竹丛 + 自绘 an_bar/an_wine/an_tea/an_cruise/an_hejiang",
+    "程序化：鎏金瓦顶自发光 1.7 + 金脊/檐灯带 7.0 + 水线金灯 31 + 桥身暖洗带 5 + 红灯笼约 20 + 桥面/檐下暖灯串 10 道 + 酒吧街灯串/橱窗 + 远岸塔窗暖带",
+    "glass-skyscraper-tower / modern-office-building / mid-rise-office-building ×3（26–38 m）+ 远岸竹丛 6 + 暖窗/金冠灯带"
    ],
    "previews": [
     "previews/cd_anlan_bridge_front.png",
@@ -116,36 +134,45 @@
     "docs/landmark_refs/chengdu/cd_anlan_bridge_ref_night.jpg"
    ],
    "compare": "docs/landmark_refs/chengdu/cd_anlan_bridge_compare.png",
-   "review": "docs/landmark_refs/chengdu/cd_anlan_bridge_review.md"
+   "review": "docs/landmark_refs/chengdu/cd_anlan_bridge_review.md",
+   "plan": "docs/landmark_refs/chengdu/cd_anlan_bridge_plan.md",
+   "sources_md": "public/models/landmarks/chengdu/SOURCES.md"
   },
   {
    "slug": "cd_jinli",
    "file": "public/models/landmarks/chengdu/cd_jinli.glb",
    "title": "锦里 / 武侯祠",
+   "round": 2,
+   "status": "PASS (round 2 self-check; lead audit pending)",
    "bbox_m": [
-    117.69,
-    60.0,
-    19.54
+    54.0,
+    128.0,
+    23.52
    ],
-   "tris": 416326,
-   "tris_instanced": 1169958,
-   "bytes": 27611140,
-   "images": 85,
-   "materials": 68,
+   "tris": 461338,
+   "tris_instanced": 1403642,
+   "meshes": 26,
+   "nodes": 98,
+   "bytes": 32080972,
+   "images": 110,
+   "materials": 82,
    "sources": [
-    "chinese-paifang-archway + 石狮/抱鼓石",
-    "chinese-restaurant（绿瓦重檐）+ chinese-buddhist-temple + chinese-palace-hall",
-    "程序化墙体 + red_plaster_weathered PBR + grey_roof_tiles 压顶瓦",
-    "S2_OldShopfront/S1_OldPlasterHouse（Decimate 0.085）+ chinese-courtyard-house",
-    "wooden-market-stall ×2、street-food-cart ×2、P_Stove/P_ClayPitcher/P_Crate/P_SmokedFish（扫描小件）、chinese-tea-table/stool/armchair、bamboo-steamer?（改用程序化蒸笼）",
-    "chinese-temple-pavilion + 程序化台基/红柱/帷幔",
-    "程序化红灯笼 ×36、灯串 ×8、酒旗/幌子 + red-paper-lantern ×4",
-    "cd_signs.py：jl_jinli/jl_wuhou/jl_xishu/jl_hanzhao/jl_sanguo/jl_zhangfei/jl_bobo/jl_liangfen/jl_sandapao/jl_tangyou/jl_chaguan/jl_xitai/jl_fushou"
+    "chinese-paifang-archway（target_h 10.4 → 宽 14.3 m）+「锦里」/「西蜀第一街」自绘匾 + 6 盏梁下灯笼 + 2 大灯笼",
+    "程序化红墙（red_plaster_weathered PBR tint + 瓦顶压边/石基）+ stone-lion-garden-statue ×2 + stone-pagoda-lantern ×2 + 自绘壁匾",
+    "S2_OldShopfront ×4/侧、S1_OldPlasterHouse ×4/侧、kyoto-machiya ×2/侧、japanese-wooden-house ×2(左)/×1(右)、chinese-courtyard-house ×1/侧 + chinese-restaurant ×1",
+    "程序化（grey_roof_tiles/roof_tiles_14 PBR 挑檐 + 红柱 22 + 石础 + 椽条 + 木枋）",
+    "cd_signs.py：jl_jinli/jl_xishu/jl_wuhou/jl_hanzhao/jl_sanguo/jl_zhangfei/jl_bobo/jl_liangfen/jl_sandapao/jl_tangyou/jl_chaguan/jl_xitai/jl_fushou 等",
+    "chinese-temple-pavilion（target_h 8.2 m，rotz −90 朝街）+ 程序化石基/台阶/裙板 + 匾 + 灯笼",
+    "chinese-restaurant（target_h 14.2 m 作大殿）+ chinese-pagoda（23.5 m）+ chinese-buddhist-temple（11.5 m 宽）+ 程序化红墙 ×2 翼",
+    "cobblestone_floor_08 + stone_tiles_02 PBR；wooden-market-stall ×2、street-food-cart ×2、chinese-tea-table ×3、wooden-stool ×6+、wooden-armchair ×1、wooden-park-bench ×3、potted-chinese-evergreen ×8、花盆/flowers ×6、灌木/蕨/苔石/芦苇",
+    "程序化 canopy_tree ×12（高 13.6–15 m 沿两侧屋后）+ bamboo-grove-cluster ×8 + 竹叶簇；灌木/蕨/花/苔石",
+    "程序化红灯笼（檐下约 40 + 牌坊 8 + 戏台/殿/石灯）、跨街灯串 12 道 ×11 颗、檐口/墙脚暖灯带"
    ],
    "previews": [
     "previews/cd_jinli_front.png",
     "previews/cd_jinli_f34.png",
-    "previews/cd_jinli_night.png"
+    "previews/cd_jinli_night.png",
+    "previews/cd_jinli_closeup.png"
    ],
    "refs": [
     "docs/landmark_refs/chengdu/cd_jinli_ref_1.jpg",
@@ -154,35 +181,42 @@
     "docs/landmark_refs/chengdu/cd_jinli_ref_4.jpg"
    ],
    "compare": "docs/landmark_refs/chengdu/cd_jinli_compare.png",
-   "review": "docs/landmark_refs/chengdu/cd_jinli_review.md"
+   "review": "docs/landmark_refs/chengdu/cd_jinli_review.md",
+   "plan": "docs/landmark_refs/chengdu/cd_jinli_plan.md",
+   "sources_md": "public/models/landmarks/chengdu/SOURCES.md"
   },
   {
    "slug": "cd_chunxi",
    "file": "public/models/landmarks/chengdu/cd_chunxi.glb",
    "title": "春熙路 / 太古里",
+   "round": 2,
+   "status": "PASS (round 2 self-check; lead audit pending)",
    "bbox_m": [
-    142.042,
-    113.683,
-    96.6
+    156.656,
+    114.902,
+    101.42
    ],
-   "tris": 318618,
-   "tris_instanced": 903802,
-   "bytes": 19663700,
-   "images": 62,
-   "materials": 44,
+   "tris": 390678,
+   "tris_instanced": 1111820,
+   "meshes": 17,
+   "nodes": 54,
+   "bytes": 23344116,
+   "images": 72,
+   "materials": 42,
    "sources": [
-    "glass-skyscraper-tower（mint.gg CC0）+ giant-panda（放大 15 m、贴附幕墙）",
-    "modern-shopping-mall + shopping-mall-building + chinese-restaurant 改色?",
-    "程序化发光面片 + 自绘图集（裸眼3D 画面/熊猫/星云）",
-    "chinese-courtyard-house ×2 + japanese-tea-house + chinese-paifang-archway + chinese-garden-pavilion",
-    "程序化石材地坪 + concrete-street-planter、topiary-ball-tree-planter、wooden-park-bench、modern-led-street-light ×6、cast-iron-street-lamp、street-food-cart、patio-umbrella",
-    "modern-office-skyscraper ×2、futuristic-skyscraper ×1、hong-kong-apartment-tower ×2",
-    "cd_signs.py：cx_chunxi/cx_taikoo/cx_ifs/cx_panda/cx_3d/cx_mall/cx_china/cx_longchaoshou/cx_hotpot/cx_coffee"
+    "glass-skyscraper-tower（核心）+ 程序化玻璃幕墙：Mat_BlueGlass 两向立面 + silver 竖梃/横梃/转梃/塔冠 + 随机暖窗 60 处",
+    "giant-panda（clone sx 7.7 / sy 4.9 / sz 8.75，倾斜）",
+    "modern-shopping-mall + shopping-mall-building + 程序化深蓝玻璃幕墙/银竖梃 15 根/横梃 2 道/暖色大堂带/雨棚/IFS 金匾",
+    "chinese-courtyard-house ×6（前排 3 茶馆/咖啡/火锅 + 后排 3）+ chinese-paifang-archway（8.8 m「太古里」）+ 自绘黑金匾（cx_taikoo/cx_longchaoshou/cx_hotpot/cx_coffee/cx_chunxi）",
+    "modern-led-street-light ×7（暖球）、concrete-street-planter ×8、topiary/everygreen、wooden-park-bench ×4、street-food-cart ×2、patio-umbrella ×2；chinese-man/woman/couple 等 mint people ×8；程序化叶云树 ×10（h 10–12 m）+ 蕨/灌木",
+    "glass-office-building、modern-office-skyscraper、futuristic-skyscraper、hong-kong-apartment-tower ×7 + shopping-mall-building ×2",
+    "stone_tiles_02 + cobblestone_floor_08 PBR；程序化广场/车道/花池"
    ],
    "previews": [
     "previews/cd_chunxi_front.png",
     "previews/cd_chunxi_f34.png",
-    "previews/cd_chunxi_night.png"
+    "previews/cd_chunxi_night.png",
+    "previews/cd_chunxi_closeup.png"
    ],
    "refs": [
     "docs/landmark_refs/chengdu/cd_chunxi_ref_1.jpg",
@@ -190,31 +224,36 @@
     "docs/landmark_refs/chengdu/cd_chunxi_ref_3.jpg"
    ],
    "compare": "docs/landmark_refs/chengdu/cd_chunxi_compare.png",
-   "review": "docs/landmark_refs/chengdu/cd_chunxi_review.md"
+   "review": "docs/landmark_refs/chengdu/cd_chunxi_review.md",
+   "plan": "docs/landmark_refs/chengdu/cd_chunxi_plan.md",
+   "sources_md": "public/models/landmarks/chengdu/SOURCES.md"
   },
   {
    "slug": "cd_tianfu",
    "file": "public/models/landmarks/chengdu/cd_tianfu.glb",
    "title": "天府广场 / 双子塔",
+   "round": 2,
+   "status": "PASS (round 2 self-check; lead audit pending)",
    "bbox_m": [
-    151.403,
-    160.167,
-    219.996
+    170.399,
+    164.075,
+    241.07
    ],
-   "tris": 171012,
-   "tris_instanced": 829810,
-   "bytes": 12293612,
-   "images": 39,
-   "materials": 36,
+   "tris": 230245,
+   "tris_instanced": 1088251,
+   "meshes": 19,
+   "nodes": 78,
+   "bytes": 16917464,
+   "images": 56,
+   "materials": 47,
    "sources": [
-    "程序化同心圆地坪 + stone_tiles_02 PBR",
-    "程序化金铜圆环/四鸟/十二芒 + 基座（大理石）+ 灯光",
-    "程序化水池 + 8–12 束水柱（半透明亮白/冰蓝）+ 池壁灯",
-    "glass-skyscraper-tower ×2 + modern-office-skyscraper（塔冠/副塔）",
-    "程序化石柱/铜柱 + 顶部发光球（自发光）",
-    "chinese-palace-hall?（不用）→ 程序化苏式立面? 用 mid-rise-office-building ×2 + 柱廊程序化",
-    "concrete-street-planter、topiary-ball-tree-planter、hanging-basket-planter、modern-led-street-light、cast-iron-street-lamp、程序化地铁入口玻璃棚",
-    "cd_signs.py：tf_plaza/tf_sunbird/tf_chengdu/tf_towers/tf_metro/tf_dadao/tf_science/tf_art/tf_exit"
+    "glass-skyscraper-tower ×2（加粗 sx 58.9 / sy 58.3 / sz 116.3）+ 程序化 LED 面板：`led_tianfu.png` 正/左/右三面（自发光 2.8–3.2，tile_v 2）",
+    "granite_tile/stone_tiles_02/brown_mud PBR；程序化金环/四鸟/十二芒、铜柱+金箍+球/环、喷泉池/16+6 束发光水柱、环灯带",
+    "程序化幕墙/暖窗/金带裙楼 + 自建红瓦坡顶展馆 ×2（cream 石墙 + 红瓦 + 柱廊 + 暖窗 + 金色标识）",
+    "glass-office-building、modern-office-skyscraper、glass-skyscraper-tower、mid-rise-office-building、hong-kong-apartment-tower ×11 + 暖窗带/冠灯",
+    "程序化 canopy_tree ×12（h 9.4–11.2，环 r 39.5 m）+ topiary ×8 + concrete planter ×8 + bench ×8 + modern-led-street-light ×10（暖球）+ hanging basket ×4 + shrub/flowers",
+    "程序化石碑「天府广场」+ 自绘 tf_plaza/tf_science/tf_art/tf_metro/tf_exit/tf_towers；玻璃地铁口 + 雨棚 + 暖光",
+    "LED 幕墙自发光 + 金/红/蓝冠灯带 + 喷泉金/红发光水柱 + 文化柱球/环发光 + 金环灯带 + 广场/名石/展馆暖灯"
    ],
    "previews": [
     "previews/cd_tianfu_front.png",
@@ -228,37 +267,43 @@
     "docs/landmark_refs/chengdu/cd_tianfu_ref_4.jpg"
    ],
    "compare": "docs/landmark_refs/chengdu/cd_tianfu_compare.png",
-   "review": "docs/landmark_refs/chengdu/cd_tianfu_review.md"
+   "review": "docs/landmark_refs/chengdu/cd_tianfu_review.md",
+   "plan": "docs/landmark_refs/chengdu/cd_tianfu_plan.md",
+   "sources_md": "public/models/landmarks/chengdu/SOURCES.md"
   },
   {
    "slug": "cd_dufu",
    "file": "public/models/landmarks/chengdu/cd_dufu.glb",
    "title": "杜甫草堂 / 浣花溪",
+   "round": 2,
+   "status": "PASS (round 2 self-check; lead audit pending)",
    "bbox_m": [
-    104.0,
-    74.0,
-    11.87
+    88.0,
+    76.0,
+    14.917
    ],
-   "tris": 274414,
-   "tris_instanced": 1230430,
-   "bytes": 19841844,
-   "images": 72,
+   "tris": 275552,
+   "tris_instanced": 1432716,
+   "meshes": 18,
+   "nodes": 133,
+   "bytes": 20673728,
+   "images": 66,
    "materials": 52,
    "sources": [
-    "bamboo-hut（mint.gg CC0，茅草顶+竹木墙）×2 + japanese-tea-house（茅草顶木屋）",
-    "程序化茅草四坡亭顶（thatch_roof_angled PBR）+ 木柱 + 石碑（stone_tiles_02 PBR）",
-    "程序化溪流水面（低粗糙度反射）+ stone_tiles_02 驳岸/溪石 + stone-arch-bridge ×1 + wooden-garden-bridge",
-    "程序化红墙（red_plaster_weathered PBR）+ grey_roof_tiles 瓦顶 + 圆洞门",
-    "wooden-garden-gate + 程序化茅草门檐 + 竹篱",
-    "bamboo-grove-cluster ×14、drooping-willow-tree ×2、japanese-black-pine-tree ×2、pine-tree、potted-chinese-evergreen、topiary-ball-tree-planter",
-    "chinese-garden-pavilion（六角/四角园亭）+ stone-pagoda-lantern ×3 + stone-garden-bench ×2 + chinese-tea-table/stool",
-    "cd_signs.py：df_caotang/df_maowu/df_shaoling/df_huajing/df_huanhua/df_chaimen/df_shishi/df_gongbu/df_daya/df_ting",
-    "程序化红灯笼 ×12 + 地灯/檐下暖光条 + 灯串（茅屋廊下）"
+    "japanese-tea-house ×1、bamboo-hut ×3（主屋 5.0 m、西翼 4.35、东翼 4.5、后仓 3.3）+ 程序化门廊柱/檐枋/茅草檐披/暖窗/灯笼",
+    "程序化四柱木亭 + 自建厚茅草四坡攒尖顶（thatch_roof_angled PBR）+ 石碑/碑帽/石基 + 自绘 df_shaoling",
+    "程序化红墙（red_plaster_weathered PBR tint 1.95/1.30/1.10）+ grey_roof_tiles 压顶/脊 + 石基 + torus 石环 r 1.55 + 暗绿圆洞/叶簇 + 自绘 df_huajing",
+    "wooden-garden-gate（2.75 m）+ bamboo-fence-panel ×14 + 程序化木桩",
+    "程序化水面（低粗糙 0.035 + 噪声凹凸）+ 石阶拱桥 7 段 + 石栏/望柱 + wooden-garden-bridge ×1（5.8×2.0×1.12）+ rock ×20/reed ×10",
+    "chinese-garden-pavilion（5.8 m）+ chinese-tea-table ×2 + chinese-wooden-stool ×9 + wooden-park-bench ×2 + stone-pagoda-lantern ×4 + 盆栽/花盆 + 程序化「浣花溪」石碑",
+    "程序化 canopy_tree ×19（高 8.6–14 m、冠幅 10–13 m）+ bamboo-grove-cluster ×30 + 竹叶簇（126 片/丛，size 0.44）+ 蕨 26 + shrub 14 + rock 18 + flowers 12 + 苔斑 15",
+    "程序化红灯笼约 20 盏 + string_lights 2 道（溪上 15/12 颗）+ 檐口/墙脚暖光条 + 树下 uplight 10 + 石灯/窗内暖光"
    ],
    "previews": [
     "previews/cd_dufu_front.png",
     "previews/cd_dufu_f34.png",
-    "previews/cd_dufu_night.png"
+    "previews/cd_dufu_night.png",
+    "previews/cd_dufu_closeup.png"
    ],
    "refs": [
     "docs/landmark_refs/chengdu/cd_dufu_ref_1.jpg",
@@ -266,31 +311,36 @@
     "docs/landmark_refs/chengdu/cd_dufu_ref_3.jpg"
    ],
    "compare": "docs/landmark_refs/chengdu/cd_dufu_compare.png",
-   "review": "docs/landmark_refs/chengdu/cd_dufu_review.md"
+   "review": "docs/landmark_refs/chengdu/cd_dufu_review.md",
+   "plan": "docs/landmark_refs/chengdu/cd_dufu_plan.md",
+   "sources_md": "public/models/landmarks/chengdu/SOURCES.md"
   },
   {
    "slug": "cd_global_center",
    "file": "public/models/landmarks/chengdu/cd_global_center.glb",
    "title": "新世纪环球中心",
+   "round": 2,
+   "status": "PASS (round 2 self-check; lead audit pending)",
    "bbox_m": [
-    400.0,
-    255.651,
-    110.083
+    230.749,
+    206.9,
+    105.266
    ],
-   "tris": 211242,
-   "tris_instanced": 716848,
-   "bytes": 13850732,
-   "images": 50,
-   "materials": 40,
+   "tris": 251224,
+   "tris_instanced": 853534,
+   "meshes": 13,
+   "nodes": 44,
+   "bytes": 14413412,
+   "images": 48,
+   "materials": 37,
    "sources": [
-    "modern-shopping-mall（mint.gg CC0，放大）",
-    "shopping-mall-building ×2 + strip-mall",
-    "程序化玻璃幕墙肋条（PBR 玻璃/金属）+ 自发光窗带，贴附主楼立面",
-    "程序化波浪屋脊（沿 X 的正弦曲面）+ 半椭球玻璃穹顶（条纹肋）",
-    "cd_signs.py：gc_global（金色「环球中心 GLOBAL CENTER」）、gc_new、gc_mall、gc_water、gc_in、gc_park + 程序化金属字架",
-    "程序化花岗岩广场 + 水池 + 喷泉水柱 + 地灯；topiary-ball-tree-planter、concrete-street-planter、modern-led-street-light、wooden-park-bench、street-food-cart",
-    "程序化白色膜结构雨棚 + 玻璃门厅 + 暖光橱窗",
-    "程序化自发光灯带（蓝/青/品红/金）+ 窗格亮带 + 字牌 + 穹顶条纹灯"
+    "modern-shopping-mall（主楼 170×88×90 m）+ shopping-mall-building ×2（两翼 32×76×68 m，x=±92）",
+    "自绘 `led_global.png`（1024×256）+ 程序化 `led_panel`：正立面 162.2×79.5 m（z 9–88.5，自发光 3.3）+ 左右侧面 2×36 m（2.4）+ 侧翼蓝波",
+    "程序化蓝色正弦波带 56 段 + 第二道蓝带 + 金线 + 银冠檐口 + 36 肋半椭球穹顶（蓝肋/玻璃 + 金基座灯带）",
+    "自绘 gc_global（50 m 宽）/gc_new（30 m）/gc_mall 等 + 程序化 8 组入口门洞（warm/gold/red）+ 银雨棚 + 底厅暖光带",
+    "程序化花岗岩广场/喷泉池/发光水柱 22 束/金池沿/24 池灯/红金旗幡 4/金线铺地 + topiary/evergreen/花箱 ×8 + bench ×4 + modern-led-street-light ×8（暖球）+ street-food-cart + mint people ×8",
+    "glass-office-building、modern-office-building ×7（tint 暗蓝；target_h 86–112 m）+ 暖窗带/红金楼冠；program 叶云树 ×4（h 8.4）",
+    "LED 幕墙 + 蓝波浪冠 + 金匾/背光 + 入口金/暖光 + 暖红喷泉 + 旗幡自发光 + 暖球路灯 + 背景楼暖窗"
    ],
    "previews": [
     "previews/cd_global_center_front.png",
@@ -302,7 +352,9 @@
     "docs/landmark_refs/chengdu/cd_global_center_ref_2.jpg"
    ],
    "compare": "docs/landmark_refs/chengdu/cd_global_center_compare.png",
-   "review": "docs/landmark_refs/chengdu/cd_global_center_review.md"
+   "review": "docs/landmark_refs/chengdu/cd_global_center_review.md",
+   "plan": "docs/landmark_refs/chengdu/cd_global_center_plan.md",
+   "sources_md": "public/models/landmarks/chengdu/SOURCES.md"
   }
  ]
 }
