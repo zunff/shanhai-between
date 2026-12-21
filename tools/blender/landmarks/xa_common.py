@@ -24,6 +24,7 @@ for d in (XA_OUT, PREV, RAW):
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _MAT_CACHE.clear()
+    _ASSET_CACHE.clear()
     bpy.context.scene.unit_settings.system = 'METRIC'
     bpy.context.scene.unit_settings.scale_length = 1.0
 
@@ -35,7 +36,7 @@ def _principled(m):
     return m.node_tree.nodes.get('Principled BSDF')
 
 
-def pbr(name, diff, nor=None, rough=0.86, metallic=0.0, normal_strength=1.0, emission=None, em_strength=0.0, double=True):
+def pbr(name, diff, nor=None, rough=0.86, metallic=0.0, normal_strength=1.0, emission=None, em_strength=0.0, emit_tex=0.0, double=True):
     """PBR material from image files (base colour + optional tangent normal). Textures loaded from disk."""
     if name in _MAT_CACHE: return _MAT_CACHE[name]
     m = bpy.data.materials.new(name); b = _principled(m)
@@ -43,6 +44,8 @@ def pbr(name, diff, nor=None, rough=0.86, metallic=0.0, normal_strength=1.0, emi
     if diff:
         t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(diff, check_existing=True); t.location = (-420, 260)
         nt.links.new(t.outputs['Color'], b.inputs['Base Color'])
+        if emit_tex > 0:
+            nt.links.new(t.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = emit_tex
     if nor:
         tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = bpy.data.images.load(nor, check_existing=True); tn.image.colorspace_settings.name = 'Non-Color'; tn.location = (-620, -180)
         nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = normal_strength; nm.location = (-280, -180)
@@ -247,9 +250,13 @@ def set_smooth(ob, flag=True):
 def text_plane(name, text, w, h, center, mat, facing='front', rotz=0.0, uv=(0, 0, 1, 1)):
     """Flat quad with full 0..1 UV (for plaques / stele faces). facing 'front' -> normal -Y at y=center[1]."""
     cx, cy, cz = center
-    if facing == 'front':
+    if facing == 'front':          # normal -Y
         loc = [(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)]
-    else:  # back (+Y normal)
+    elif facing == 'px':           # normal +X (viewed from +X: +Y is right)
+        loc = [(0, -w / 2, -h / 2), (0, w / 2, -h / 2), (0, w / 2, h / 2), (0, -w / 2, h / 2)]
+    elif facing == 'nx':           # normal -X (viewed from -X: -Y is right)
+        loc = [(0, w / 2, -h / 2), (0, -w / 2, -h / 2), (0, -w / 2, h / 2), (0, w / 2, h / 2)]
+    else:                          # back (+Y normal)
         loc = [(w / 2, 0, -h / 2), (-w / 2, 0, -h / 2), (-w / 2, 0, h / 2), (w / 2, 0, h / 2)]
     c, s = math.cos(rotz), math.sin(rotz)
     verts = [(x * c - y * s + cx, x * s + y * c + cy, z + cz) for x, y, z in loc]
@@ -288,25 +295,43 @@ def import_join(path, name=None):
     return ob
 
 
+_ASSET_CACHE = {}
+
+
+def _asset_template(path):
+    """Import a GLB once; normalise it to bottom-centre at origin, store as hidden template; return (obj, ext)."""
+    key = os.path.abspath(path)
+    if key not in _ASSET_CACHE:
+        ob = import_join(path, name='__tpl_' + os.path.splitext(os.path.basename(path))[0])
+        mn, mx = bbox_world([ob]); ext = mx - mn
+        cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
+        for v in ob.data.vertices:
+            v.co.x -= cx; v.co.y -= cy; v.co.z -= mn.z
+        ob.data.update()
+        ob.matrix_world = Matrix.Identity(4)
+        ob['_tpl'] = 1; ob.hide_render = True; ob.hide_viewport = True
+        _ASSET_CACHE[key] = (ob, ext)
+    return _ASSET_CACHE[key]
+
+
 def place_asset(path, loc=(0, 0, 0), rotz=0.0, fit_h=None, fit_w=None, fit_d=None, scale=None, stretch=None, name=None, pivot='bottom', share=False):
-    """Import asset and place it: bottom-centre at loc, scaled by fit_h (height), fit_stretch=(sx,sy,sz) or fit_w/fit_d."""
-    ob = import_join(path, name=name)
-    mn, mx = bbox_world([ob]); ext = mx - mn
+    """Place an asset instance: imports the source GLB once (cached template, excluded from export), then shares its mesh data.
+    Scaled by fit_h / fit_w / fit_d / scale / stretch=(sx,sy,sz); bottom-centre at loc, rotated rotz about Z."""
+    tpl, ext = _asset_template(path)
+    ob = tpl.copy(); ob.data = tpl.data
+    ob.name = name or (os.path.splitext(os.path.basename(path))[0] + '_inst')
+    if '_tpl' in ob: del ob['_tpl']
+    ob.hide_render = False; ob.hide_viewport = False
+    bpy.context.scene.collection.objects.link(ob)
     sx = sy = sz = 1.0
-    if stretch is not None:
-        sx, sy, sz = stretch
+    if stretch is not None: sx, sy, sz = stretch
     elif scale is not None: sx = sy = sz = scale
     elif fit_h is not None: sx = sy = sz = fit_h / ext.z
-    elif fit_w is not None and fit_d is not None:
-        sx = fit_w / ext.x; sy = fit_d / ext.y; sz = (sx + sy) / 2
+    elif fit_w is not None and fit_d is not None: sx = fit_w / ext.x; sy = fit_d / ext.y; sz = (sx + sy) / 2
     elif fit_w is not None: sx = sy = sz = fit_w / ext.x
     elif fit_d is not None: sx = sy = sz = fit_d / ext.y
-    cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
-    cz = mn.z if pivot == 'bottom' else (mn.z + mx.z) / 2
-    for v in ob.data.vertices:
-        v.co.x = (v.co.x - cx) * sx; v.co.y = (v.co.y - cy) * sy; v.co.z = (v.co.z - cz) * sz
-    ob.data.update()
-    ob.matrix_world = Matrix.Translation(Vector(loc)) @ Matrix.Rotation(rotz, 4, 'Z')
+    zoff = 0.0 if pivot == 'bottom' else -(ext.z * sz) / 2
+    ob.matrix_world = Matrix.Translation(Vector(loc)) @ Matrix.Rotation(rotz, 4, 'Z') @ Matrix.Diagonal((sx, sy, sz, 1.0)) @ Matrix.Translation(Vector((0, 0, zoff)))
     return ob
 
 
@@ -328,7 +353,7 @@ def _tri_count(ob):
 def finalize(slug, title, sources, note='', do_downsample=True, keep_mats=None):
     """Join all meshes, centre X/Y, set bottom z=0, export raw GLB, downsample textures to <=1024, write manifest entry."""
     bpy.context.view_layer.update()
-    meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.get('_tpl')]
     bpy.ops.object.select_all(action='DESELECT')
     for o in meshes: o.select_set(True)
     bpy.context.view_layer.objects.active = meshes[0]

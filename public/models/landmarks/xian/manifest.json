@@ -511,6 +511,70 @@
    "aliases": [
     "xa_drum_tower"
    ]
+  },
+  {
+   "file": "public/models/landmarks/xian/xa_huiminjie.glb",
+   "key": "landmark/xian/xa_huiminjie",
+   "slug": "xa_huiminjie",
+   "title": "回民街 · 钟鼓楼夜市 (Xi'an Muslim Quarter / Huimin Street night market)",
+   "bbox_m": [
+    36.0,
+    112.0,
+    12.281
+   ],
+   "tris": 409373,
+   "verts": 405459,
+   "bytes": 26009124,
+   "materials": [
+    "XA_StreetPave",
+    "XA_Granite",
+    "XA_StoneTrim",
+    "XA_RopeDark",
+    "Mat_ScanWall",
+    "Mat_ScanWindow",
+    "Mat_ScanDoor",
+    "Mat_ScanRoofBottom",
+    "XA_BoardDark",
+    "XA_SignsH",
+    "XA_Gold",
+    "XA_SignsV",
+    "Material_0",
+    "XA_ShopGlow",
+    "Material_0.001",
+    "XA_WallBrick",
+    "XA_RoofTile",
+    "XA_PlaqueHuiminjie",
+    "M_Brass",
+    "M_Lantern",
+    "M_FabricRed",
+    "Material_0.002",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_RoofDark",
+    "M_Brass.001",
+    "XA_WarmGlow",
+    "Material_0.003",
+    "Mat_Scan_Stove",
+    "Mat_Scan_Barrel",
+    "Mat_Scan_ClayPitcher"
+   ],
+   "sources": [
+    "Megascans scan S2_OldShopfront (public/models/scanned, Fab Standard License) — decimated 650,941 -> ~44k tris, used as the hero scanned shopfront at the entrance-left",
+    "mint.gg CC0: asian-shophouse-row, chinese-restaurant (instances) for shop rows; chinese-paifang-archway recoloured (paifang_xian.glb) as the 回民街 entrance archway; wooden-market-stall x4",
+    "Megascans P_* scanned props from public/models/scanned (Stove, Barrel, Crate, ClayPitcher, SmokedFish); ARCH_Lantern_Red, ARCH_StoneLion from the project self-built arch kit",
+    "Poly Haven CC0 PBR: brick_pavement_02, granite_tile, brick_wall_13, roof_tiles_14",
+    "Generated atlases (Pillow + Windows fonts): signs_h.jpg (10 illuminated horizontal shop signs: 回民街/老孙家羊肉泡馍/肉夹馍/麻酱凉皮/甑糕/biangbiang面/红柳烤肉/酸梅汤/黄桂柿子饼/腊牛肉), signs_v.jpg (8 vertical hanging banners), plaque_huiminjie.jpg; lantern strings, ropes, stall props, end-wall 回坊 gate procedural",
+    "Reference photos: TripAdvisor traveler photo (night market), Alamy previews KW4EX1 / ANGP2J (see docs/landmark_refs/xian/SOURCES.md)"
+   ],
+   "note": "112 m night food street along Y, entrance paifang at -Y (plaque 回民街). 14 shopfronts both sides: 1 decimated Megascans scan S2 + 13 mint CC0 shophouses/restaurants; 14 emissive horizontal signs + 14 vertical hanging banners + end plaque 回坊; 28 red lanterns + warm bulbs on 7 strings; 4 wooden market stalls + scanned stove/barrel/crate/pitcher/fish props; stone lions; blue-stone paving with granite centre slabs.",
+   "previews": [
+    "previews/xa_huiminjie_front.png",
+    "previews/xa_huiminjie_f34.png",
+    "previews/xa_huiminjie_night.png"
+   ],
+   "aliases": [
+    "xa_muslim_street"
+   ]
   }
  ]
 }
