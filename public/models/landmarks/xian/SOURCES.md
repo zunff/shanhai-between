@@ -28,5 +28,12 @@
 - 生成脚本：`tools/blender/landmarks/xa_pagoda.py`（`xa_common.py` 共用）。
 - 备注：mint.gg `big-wild-goose-pagoda` 经参考图比对（红木楼阁/外挑栏杆）不采用。
 
-### （后续）xa_citywall.glb / xa_bell_drum_tower.glb / xa_drum_tower.glb / xa_muslim_street.glb / xa_terracotta.glb / xa_tang_street.glb
+### xa_citywall.glb — 西安城墙 · 永宁门（hero）
+- bbox 340.0 × 150.0 × 35.91 m（墙长 300 m、高 12 m、厚 14 m；含前广场/护城河铺地）；92,474 tris；约 7.4 MB；正面（南）−Y。
+- **实模/扫描**：城楼 44 m 宽 + 箭楼 35 m 宽 = mint.gg CC0 `chinese-palace-hall`（重着色 `palace_hall_xian.glb`：黄瓦→灰绿琉璃瓦、汉白玉→青灰石、红柱保留）；红灯笼 `ARCH_Lantern_Red`、灯柱 `ARCH_LanternPost`、石狮 `ARCH_StoneLion`（旧自建套件）；全部砖石/瓦/木/铺地贴图为 Poly Haven 扫描 PBR。
+- **程序化结构（声明）**：城墙墙体/垛口/女墙/马面/排水槽/墩台三券洞/券脸/瓮城/箭楼基座/登城台阶与栏杆/护城河与桥/石狮座/匾额框体——均为结构件（真实拱券开洞几何、垛口逐个建模），使用真实 PBR 贴图，不是"色块盒楼"。
+- 文字：Pillow 生成 `plaque_yongningmen.jpg`（蓝底金字楷体"永宁门"）。
+- 生成脚本：`tools/blender/landmarks/xa_citywall.py`（依赖 `xa_tex_prep.py` 预处理砖贴图/大殿重着色/匾额）。
+
+### （后续）xa_bell_drum_tower.glb / xa_drum_tower.glb / xa_muslim_street.glb / xa_terracotta.glb / xa_tang_street.glb
 见各件构建脚本头注释与 `docs/landmark_refs/xian/<slug>_plan.md`；素材映射同上表。每件来源/许可最终以本节扩写为准。

@@ -75,13 +75,13 @@ def rewrite_glb_images(j, binc, fn):
 # ---------------- 1. tinted brick scans ----------------
 def prep_bricks():
     src = Image.open(os.path.join(PH, 'brick_wall_13_diff.jpg')).convert('RGB')
-    src = ImageEnhance.Brightness(src).enhance(1.22); src = ImageEnhance.Contrast(src).enhance(1.55)
+    src = ImageEnhance.Brightness(src).enhance(1.22); src = ImageEnhance.Contrast(src).enhance(1.62)
     # Xi'an city-wall grey-blue brick: desaturate, cool grey-blue, slightly lighter mortar
     grey = ImageEnhance.Color(src).enhance(0.40)
     r, g, b = grey.split()
-    r = r.point(lambda v: int(min(255, v * 0.82 + 2)))
-    g = g.point(lambda v: int(min(255, v * 0.90 + 4)))
-    b = b.point(lambda v: int(min(255, v * 1.00 + 8)))
+    r = r.point(lambda v: int(min(255, v * 0.74 + 2)))
+    g = g.point(lambda v: int(min(255, v * 0.77 + 3)))
+    b = b.point(lambda v: int(min(255, v * 0.80 + 5)))
     Image.merge('RGB', (r, g, b)).save(os.path.join(OUT, 'brick_xian_grey.jpg'), quality=90)
     # Big Wild Goose Pagoda: warm weathered grey-tan brick with strong course contrast
     grey2 = ImageEnhance.Color(src).enhance(0.62)

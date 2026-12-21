@@ -288,19 +288,23 @@ def import_join(path, name=None):
     return ob
 
 
-def place_asset(path, loc=(0, 0, 0), rotz=0.0, fit_h=None, fit_w=None, fit_d=None, scale=None, name=None, pivot='bottom', share=False):
-    """Import asset and place it: bottom-centre at loc, scaled by fit_h (height), fit_w (X extent) or fit_d (Y extent)."""
+def place_asset(path, loc=(0, 0, 0), rotz=0.0, fit_h=None, fit_w=None, fit_d=None, scale=None, stretch=None, name=None, pivot='bottom', share=False):
+    """Import asset and place it: bottom-centre at loc, scaled by fit_h (height), fit_stretch=(sx,sy,sz) or fit_w/fit_d."""
     ob = import_join(path, name=name)
     mn, mx = bbox_world([ob]); ext = mx - mn
-    s = 1.0
-    if scale is not None: s = scale
-    elif fit_h is not None: s = fit_h / ext.z
-    elif fit_w is not None: s = fit_w / ext.x
-    elif fit_d is not None: s = fit_d / ext.y
+    sx = sy = sz = 1.0
+    if stretch is not None:
+        sx, sy, sz = stretch
+    elif scale is not None: sx = sy = sz = scale
+    elif fit_h is not None: sx = sy = sz = fit_h / ext.z
+    elif fit_w is not None and fit_d is not None:
+        sx = fit_w / ext.x; sy = fit_d / ext.y; sz = (sx + sy) / 2
+    elif fit_w is not None: sx = sy = sz = fit_w / ext.x
+    elif fit_d is not None: sx = sy = sz = fit_d / ext.y
     cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
     cz = mn.z if pivot == 'bottom' else (mn.z + mx.z) / 2
     for v in ob.data.vertices:
-        v.co.x = (v.co.x - cx) * s; v.co.y = (v.co.y - cy) * s; v.co.z = (v.co.z - cz) * s
+        v.co.x = (v.co.x - cx) * sx; v.co.y = (v.co.y - cy) * sy; v.co.z = (v.co.z - cz) * sz
     ob.data.update()
     ob.matrix_world = Matrix.Translation(Vector(loc)) @ Matrix.Rotation(rotz, 4, 'Z')
     return ob
