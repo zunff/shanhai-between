@@ -1,8 +1,8 @@
 # 外部资产登记 / Asset Sources Registry
 
-## 0. M4 概览（2026-12-22 03:50 HKT · 先读这里）
+## 0. M4 概览（2026-12-22 05:40 HKT · 先读这里）
 
-> **M4 当前主线**：truck-only 同一无缝连续世界 = 重庆 / 西安 / 成都 + 渝陕（G65）、成渝（G85）两条城际走廊；真实地标按 SOP 复刻（[`LANDMARK_SOP.md`](LANDMARK_SOP.md) / [`landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md)）。素材逐项登记在各城 `public/models/landmarks/<city>/SOURCES.md` 与 `docs/landmark_refs/<city>/SOURCES.md`。
+> **M4 当前主线**（基线 `main` @ `5f4b4ac`，M4 内容冻结）：truck-only 同一无缝连续世界 = 重庆 / 西安 / 成都 + 渝陕（G65，17.04 km）、成渝（G85，16.38 km）两条城际走廊；真实地标按 SOP 复刻（[`LANDMARK_SOP.md`](LANDMARK_SOP.md) / [`landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md)），**19/19 条 PASS、22 张 compare**。素材逐项登记在各城 `public/models/landmarks/<city>/SOURCES.md` 与 `docs/landmark_refs/<city>/SOURCES.md`。
 > **旧 M3 内容已归档**：山海城 / 山路 / 高速 / 海岸 / 运河（枫桥号）等场景与旧 Web 原型在 `git tag legacy-shanhai-r25`（`95d1ac3`）。**本文件 §1–§7 为 M3 历史台账，保留不删**（出处/许可/复用仍有效）；其中「山海城 / 运河 / 海岸 / 山路 / 高速」仅代表 M3 历史阶段，**不代表 M4 当前主线内容**；旧船/运河等资产已从 `public/models/` 移除（`6250f0d` / `9a79445` / `4bf9f01`）。
 > **口径**：暂不售卖、仅非商业原型；商业发行前复核图像/建筑/商标许可。`artifacts/` 不入库（原始下载只在本地）；拼装成品 GLB 入库并内嵌贴图。配套：`docs/FAB_SCANS.md`（M4 批次）、`docs/ASSET_CANDIDATES_M4.md`、`docs/WORLD_CORE_NOTES.md`、`docs/CHANGELOG.md`。
 
@@ -11,7 +11,7 @@
 | 类别 | 来源 / 位置 | 许可 | M4 用途（谁在用） | 台账 / 出处 |
 |---|---|---|---|---|
 | **Megascans 扫描件（旧 19 件）** | `artifacts/fab/`（本机）→ 拼装成品 `public/models/scanned/`（S1–S3、B1/B2/C1/C2、P_*） | Fab Standard License（Free，非生成式 AI；不得单独转售/再分发原始件） | 三城 `old` 老街扫描楼（S1–S3）、宽窄茶棚（C1）、熊猫基地游客中心（B2）、回民街/钟鼓楼/城墙/街景道具（P_*） | `FAB_SCANS.md` 批次 1–2；`public/models/scanned/SOURCES.md`；本文件 §2e–§2g |
-| **Megascans / Fab 新下（M4 批次 11 件）** | `artifacts/fab_m4/`（本机，735,955,685 B ≈ 701.9 MiB） | 9 件免费 Standard（6 件 Megascans + JordanFry3D / tingting Yang / ProjectDot）；**2 件 CC-BY（Pixol3d、artfletch，需署名）** | 兵马俑（Terracotta Warrior / Kneeling Archer）、石狮、香炉、木拱桥、狛犬、Bazaar 市集三件套、竹竿/竹丛 → 回民街/兵马俑/成都第 2 轮。**截至 03:47 仅西安 SOURCES 登记 2 件**（兵马俑主俑、石狮）；其余 9 件待各城 SOURCES 最终更新 | `FAB_SCANS.md`「M4 批次」；`ASSET_CANDIDATES_M4.md`；`artifacts/m4_pool/fab_wishlist.txt` |
+| **Megascans / Fab 新下（M4 批次 11 件）** | `artifacts/fab_m4/`（本机，735,955,685 B ≈ 701.9 MiB；raw 不入库） | 9 件免费 Standard（6 件 Megascans + JordanFry3D / tingting Yang / ProjectDot）；**2 件 CC-BY（Pixol3d、artfletch，需署名）** | **最终用于 GLB 的 3 件**（各城 `SOURCES.md` / lead 确认）：`terracotta_warrior_pixol3d`（兵马俑 1 尊主俑原模）、`chinese_kneeling_archer_qin_raw_scan`（兵马俑 2 尊跪射俑）、`stone_carved_lion_tingtingyang`（石狮）；**其余 8 件**（Qianlong 香炉、Arched Wooden Bridge、Komainu、Bazaar Kettle/Basket/Sack、Bamboo Stick、Bamboo Plant）已下载入候选池，**最终未采用/仅备选** | `FAB_SCANS.md`「M4 批次」；`ASSET_CANDIDATES_M4.md`；`artifacts/m4_pool/fab_wishlist.txt` |
 | **mint.gg CC0 模型** | 旧：`public/models/{vehicles,city_assets,people}/`；M4：`artifacts/m4_pool/mint*`（`mint/` `mint_cd/` `mint_xian/` `mint_scout/` + prev/thumbs） | **CC0 1.0**（模型页标注） | 车辆/行人/24 栋街楼（旧，M4 世界继续用）+ 三城地标拼装材（熊猫/竹林/牌坊/殿宇/廊桥/石灯等）；**多为低模 → 只作拼装材/远景/补位**，不单独充当写实 hero | 本文件 §2b–§2d（旧）；各城 `SOURCES.md`（M4） |
 | **旧自建套件** | `public/models/architecture/kit/`（ARCH_*）、`bridges/`、`logistics/`、`truck/`、`vegetation/` 等 | 项目原创 | 塔刹（ARCH_Pagoda_Finial）、石狮（ARCH_StoneLion）、灯笼（ARCH_Lantern_Red）、栏杆/台阶/斗拱、货车、植被等；M4 地标继续复用 | 本文件 §5；各城 `SOURCES.md` |
 | **Poly Haven CC0 PBR** | 旧：`assets/external/textures`、`assets/cc0_used/`；M4：`artifacts/m4_pool/ph/`（1k diff/nor/rough，40 文件） | **CC0 1.0** | 灰砖/石板/瓦/木/黄土/花岗岩/抹灰/茅草等真实 PBR，用于地标砖石/木构/地面/屋面/河岸 | 本文件 §1；各城 `SOURCES.md`；`artifacts/m4_pool/dl_polyhaven.py` |
@@ -21,7 +21,8 @@
 
 ### 0.2 M4 地标与三城现状（指向）
 
-- 地标 SOP 审计（lead 维护）：[`docs/landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md) — 截至 03:47 为 **9/19 条目 PASS**（重庆 6/6；西安 3 项：大雁塔/城墙/钟鼓楼）；回民街 03:44 新交待审；兵马俑拼装中；成都 8 件第 1 轮 FAIL、第 2 轮重做中。`〔FINAL: PASS 数 / 19〕`
+- 地标 SOP 审计（lead 维护）：[`docs/landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md) — **19/19 条 PASS**（重庆 6/6、西安 5/5[大雁塔/城墙+永宁门/钟楼+鼓楼/回民街/兵马俑]、成都 8/8；`xa_datangu` 未做不在清单）；**22 张 compare**（重庆 6、西安 8 含 `xa_muslim_street`/`xa_terracotta`/`xa_drum_tower` 别名与独立卡、成都 8）；全部由 lead 逐张看图核验并进 README；成都/回民街/兵马俑/钟鼓楼/来福士/大雁塔等 2 轮+（R1 FAIL→整改→PASS）。
+- 三城 XL-A 实跑 `PASS (XL-A)`：重庆 23.27 km / 8 区 / 616 栋 / 35 停靠 / 6 地标；西安 24.77 km / 8 区 / 556 栋 / 32 停靠 / 5 城内+临潼兵马俑；成都 26.89 km / 8 区 / 642 栋 / 32 停靠 / 8 地标；两走廊 `PASS (full corridor)`（渝陕 17.04 km / 成渝 16.38 km，`docs/CORRIDOR_M4.md`）。
 - 逐件素材/许可：成品 `public/models/landmarks/{chongqing,xian,chengdu}/SOURCES.md`；参考图 `docs/landmark_refs/<city>/SOURCES.md`；M4 新下 Fab 清单 `FAB_SCANS.md`「M4 批次」。
 - 城市配方：`unreal/Source/Shanhai/ShanhaiCityRecipe_{Chongqing,Xian,Chengdu}.inl` + `ShanhaiCorridors.inl`；设计/验收 `docs/CITY_{CHONGQING,XIAN,CHENGDU}_M4.md`、`docs/WORLD_CORE_NOTES.md`。
 

@@ -1,29 +1,29 @@
-# 《山海之间 · 中国公路模拟》M4 商店页文案包（草案 · 非商业原型）
+# 《山海之间 · 中国公路模拟》M4 商店页文案包（0.9.0 原型版）
 
-> **版本口径**：M4 草案（内部评审用，**非上架稿**）｜ 事实基线：`main` @ `33f01b8`（2026-12-22 03:50 HKT；M4 进行中，后续以新 commit 为准）
-> **状态**：**非商业原型 / 试玩阶段，暂不售卖、未发售、未上架**。本页所有对外口径在 lead 定稿前不得直接发布。
+> **版本口径**：**0.9.0**（M4 原型版；**非上架稿 / 非 1.0 正式发售**）｜ 事实基线：`main` @ `869d750`（2026-12-22 05:35 HKT；M4 内容冻结，走廊扩容与 r26 打包收尾中）
+> **状态**：**非商业原型 / 试玩阶段，暂不售卖、未发售、未上架**。本页对外口径在 lead 与用户确认「可售卖」前不得直接发布。
 > **英文名（暂定）**：*Shanhai Between: China Trucking*（工程/包名仍为 `Shanhai Between`、`Shanhai`；英文商店文案与英文 UI 未实装）
-> **使用说明**：§1–§7 为可直接复制的商店页文案草稿；`〔FINAL:…〕` 由 lead 定稿时替换；§8「内部附录」只供团队核对，粘贴到商店后台前删除。
+> **使用说明**：§1–§7 为可直接复制的商店页文案草稿；`〔TBD-CORRIDOR〕`（走廊机位/截图终版刷新）、`〔TBD-PKG〕`（r26 打包/校验结果）、`〔TBD：highway final rerun〕`（走廊扩容后高速 bench 复测）由 lead 在打包前 patch；§8「内部备注」只供团队核对，粘贴到商店后台前删除。
 > **旧版**：M3 山海城 / 山路 / 高速 / 海岸 / 运河版商店页已归档 [`docs/legacy/STORE_PAGE.md`](legacy/STORE_PAGE.md)（tag `legacy-shanhai-r25` = `95d1ac3`），不再代表当前产品。
 
 ---
 
 ## 1. 基本信息
 
-| 字段 | 内容（草稿） |
+| 字段 | 内容 |
 |---|---|
 | 游戏名 | **山海之间 · 中国公路模拟**（英文名暂定：**Shanhai Between: China Trucking**） |
 | 副标题 / 定位 | 同一张无缝连续大地图的中国卡车驾驶与联运经营模拟——不赶时间，把三座城与两条城际走廊连成一段路 |
 | 类型 | 单人 · 休闲卡车驾驶模拟 + 动态运单市场 / 每日挑战 + 多停靠装卸 + 探索收集 + 轻度联运经营 |
 | 引擎 | Unreal Engine 5.9 原生 C++ + Slate UI（DirectX 12 / Shader Model 6） |
-| 平台 | PC · Windows 10 / 11 64 位（当前仅 Windows；`〔FINAL: 平台范围〕`） |
-| 模式 | 单机 · 离线（无联机、无 Co-op） |
-| 语言 | 界面与字幕：简体中文；英文商店文案待写、**英文 UI 未实装** |
-| 开发 / 发行 | Shanhai Workshop `〔FINAL: 发行主体/版权行〕` |
-| 版本号 | `〔FINAL: 0.9.0 或 1.0.0；工程 ProjectVersion 当前 0.9.0〕` |
+| 平台 | **PC · Windows 10 / 11 64 位**（当前仅 Windows） |
+| 模式 | **单机 · 离线**（无联机、无 Co-op） |
+| 语言 | 界面与字幕：简体中文；英文商店文案待定稿、**英文 UI 未实装** |
+| 开发 / 发行 | **Shanhai Workshop**（版权 `© 2026 Shanhai Workshop`） |
+| 版本号 | **0.9.0**（M4 原型版；`DefaultGame.ini ProjectVersion=0.9.0`；非 1.0 正式发售） |
 | 发售状态 | **非商业原型 · 试玩阶段；未发售、未上架、暂不售卖** |
-| 定价 | `〔FINAL: 未定；原型阶段不售卖〕` |
-| 预计发售日 | `〔FINAL: 未定；视 M4 全部验收 + 商业发行前复核完成〕` |
+| 定价 | **未定**（原型阶段不售卖） |
+| 预计发售日 | **未定**（原型阶段不公布；视 M4 收尾 + 商业发行前复核完成） |
 
 ### 1.1 一句话卖点
 
@@ -39,7 +39,7 @@
 
 **有些路，不必赶。有些城，值得一路开过去。**
 
-从重庆解放碑的霓虹里出发，车头一转就是洪崖洞的吊脚楼灯火；沿嘉陵江爬上盘龙立交层叠的匝道，穿过华蓥山的隧道与江上的桥，路牌写着下一个名字：**西安**。城墙在永宁门的券洞后展开，钟楼与鼓楼立在环岛中央，大雁塔的灯从暮色里亮起来。再往西、往南下，是成都——宽窄巷子的青砖、锦里的红灯笼、安顺廊桥跨过锦江的倒影、春熙路 IFS 的爬墙熊猫，还有熊猫基地的竹林与草堂的茅屋。
+从重庆解放碑的霓虹里出发，车头一转就是洪崖洞的吊脚楼灯火；沿嘉陵江爬上盘龙立交层叠的匝道，穿过华蓥山的隧道与江上的桥，路牌写着下一个名字：**西安**。城墙在永宁门的券洞后展开，钟楼与鼓楼立在环岛中央，回民街的夜市亮成一条河，大雁塔的灯从暮色里亮起来。再往西、往南下，是成都——宽窄巷子的青砖、锦里的红灯笼、安顺廊桥跨过锦江的倒影、春熙路 IFS 的爬墙熊猫，还有熊猫基地的竹林与草堂的茅屋。
 
 《山海之间 · 中国公路模拟》把 **重庆、西安、成都** 与 **渝陕高速 G65、成渝高速 G85** 两条压缩城际走廊放进**同一个无缝连续 World**：没有传送门，没有每段路的加载画面——沿着同一条路，你会真的从一座城开进另一座城。沿途是双向四车道高速、服务区、隧道、跨江特大桥，以及每城不同的街区、天际线和地标。
 
@@ -49,19 +49,19 @@
 
 | 城市 / 线路 | 气质与必看 | 独有机制（每城 3 项） |
 |---|---|---|
-| **重庆 · 山城** | 8D 立体道路、两江夜景、吊脚楼群；6 组地标：洪崖洞、来福士/朝天门、解放碑、李子坝轻轨穿楼、长江索道/东水门大桥、盘龙/黄桷湾立交 | 山城坡道、两江夜景急送、火锅生鲜冷链 |
-| **西安 · 长安** | 古城墙/永宁门、钟楼+鼓楼、回民街夜市、大雁塔、临潼兵马俑；城内外共 5 组地标（6 个探索目标，含渝陕走廊临潼段兵马俑） | 古城墙环线、文物易碎专运、文旅夜游线 |
-| **成都 · 蓉城** | 春熙路/太古里、宽窄巷子、锦里/武侯祠、安顺廊桥、天府广场/双子塔、熊猫基地、环球中心、杜甫草堂/浣花溪；8 组地标 | 川西平原绿道环线、川味美食专送、熊猫文旅线 |
+| **重庆 · 山城**（23.27 km · 8 街区 · 616 栋 · 35 停靠点 · 6 地标） | 8D 立体道路、两江夜景、吊脚楼群；6 组地标：洪崖洞、来福士/朝天门、解放碑、李子坝轻轨穿楼、长江索道/东水门大桥、盘龙/黄桷湾立交 | 山城坡道、两江夜景急送、火锅生鲜冷链 |
+| **西安 · 长安**（24.77 km · 8 街区 · 556 栋 · 32 停靠点 · 5 城内/临潼地标） | 古城墙/永宁门、钟楼+鼓楼、回民街夜市、大雁塔、临潼兵马俑；6 个探索目标（含渝陕走廊临潼段兵马俑） | 古城墙环线、文物易碎专运、文旅夜游线 |
+| **成都 · 蓉城**（26.89 km · 8 街区 · 642 栋 · 32 停靠点 · 8 地标） | 春熙路/太古里、宽窄巷子、锦里/武侯祠、安顺廊桥、天府广场/双子塔、熊猫基地、环球中心、杜甫草堂/浣花溪；8 组地标 | 川西平原绿道环线、川味美食专送、熊猫文旅线 |
 | **渝陕走廊（G65）** | 重庆 ↔ 西安：渝北服务区、华蓥山隧道、嘉陵江特大桥、临潼服务区/兵马俑地标位 | 跨城长途运单、服务区停靠、夜间/限时 |
 | **成渝走廊（G85）** | 成都 ↔ 重庆：大足服务区、沱江特大桥、缙云山隧道 | 成渝双城直达、跨城长途运单 |
 
-> 规模口径（M4 目标 · XL-A）：每城 20–30 km 可驾驶路网 / 6–8 街区 / 250–400 栋建筑 / 8–10 地标 / 25–40 停靠点；走廊 15–25 km/条。**当前仍在扩容与实跑验收中**，终版数字以 `〔FINAL: 每城路网 km / 街区 / 建筑 / 停靠点；走廊 km〕` 与发布时实测为准。
+> **规模实测（XL-A，三城均 `PASS (XL-A)`）**：重庆 23.27 km / 8 区 / **616 栋**（246 扫描 + 370 mint）/ 121 塔 / 6 地标 / 35 停靠（9 旧 + 26 新）；西安 24.77 km / 8 区 / **556 栋**（147 扫描）/ 98 塔 / 5 城内落位地标（+ 临潼兵马俑）/ 32 停靠（8 旧 + 24 新；`xa_linTong` 为走廊宿主）；成都 26.89 km / 8 区 / **642 栋**（197 扫描）/ 130 塔 / 8 地标 / 32 停靠（10 旧 + 22 新）。三城合计 74.93 km。**走廊（扩容后 `PASS (full corridor)`，`5f4b4ac`）**：渝陕 G65 **17.04 km**（3 服务区：渝北/华蓥山/临潼；华蓥山隧道 260 m；嘉陵江特大桥 280 m；2 龙门架；临潼兵马俑地标位；3 停靠）；成渝 G85 **16.38 km**（2 服务区：大足/内江；缙云山隧道 260 m；沱江特大桥 280 m；2 龙门架；2 停靠）。详见 `docs/CORRIDOR_M4.md`；走廊机位/截图终版刷新 `〔TBD-CORRIDOR〕`。
 
 #### 真实地标，按参考照片一件件拼出来
 
 我们没有拿色块方盒去凑地标。每件地标都走同一套 **SOP**：先找真实参考照片并登记来源/许可 → 选 Megascans 扫描件、CC0 模型与旧自建套件 → 写拼装规划 → Blender 拼装（贴图 ≤1024²、米制、底 z=0、正面 +Y）→ 逐项对照参考图验收（不通过就重做）→ 生成「参考照片 vs 复刻」并排对比图。
 
-从洪崖洞的吊脚楼夜景、来福士的扬帆塔群，到西安城墙的 300 m 灰砖与永宁门城楼、大雁塔的七层方塔，再到成都宽窄巷子的青砖窄巷与 IFS 的爬墙熊猫——**19 组地标条目（重庆 6 / 西安 5 / 成都 8）**，每一件都带参考图、规划、验收记录与对比图。`〔FINAL: 最终 PASS 地标数 / 19；截至 03:50 HKT：lead 审计 9/19（重庆 6/6、西安 3 项：大雁塔/城墙/钟鼓楼）；回民街已提交 2ac9b9d 待 lead 审；兵马俑拼装中；成都 0/8（首轮 FAIL，第 2 轮重做中）〕`
+从洪崖洞的吊脚楼夜景、来福士的扬帆塔群，到西安城墙的 300 m 灰砖与永宁门城楼、大雁塔的七层方塔、回民街的夜市与临潼兵马俑的坑内军阵，再到成都宽窄巷子的青砖窄巷与 IFS 的爬墙熊猫——**19/19 组地标全部 lead 看图 PASS**（重庆 6 / 西安 5 / 成都 8；西安钟鼓楼为 1 个条目、2 个独立 GLB；`xa_datangu` 未做、不在清单）。**22 张「参考 vs 复刻」对比图**（重庆 6、西安 8 含别名/独立卡、成都 8）已随各城 `docs/landmark_refs/<city>/` 入库；来福士、大雁塔、钟鼓楼、成都 8 件、回民街、兵马俑等均为「第 1 轮 lead FAIL → 整改 → 第 2 轮 PASS」。逐件证据见 [`docs/landmark_refs/SOP_STATUS.md`](landmark_refs/SOP_STATUS.md)。
 
 #### 动起来的运单：市场、每日与多停靠
 
@@ -87,7 +87,7 @@
 - **6 名司机**：从 ¥6,000 的周师傅到 ¥18,000 的苏师傅；可指派到已拥有车库的城市或走廊岗位，每次结算带来被动收入。
 - **贷款 / 信用**：信用分 300–850，额度随等级、车库数、信用分与声望增长；¥1,000 整数倍借还，欠款按 1.5%/2.0% 计息，按时还款涨信用。
 - **公司等级 / 声望**：Lv.1–10（新锐 → 成长 → 知名 → 区域龙头 → 全国联运），声望 0–1000（新锐 / 可靠 / 知名 / 传奇）；品牌色与公司名可循环切换。
-- **存档 v4**：探索、成就、车库、司机、贷款、市场刷新状态全部进新档；**旧版存档自动归档为 `shanhai_career_legacy_v3.json`，不迁移、不崩溃，M4 从头开始**。
+- **存档 v4**：探索、成就、车库、司机、贷款、市场刷新状态全部进新档；**旧版 v1/v2/v3 存档自动归档为 `shanhai_career_legacy_v{1,2,3}.json`，不迁移、不崩溃，M4 从头开始**；损坏档走 `.corrupt`，合法 v4 `.bak` 可恢复。
 
 #### 也是「不赶时间」的驾驶
 
@@ -98,107 +98,133 @@ WASD/方向键驾驶，`Space` 手刹，`F` 定速巡航，`C` 切换视角，`H
 ## 2. 特性列表（可粘贴）
 
 - 🗺️ **同一无缝连续世界**：重庆、西安、成都 + 渝陕（G65）、成渝（G85）两条城际走廊，同一 World 内自由开、连续旅程、无传送无加载屏（分区按需流式构建）。
-- 🏙️ **三座真实城市**：山城重庆、古都西安、蓉城成都，各 3 项独有玩法机制；目标 XL-A 规模（20–30 km 路网 / 6–8 街区 / 250–400 栋建筑 / 25–40 停靠点）。
-- 🏯 **19 组真实地标复刻**：洪崖洞、来福士/朝天门、解放碑、李子坝、长江索道/东水门大桥、盘龙立交；西安城墙/永宁门、钟楼+鼓楼、回民街、大雁塔、兵马俑；宽窄巷子、熊猫基地、锦里/武侯祠、安顺廊桥、春熙路/太古里、天府广场/双子塔、杜甫草堂/浣花溪、环球中心。每件带参考图、规划、验收与「参考 vs 复刻」对比图。
-- 🛣️ **两条城际走廊**：服务区、隧道、跨江特大桥、绿色门架指路牌与临潼兵马俑地标位；跨城长途运单。
-- 📦 **动态运单市场**：16 条动态单 / 3 条每日挑战 / 15 张特色合同；按日期 seed、刷新与完成补位；12 货类、加急/特急、晝夜班次。
+- 🏙️ **三座真实城市（XL-A 实测 PASS）**：重庆 23.27 km / 616 栋 / 35 停靠；西安 24.77 km / 556 栋 / 32 停靠；成都 26.89 km / 642 栋 / 32 停靠；每城 8 街区、3 项独有玩法机制。
+- 🏯 **19/19 组真实地标复刻**：洪崖洞、来福士/朝天门、解放碑、李子坝、长江索道/东水门大桥、盘龙立交；西安城墙/永宁门、钟楼+鼓楼、回民街、大雁塔、兵马俑；宽窄巷子、熊猫基地、锦里/武侯祠、安顺廊桥、春熙路/太古里、天府广场/双子塔、杜甫草堂/浣花溪、环球中心。每件带参考图、规划、验收与 22 张「参考 vs 复刻」对比图。
+- 🛣️ **两条城际走廊**：渝陕 G65 17.04 km（3 服务区、华蓥山隧道 260 m、嘉陵江特大桥 280 m、2 龙门架、临潼兵马俑地标位、3 停靠）；成渝 G85 16.38 km（2 服务区、缙云山隧道 260 m、沱江特大桥 280 m、2 龙门架、2 停靠）；跨城长途运单。
+- 📦 **动态运单市场**：16 条动态单 / 3 条每日挑战 / 15 张特色合同；按日期 seed、刷新与完成补位；12 货类、加急/特急、昼/暮/夜班次。
 - 🅴 **多停靠点装卸**：1–3 站取货/中转/卸货，低速停靠圈按 `E`，HUD 站点进度，跨站货损与用时，最后一站结算。
 - 🧭 **探索与收集**：道路/地标/停靠点/合同四维探索度，到访城市，铜/银/金城市 mastery，23 项成就。
 - 🚛 **联运经营**：4 款卡车、3 城车库（可购可升级）、6 名司机（可雇可指派）、贷款与信用、公司等级与声望、品牌。
 - 🎯 **3 城 × 3 独有机制**：山城坡道 / 两江夜景急送 / 火锅生鲜冷链；古城墙环线 / 文物易碎专运 / 文旅夜游线；川西平原绿道环线 / 川味美食专送 / 熊猫文旅线。
 - 💾 **全新存档 v4**：旧 v1/v2/v3 档自动归档不迁移；损坏档走 `.corrupt` / `.bak` 恢复；不崩、不丢旧文件。
-- 🖥️ **PC 原生**：Unreal Engine 5.9、1440×900 设计基准、简体中文界面；单机离线。
-- ⚠️ **原型声明**：当前为**非商业原型 / 试玩阶段**，内容、数字、地标与性能仍在验收中；**暂不售卖**。
+- 🖥️ **PC 原生**：Unreal Engine 5.9、1440×900 设计基准、简体中文界面；单机离线；键盘 + 鼠标。
+- ⚠️ **原型声明**：当前为 **0.9.0 非商业原型**，未发售、暂不售卖；无安装器/签名/法律复核/联机。
 
 ---
 
-## 3. 截图位（现有与待补）
+## 3. 截图位（`docs/screenshots/`，**51 张 · 114–164 · 1440×900**）
 
-> 现有实机截图为 **1440×900（16:10）**，由 `-ShanhaiScript=world` 实跑产出（`0 Fatal/Assertion/Ensure/Save failed`）。商店平台通常要求 16:9（1920×1080），**当前 16:9 商店截图尚未拍摄**。
+> 全部为实机截图（`-ShanhaiScript=world/chongqing/xian/chengdu/corridor/market/explore/career/multistop`，0 Fatal/Ensure/Save failed）；由 lead 统一编号入库。**16:9（1920×1080）商店截图尚未制作**（现有为 16:10）。
 
-### 3.1 已有：`docs/screenshots/114–128`（world P1 原型实机，15 张）
+### 3.1 连续世界 / 主菜单 / 旅程（114–128，15 张，world 终版重拍：`cb-world` 05:35–05:37，走廊扩容后）
 
-| 编号 | 文件 | 内容 | 备注 |
-|---|---|---|---|
-| 114 | `114-world-menu-chongqing.png` | 主菜单 · 城市选择（重庆夜景） | P1 原型 |
-| 115 | `115-world-menu-xian.png` | 主菜单 · 西安选中 | P1 原型 |
-| 116 | `116-world-menu-routes.png` | 主菜单 · 城际线路 | P1 原型 |
-| 117 | `117-world-chongqing-jiefangbei.png` | 重庆 · 解放碑 | P1 原型 |
-| 118 | `118-world-chongqing-hongyadong.png` | 重庆 · 洪崖洞 | P1 原型 |
-| 119 | `119-world-xian-yongningmen.png` | 西安 · 永宁门 | P1 原型 |
-| 120 | `120-world-xian-dayanta.png` | 西安 · 大雁塔 | P1 原型 |
-| 121 | `121-world-chengdu-kuanzhai.png` | 成都 · 宽窄巷子 | P1 原型 |
-| 122 | `122-world-chengdu-chunxi.png` | 成都 · 春熙路 | P1 原型 |
-| 123 | `123-world-corridor-bridge.png` | 渝陕走廊 · 嘉陵江特大桥 | P1 原型 |
-| 124 | `124-world-corridor-tunnel.png` | 渝陕走廊 · 隧道 | P1 原型 |
-| 125 | `125-world-corridor-lintong.png` | 渝陕走廊 · 临潼 | P1 原型 |
-| 126 | `126-world-journey-leaving-chongqing.png` | 连续旅程 · 离开重庆 | P1 原型 |
-| 127 | `127-world-journey-on-corridor.png` | 连续旅程 · 走廊上 | P1 原型 |
-| 128 | `128-world-journey-xian-arrival.png` | 连续旅程 · 抵达西安 | P1 原型 |
-
-### 3.2 待补：M4 终版截图位（`〔FINAL: 编号区间与数量〕`）
-
-| 编号区间（建议） | 内容 | 当前状态 |
+| 编号 | 文件 | 内容 |
 |---|---|---|
-| `129–〔FINAL〕` | XL-A 三城实跑（新街区/新地标落位/夜景）、两条走廊全程、`chongqing`/`xian`/`chengdu`/`corridor`/`world` 终版实拍 | ⬜ 待实跑验收后由 lead 统一定号 |
-| `140–〔FINAL〕` | 玩法 UI：货运市场（列表/每日/特色/筛选/完成）、城市名片+成就、车库经营（3 城/卡车/司机/财务）、多停靠 HUD+结算 | 🟡 18 张实跑图已在 `artifacts/ue/ue-gc-*.png`（market 5 / explore 4 / career 4 / multistop 5），**尚未定号入 `docs/screenshots/`** |
-| 16:9 商店版 | 1920×1080 的 Key Art / 实机截图（含 Logo 与文案留白） | ⬜ 待重拍/裁切，`〔FINAL: 数量〕` |
+| 114–116 | `114-world-menu-chongqing.png`、`115-world-menu-xian.png`、`116-world-menu-routes.png` | 主菜单城市选择（重庆 / 西安 / 城际线路） |
+| 117–122 | `117-world-chongqing-jiefangbei.png`、`118-world-chongqing-hongyadong.png`、`119-world-xian-yongningmen.png`、`120-world-xian-dayanta.png`、`121-world-chengdu-kuanzhai.png`、`122-world-chengdu-chunxi.png` | 三城地标实机（解放碑/洪崖洞/永宁门/大雁塔/宽窄/春熙） |
+| 123–125 | `123-world-corridor-bridge.png`、`124-world-corridor-tunnel.png`、`125-world-corridor-lintong.png` | 渝陕走廊（大桥 / 隧道 / 临潼） |
+| 126–128 | `126-world-journey-leaving-chongqing.png`、`127-world-journey-on-corridor.png`、`128-world-journey-xian-arrival.png` | 连续旅程（出城 → 走廊 → 抵西安） |
 
-### 3.3 地标对比图（`docs/landmark_refs/<city>/*_compare.png`）
+### 3.2 跨城 / 新地标 / 夜景（129–139，11 张）
 
-左 = 参考照片（带来源标注），右 = 复刻预览（front/f34/night/closeup）。当前 **19 张**（重庆 6、西安 5（含钟楼+鼓楼两张 + 回民街 1 张新交待审）、成都 8）；其中 **9 个条目已 PASS**（重庆 6 + 西安 3），回民街待 lead 审、兵马俑未交，成都 8 张为第 1 轮旧版待重做；终版张数以 `〔FINAL: compare 张数 / 地标 PASS 数〕` 为准，并同步进 README「地标复刻：参考图 vs 复刻」。
+| 编号 | 文件 | 内容 |
+|---|---|---|
+| 129–131 | `129-chongqing-libazi-monorail.png`、`130-chongqing-ciqikou-oldstreet.png`、`131-chongqing-chaotianmen-dock.png` | 重庆：李子坝轻轨 / 磁器口老街 / 朝天门码头 |
+| 132 | `132-xian-zhonglou-street.png` | 西安：钟楼街景 |
+| 133–135 | `133-chengdu-caotang-thatch.png`、`134-chengdu-dufu-oldstreet.png`、`135-chengdu-global-center.png` | 成都：草堂茅屋 / 杜甫老街 / 环球中心 |
+| 136–137 | `136-corridor-lintong-terracotta.png`、`137-corridor-chengyu-bridge.png` | 走廊：临潼兵马俑 / 成渝大桥 |
+| 138–139 | `138-chengdu-kuanzhai-alley.png`、`139-chongqing-panlong-street.png` | 成都宽窄巷 / 重庆盘龙街景 |
+
+### 3.3 玩法 UI（140–149，10 张）
+
+| 编号 | 文件 | 内容 |
+|---|---|---|
+| 140–142 | `140-freight-market-16-offers.png`、`141-market-daily-challenge.png`、`142-market-featured-contracts.png` | 货运市场 16 单 / 每日挑战 / 特色合同 |
+| 143–145 | `143-multistop-stop1-done.png`、`144-multistop-stop3-ready.png`、`145-multistop-result.png` | 多停靠 ①完成 / ③就绪 / 结算 |
+| 146–147 | `146-explore-city-cards-mastery.png`、`147-explore-achievements-23.png` | 城市名片 mastery / 23 成就 |
+| 148–149 | `148-garage-ops-trucks-garages.png`、`149-garage-finance-loans.png` | 车库经营（车/库/司机）/ 财务贷款 |
+
+### 3.4 三城 XL-A 实机（150–164，15 张：重庆 5 / 西安 5 / 成都 5）
+
+| 编号 | 文件 | 内容 |
+|---|---|---|
+| 150–154 | `150-chongqing-jiefangbei.png`、`151-chongqing-hongyadong.png`、`152-chongqing-chaotianmen-raffles.png`、`153-chongqing-suodao-bridge.png`、`154-chongqing-panlong-interchange.png` | 重庆：解放碑 / 洪崖洞 / 来福士·朝天门 / 索道·东水门大桥 / 盘龙立交 |
+| 155–159 | `155-xian-yongningmen.png`、`156-xian-zhonglou.png`、`157-xian-gulou.png`、`158-xian-huiminjie.png`、`159-xian-dayanta.png` | 西安：永宁门 / 钟楼 / 鼓楼 / 回民街 / 大雁塔 |
+| 160–164 | `160-chengdu-panda-base.png`、`161-chengdu-chunxi-ifs.png`、`162-chengdu-tianfu-square.png`、`163-chengdu-jinli.png`、`164-chengdu-anshun-bridge.png` | 成都：熊猫基地 / 春熙路 IFS / 天府广场 / 锦里 / 安顺廊桥 |
+
+> 备注：world-core 可能在收尾时再刷 114–128 / 123–125 / 129–139 / 150–164；**总数仍为 51 张**。`docs/screenshots` 由 P1 时的 15 张扩至 **51 张**（达标 ≥40）。
+
+### 3.5 地标对比图（`docs/landmark_refs/<city>/*_compare.png`，**22 张**，覆盖 19 地标）
+
+左 = 参考照片（带来源标注），右 = 复刻预览（front/f34/night/closeup/inset）。
+- 重庆 **6 张**：`cq_hongyadong`、`cq_raffles`、`cq_jiefangbei`、`cq_liziba`、`cq_cablecar_bridge`、`cq_panlong_interchange`。
+- 西安 **8 张**：`xa_giant_pagoda`、`xa_citywall`、`xa_bell_drum_tower`、`xa_drum_tower`、`xa_huiminjie`、`xa_muslim_street`、`xa_bingmayong`、`xa_terracotta`（含别名与独立卡）。
+- 成都 **8 张**：`cd_kuanzhai`、`cd_panda`、`cd_anlan_bridge`、`cd_jinli`、`cd_chunxi`、`cd_tianfu`、`cd_dufu`、`cd_global_center`。
 
 ---
 
-## 4. 系统需求（占位，待 lead 实测）
+## 4. 系统需求与性能
 
-> **以下为设计目标 / 参考配置，并非实测结论。** M4 bench 6 组合与目标机器实测尚未完成；发布前必须用实测数据替换并公布。
+> 实测机：**Intel Core i3-14100F / 16 GB / NVIDIA GeForce RTX 3050（独显，DirectX 12）/ Windows Server 2022 26H2（干净机）**；bench 为 1440×900 窗口、25 s 采样 × 2 repeats（warm-up 4.5 s）。系统需求以该实测与最终打包为准；`〔TBD-PKG〕` 为 r26 打包体积/文件数/校验结果。
 
-| 项 | 最低（草案） | 推荐（草案） |
+| 项 | 最低（参考实测机） | 推荐（草案） |
 |---|---|---|
-| 操作系统 | Windows 10 / 11 64 位 | Windows 11 64 位 |
-| 处理器 | 4 核 Intel Core i3 / AMD 同级 | 6 核 Intel Core i5 / AMD Ryzen 5 同级 |
-| 内存 | 16 GB | 16–32 GB |
-| 显卡 | 支持 DirectX 12 / Shader Model 6 的独立显卡（显存 ≥4 GB） | 独立显卡（显存 ≥8 GB） |
-| 分辨率 | 1920×1080 | 1920×1080 高画质 |
-| 存储 | SSD，`〔FINAL: 所需空间〕` | SSD，`〔FINAL: 所需空间〕` |
+| 操作系统 | Windows 10 / 11 64 位（实测 Windows Server 2022 26H2） | Windows 11 64 位 |
+| 处理器 | 4 核 Intel Core i3-14100F（实测） | 6 核 Intel Core i5 / AMD Ryzen 5 同级 |
+| 内存 | **16 GB**（实测） | 16–32 GB |
+| 显卡 | NVIDIA GeForce RTX 3050 同级独显（支持 DX12 / SM6） | 独立显卡（显存 ≥8 GB） |
+| 分辨率 | 1920×1080（设计基准 1440×900） | 1920×1080 高画质 |
+| 存储 | SSD；所需空间 `〔TBD-PKG〕` | SSD；所需空间 `〔TBD-PKG〕` |
 | 输入 | 键盘 + 鼠标 | 键盘 + 鼠标（**无手柄/方向盘支持**） |
 | 网络 | 不需要（单机离线） | — |
 
-**性能目标（`bench`，1080p 窗口 1440×900 采样口径）**：High 平均 ≥60 fps、1% low ≥30 fps、p99 ≤40 ms；Medium 平均 ≥90 fps；Low 平均 ≥120 fps。
-**bench 场景**：`city` = 重庆主城（S≈120，解放碑街区）；`highway` = 渝陕走廊（S≈2480，过桥后开放高速段）。`〔FINAL: 实测 6/6 数据与测试机配置〕`
+**性能门槛（`MULTICITY_MASTER_PLAN.md` §2.7）**：High 平均 ≥60 fps、1% low ≥30 fps、p99 ≤40 ms；Medium 平均 ≥90；Low 平均 ≥120。
+**bench 场景**：`city` = 重庆主城（S=120，解放碑街区）；`highway` = 渝陕走廊（S=2480，过桥后开放高速段）。
+
+| 场景 / 档位 | run | 平均 fps | 1% low fps | p99 ms | 达标 |
+|---|---|---|---|---|---|
+| city / High | run1 / run2 | **99.3 / 96.2** | **60.6 / 50.3** | **14.35 / 15.68** | ✅ |
+| city / Medium | run1 / run2 | **106.2 / 105.8** | **60.9 / 67.6** | **13.85 / 13.13** | ✅ |
+| city / Low | run1 / run2 | **133.7 / 128.3** | **59.2 / 69.3** | **11.58 / 11.86** | ✅ |
+| highway / High | run2（clean） | **106.0** | **46.0** | **15.69** | ✅（扩容前） |
+| highway / Medium | run2（clean） | **115.1** | **56.6** | **12.69** | ✅（扩容前） |
+| highway / Low | run2（clean） | **143.3** | **90.9** | **10.17** | ✅（扩容前） |
+
+> `wc-bench-clean.log`（05:21–05:28）：highway run1 受一次外部收尾 run 并发污染而无效（High 65.9 / Medium 69.6 / Low 115.0），**不计入**；上表 highway 引用干净的 run2。**走廊扩容后的高速公路 bench 复测：`〔TBD：highway final rerun〕`**（lead 打包前用最终数字 patch 此表）。
 
 ---
 
 ## 5. 素材许可与真实地标提示
 
-- **当前仅非商业原型**：项目**暂不售卖、不公开发行**；真实城市名与真实地标仅用于原型阶段的造型对照与玩法验证。用户口径：暂不售卖、不考虑版权；**商业发行前必须复核图像、建筑、商标、字体与第三方素材许可**。
-- **参考图**：Wikimedia Commons / Pexels / Pixabay / Unsplash / 旅游与新闻公开网页图等，**仅作内部造型对照**，不写入 GLB 贴图、不随游戏资产分发；逐张来源/作者/许可记在各城 `docs/landmark_refs/<city>/SOURCES.md`，部分带水印图（Alamy/Dreamstime 等）仅内部参考。
-- **Megascans / Fab 免费扫描件**（Fab Standard License，Free，非生成式 AI）：旧 19 件（`artifacts/fab/`）+ M4 新 11 件（`artifacts/fab_m4/`）；可作游戏资产，**不得单独转售/再分发原始素材**；原始下载不入库。台账见 [`FAB_SCANS.md`](FAB_SCANS.md) 与 [`ASSET_SOURCES.md`](ASSET_SOURCES.md)。
-- **CC0**：mint.gg 模型（车辆/建筑/行人/地标拼装材，模型页标注 CC0 1.0）、Poly Haven PBR 贴图/HDRI（CC0）——可自由使用；仍登记出处。
-- **CC-BY / 作者免费**：Terracotta Warrior · **Pixol3d**（CC-BY）、Qianlong Emporer Incense Burner · **artfletch**（CC-BY）、Stone Carved Lion · **tingting Yang**、Bamboo Plant · **ProjectDot**、Chinese Kneeling Archer · **JordanFry3D**——**若公开发行必须按 CC-BY 署名并在游戏内 Credits/NOTICES 列出**；当前原型阶段先登记在 `SOURCES.md` / `FAB_SCANS.md`。
+- **当前仅非商业原型**：项目**暂不售卖、不公开发行**；真实城市名与真实地标仅用于原型阶段的造型对照与玩法验证。**商业发行前必须复核图像、建筑、商标、字体与第三方素材许可**（本轮未做法律复核）。
+- **参考图**：Wikimedia Commons / Pexels / Pixabay / Unsplash / 旅游与新闻公开网页图等，**仅作内部造型对照**，不写入 GLB 贴图、不随游戏资产分发；逐张来源/作者/许可记在各城 `docs/landmark_refs/<city>/SOURCES.md`；带水印图仅内部参考，已尽量替换 clean 参考（回民街/兵马俑 R2 已清 Alamy/NatGeo 水印图）。
+- **Megascans / Fab 扫描件**（Fab Standard License，Free，非生成式 AI）：旧 19 件（`artifacts/fab/`）+ M4 新下 11 件（`artifacts/fab_m4/`）；可作游戏资产，**不得单独转售/再分发原始素材**；原始下载不入库。M4 确认用于最终 GLB 的 Fab 件 3 件：`terracotta_warrior_pixol3d`（兵马俑 1 尊主俑原模）、`chinese_kneeling_archer_qin_raw_scan`（兵马俑 2 尊跪射俑）、`stone_carved_lion_tingtingyang`（石狮）；其余 8 件仅为候选池/未采用（以各城 `SOURCES.md` 为准）。台账 [`FAB_SCANS.md`](FAB_SCANS.md)。
+- **CC0**：mint.gg 模型（车辆/建筑/行人/地标拼装材，模型页标注 CC0 1.0；多为低模，仅拼装材/远景）、Poly Haven PBR 贴图/HDRI（CC0）——可自由使用；仍登记出处。
+- **CC-BY**：Terracotta Warrior · **Pixol3d**（CC-BY）；Qianlong Emporer Incense Burner · **artfletch**（CC-BY；**未采用，仅候选**）。**若公开发行，已采用的 CC-BY 素材（Pixol3d）必须署名并在游戏内 Credits/NOTICES 列出**；当前原型阶段先登记在 `SOURCES.md` / `FAB_SCANS.md`。Stone Carved Lion · **tingting Yang**、Bamboo Plant · **ProjectDot**、Chinese Kneeling Archer · **JordanFry3D** 为 Fab 免费 Standard License。
 - **字体**：Noto Sans SC（OFL 1.1）、霞鹜文楷 LXGW WenKai（OFL 1.1）；旧系统字体已从运行时清除。
 - **引擎**：Unreal Engine 5.9（Epic Games EULA）。
-- **商业发行前检查**：① 各素材许可与署名清单（含 CC-BY 作者、Fab Standard 条款）；② 真实建筑/城市名称/商标/标识（如 IFS、环球中心、品牌招牌）的授权或替换；③ 参考图不得随包分发；④ 生成式 AI 声明（当前素材为摄影测量扫描/CC0/自建；`Generated with AI: No`）。
+- **商业发行前检查**：① 素材许可与署名清单（Pixol3d CC-BY、Fab Standard 条款）；② 真实建筑/城市名/商标/标识（如 IFS、环球中心、品牌店招）的授权或替换；③ 参考图不得随包分发；④ 生成式 AI 声明（素材为摄影测量扫描/CC0/自建或手写程序化，非生成式）；⑤ EULA/隐私政策/年龄分级。
 
 ---
 
-## 6. 当前状态与内部备注（**勿粘贴到商店后台**）
+## 6. 内部备注（**勿粘贴到商店后台**）
 
-- **事实基线**：`main` @ `33f01b8`（2026-12-22 03:50 HKT），M4 仍在进行中。**整体为开发中 No-Go**；不能宣称「已上架」「已商业发行」「全部地标已导入」「XL-A 已完成」。
-- **已实测**：`world` P1（三城原型 + 渝陕走廊 + 连续旅程，15 张截图，0 Fatal/Assertion/Ensure）；玩法四脚本最新一轮全部 `RESULT: ALL PASS`：`market`（`gc-market4.log`，03:38，43 PASS / 0 FAIL）、`explore`（`gc-explore2.log`，03:18，47/0）、`career`（`gc-career2.log`，03:24，50/0）、`multistop`（`gc-multistop4.log`，03:47，22/0；此前 1 条 HUD 文案断言 FAIL 已修并复跑通过）；**重庆 XL-A 首跑**（`cc-chongqing.log`，03:47）：`roadKm=23.27 districts=8 buildings=377 scanned=127 towers=208 landmarks=6 (GLB placed=3 missing=3, need 6) stops=35/35 ... => PENDING`（仅缺 3 个地标 GLB 导入，gaps: road/districts/buildings/stops=ok, landmarks=TODO）；**成都 XL-A 首跑**（`cc-chengdu.log`，03:49）：`roadKm=26.89 districts=8 buildings=381 scanned=54 towers=130 landmarks=8 (GLB placed=3 missing=5, need 8) stops=32/32 ... => PENDING`（仅缺 5 个地标 GLB 导入，0 critical）。
-- **进行中 / 未完成**：重庆/成都 XL-A 待补齐地标导入后复跑 `PASS (XL-A)`；西安 XL-A 配方 WIP 已提交（`2d9271b`+`33f01b8`，24.77 km/8 区/32 停靠/5 城内+兵马俑，预测 357 栋，待实跑校准）；渝陕 4.59 km / 成渝 7.2 km 为原型段（目标 15–25 km）；成都 8 件地标第 1 轮全部 lead FAIL、第 2 轮重做中；西安回民街已提交 `2ac9b9d` 待 lead 审计、兵马俑拼装中；M4 bench 未跑；M4 Dev/Shipping 未重打包；导入 `imported_assets.json`（02:52）仅 7 个 landmark 组，其余地标导入进行中（`wc-import-landmark5.log` 03:52）。
-- **禁止写入商店页的已删 / 未做内容**：船 / 运河 / 枫桥号 / 乌篷船 / 旧山海城 / 山路 / 海岸 / 多地貌（雪原、高原等）/ 联机 / Co-op / 手柄 / 英文 UI / 移动端 / 主机 / 创意工坊 / 昼夜与天气自由设置（以实际 UI 为准）/ 拍照模式 / 电台音乐。旧 M3 内容已归档 tag `legacy-shanhai-r25`。
-- **不要使用**「已完成上架」「已商业发行」「全地标已导入」「全 XL-A 达标」「6/6 bench 已过（M4）」等未经最终验收的表述；所有 `〔FINAL:…〕` 由 lead 统一替换。
+- **事实基线**：`main` @ `869d750`（2026-12-22 05:35 HKT）。**当前仍为 No-Go（非商业原型，未达可上架；暂不售卖）**；不能宣称「已上架」「已商业发行」「已 1.0 正式发售」。
+- **已实跑通过（同一二进制 + 最终 inl）**：
+  - 三城 XL-A `PASS`：重庆 `cc-chongqing2.log` / `wc-chongqing-v3.log`：23.27 km / 8 区 / 616 栋（246 扫描 + 370 mint）/ 121 塔 / 6 地标 / 35 停靠 / placed=6/6；西安 `cx-xian2.log` / `cx-xian3.log`：24.77 km / 8 区 / 556 栋（147 扫描）/ 98 塔 / 5 地标 / 32 停靠 / placed=5/5；成都 `cc-chengdu-final.log` / `cc-chengdu-final2.log`：26.89 km / 8 区 / 642 栋（197 扫描）/ 130 塔 / 8 地标 / 32 停靠 / placed=8/8；0 Fatal/Ensure/Save failed。
+  - 玩法 4 脚本 `RESULT: ALL PASS`：`gc-market5.log`（39 s，43 PASS/0 FAIL）、`gc-explore3.log`（72 s，47/0）、`gc-career3.log`（104 s，50/0）、`gc-multistop5.log`（61 s，22/0）。
+  - 地标 19/19 PASS（`SOP_STATUS.md` 05:24）；compare 22 张；21 个 landmark 组已导入（含别名）。
+  - 截图 51 张（114–164，1440×900）；bench：city 3 档 × 2 轮 + highway run2 全过门槛；highway run1 因外部并发无效。
+- **仍待完成 / 由 lead patch**：走廊机位/截图终版刷新 `〔TBD-CORRIDOR〕`；r26 Dev/Shipping 打包 + `verify_brand` + 新包实跑 `〔TBD-PKG〕`；走廊扩容后 highway bench 复测 `〔TBD：highway final rerun〕`；16:9 商店截图、Logo/胶囊/Key Art/预告片/Press Kit 未制作；README 顶部进度表仍为旧快照待 lead 更新；无安装器/签名/法律复核/联机；真实键鼠人工 QA 未做。
+- **禁止写入商店页的已删 / 未做内容**：船 / 运河 / 枫桥号 / 乌篷船 / 旧山海城 / 山路 / 海岸 / 多地貌（雪原、高原等）/ 联机 / Co-op / 手柄 / 英文 UI / 移动端 / 主机 / 创意工坊 / 拍照模式 / 电台音乐；`xa_datangu` 未做不在清单。旧 M3 内容已归档 tag `legacy-shanhai-r25`。
+- **不要使用**「已上架 / 已商业发行 / 1.0 正式版 / 可购买」等表述；`〔TBD-*〕` 由 lead 统一替换后本页方可对外。
 
 ---
 
 ## 7. 发布前待办（商店页相关）
 
-- [ ] 定价、发售日、版本号（0.9.0 / 1.0.0）、发行主体/版权行、平台范围 `〔FINAL〕`
-- [ ] 英文游戏名定稿 + 英文短/长描述 + 英文 UI 是否实装
-- [ ] 16:9 1920×1080 商店截图与 Key Art / Logo / 胶囊图（见 [`RELEASE_MATERIALS.md`](RELEASE_MATERIALS.md)）
-- [ ] 用终版 XL-A 数字替换所有 `〔FINAL〕`（每城路网 km / 街区 / 建筑 / 停靠点 / 地标、走廊 km、截图数量、地标 PASS 数）
-- [ ] 用 M4 bench 实测替换系统需求与性能目标
-- [ ] 商业发行前法务复核：素材许可 / CC-BY 署名 / 真实建筑与商标 / 参考图不随包
+- [ ] lead patch：`〔TBD-CORRIDOR〕`、`〔TBD-PKG〕`、`〔TBD：highway final rerun〕`
+- [ ] 确定定价/发售日（当前：未定，原型阶段不售卖）、英文名定稿与英文商店文案/英文 UI 决策
+- [ ] 16:9 1920×1080 商店截图与 Key Art / Logo / 胶囊图 / 预告片（见 [`RELEASE_MATERIALS.md`](RELEASE_MATERIALS.md)）
+- [ ] 商业发行前法务复核：素材许可 / Pixol3d CC-BY 署名 / 真实建筑与商标 / 参考图不随包
 - [ ] 用户明确同意「可售卖」前，页面保持**非商业原型、暂不售卖**口径

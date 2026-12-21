@@ -62,23 +62,24 @@
 > **口径说明**：任务口述为「新下 Fab 10 件」，但 `artifacts/fab_m4/` 实际有 **11 个文件 / 11 项素材**（其中 Stone Carved Lion 为 zip、Bamboo Stick 为 raw 大件）；本台账按实际 11 件记录。
 > **许可**：两件为 **CC-BY**（Terracotta Warrior · Pixol3d；Qianlong Emporer Incense Burner · artfletch）——公开分发必须署名；其余为 **Fab Standard License（免费；Personal/Professional 以素材页为准）** 或 Megascans 免费 Standard；均为免费素材，未购买任何付费包。**商业发行前需逐件复核 Fab 页面最新许可与署名要求**。
 
-| # | 素材（Fab 标题 / listing uid） | 文件（`artifacts/fab_m4/`） | 字节 | 作者 / 许可 | 规划用途 → 实际采用（截至 03:47） |
+| # | 素材（Fab 标题 / listing uid） | 文件（`artifacts/fab_m4/`） | 字节 | 作者 / 许可 | 最终采用（2026-12-22 05:40 HKT） |
 |---|---|---|---|---|---|
-| 1 | **Terracotta Warrior** · `8144601b-65aa-43d1-a7e5-1f8a29acb3c9` | `terracotta_warrior_pixol3d.glb` | 47,783,020 | **Pixol3d · CC-BY**（需署名） | 西安兵马俑主俑（重着色陶土）→ **已登记** 西安 `SOURCES.md`；`xa_terracotta`（临潼）拼装中，GLB 未交 |
-| 2 | **Chinese Kneeling Archer Qin Dynasty Raw Scan** · `2c37d9ff-06bc-4389-9b40-815dfec43bcd` | `chinese_kneeling_archer_qin_raw_scan.glb` | 25,486,988 | **JordanFry3D · Fab Standard（免费，Personal）** | 兵马俑军阵第二姿态（跪射俑）→ 规划；**未登记** 各城 SOURCES |
-| 3 | **Stone Carved Lion** · `3069f7ed-b542-4d36-a18e-7e5206fde73a` | `stone_carved_lion_tingtingyang_glb.zip`（zip） | 143,761,169 | **tingting Yang · Fab Standard（免费，Personal）** | 石狮（城墙/钟鼓楼/博物院入口）→ **已登记** 西安 `SOURCES.md`；已交付的城墙/钟鼓楼仍用旧自建 `ARCH_StoneLion`，新石狮待拼装落位 |
-| 4 | **Qianlong Emporer Incense Burner** · `53ff3567-32b9-4869-9751-3ac12d547bb8` | `qianlong_incense_burner_artfletch.glb` | 68,230,264 | **artfletch · CC-BY**（需署名） | 钟鼓楼/回民街/武侯祠香炉（鎏金铜鼎式）→ 规划；**未登记** SOURCES |
-| 5 | **Japanese Arched Wooden Bridge** · `b52a182a-d18b-4287-858e-e7c140483ae9` | `japanese_arched_wooden_bridge_high.glb`（High 大件） | 44,388,928 | Quixel Megascans · Fab Standard（免费） | 成都杜甫草堂/浣花溪木拱桥、安顺廊桥引桥 → 规划；**未登记** SOURCES |
-| 6 | **Japanese Komainu Statue** · `d2a0a9bf-017e-467e-ad81-d3832aa728fd` | `japanese_komainu_statue_high.glb`（High 大件） | 49,528,412 | Quixel Megascans · Fab Standard（免费） | 祠庙/牌坊/宅门石狮（狛犬）→ 规划；**未登记** SOURCES |
-| 7 | **Historic Bazaar Kettle Clay Old** · `268f5b0b-195b-49f8-bba8-abd71207a064` | `historic_bazaar_kettle_clay_old_high.glb` | 25,157,424 | Quixel Megascans · Fab Standard（免费） | 回民街/锦里/茶馆市集陶壶 → 规划；**未登记** SOURCES |
-| 8 | **Historic Bazaar Basket Wicker Old 24** · `bdbc2f00-ea8d-48f8-b999-c6019d23fbb0` | `historic_bazaar_basket_wicker_old_24_high.glb`（High 大件） | 44,917,056 | Quixel Megascans · Fab Standard（免费） | 回民街/锦里藤编篮 → 规划；**未登记** SOURCES |
-| 9 | **Historic Bazaar Sack Hemp Old** · `c8885ad5-cd6a-4268-a1da-e6d7a95344a9` | `historic_bazaar_sack_hemp_old_high.glb`（High 大件） | 64,318,508 | Quixel Megascans · Fab Standard（免费） | 回民街/夜市麻袋 → 规划；**未登记** SOURCES |
-| 10 | **Bamboo Stick** · `c87e5220-c070-4eaf-a2ac-06bfc1654aa7` | `bamboo_stick_raw.glb`（**raw 大件**，220.5 MB） | 220,507,372 | Quixel Megascans · Fab Standard（免费） | 熊猫基地食竹/竹篱 → 规划；拼装前需减面/降采样；**未登记** SOURCES |
-| 11 | **Bamboo Plant** · `61c87d49-a691-4b1e-bae4-346eab8182f0` | `bamboo_plant_projectdot.glb` | 1,876,544 | **ProjectDot · Fab Standard（免费，Personal）** | 熊猫基地/杜甫草堂写实竹丛 → 规划；**未登记** SOURCES |
+| 1 | **Terracotta Warrior** · `8144601b-65aa-43d1-a7e5-1f8a29acb3c9` | `terracotta_warrior_pixol3d.glb` | 47,783,020 | **Pixol3d · CC-BY**（需署名） | **✅ 采用**：西安兵马俑 1 尊主俑原模（148,080 tris，不减面；`xa_bingmayong.glb` R2 `d985ac4`，坑道左前景） |
+| 2 | **Chinese Kneeling Archer Qin Dynasty Raw Scan** · `2c37d9ff-06bc-4389-9b40-815dfec43bcd` | `chinese_kneeling_archer_qin_raw_scan.glb` | 25,486,988 | **JordanFry3D · Fab Standard（免费，Personal）** | **✅ 采用**：西安兵马俑 2 尊跪射俑（减面 ~12k tris；`xa_bingmayong.glb` R2 坑道内） |
+| 3 | **Stone Carved Lion** · `3069f7ed-b542-4d36-a18e-7e5206fde73a` | `stone_carved_lion_tingtingyang_glb.zip`（zip） | 143,761,169 | **tingting Yang · Fab Standard（免费，Personal）** | **✅ 采用**：石狮（`xa_bingmayong`/馆入口等；按 lead 确认与西安 `SOURCES.md`「石狮（城墙/钟鼓楼/博物院入口）」）；旧自建 `ARCH_StoneLion` 仍在其他件复用 |
+| 4 | **Qianlong Emporer Incense Burner** · `53ff3567-32b9-4869-9751-3ac12d547bb8` | `qianlong_incense_burner_artfletch.glb` | 68,230,264 | **artfletch · CC-BY**（需署名） | ⬜ **未采用/仅备选**（已下载入候选池；各城 SOURCES 未登记为最终 GLB 使用） |
+| 5 | **Japanese Arched Wooden Bridge** · `b52a182a-d18b-4287-858e-e7c140483ae9` | `japanese_arched_wooden_bridge_high.glb`（High 大件） | 44,388,928 | Quixel Megascans · Fab Standard（免费） | ⬜ **未采用/仅备选**（已下载入候选池；SOURCES 未登记） |
+| 6 | **Japanese Komainu Statue** · `d2a0a9bf-017e-467e-ad81-d3832aa728fd` | `japanese_komainu_statue_high.glb`（High 大件） | 49,528,412 | Quixel Megascans · Fab Standard（免费） | ⬜ **未采用/仅备选**（已下载入候选池；SOURCES 未登记） |
+| 7 | **Historic Bazaar Kettle Clay Old** · `268f5b0b-195b-49f8-bba8-abd71207a064` | `historic_bazaar_kettle_clay_old_high.glb` | 25,157,424 | Quixel Megascans · Fab Standard（免费） | ⬜ **未采用/仅备选**（已下载入候选池；SOURCES 未登记） |
+| 8 | **Historic Bazaar Basket Wicker Old 24** · `bdbc2f00-ea8d-48f8-b999-c6019d23fbb0` | `historic_bazaar_basket_wicker_old_24_high.glb`（High 大件） | 44,917,056 | Quixel Megascans · Fab Standard（免费） | ⬜ **未采用/仅备选**（已下载入候选池；SOURCES 未登记） |
+| 9 | **Historic Bazaar Sack Hemp Old** · `c8885ad5-cd6a-4268-a1da-e6d7a95344a9` | `historic_bazaar_sack_hemp_old_high.glb`（High 大件） | 64,318,508 | Quixel Megascans · Fab Standard（免费） | ⬜ **未采用/仅备选**（已下载入候选池；SOURCES 未登记） |
+| 10 | **Bamboo Stick** · `c87e5220-c070-4eaf-a2ac-06bfc1654aa7` | `bamboo_stick_raw.glb`（**raw 大件**，220.5 MB） | 220,507,372 | Quixel Megascans · Fab Standard（免费） | ⬜ **未采用/仅备选**（已下载入候选池；SOURCES 未登记；raw 需减面） |
+| 11 | **Bamboo Plant** · `61c87d49-a691-4b1e-bae4-346eab8182f0` | `bamboo_plant_projectdot.glb` | 1,876,544 | **ProjectDot · Fab Standard（免费，Personal）** | ⬜ **未采用/仅备选**（已下载入候选池；SOURCES 未登记） |
 
-**实际采用状态（重要，截至 2026-12-22 03:47 HKT）**
-- 各城 `public/models/landmarks/<city>/SOURCES.md` 中，**仅西安**已登记 M4 Fab 2 件：`Terracotta Warrior → 兵马俑主俑`、`Stone Carved Lion → 石狮（城墙/钟鼓楼/博物院入口）`；**其余 9 件尚无城市 SOURCES 登记为已用**（`回民街`/`兵马俑` 正在拼装、`成都第 2 轮`重做中；是否采用以各城 SOURCES 最终更新为准）。**不得写「11 件均已用于地标」**。
-- `artifacts/fab_m4/` 全部文件**不入库**（`artifacts/` gitignore）；拼装成品内嵌降采样贴图（≤1024²）到 `public/models/landmarks/<city>/*.glb`，原始件不得单独转售/再分发（Fab Standard）；CC-BY 两件（#1、#4）在公开发行前必须补署名（建议进 `NOTICES.txt` + 游戏 Credits + Press Kit）。
+**实际采用状态（最终，2026-12-22 05:40 HKT）**
+- **最终用于 GLB 的 3 件**（以各城 `SOURCES.md` 为准，lead 确认）：① `terracotta_warrior_pixol3d` → 兵马俑 1 尊主俑原模（Pixol3d，CC-BY）；② `chinese_kneeling_archer_qin_raw_scan` → 兵马俑 2 尊跪射俑（JordanFry3D）；③ `stone_carved_lion_tingtingyang` → 石狮（tingting Yang）。对应最终成品 `public/models/landmarks/xian/xa_bingmayong.glb`（别名 `xa_terracotta.glb`，48.7 MB / 382,591 tris / 118 尊陶俑：Fab 立俑 1 + Fab 跪射俑 2 + 115 mint 陶土重着色）。
+- **其余 8 件**（#4–#11：Qianlong 香炉、Arched Wooden Bridge、Komainu、Bazaar Kettle/Basket/Sack、Bamboo Stick、Bamboo Plant）已下载入 `artifacts/fab_m4/` **候选池，最终未采用/仅备选**（各城 `SOURCES.md` 未登记为最终 GLB 使用）。**不得写「11 件全部采用」。**
+- `artifacts/fab_m4/` 全部文件**不入库**（`artifacts/` gitignore）；拼装成品内嵌降采样贴图（≤1024²）到 `public/models/landmarks/<city>/*.glb`，原始件不得单独转售/再分发（Fab Standard）；**CC-BY 两件中，已采用的 `terracotta_warrior_pixol3d`（Pixol3d）在公开发行前必须署名**（建议进 `NOTICES.txt` + 游戏 Credits + Press Kit）；`Qianlong`（artfletch，CC-BY）未采用、仅候选。
 - 未下载（wishlist 其余 P1/P2，未取用）：Bamboo Chair、Yanmen Pass、Rock Cliff、Stone Lantern、Chinese Censer 118、Chinese Ding 48、Dragon Chiwen、Chinese Bridge Ornament、Scan Door Brick Wall Building 7、Second Komainu、Historic Bazaar Pot/Jug/Lamp/Cabinet/Container/Fan、Japanese Stone Bridge、Japanese Bridge Railing、Wooden Bench/Stool 等——未购付费包。
 
 ### M4 其它素材池（同批在线下载，非 Fab）
