@@ -826,9 +826,23 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		{
 		case 0:
 		{
+			static const TCHAR* const SceneNames[3] = { TEXT("highway"), TEXT("city"), TEXT("canal") };
+			// Optional A/B filter (-ShanhaiBenchScene=highway -ShanhaiBenchPreset=high): skip non-matching tasks.
+			int32 SceneIdx = 0;
+			int32 Preset = 0;
+			for (;;)
+			{
+				if (BenchTask >= 9 * BenchRepeats) { AutoStep = 4; break; }
+				SceneIdx = (BenchTask / 3) % 3; // 0 highway, 1 city, 2 canal
+				Preset = BenchTask % 3;         // 0 High, 1 Medium, 2 Low
+				const bool bSceneOk = BenchOnlyScene.IsEmpty() || FString(SceneNames[SceneIdx]).Equals(BenchOnlyScene, ESearchCase::IgnoreCase);
+				const bool bPresetOk = BenchOnlyPreset.IsEmpty() || FShanhaiBench::PresetName(Preset).Equals(BenchOnlyPreset, ESearchCase::IgnoreCase);
+				if (bSceneOk && bPresetOk) { break; }
+				++BenchTask;
+			}
+			if (AutoStep == 4) { break; } // no matching task left -> default branch exits next frame
 			if (BenchTask == 0)
 			{
-				BenchSavedWeather = Career.Weather;
 				if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
 				{
 					const FIntPoint ViewSize = GEngine->GameViewport->Viewport->GetSizeXY();
@@ -836,9 +850,6 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 				}
 			}
 			BenchRun = BenchTask / 9 + 1;               // repeat 1..BenchRepeats
-			const int32 SceneIdx = (BenchTask / 3) % 3; // 0 highway, 1 city, 2 canal
-			const int32 Preset = BenchTask % 3;         // 0 High, 1 Medium, 2 Low
-			static const TCHAR* const SceneNames[3] = { TEXT("highway"), TEXT("city"), TEXT("canal") };
 			const FString SceneName(SceneNames[SceneIdx]);
 			BenchPendingPreset = FShanhaiBench::PresetName(Preset);
 			BenchPendingLabel = FString::Printf(TEXT("%s/%s/run%d"), *SceneName, *BenchPendingPreset, BenchRun);

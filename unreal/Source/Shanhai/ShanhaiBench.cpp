@@ -35,10 +35,12 @@ namespace ShanhaiBenchPrivate
 
 	// High / Medium / Low use the stock UE 5.9 scalability levels 2 / 1 / 0 for the quality groups.
 	// Notes verified against UE 5.9 BaseScalability.ini:
-	//   * [ShadowQuality@2] -> 4 CSM cascades, MaxCSMResolution 2048, MaxResolution 1024, DistanceScale 0.85;
-	//     [ShadowQuality@1] -> 1 cascade, 1024, DistanceScale 0.70; [ShadowQuality@0] -> shadows off, 512, 0.60.
-	//     The engine default for a fresh profile is Epic (level 3): 10 cascades / MaxResolution 2048 /
-	//     DistanceScale 1.0. So "High" is deliberately lighter than the implicit engine default.
+	//   * [ShadowQuality@2] stock = 4 CSM cascades / MaxCSMResolution 2048 / MaxResolution 1024 / DistanceScale 0.85;
+	//     [ShadowQuality@1] = 1 cascade, 1024, 0.70; [ShadowQuality@0] = shadows off, 512, 0.60.
+	//     M4.2 A/B: with stock @2 shadow values highway/High measured 39.1 avg / 22.7 1% low / p99 43.81 ms;
+	//     rebalancing High to 2 cascades / 1024 / 0.70 (still at screen 100% and sg level 2) gave 91.1 / 80.4 / 12.28 ms.
+	//     The engine default for a fresh profile is Epic (level 3): 10 cascades / MaxResolution 2048 / DistanceScale 1.0.
+	//     So "High" is deliberately lighter than the implicit engine default.
 	//   * [PostProcessQuality@2/1/0] reduces bloom screen percentage (50 / 35.36 / 25), SSAO and DoF quality.
 	//   * [GlobalIlluminationQuality] only drives AO quality + SkylightIntensityMultiplier here because Lumen is off.
 	//   * [EffectsQuality@0] disables volumetric clouds and SSGI quality (the project has no cloud actor).
@@ -49,7 +51,7 @@ namespace ShanhaiBenchPrivate
 	//     hair-strand / anisotropic-material cvars. ReflectionQuality has little effect because
 	//     r.ReflectionMethod=0 (no SSR / Lumen reflections).
 	const FPresetSpec GPresetSpecs[] = {
-		{ 2, 100, 2048, 4, 0.85 }, // 0: High (default benchmark tier)
+		{ 2, 100, 1024, 2, 0.70 }, // 0: High (M4.2 rebalance: 2 cascades / 1024 CSM / 0.70 distance; screen 100%)
 		{ 1,  80, 1024, 1, 0.70 }, // 1: Medium
 		{ 0,  67,  512, 1, 0.60 }, // 2: Low
 	};

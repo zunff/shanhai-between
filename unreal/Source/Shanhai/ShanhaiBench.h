@@ -120,9 +120,9 @@ public:
 	//   sg.ViewDistanceQuality, sg.AntiAliasingQuality
 	// plus sg.ResolutionQuality and explicit limits that win over the group:
 	//   r.ScreenPercentage (100 / 80 / 67)
-	//   r.Shadow.MaxCSMResolution (2048 / 1024 / 512)
-	//   r.Shadow.CSM.MaxCascades (4 / 1 / 1, same as [ShadowQuality@2/1/0] in UE 5.9)
-	//   r.Shadow.DistanceScale (0.85 / 0.70 / 0.60)
+	//   r.Shadow.MaxCSMResolution (1024 / 1024 / 512)
+	//   r.Shadow.CSM.MaxCascades (2 / 1 / 1; M4.2: High rebalanced from stock [ShadowQuality@2] 4 cascades / 2048 / 0.85)
+	//   r.Shadow.DistanceScale (0.70 / 0.70 / 0.60)
 	//   r.AntiAliasingMethod 2 (pinned; UE 5.9: 0 off, 1 FXAA, 2 TAA, 3 MSAA, 4 TSR, 5 SMAA)
 	// Lumen / VSM / Nanite / SSR stay off at every tier (project DefaultEngine.ini); only existing
 	// non-Lumen rendering is scaled. See docs/PERF_BENCH.md for what each cvar does and which

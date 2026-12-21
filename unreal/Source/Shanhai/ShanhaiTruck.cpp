@@ -208,6 +208,7 @@ void AShanhaiGameMode::BuildTruckRoad()
 	{
 		UProceduralMeshComponent* Proc = MakeProc(TEXT("TruckRoad"));
 		FShanhaiMeshBuf Buf;
+		Buf.bNoShadow = true; // M4.2: road surface / shoulders never need to cast dynamic shadows
 		const float HalfW = bHighwayScene ? 10.2f : 5.0f;
 		const float Step = 2.5f;
 		const int32 Cols = bHighwayScene ? 8 : 5;
@@ -235,6 +236,7 @@ void AShanhaiGameMode::BuildTruckRoad()
 		// gravel shoulders (slightly lower, 2.0 m wide each side)
 		UProceduralMeshComponent* ProcSh = MakeProc(TEXT("TruckShoulders"));
 		FShanhaiMeshBuf Sh;
+		Sh.bNoShadow = true;
 		for (float S = 0.f; S < TruckRoute.Length - 0.01f; S += Step)
 		{
 			const float S1 = FMath::Min(S + Step, TruckRoute.Length);
@@ -290,7 +292,7 @@ void AShanhaiGameMode::BuildTruckRoad()
 		// guardrail posts + beam along both sides
 		UProceduralMeshComponent* ProcRail = MakeProc(TEXT("TruckGuardrail"));
 		FShanhaiMeshBuf Rail;
-		Rail.bNoShadow = false;
+		Rail.bNoShadow = true; // M4.2: guardrail shadow is a negligible visual gain for its CSM cost
 		for (int32 side = -1; side <= 1; side += 2)
 		{
 			const float Lat = side * (bHighwayScene ? 10.55f : 6.35f);
@@ -326,6 +328,7 @@ void AShanhaiGameMode::BuildTruckRoad()
 			{
 				UProceduralMeshComponent* ProcMed = MakeProc(TEXT("HighwayMedian"));
 				FShanhaiMeshBuf Med;
+				Med.bNoShadow = true;
 				for (float S = 2.f; S < L - 2.f; S += 4.f)
 				{
 					const float E = FMath::Min(S + 4.f, L - 2.f);
@@ -341,6 +344,7 @@ void AShanhaiGameMode::BuildTruckRoad()
 			{
 				UProceduralMeshComponent* ProcFur = MakeProc(TEXT("HighwayFurniture"));
 				FShanhaiMeshBuf Fur;
+				Fur.bNoShadow = true;
 				auto BoxW = [&](const FShanhaiRouteFrame& F, float Lat, float H, float HalfX, float HalfY, float HalfZ, const FLinearColor& Col)
 				{
 					const FVector2D P = F.Pos + F.Right * Lat;
@@ -436,7 +440,14 @@ void AShanhaiGameMode::ScatterTruckTrees()
 		UInstancedStaticMeshComponent* Hism = MakeHism(Sp.Group, Sp.Group, TEXT(""));
 		if (!Hism) continue;
 		const bool bBig = FString(Sp.Group).Contains(TEXT("pine")) || FString(Sp.Group).Contains(TEXT("fir")) || FString(Sp.Group).Contains(TEXT("camphor")) || FString(Sp.Group).Contains(TEXT("maple")) || FString(Sp.Group).Contains(TEXT("ginkgo"));
-		Hism->SetCastShadow(true);
+		// M4.2: only the tall trees cast shadows; ground cover (grass 850 / flowers 200 / shrubs 90 / reeds 30 / rocks 34)
+		// is practically invisible in the CSM pass but was casting shadows before.
+		Hism->SetCastShadow(bBig);
+		// M4.2: cull small ground cover early (cm): grass/flowers/reeds/shrubs beyond 35-75 m, rocks beyond 70-120 m.
+		// Big trees keep the full view distance so the forest skyline / valley silhouette is unchanged.
+		if (bBig) { /* full distance: the tall trees form the horizon */ }
+		else if (FString(Sp.Group).Contains(TEXT("rock"))) { Hism->SetCullDistances(7000, 12000); }
+		else { Hism->SetCullDistances(3500, 7500); }
 		int32 Placed = 0;
 		for (int32 i = 0; i < Sp.Count * 3 && Placed < Sp.Count; ++i)
 		{
@@ -1070,7 +1081,7 @@ void AShanhaiGameMode::BuildTraffic()
 		C.ScaleZ = (bVan ? 1.12f : 0.93f) + Rnd.FRand() * 0.10f;
 		UProceduralMeshComponent* Proc = MakeProc(FString::Printf(TEXT("TrafficCar_%02d"), i), TrafficRoot);
 		Buf.Build(Proc, 0, MatVP);
-		Proc->SetCastShadow(true);
+		Proc->SetCastShadow(false); // M4.2: low-poly traffic shadows are barely readable and cost 8-12 extra CSM draws
 		TrafficCars.Add(C);
 		TrafficComps.Add(Proc);
 	}

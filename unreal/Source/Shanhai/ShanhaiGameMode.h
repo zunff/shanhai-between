@@ -438,4 +438,7 @@ private:
 	int32 BenchRepeats = 2;           // optional: -ShanhaiBenchRepeats=2
 	FString BenchPendingLabel;        // e.g. "highway/High/run1"
 	FString BenchPendingPreset;       // "High" / "Medium" / "Low"
+	FString BenchOnlyScene;           // optional A/B filter: -ShanhaiBenchScene=highway|city|canal
+	FString BenchOnlyPreset;          // optional A/B filter: -ShanhaiBenchPreset=high|medium|low
+	int32 QualityPreset = 0;          // M4.2: shipped default tier = High (0); -ShanhaiQuality=low|medium|high
 };

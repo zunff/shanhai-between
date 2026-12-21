@@ -1,8 +1,8 @@
 # 山海之间 · 性能基准方法（M4.1）
 
-> 状态（2026-12-21）：`FShanhaiBench` 工具已落盘，`-ShanhaiScript=bench` 已按 §7 接入 `ShanhaiGameMode.h/.cpp` + `ShanhaiAuto.cpp`，并完成**首轮基线实跑**（见 §8）。口径：Editor `-game`、1920×1080 窗口（日志 `VIEWPORT res=1920x1080`，未被 clamp）、3 场景 × 3 档 × **1 次** 25 s 采样（`-ShanhaiBenchRepeats=1`；受本轮时间盒限制，非正式 2 次均值口径）、追尾视角、**不含第一人称后视镜**、不截图。结果：**8/9 组合达到 §5 建议门槛，highway/High 未达标**（avg 39.1 / 1% low 22.7 / p99 43.81 ms）；正式 2 repeats + 打包版复测留待 M4.2 优化后。
+> 状态（2026-12-21）：`FShanhaiBench` 工具已落盘，`-ShanhaiScript=bench` 已接入并完成**优化前基线**（§8.1–8.5：8/9 达门槛，highway/High 未达标 39.1 / 22.7 / 43.81 ms）与 **M4.2 第一轮优化后复测**（§8.6：**9/9 达 §5 建议门槛**——High 档 highway **90.8 / 79.3 / 12.44 ms**、city 138.8、canal 94.7；Medium 133.5–164.4；Low 165.1–204.0）。优化：High 阴影再平衡（4→2 CSM 级联、CSM 2048→1024、DistanceScale 0.85→0.70，屏占比仍 100%）+ 小植被/路面/路肩/护栏/隔带/龙门架/车流关影 + HISM 地面植被剔除距离；**游戏默认启动应用 High 档**，`-ShanhaiQuality=low|medium|high` 可覆盖（见 §4.1/§7）。口径仍为 Editor `-game`、1920×1080 窗口（日志 `VIEWPORT res=1920x1080`，未被 clamp）、3 场景 × 3 档 × **1 次** 25 s 采样（`-ShanhaiBenchRepeats=1`；受时间盒限制，非正式 2 次均值口径）、追尾视角、**不含第一人称后视镜**、不截图。正式 2 repeats + 打包版复测仍待补。
 >
-> 代码基线：`main @ 391f5e2`（M2.3 山海城已合并：`ShanhaiCity.cpp`、6 合同含 `city_run`、`StartCity()`、6 行板/6 节点地图）+ 本轮 bench 接入改动（提交 hash 见 `git log`）。
+> 代码基线：`main @ 391f5e2`（M2.3 山海城已合并）+ bench 接入 `06234ea` + M4.2 第一轮优化（提交 hash 见 `git log`；`ShanhaiBench.cpp` 预设表、`ShanhaiTruck.cpp` 阴影/剔除、`ShanhaiGameMode.*` 默认 High/`-ShanhaiQuality`、`ShanhaiAuto.cpp` A/B 过滤）。
 > 实测机：**Intel Core i3-14100F（4 物理核 / 8 线程）+ 16 GB 内存 + NVIDIA GeForce RTX 3050 Laptop 6 GB（驱动 32.0.16.2147）+ 1920×1080 桌面**；详见 §8.1。
 
 相关文件：
@@ -68,7 +68,7 @@ static FString ReportFilePath(const FString& Directory = FString());
 
 ```
 LogTemp: Display: [Shanhai][Bench] BEGIN label=highway/High/run1 preset=High
-LogTemp: Display: [Shanhai][Bench] PRESET name=High index=0 sgLevel=2 screenPct=100 csmRes=2048 csmCascades=4 shadowDistScale=0.85 aa=TAA(2)
+LogTemp: Display: [Shanhai][Bench] PRESET name=High index=0 sgLevel=2 screenPct=100 csmRes=1024 csmCascades=2 shadowDistScale=0.70 aa=TAA(2)
 LogTemp: Display: [Shanhai][Bench] highway/High/run1 | frames=1420 sec=25.00 avgFps=56.8 onePctLowFps=34.2 p50=16.90ms p95=24.10ms p99=31.80ms min=8.70ms max=89.40ms
 LogTemp: Display: [Shanhai][Bench] WROTE C:/code/driver/unreal/Saved/ShanhaiBench/ShanhaiBench.csv
 ```
@@ -192,7 +192,7 @@ $log = 'C:\code\driver\artifacts\ue\bench.log'
 |---|---|---|---|---|
 | `sg.ResolutionQuality` → `r.ScreenPercentage` | **100** | **80** | **67** | 主渲染分辨率百分比（1080p 输出不变）：内部 ≈ 1920×1080 / 1536×864 / 1286×724，像素数 ≈ 100% / 64% / 45%。`sg.ResolutionQuality` 的值本身就是百分比（不是 0–4 级）。显式 `r.ScreenPercentage` 在组之后执行，确保生效。 |
 | `sg.AntiAliasingQuality` | 2 | 1 | 0 | 带动 `[AntiAliasingQuality@2/1/0]`：TAA quality 1 / 1 / 0；TSR 相关 cvars 在 TAA 下不生效。 |
-| `sg.ShadowQuality` | 2 | 1 | 0 | `[ShadowQuality@2]`：4 CSM 级联、MaxCSMResolution 2048、MaxResolution 1024、DistanceScale 0.85；`@1`：1 级联、1024、1024、0.70；`@0`：`r.ShadowQuality=0`（太阳阴影关）、512、512、0.60。 |
+| `sg.ShadowQuality` | 2 | 1 | 0 | 组本身：`[ShadowQuality@2]` 原值 = 4 CSM 级联 / MaxCSMResolution 2048 / MaxResolution 1024 / DistanceScale 0.85；`@1` = 1 级联 / 1024 / 1024 / 0.70；`@0` = `r.ShadowQuality=0`（太阳阴影关）/ 512 / 512 / 0.60。**M4.2：High 的 3 个显式值已再平衡为 2 级联 / CSM 1024 / 0.70（见下面 3 行）**，仍保留 `sg.ShadowQuality 2` 的其余质量项（`r.ShadowQuality=5`、MaxResolution 1024、RadiusThreshold 等）。 |
 | `sg.GlobalIlluminationQuality` | 2 | 1 | 0 | 项目已关 Lumen（`r.DynamicGlobalIlluminationMethod=0`、`r.GenerateMeshDistanceFields=False`）；该组实际只影响 `r.AOQuality` / `r.DistanceFieldAO` 与 `r.SkylightIntensityMultiplier`（Low = 0.8，画面整体略暗，对比截图时注意）。 |
 | `sg.ReflectionQuality` | 2 | 1 | 0 | `[ReflectionQuality@2/1/0]` 改 `r.SSR.Quality` / Lumen 反射；本项目 `r.ReflectionMethod=0`（无 SSR/Lumen 反射，README 亦说明），**预期几乎无性能差异**（可作测量噪声对照）。 |
 | `sg.PostProcessQuality` | 2 | 1 | 0 | Bloom 分辨率 50% / 35.36% / 25%、BloomQuality 5 / 4 / 4、SSAO（MaxQuality 100 / 60 / 0、Levels -1 / -1 / 0）、DoF 2 / 1 / 0、LensFlare 2 / 0 / 0；项目已关 MotionBlur（`MotionBlurAmount=0`）、LensFlare 默认 off。主要影响 Bloom（0.55 强度）与 SSAO。 |
@@ -201,17 +201,19 @@ $log = 'C:\code\driver\artifacts\ue\bench.log'
 | `sg.ShadingQuality` | 2 | 1 | 0 | UE 5.9 主要是 HairStrands / `r.AnisotropicMaterials`（High 1，中低 0）；项目无发丝/各向异性材质，**预期几乎无影响**。 |
 | `sg.FoliageQuality` | 2 | 1 | 0 | ⚠️ UE 5.9 `[FoliageQuality@0..3]` 是**空节**（不设任何 cvar）→ 设了也**无效果**；植被密度如需分档要在代码里做（见 `PERF_AUDIT.md` 建议 5/11）。 |
 | `sg.ViewDistanceQuality` | 2 | 1 | 0 | `r.ViewDistanceScale` 0.8 / 0.6 / 0.4（加 SkeletalMeshLODBias 0 / 1 / 2）；影响视距/剔除缩放。 |
-| `r.Shadow.MaxCSMResolution`（显式） | 2048 | 1024 | 512 | 与 `sg.ShadowQuality` 对应值一致；在组之后显式设置，防止残留用户覆盖。 |
-| `r.Shadow.CSM.MaxCascades`（显式） | 4 | 1 | 1 | 与 `[ShadowQuality@2/1/0]` 一致（`@0` 已关闭阴影）。**引擎默认 Epic(3) 是 10 级联**，这是 High 比旧默认更轻的主要原因之一。 |
-| `r.Shadow.DistanceScale`（显式） | 0.85 | 0.70 | 0.60 | 缩放 `SetDynamicShadowDistanceMovableLight(16000.f)` 的 160 m 动态阴影距离。 |
+| `r.Shadow.MaxCSMResolution`（显式） | **1024** | 1024 | 512 | High 由原 `[ShadowQuality@2]` 的 2048 降到 1024（M4.2 A/B 主杠杆之一）；Medium/Low 与组一致。 |
+| `r.Shadow.CSM.MaxCascades`（显式） | **2** | 1 | 1 | High 由原 `@2` 的 4 级联降到 2（M4.2 A/B 主杠杆之一）；Medium/Low 与组一致（`@0` 已关阴影）。**引擎默认 Epic(3) 是 10 级联**。 |
+| `r.Shadow.DistanceScale`（显式） | **0.70** | 0.70 | 0.60 | 缩放 `SetDynamicShadowDistanceMovableLight(16000.f)` 的 160 m 动态阴影距离（High 由 0.85→0.70，≈112 m；Medium 同 0.70；Low 0.60）。 |
 | `r.AntiAliasingMethod`（显式 pin） | 2 | 2 | 2 | **UE 5.9：0 关、1 FXAA、2 TAA、3 MSAA、4 TSR、5 SMAA**（`SceneView.cpp` cvar help；引擎默认 4）。项目 `DefaultEngine.ini` 写的是 2 → 当前实际是 **TAA 而不是 TSR**；打包日志亦确认 `Set CVar [[r.AntiAliasingMethod:2]]`。三档统一 pin 为 2 以便与现网基线对比；若 M4.2 决定切 TSR，需同时改 ini 与本 pin，并重新实拍/基准。 |
 
 **所有档位都保持不变的项目**：`r.DynamicGlobalIlluminationMethod=0`（无 Lumen）、`r.ReflectionMethod=0`（无 SSR/Lumen 反射）、`r.Shadow.Virtual.Enable=0`（无 VSM）、`r.GenerateMeshDistanceFields=False`、`r.RayTracing=False`、导入静态网格 Nanite 全关、`r.DefaultFeature.AutoExposure=True`、Bloom/Vignette/FilmGrain/SceneFringe 的 PostProcessVolume 参数、雾/天空光/太阳/天气、`View`、分辨率、HUD、场景内容。即：三档是在**同一套非 Lumen 渲染管线**内做缩放，不含 Lumen/VSM 开关变量。
 
 **执行顺序与覆盖关系**：`ApplyPreset` 先设 `sg.ResolutionQuality` + 10 个 `sg.*` 组（每组触发 `ApplyCVarSettingsFromIni` 写 `ECVF_SetByScalability` 优先级），再显式设 `r.ScreenPercentage`、3 个 `r.Shadow.*`、`r.AntiAliasingMethod 2`（`GEngine->Exec` 为 console 优先级，高于 scalability）。因此显式值总是覆盖组默认值。若某条命令被 `Exec` 拒绝，会打 `[Shanhai][Bench] PRESET ... partially applied ...` 警告并返回 `false`；实跑日志出现此警告应视为失败重跑。
 
+**默认档（M4.2 起）**：`BeginPlay` 在 `InitEnvironmentActors()` 之后调用 `Bench.ApplyPreset(World, QualityPreset)`，`QualityPreset` 默认 0（High），可用 `-ShanhaiQuality=low|medium|high` 覆盖；即**正常启动/自动演示/截图都默认使用上表的 High 档**（此前不设档时引擎按 Epic@3 加载）。bench 脚本每个任务仍按矩阵覆盖三档；退出无需恢复（进程级 cvar）。
+
 **与旧运行口径的关系**：此前没有 `Saved/Config` 也没有画质设置 UI，打包版 `garage` 日志显示引擎按**默认 Epic（`[*Quality@3]`）** 加载：`r.Shadow.CSM.MaxCascades=10`、`r.Shadow.MaxResolution=2048`、`r.Shadow.MaxCSMResolution=2048`、`r.Shadow.DistanceScale=1.0`、`r.Shadow.CSM.TransitionScale=1.0`、`r.Bloom.ScreenPercentage=50`、`r.AntiAliasingMethod=2`（TAA）等。所以：
-- **High（= 引擎 High/level 2）比当前隐式默认（Epic/level 3）更轻**（4 级联替代 10 级联、阴影 MaxResolution 1024 替代 2048 等）。首轮 bench 出现「High 比旧日志估算的 ~29 fps 有明显提升」不一定代表代码优化，而可能只是档位差异——对比必须同档位同口径。
+- **优化前 High（= 引擎 High/level 2）已比旧隐式默认（Epic/level 3）轻**（4 级联替代 10 级联、阴影 MaxResolution 1024 替代 2048 等）；**M4.2 优化后 High 进一步再平衡为 2 级联 / CSM 1024 / 0.70**（见 §8.6 A/B：highway/High 39.1→90.8 fps）。旧日志 ~29 fps 只作历史参考，与任何 bench 档位都不可直接比较。
 - 如果产品想保留当前 Epic 观感作为「High」，可把预设表第 0 行的 GroupLevel 改为 3 并把 cascades 显式设 10（不推荐首轮这样做；先按表跑出基线，再决定）。
 - Low 的阴影全关（`r.ShadowQuality=0`）、SSAO 关、分辨率 67%、SkylightIntensityMultiplier 0.8 → 画面亮度/观感与 High 有可见差异，属预期。
 
@@ -412,7 +414,7 @@ CSV（`<Saved>/ShanhaiBench/ShanhaiBench.csv`）列：`timestamp,label,preset,fr
 
 ## 7. 集成 hook（精确步骤与示例代码）
 
-> **状态（2026-12-21）**：本节已在 `main @ 391f5e2`（M2.3 合并后）实施并实跑（见 §8）。实际改动位置：`ShanhaiGameMode.h` 的 `#include "ShanhaiCareer.h"` 后 + 文件末尾 Auto 区新增 8 个成员；`ShanhaiGameMode.cpp` `BeginPlay()` 的 `AutoName` 链加 `"bench"` 并解析 `-ShanhaiBenchSampleSeconds/-ShanhaiBenchRepeats`（实际 clamp 3–120 s / 1–10 次）；`Tick()` 末尾 `RefreshUi(Dt);` 后 `Bench.Sample();`；`ShanhaiAuto.cpp` 在 `city` 分支之后、`UpdateAuto` 末尾 `}` 之前加 `bench` 分支（自行控制 `AutoStep`，**没有**尾部 `++AutoStep;`；额外打了 `VIEWPORT`、`STATE` 行，便于核对分辨率与自动行驶状态）。下面保留完整步骤/代码作为复核与维护参考（行号以实际提交为准，按函数名定位）。
+> **状态（2026-12-21）**：本节已在 `main @ 391f5e2`（M2.3 合并后）实施并实跑（见 §8）；M4.2 又加了 A/B 过滤（`-ShanhaiBenchScene=highway|city|canal`、`-ShanhaiBenchPreset=high|medium|low`，只跑匹配任务，供 25 s 单场景 A/B）、默认 High 档（`BeginPlay` → `Bench.ApplyPreset(World, QualityPreset)`）与 `-ShanhaiQuality=low|medium|high` 覆盖（`ShanhaiGameMode.h` 新增 `BenchOnlyScene/BenchOnlyPreset/QualityPreset` 成员）。实际改动位置：`ShanhaiGameMode.h` 的 `#include "ShanhaiCareer.h"` 后 + 文件末尾 Auto 区新增 8 个成员；`ShanhaiGameMode.cpp` `BeginPlay()` 的 `AutoName` 链加 `"bench"` 并解析 `-ShanhaiBenchSampleSeconds/-ShanhaiBenchRepeats`（实际 clamp 3–120 s / 1–10 次）；`Tick()` 末尾 `RefreshUi(Dt);` 后 `Bench.Sample();`；`ShanhaiAuto.cpp` 在 `city` 分支之后、`UpdateAuto` 末尾 `}` 之前加 `bench` 分支（自行控制 `AutoStep`，**没有**尾部 `++AutoStep;`；额外打了 `VIEWPORT`、`STATE` 行，便于核对分辨率与自动行驶状态）。下面保留完整步骤/代码作为复核与维护参考（行号以实际提交为准，按函数名定位）。
 
 接入后的效果：`-ShanhaiScript=bench` 自动跑 3 场景 × 3 档 × 2 次（可用 `-ShanhaiBenchRepeats=1` 缩短），每任务 2.5 s 预热 + 25 s 采样（可被 `-ShanhaiBenchSampleSeconds` 覆盖），输出 `[Shanhai][Bench]` 行与 CSV，然后退出。**现有 `shots` / `highway` / `garage` / `coast` / `weather` / `cockpit` / `city` 脚本行为不变**（仅多一次 `Bench.Sample()` 空转 + `EAutoScript::Test` 的识别条件加 `bench`；本轮已实跑 `bench` 与冒烟，未改其它分支逻辑）。
 
@@ -622,7 +624,7 @@ CSV（`<Saved>/ShanhaiBench/ShanhaiBench.csv`）列：`timestamp,label,preset,fr
 
 ---
 
-## 8. 实跑记录（2026-12-21 首轮基线，已填）
+## 8. 实跑记录（2026-12-21：优化前基线 §8.1–8.5 + M4.2 优化后复测 §8.6）
 
 > **口径（重要）**：Editor `-game`（Development）、`-windowed -ResX=1920 -ResY=1080`（日志 `VIEWPORT res=1920x1080`，**未被桌面 clamp**）、`-ShanhaiScript=bench -ShanhaiBenchRepeats=1`（**1 次** 25 s 采样，非正式 2 次均值口径；受本轮 25 分钟时间盒限制）、3 场景（highway/city/canal）× 3 档（High/Medium/Low）、追尾视角、固定天气 0（公路/城市黄昏、运河午后）、**不含第一人称后视镜**、不截图；每个任务都重新 `Start*` 建场景，`BUILD buildMs` 单独记录（不计入采样）。
 > 原始日志：`artifacts/ue/bench-baseline-1080p.log`；CSV：`artifacts/ue/bench-baseline-1080p.csv`（`artifacts/` 不入库；原始 `[Shanhai][Bench]` 行见 §8.2）。冒烟日志：`artifacts/ue/bench-smoke.log`（4 s × 9 任务，`-ShanhaiBenchRepeats=1`，数字与基线同量级：highway High 36.5 / city High 114.1 / canal High 75.8，验证了脚本与三档切换）。
@@ -657,7 +659,7 @@ CSV（`<Saved>/ShanhaiBench/ShanhaiBench.csv`）列：`timestamp,label,preset,fr
 [Shanhai][Bench] canal/Low/run1 | frames=4165 sec=24.99 avgFps=166.6 onePctLowFps=117.2 p50=5.87ms p95=7.46ms p99=7.87ms min=3.78ms max=24.78ms
 ```
 
-每任务前都有 `PRESET` 行（3 种，无 `partially applied`）：
+每任务前都有 `PRESET` 行（3 种，无 `partially applied`；下面是**优化前**基线时的 High 值 2048/4/0.85，优化后 High 为 1024/2/0.70，见 §8.6）：
 
 ```text
 [Shanhai][Bench] PRESET name=High index=0 sgLevel=2 screenPct=100 csmRes=2048 csmCascades=4 shadowDistScale=0.85 aa=TAA(2)
@@ -700,6 +702,49 @@ CSV（`<Saved>/ShanhaiBench/ShanhaiBench.csv`）列：`timestamp,label,preset,fr
 - **High → Medium 跃升巨大**：highway 39.1→134.2（×3.4）、canal 79.2→134.2（×1.7）、city 115.1→164.2（×1.4）。说明 High 的阴影（4 级联 2048 / 1024 MaxResolution / DistanceScale 0.85）+ 100% 屏占比 + PostProcess@2 是主要成本；Medium（1 级联 1024 + 80% 屏占比）大幅降低。Medium/Low 已全部过门槛，**High 是 M4.2 的优化重点**。
 - **下一步优化优先级**（详见 `PERF_AUDIT.md` §5，按收益/风险）：① 阴影：High 4 级联/CSM 分辨率/距离再平衡 + 关小物体阴影（公路篇草花灌木芦苇 HISM、路面/路肩、车流；实测 A/B）；② 公路篇 HISM 植被瘦身（LOD/减株/真正可用的密度档；`sg.FoliageQuality` 空转）与 HISM 剔除；③ 三桥 HISM/合批（702→≤30）与建筑/船 LOD（对 canal/city 的 High 有帮助）；④ 后视镜仅 FP（另测）；⑤ 其他按审计表。每项改动后按同协议复测。
 - **正式化**：M4.2 优化后做 **2 repeats**（或 2×25 s）并优先用**打包版**复测（打包版需重新打包，当前包为 03:53 旧版）；再更新 §8 与 README/ROADMAP 的最终数字。旧日志 ~29 fps（1440×900、默认 Epic、garage、含截图/重建）只作历史参考，与本节口径不可比。
+
+### 8.6 M4.2 第一轮优化后复测（2026-12-21 11:00–11:04，同口径）
+
+> 代码：`06234ea` + M4.2 优化（High 阴影再平衡 + 小植被/路面/路肩/护栏/隔带/龙门架/车流关影 + HISM 地面植被剔除距离 + 默认 High/`-ShanhaiQuality` + bench A/B 过滤）。机器/窗口/口径同 §8.1：Editor `-game`、`VIEWPORT res=1920x1080`、i3-14100F（4C/8T）/16 GB/RTX 3050 Laptop 6 GB、`-ShanhaiBenchRepeats=1` × 25 s、追尾、无后视镜、不截图。日志 `artifacts/ue/bench-baseline-1080p-optimized.log`、CSV `artifacts/ue/bench-baseline-1080p-optimized.csv`（artifacts 不入库）。
+
+**A/B（highway/High，25 s 单场景，同一机器；`-ShanhaiBenchScene=highway -ShanhaiBenchPreset=high`）**
+
+| 配置 | avgFps | 1% low | p50 / p95 / p99 ms | max ms | 判定 |
+|---|---:|---:|---|---:|---|
+| 优化前基线（`06234ea`；High = 4 级联 / CSM 2048 / 0.85；未关小影） | 39.1 | 22.7 | 24.16 / 40.33 / 43.81 | 44.55 | FAIL |
+| A/B-1：关小植被/路面/路肩/护栏/隔带/龙门架/车流阴影 + HISM 地面植被剔除（High 预设不变） | 38.0 | 21.9 | 24.90 / 41.53 / 45.02 | 46.47 | 无显著变化（噪声内） |
+| A/B-2：A/B-1 + **High 阴影再平衡（4→2 级联、CSM 2048→1024、DistanceScale 0.85→0.70）** | **91.1** | **80.4** | 11.06 / 12.02 / 12.28 | 12.92 | PASS |
+| 优化后完整矩阵中的 highway/High | **90.8** | **79.3** | 10.98 / 12.10 / 12.44 | 12.85 | PASS |
+
+→ **主杠杆是 High 的 CSM 级联数 / CSM 分辨率 / 阴影距离**（4→2 级联、2048→1024、0.85→0.70 使 highway/High ×2.3）；A/B-1 的小物体关影 + 地面植被剔除单独看几乎无变化（38.0 vs 39.1），作为低风险减负保留（最终矩阵中 city/canal High 也提升 ≈20%）。A/B 日志：`artifacts/ue/bench-ab1-highway-high.log`、`bench-ab2-highway-high.log`。
+
+**优化后完整 9 组合（1×25 s）**
+
+| 场景 | 档位 | frames | avgFps | 1% low | p50 ms | p95 ms | p99 ms | min / max ms | 判定（vs §5） |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| highway | High | 2269 | **90.8** | **79.3** | 10.98 | 12.10 | 12.44 | 9.30 / 12.85 | **PASS** |
+| highway | Medium | 3476 | 139.1 | 112.1 | 7.24 | 8.03 | 8.29 | 4.78 / 25.07 | PASS |
+| highway | Low | 5087 | 203.5 | 152.1 | 4.88 | 5.92 | 6.42 | 3.46 / 7.00 | PASS |
+| city | High | 3470 | **138.8** | **122.6** | 7.22 | 7.75 | 8.01 | 5.13 / 9.87 | **PASS** |
+| city | Medium | 4110 | 164.4 | 139.9 | 6.08 | 6.68 | 6.97 | 4.41 / 7.68 | PASS |
+| city | Low | 5099 | 204.0 | 146.0 | 4.83 | 6.30 | 6.68 | 3.30 / 7.52 | PASS |
+| canal | High | 2368 | **94.7** | **84.1** | 10.52 | 11.33 | 11.72 | 8.60 / 12.44 | **PASS** |
+| canal | Medium | 3338 | 133.5 | 112.1 | 7.47 | 8.36 | 8.72 | 5.65 / 10.07 | PASS |
+| canal | Low | 4126 | 165.1 | 116.5 | 5.95 | 7.53 | 7.99 | 3.85 / 26.10 | PASS |
+
+**优化前后对比（avgFps / 1% low / p99 ms）**
+
+| 场景 | High 前 → 后 | Medium 前 → 后 | Low 前 → 后 |
+|---|---|---|---|
+| highway | 39.1 / 22.7 / 43.81 → **90.8 / 79.3 / 12.44** | 134.2 / 108.7 / 8.64 → 139.1 / 112.1 / 8.29 | 200.8 / 150.3 / 6.50 → 203.5 / 152.1 / 6.42 |
+| city | 115.1 / 103.2 / 9.55 → **138.8 / 122.6 / 8.01** | 164.2 / 142.4 / 6.86 → 164.4 / 139.9 / 6.97 | 204.1 / 146.1 / 6.70 → 204.0 / 146.0 / 6.68 |
+| canal | 79.2 / 68.4 / 13.84 → **94.7 / 84.1 / 11.72** | 134.2 / 112.8 / 8.62 → 133.5 / 112.1 / 8.72 | 166.6 / 117.2 / 7.87 → 165.1 / 116.5 / 7.99 |
+
+- **结论：9/9 组合达 §5 建议门槛**（High highway 90.8≥60、79.3≥30、12.44≤40 ms）；city/canal High 提升 ≈20%；Medium/Low 与优化前持平（噪声内，无劣化）。所有任务 `skippedLongFrames=0`、无 >1 s 长帧、无 Fatal/Assertion；`STATE` 与优化前一致（highway s≈540.6、city s≈401.4、canal s≈131.7；均 `state=4 Playing`）。
+- 构建耗时：highway 50.3 / 44.6 / 41.4 ms；city 79.1 / 52.1 / 53.6 ms；canal **1806.0（首次冷加载）** / 57.2 / 60.8 ms（与优化前同量级；canal 冷加载 ≈1.8 s 仍为遗留）。
+- 默认档：`BeginPlay` 现默认 `Bench.ApplyPreset(World, 0)`（High），`-ShanhaiQuality=low|medium|high` 可覆盖；`city` 回归日志启动 `PRESET name=High ... csmRes=1024 csmCascades=2 shadowDistScale=0.70` 确认生效。
+- 回归：`city` 11 张、`shots` 16 张，0 Fatal/Assertion，进程正常退出（日志 `artifacts/ue/regress-city.log`、`regress-shots.log`）；抽查 `ue-ct-01-chase.png`（城市黄昏）、`ue-03-truck-chase.png`（公路林带）、`ue-10-canal-chase.png`（运河追尾）：树影/车影/桥影仍在，画面无明显劣化。截图已重拍到 `artifacts/ue/`（1440×900、默认 High），旧版备份在 `artifacts/ue/pre-m42/`；`docs/screenshots/` 仍是优化前截图（待统一重拍/重打包时更新）。
+- 遗留：正式 2 repeats + 打包版复测；三桥 HISM/合批与建筑/船 LOD、后视镜降频/降分辨率、TAA→TSR、HISM 密度/LOD、canal 冷加载 1.8 s 等（见 `PERF_AUDIT.md` §0.2/§5）。
 
 ---
 

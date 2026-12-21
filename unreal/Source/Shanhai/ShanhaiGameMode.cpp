@@ -86,11 +86,29 @@ void AShanhaiGameMode::BeginPlay()
 	{
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchSampleSeconds="), BenchSampleSeconds);
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchRepeats="), BenchRepeats);
+		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchScene="), BenchOnlyScene);
+		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchPreset="), BenchOnlyPreset);
 		BenchSampleSeconds = FMath::Clamp(BenchSampleSeconds, 3.f, 120.f);
 		BenchRepeats = FMath::Clamp(BenchRepeats, 1, 10);
+		BenchSavedWeather = Career.Weather;
+	}
+
+	// M4.2: shipped default quality tier is High (engine High level 2 + rebalanced shadows: 100% screen, 2 CSM cascades,
+	// CSM 1024, distance scale 0.70; stock High was 4 cascades / 2048 / 0.85).
+	// Optional override: -ShanhaiQuality=low|medium|high. (The bench script still cycles tiers per task.)
+	{
+		FString QualityName;
+		if (FParse::Value(FCommandLine::Get(), TEXT("ShanhaiQuality="), QualityName))
+		{
+			if (QualityName.Equals(TEXT("low"), ESearchCase::IgnoreCase)) QualityPreset = 2;
+			else if (QualityName.Equals(TEXT("medium"), ESearchCase::IgnoreCase) || QualityName.Equals(TEXT("med"), ESearchCase::IgnoreCase)) QualityPreset = 1;
+			else QualityPreset = 0;
+		}
 	}
 
 	InitEnvironmentActors();
+	// M4.2: apply the shipped quality tier at startup (previously the engine fell back to its implicit Epic level 3).
+	Bench.ApplyPreset(GetWorld(), QualityPreset);
 
 	// Stage actor + root component (all world components are attached to this).
 	Stage = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity);

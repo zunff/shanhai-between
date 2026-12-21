@@ -11,7 +11,7 @@
 1. **当前运行没有显式画质档**：`DefaultEngine.ini` 只关了 Lumen/VSM/Nanite/射线追踪，没有 `sg.*`/`GameUserSettings` 覆盖；打包版日志显示引擎按默认 **Epic（`[*Quality@3]`）** 加载：`r.Shadow.CSM.MaxCascades=10`、`r.Shadow.MaxCSMResolution=2048`、`r.Shadow.MaxResolution=2048`、`r.Shadow.DistanceScale=1.0`、`r.Shadow.CSM.TransitionScale=1.0`、`r.Bloom.ScreenPercentage=50` 等。`FShanhaiBench::ApplyPreset` 的 High 刻意对齐引擎 **High（level 2）**：4 级联 / CSM 2048 / MaxResolution 1024 / 距离缩放 0.85 —— 所以 **High 比现在的隐式默认更轻**，旧日志数据不能直接当 High 基线。
 2. **`README.md` 的「TSR（`r.AntiAliasingMethod=2`）」与 UE 5.9 定义不符**：UE 5.9 `SceneView.cpp` 里 `r.AntiAliasingMethod` 为 `0 off / 1 FXAA / 2 TAA / 3 MSAA / 4 TSR / 5 SMAA`，引擎默认 4；项目 ini 写 2 → **实际启用的是 TAA**（打包日志 `Set CVar [[r.AntiAliasingMethod:2]]` 也确认）。因此 `[AntiAliasingQuality@3]` 写入的 `r.TSR.*`（如 `r.TSR.History.ScreenPercentage=200`）当前并未生效。M4.2 若要 TSR（对 80%/67% 上采样更有利），需把 ini 改成 4 并同步 `ShanhaiBench.cpp` 的 pin，重新实拍/基准；README 这句应修正。
 3. **运河镇区是明确的「大量小组件 + 大量三角形」重场景**：三桥 **702 个静态网格组件 / ≈180k tris**（Tongji 226/38.8k、Yanyu 198/74.1k、Hongqiao 278/67.0k）；20 栋建筑 **100 组件 / ≈1.405M tris**（按最新资产表加权）；枫桥号 **154 组件 / ≈558k tris**（外 315k + 内 242k，任一时刻只显一组）；HISM 植被目标株数上限 **≈1.09M tris**；合计 ≈3.0M tris、≈1,000 静态组件（与 README 的 2.9M/1000 量级一致）。
-4. **「公路篇明显更轻」被实测否定**：按源码 `ScatterTruckTrees()` 的株数 × 资产 REPORT 面数，公路/高速场景的植被 HISM 上限 **≈3.18M tris**（松 150×9,811 = 1.47M、香樟 105×7,225 = 0.76M、杉 70×6,186 = 0.43M……），加车 0.13M、物流园 0.035M 等 → 追尾视角 ≈3.4M tris 量级；且 `ScatterTruckTrees()` 对**所有** HISM（含 850 草丛、200 野花、90 灌木、30 芦苇）都 `SetCastShadow(true)`。**首轮 bench 实测：High 档 highway 39.1 fps，远低于 canal 79.2 与 city 115.1**（见 §0.1）——公路/高速在 High 档反而最重；旧 README「公路篇明显更轻」需改写（已改）。
+4. **「公路篇明显更轻」被实测否定**：按源码 `ScatterTruckTrees()` 的株数 × 资产 REPORT 面数，公路/高速场景的植被 HISM 上限 **≈3.18M tris**（松 150×9,811 = 1.47M、香樟 105×7,225 = 0.76M、杉 70×6,186 = 0.43M……），加车 0.13M、物流园 0.035M 等 → 追尾视角 ≈3.4M tris 量级；且 `ScatterTruckTrees()` 对**所有** HISM（含 850 草丛、200 野花、90 灌木、30 芦苇）都 `SetCastShadow(true)`。**首轮 bench 实测（优化前）：High 档 highway 39.1 fps，远低于 canal 79.2 与 city 115.1**（见 §0.1）——公路/高速在 High 档反而最重；旧 README「公路篇明显更轻」已改写。**M4.2 优化后（§0.2）9/9 达标**：highway High 90.8、city 138.8、canal 94.7。
 5. **现有日志旁证（非正式基准）**：打包 Development 版 `-ShanhaiScript=garage`、1440×900、**默认 Epic 档** 的旧日志（`artifacts/package/Windows/Shanhai/Saved/Logs/Shanhai.log`，本机、不入库）按帧号/时间戳可解析出 26 个稳定区间：**1,333 帧 / 45.37 s ≈ 29.4 fps，区间 21.8–38.7 fps**（含截图回读与多次场景重建开销，只作旁证）。**2026-12-21 已用 `-ShanhaiScript=bench` 实测（Editor `-game`、1080p、1×25 s）：High 档 highway 39.1 / city 115.1 / canal 79.2 fps；Medium 134.2–164.2；Low 166.6–204.1**，见 §0.1。
 6. **最高优先的优化方向**（按收益/风险排序，详见 §5）：① 显式三档预设（已由 `FShanhaiBench` 实现，剩余是默认接入与设置 UI）；② 关闭小物体/无效阴影（公路篇草花灌木芦苇、路面/路肩、车流；评估地形/隔带）；③ 三桥 HISM/合批（702→约 30 或 3–12 个 draw 对象）；④ 植被 HISM：实测后 LOD/减量/真正可用的密度档（`sg.FoliageQuality` 在 UE 5.9 是空组，无效）；⑤ 建筑/船 LOD + 距离剔除 + 按 archetype 实例化；⑥ 第一人称后视镜降频/降分辨率/减 ShowFlags（**默认追尾 bench 不含此项成本**）；⑦ SkyLight 实时捕获改静态 + `RecaptureSky`；⑧ 阴影距离/级联进一步按档；⑨ 场景构建缓存、避免重复重建（切换卡顿，粗估约 0.2–0.4 s/次，待 `BUILD buildMs`）；⑩ 车流（**并非每帧重建网格**，只更新 Transform）；⑪ `RefreshUi`/Slate 每帧字符串与重绘；⑫ TAA→TSR 评估与 README 修正。
 7. **基准缺口**：当前没有任何 FPS/帧时统计、没有 p50/p95/p99/1% low、没有场景构建计时、没有画质档位；`[Shanhai]` 日志全是事件/截图/结算。`FShanhaiBench` + `docs/PERF_BENCH.md` 补齐后，**先量再改**：合并城市 → 接 `bench` → 跑基线（含 `stat RHI`/`stat unit` 辅助）→ 按 §5 优化 → 同协议复测。
@@ -30,6 +30,23 @@
 - **highway/High 是唯一 FAIL**（avg 39.1 < 60；1% low 22.7 < 30；p99 43.81 > 40 ms）→ 与 §4.3 估算一致：公路篇 HISM 植被上限 3.18M tris、全部投影、无 LOD/剔除；结合「High 4 级联」放大。**建议优先做：关小植被/路面/车流阴影 + HISM 瘦身/LOD/剔除 + High 阴影再平衡**；三桥合批对 canal 的 High（79.2，虽过门槛但余量小）同样重要。
 - **构建耗时**（`BUILD buildMs`）：canal 首次冷加载 **1723.5 ms**（之后 54.4/52.2 ms）、highway 40.9/61.7/39.8 ms、city 77.2/52.2/52.1 ms → 暖缓存重建其实很快；**冷加载**（canal 首次进入、BeginPlay 初始 truck 世界 ≈0.33 s）才是加载体验的大头。
 - **验证口径限制**：Editor `-game`、1 次 25 s（非正式 2 次均值）、非打包版（打包 exe 仍为 03:53 旧版）；正式复测待 M4.2 后。日志有既有 `LogMaterial missing usage flag Nanite` 告警（打包旧日志亦有 176 条；Nanite 已关），无 Fatal/Assertion、`skippedLongFrames=0`。
+
+### 0.2 M4.2 第一轮优化后回填（2026-12-21 11:00–11:04，同口径 1×25 s）
+
+已实施（`06234ea` 之后）：
+1. **High 阴影再平衡**：`ShanhaiBench.cpp` 预设表 High 由 `[ShadowQuality@2]` 的 4 CSM 级联 / CSM 2048 / DistanceScale 0.85 改为 **2 级联 / CSM 1024 / 0.70**（屏占比仍 100%，`sg.ShadowQuality` 仍为 2；Medium/Low 不变）。
+2. **小物体/无效阴影关闭**（`ShanhaiTruck.cpp`）：`ScatterTruckTrees` 仅高树（松/杉/樟/枫/银杏）投影，草 850/花 200/灌木 90/芦苇 30/石 34 不投影；`TruckRoad`/`TruckShoulders`/`TruckGuardrail`/`HighwayMedian`/`HighwayFurniture` 设 `bNoShadow`；`TrafficCar` 不投影（`TruckTerrain` 仍保留山体阴影）。
+3. **HISM 地面植被剔除**：草/花/芦苇/灌木 `SetCullDistances(3500, 7500)`、岩石 `(7000, 12000)`；高树不剔除（保留林带天际线）。
+4. **默认 High + 覆盖**：`BeginPlay` 在 `InitEnvironmentActors()` 后 `Bench.ApplyPreset(World, QualityPreset)`（默认 0=High；`-ShanhaiQuality=low|medium|high` 覆盖）；不再回落到引擎隐式 Epic@3。
+5. 工具：`-ShanhaiBenchScene/-ShanhaiBenchPreset` 单任务 A/B 过滤（`ShanhaiAuto.cpp`）。
+
+**A/B（highway/High，25 s 单场景）**：优化前 39.1 / 22.7 / 43.81 ms → A/B-1（只关小影+剔除，High 预设不变）38.0 / 21.9 / 45.02（**无显著变化**）→ A/B-2（+ High 阴影再平衡）**91.1 / 80.4 / 12.28 ms**。→ **主杠杆是 High 的 CSM 级联/分辨率/距离**（×2.3）；小影关闭+剔除保留为低风险减负。
+
+**优化后 9 组合（1×25 s，Editor `-game`，1920×1080）**：全部 **9/9 达 §5 建议门槛**——highway High **90.8 / 79.3 / 12.44 ms**、Medium 139.1、Low 203.5；city High **138.8 / 122.6 / 8.01**（+20.6%）、Medium 164.4、Low 204.0；canal High **94.7 / 84.1 / 11.72**（+19.6%）、Medium 133.5、Low 165.1。Medium/Low 与优化前持平（噪声内）。原始行/表见 `PERF_BENCH.md` §8.6。
+
+**回归**：`city` 11 张、`shots` 16 张，0 Fatal/Assertion；抽查城市/公路/运河追尾截图，树影/桥影/车影仍在、无明显劣化（截图重拍到 `artifacts/ue/`，旧版备份 `artifacts/ue/pre-m42/`；`docs/screenshots/` 仍为优化前）。
+
+**仍未做 / 遗留**：① 三桥 HISM/合批（702 组件）与建筑/船 LOD/实例化——canal High 已 94.7（+19.6%）但仍是次高负载，下一轮优先；② 后视镜降频/降分辨率（仅 FP，默认 bench 不含；需 `highway-fp` 另测）；③ TAA→TSR 评估；④ HISM 密度档/LOD（`sg.FoliageQuality` 空转）与高树剔除；⑤ `TruckTerrain` 阴影是否可关的 A/B；⑥ canal 冷加载 1.72–1.81 s、场景重建缓存；⑦ 正式 2 repeats + 打包版复测（当前仍 Editor `-game`、1×25 s、打包 exe 为 03:53 旧版）。
 
 ---
 
