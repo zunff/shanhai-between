@@ -3606,5 +3606,29 @@
  ],
  "landmark/chongqing/cq_raffles": [
   "/Game/Shanhai/landmark/chongqing_cq_raffles/cq_raffles/StaticMeshes/chongqing_cq_raffles.chongqing_cq_raffles"
+ ],
+ "landmark/chongqing/cq_cablecar_bridge": [
+  "/Game/Shanhai/landmark/chongqing_cq_cablecar_bridge/cq_cablecar_bridge/StaticMeshes/chongqing_cq_cablecar_bridge.chongqing_cq_cablecar_bridge"
+ ],
+ "landmark/chongqing/cq_liziba": [
+  "/Game/Shanhai/landmark/chongqing_cq_liziba/cq_liziba/StaticMeshes/chongqing_cq_liziba.chongqing_cq_liziba"
+ ],
+ "landmark/chongqing/cq_panlong_interchange": [
+  "/Game/Shanhai/landmark/chongqing_cq_panlong_interchange/cq_panlong_interchange/StaticMeshes/chongqing_cq_panlong_interchange.chongqing_cq_panlong_interchange"
+ ],
+ "landmark/xian/xa_dayanta": [
+  "/Game/Shanhai/landmark/xian_xa_dayanta/xa_dayanta/StaticMeshes/xian_xa_dayanta.xian_xa_dayanta"
+ ],
+ "landmark/xian/xa_gulou": [
+  "/Game/Shanhai/landmark/xian_xa_gulou/xa_gulou/StaticMeshes/xian_xa_gulou.xian_xa_gulou"
+ ],
+ "landmark/xian/xa_huiminjie": [
+  "/Game/Shanhai/landmark/xian_xa_huiminjie/xa_huiminjie/StaticMeshes/xian_xa_huiminjie.xian_xa_huiminjie"
+ ],
+ "landmark/xian/xa_yongningmen": [
+  "/Game/Shanhai/landmark/xian_xa_yongningmen/xa_yongningmen/StaticMeshes/xian_xa_yongningmen.xian_xa_yongningmen"
+ ],
+ "landmark/xian/xa_zhonglou": [
+  "/Game/Shanhai/landmark/xian_xa_zhonglou/xa_zhonglou/StaticMeshes/xian_xa_zhonglou.xian_xa_zhonglou"
  ]
 }
