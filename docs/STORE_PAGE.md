@@ -1,8 +1,8 @@
 # 《山海之间 / Shanhai Between》商店页文案包
 
 > **版本口径**：Release Candidate **0.9.0**（2026-12-21 最终同步版）
-> **事实基线**：`main` 收尾 `236175f`（含本包文档 `5803300`；本文件同步后以新 commit 为准；M2.3 山海城、M3.2 货物完好度、M4.1/M4.2 性能、M5.1 OFL 字体、M5.2 发布加固、运河支线降权）；最终打包产物 `artifacts/package/Windows/Shanhai.exe` 为 2026-12-21 **13:44 重打包**的 Win64 **Development 便携包**（清理实跑产物后 **55 文件 / 1001.1 MB**：Engine 27 + Shanhai 19 + 根 4 + Licenses 5；含 `Licenses/Fonts` 5 文件、`NOTICES.txt` 含 OFL；无 `artifacts/`、无 `Saved/`）。
-> **当前状态**：**尚未公开发售**。主推 **4 个卡车场景**（山路冷链、山海高速、山海海岸、山海城·城市配送）+ **6 份合同** + **6 类货物/货物完好度** + **8 个成就**；**水乡运河「枫桥号」保留为支线内容，暂停迭代，不作为主打与验收口径**（商店页最多一句带过）。城市街区已可玩；雪原/高原等新地貌、多停靠点、随机事件未做；Shipping 包、图标、首次引导、设置菜单与商店素材仍未完成。
+> **事实基线**：`main` 收尾 **`8299a57`**（含 13:44 包、打包版 2×1080p 基线、**Shipping 候选包**；本文件同步后以新 commit 为准；M2.3 山海城、M3.2 货物完好度、M4.1/M4.2 性能、M5.1 OFL/Shipping、M5.2 发布加固、运河支线降权）。两套已产出包：**Shipping 候选发行包** `artifacts/package_shipping/Windows/Shanhai.exe`（14:10，134 s 构建；**39 文件 / 789.5 MB**；`shots` 8 / `cargo` 9 / `garage` 14 实跑与存档闭环通过；存档写 `%LOCALAPPDATA%\\Shanhai\\Saved\\`）与 **Development 便携包** `artifacts/package/Windows`（13:44；**55 文件 / 1001.1 MB**；打包版 2×1080p 基线取自该包）。两包均含 `Licenses/Fonts` 5 文件、`NOTICES.txt` 含 OFL、无旧字体，均无 `artifacts/`/`Saved/`。
+> **当前状态**：**尚未公开发售**。主推 **4 个卡车场景**（山路冷链、山海高速、山海海岸、山海城·城市配送）+ **6 份合同** + **6 类货物/货物完好度** + **8 个成就**；**水乡运河「枫桥号」保留为支线内容，暂停迭代，不作为主打与验收口径**（商店页最多一句带过）。城市街区已可玩；**Shipping 候选包已产出并实跑通过**；雪原/高原等新地貌、多停靠点、随机事件未做；安装器、图标、首次引导、设置菜单与商店素材仍未完成。
 > **使用说明**：一、二节为可直接复制到 Steam / itch.io 的文案；英文文案仅用于商店页/发行物料，**游戏内界面目前为简体中文**。`[待填]` 为必须由发布负责人替换的占位符；末尾「内部附录」只供团队核对，**粘贴到商店后台前删除**。
 
 ---
@@ -24,7 +24,7 @@
 | 发售状态 | Coming Soon / 抢先体验（Early Access）候选；**未发售** |
 | 版本号 | 0.9.0（工程 `ProjectVersion` 与主菜单页脚 `PROLOGUE BUILD 0.9.0` 已统一） |
 | 定价 | `[待定：建议人民币 ¥XX / 美元 $X.XX；请勿在定稿前公开]` |
-| 预计发售 | `[待定：视 Shipping 包、商店素材与人工验收进度公布]` |
+| 预计发售 | `[待定：视 Shipping 候选包验证收尾、商店素材与人工验收进度公布]` |
 
 ### 2. 一句话卖点
 
@@ -189,7 +189,7 @@
 - **可切换驾驶的第二辆车 / 车辆涂装与车型差异 / 司机履历与等级**：第二辆车 SH-0421 目前是车队与成就层面的扩编。
 - **多人在线、云存档、Steam 成就 / 排行榜 / 创意工坊**：当前为纯单机离线，成就仅记录在本地存档。
 - **雨丝粒子、湿滑反光、真实车灯照明**：阴雨与夜晚目前是光照、雾、天空光、曝光与后处理层面的氛围预设。
-- **Shipping 正式包 / 安装器 / 图标 / 代码签名**：当前为 Development 便携包（约 1.0 GB）。
+- **安装器 / 图标 / 启动画面 / 代码签名**：Shipping 候选发行包已产出（39 文件 / 789.5 MB）并实跑通过，但仍为免安装便携包；无安装器、自定义图标/启动画面与代码签名，商店素材未做。
 
 #### 4.8 适合谁，不适合谁
 
@@ -207,7 +207,7 @@
 
 > 标签以 Steamworks 后台实际可选的本地化标签为准；itch.io 可用 `driving`、`truck-simulator`、`simulation`、`relaxing`、`atmospheric`、`singleplayer`、`indie`、`driving-simulator`。
 
-#### 4.10 系统需求（已按 Editor + 打包版 2×1080p 实测回填；Shipping 包仍待产出）
+#### 4.10 系统需求（已按 Editor + 打包版 2×1080p 实测回填；Shipping 候选包已产出，Shipping 版 bench 仍待跑）
 
 | 项目 | 最低配置 | 推荐配置 | 依据 / 状态 |
 |---|---|---|---|
@@ -215,13 +215,13 @@
 | 处理器 | 4 核 x86-64（基准机：Intel Core i3-14100F，4 核 / 8 线程） | `[待实测]` | i3-14100F 下 1080p High 达门槛；更低端 CPU 未测 |
 | 内存 | 16 GB（基准机实测配置） | 16 GB | 8 GB 及以下未测 `[待实测]` |
 | 显卡 | 支持 DirectX 12 / Shader Model 6 的独立显卡（基准机：NVIDIA GeForce RTX 3050 Laptop 6 GB，驱动 32.0.16.2147） | `[待实测]` | 关闭 Lumen / 虚拟阴影 / Nanite，默认 High 档；核显与老显卡未测 |
-| 存储空间 | 约 1.0 GB 可用空间（13:44 最终 Development 便携包：55 文件 / 1001.1 MB） | `[待实测]` | Shipping 包瘦身后的体积 `[待实测]` |
+| 存储空间 | 约 0.8 GB 可用空间（Shipping 候选发行包：39 文件 / **789.5 MB**；Development 便携包 55 文件 / 1001.1 MB 作调试/对照） | 约 1.0 GB 可用空间 | Shipping 候选包已实测 789.5 MB（较 Development 减重约 212 MB）；安装/更新后的最终占用 `[待实测]` |
 | DirectX | DirectX 12（SM6） | DirectX 12（SM6） | `DefaultEngine.ini` 目标 RHI 为 DX12 |
 | 网络 | 不需要（离线单机） | — | 无联机、无在线账号、无遥测 |
 | 输入设备 | 键盘 + 鼠标 | 键盘 + 鼠标 | 不支持手柄；鼠标用于菜单、HUD 视角/暂停按钮与第一人称右键环视 |
 | 显示 | 1440×900 窗口化默认；可缩放；1920×1080 已实测 | 1920×1080 | 无全屏/分辨率设置界面；可用启动参数指定窗口尺寸；`-ShanhaiQuality=low\|medium\|high` 切画质档（默认 High） |
 
-> **性能口径（如实说明）**：以下为 **打包 exe 2×1080p 正式基线**（`artifacts/ue/pkg3-bench-1080p.log`；1920×1080、highway/city × High/Medium/Low × **2 repeats × 25 s** = 12 次采样、追尾、无后视镜、默认 High/TAA）：High 档 **高速 90.4 fps / 1% low 81.1 / p99 12.19 ms**，**城市 136.4 / 120.0 / 8.15 ms**；高速 Medium 135.5 / Low 216.0，城市 Medium 168.0 / Low 226.0；建议门槛 High 60/30/40、Medium 90/45/25、Low 120/60/17，**6/6 组合达标**。1440×900 打包版 2×6 组合同样全部过门槛（highway High 112.5/112.6、city High 126.9/140.7）。对照：Editor `-game`、1×25 s 的 6 组合为 highway High 91.3 / city 138.4 fps（`PERF_BENCH.md` §8.7）；优化前 9 组含 canal 的 §8.6 数据仅作历史。**Shipping 包尚未产出**，上表「最低/推荐」中内存下限、低端显卡与 Windows 10 兼容性仍标 `[待实测]`；旧运河基准（High 94.7 fps）仅历史存档，不计入验收。
+> **性能口径（如实说明）**：以下为 **打包 exe 2×1080p 正式基线**（`artifacts/ue/pkg3-bench-1080p.log`；1920×1080、highway/city × High/Medium/Low × **2 repeats × 25 s** = 12 次采样、追尾、无后视镜、默认 High/TAA）：High 档 **高速 90.4 fps / 1% low 81.1 / p99 12.19 ms**，**城市 136.4 / 120.0 / 8.15 ms**；高速 Medium 135.5 / Low 216.0，城市 Medium 168.0 / Low 226.0；建议门槛 High 60/30/40、Medium 90/45/25、Low 120/60/17，**6/6 组合达标**。1440×900 打包版 2×6 组合同样全部过门槛（highway High 112.5/112.6、city High 126.9/140.7）。对照：Editor `-game`、1×25 s 的 6 组合为 highway High 91.3 / city 138.4 fps（`PERF_BENCH.md` §8.7）；优化前 9 组含 canal 的 §8.6 数据仅作历史。**打包版基线取自 13:44 Development 便携包；Shipping 候选包（789.5 MB）已产出并实跑 `shots`/`cargo`/`garage` 与存档闭环通过，但尚未单独跑 bench**；上表「最低/推荐」中内存下限、低端显卡与 Windows 10 兼容性仍标 `[待实测]`；旧运河基准（High 94.7 fps）仅历史存档，不计入验收。
 
 #### 4.11 Coming Soon / 抢先体验（Early Access）说明
 
@@ -235,15 +235,15 @@
 > - 后续新的地貌、合同与玩法更新（雪原/高原、更多货类、多停靠点、随机事件、车流行为等）；
 > - 以更新日志为准的持续修复与优化。
 >
-> **抢先体验与 1.0 的差别：** 当前版本不含雪原/高原、更多货类、多停靠点与随机事件，车流仍是纯视觉表现，也没有集中设置菜单与首次启动引导；Shipping 正式包、安装器与商店素材仍在制作中。我们会在每次更新中如实说明新增了什么、还缺什么，不会把规划中的内容写成已上线。
+> **抢先体验与 1.0 的差别：** 当前版本不含雪原/高原、更多货类、多停靠点与随机事件，车流仍是纯视觉表现，也没有集中设置菜单与首次启动引导；Shipping 候选发行包已产出并实跑通过；安装器、图标、代码签名与商店素材仍在制作中。我们会在每次更新中如实说明新增了什么、还缺什么，不会把规划中的内容写成已上线。
 >
 > **价格：** 抢先体验期间的价格与正式版调价策略 `[待定：由发行负责人确认后填写]`。
 
 **内部发布口径（不要直接粘贴到商店页）：**
 
-- 当前是「内容与循环完整的可玩版本（Vertical Slice+，已含城市/货损/性能基线/发布加固）」。发布阻塞级缺陷 DEF-01/02/04/05 已清零，字体合规已解除，Editor 1×25 s 与**打包版 2× 复测（1080p）均 6/6 达标**；但**尚未 Shipping**、人工 QA 未执行、商店素材与发行后台未准备，**仍不建议直接公开发售**；可先开 Coming Soon 页并完成发布工程收尾。
+- 当前是「内容与循环完整的可玩版本（Vertical Slice+，已含城市/货损/性能基线/发布加固）」。发布阻塞级缺陷 DEF-01/02/04/05 已清零，字体合规已解除，Editor 1×25 s 与**打包版 2× 复测（1080p）均 6/6 达标**；**Shipping 候选包（39 文件 / 789.5 MB）已产出并实跑 `shots` 8 / `cargo` 9 / `garage` 14 与存档闭环通过**；但人工 QA 未执行、安装器/图标/签名/Shipping bench/商店素材与发行后台未准备，**仍不建议直接公开发售**；可先开 Coming Soon 页并完成发布工程收尾。
 - **运河口径**：用户已明确「运河/船先不做了」——保留为支线内容，不投入、不纳入验收与性能口径；`shots` 只跑卡车山路 8 张、`cruise` 仅卡车、`bench` 只跑 highway/city 6 组合；`docs/screenshots/09–16` 为保留支线历史图，不再由脚本生成。商店页/截图/预告片/标签均不得把运河当主打。
-- 当前打包产物为 **Development** 便携包（不是 Shipping、无安装器/图标/签名）；包内 `artifacts/`（实跑截图）与 `Saved/` 需在上传前清理；Windows exe 文件属性中的版本资源仍显示 5.9.0（UE 默认），与游戏内 0.9.0 不一致，属发布工程待清理项。
+- 当前有两套便携包：**Shipping 候选发行包** `artifacts/package_shipping/Windows`（39 文件 / 789.5 MB；无安装器/图标/签名；实跑无日志属正常；存档在 `%LOCALAPPDATA%\Shanhai\Saved\`）与 **Development 便携包** `artifacts/package/Windows`（55 文件 / 1001.1 MB；2×1080p 基线取自该包）；两包 exe 文件属性中的版本资源仍显示 5.9.0（UE 默认），与游戏内 0.9.0 不一致，属发布工程待清理项；商店素材仍未制作。
 
 #### 4.12 社区与联系方式（占位，上架前替换）
 
@@ -439,7 +439,7 @@ So there are no surprises, the following are **not** part of the current 0.9.0 p
 - **Driving the second truck, liveries or vehicle differences, driver history or levels:** SH-0421 is currently a fleet/achievement expansion only.
 - **Online multiplayer, cloud saves, Steam achievements / leaderboards / Workshop:** single-player and offline; achievements live in the local save.
 - **Rain particles, wet-road reflections or real headlight lighting:** overcast and night are mood presets built from lighting, fog, sky light, exposure and post-processing.
-- **Shipping build, installer, icon or code signing:** the current package is a Development portable build (about 1.0 GB).
+- **Installer, icon, splash or code signing:** a **Shipping candidate build** has been produced and smoke-tested (39 files / 789.5 MB; portable, no installer), alongside the Development portable build (55 files / 1001.1 MB). There is still no installer, custom icon/splash or code signing; no Shipping-build benchmark has been run yet.
 
 #### 4.8 Who it is for — and who it is not for
 
@@ -457,7 +457,7 @@ So there are no surprises, the following are **not** part of the current 0.9.0 p
 
 itch.io tags: `driving`, `truck-simulator`, `simulation`, `relaxing`, `atmospheric`, `singleplayer`, `indie`, `driving-simulator`.
 
-#### 4.10 System requirements (measured where possible; Shipping & packaged benchmark still pending)
+#### 4.10 System requirements (measured where possible; Shipping candidate built, Shipping-build benchmark pending)
 
 | Item | Minimum | Recommended | Basis / status |
 |---|---|---|---|
@@ -465,13 +465,13 @@ itch.io tags: `driving`, `truck-simulator`, `simulation`, `relaxing`, `atmospher
 | Processor | 4-core x86-64 (benchmark machine: Intel Core i3-14100F, 4 cores / 8 threads) | `[to be measured]` | 1080p High targets met on the i3-14100F; lower-end CPUs untested |
 | Memory | 16 GB (benchmark machine configuration) | 16 GB | 8 GB and below untested `[to be measured]` |
 | Graphics | DirectX 12 / Shader Model 6 discrete GPU (benchmark machine: NVIDIA GeForce RTX 3050 Laptop 6 GB, driver 32.0.16.2147) | `[to be measured]` | Lumen / Virtual Shadow Maps / Nanite disabled; default High preset; integrated and older GPUs untested |
-| Storage | Approx. 1.0 GB available (final 13:44 Development portable build: 55 files / 1001.1 MB; run outputs cleaned) | `[to be measured]` | Shipping build size after slimming `[to be measured]` |
+| Storage | Approx. 0.8 GB available (Shipping candidate build: 39 files / **789.5 MB**; Development portable build: 55 files / 1001.1 MB) | Approx. 1.0 GB available | Shipping candidate measured at 789.5 MB (about 212 MB lighter than Development); final installed footprint `[to be measured]` |
 | DirectX | DirectX 12 (SM6) | DirectX 12 (SM6) | `DefaultEngine.ini` targets DX12 |
 | Network | Not required (offline single-player) | — | No online features, accounts or telemetry |
 | Input | Keyboard + mouse | Keyboard + mouse | No gamepad; mouse for menus, HUD view/pause buttons and right-drag free-look |
 | Display | 1440×900 windowed by default; resizable; 1920×1080 tested | 1920×1080 | No fullscreen/resolution UI; launch parameters set window size; `-ShanhaiQuality=low\|medium\|high` switches preset (default High) |
 
-> **Performance honesty note:** the figures below come from `docs/PERF_BENCH.md` §8.6 and are **Editor `-game` (Development), 1920×1080, chase camera, without first-person mirrors, one 25-second sample**: High **highway 90.8 fps / 1% low 79.3 / p99 12.44 ms**, **city 138.8 / 122.6 / 8.01 ms**; Medium highway 139.1 / city 164.4; Low highway 203.5 / city 204.0. Suggested gates are High 60/30/40, Medium 90/45/25, Low 120/60/17; 6/6 combinations currently pass. **The packaged-exe benchmark is now done: 2 repeats × 25 s at 1920×1080 also passes 6/6** — High highway 90.4 fps / 1% low 81.1 / p99 12.19 ms; city 136.4 / 120.0 / 8.15 ms (Medium 135.5 / 168.0; Low 216.0 / 226.0). **No Shipping build exists yet**, so memory minimums, low-end GPUs and Windows 10 compatibility remain `[to be measured]`. The old canal benchmark (High 94.7 fps) is kept as historical data only and is not part of this acceptance round.
+> **Performance honesty note:** the figures below come from `docs/PERF_BENCH.md` §8.6 and are **Editor `-game` (Development), 1920×1080, chase camera, without first-person mirrors, one 25-second sample**: High **highway 90.8 fps / 1% low 79.3 / p99 12.44 ms**, **city 138.8 / 122.6 / 8.01 ms**; Medium highway 139.1 / city 164.4; Low highway 203.5 / city 204.0. Suggested gates are High 60/30/40, Medium 90/45/25, Low 120/60/17; 6/6 combinations currently pass. **packaged-exe benchmark is now done on the 13:44 Development portable build: 2 repeats × 25 s at 1920×1080 passes 6/6** — High highway 90.4 fps / 1% low 81.1 / p99 12.19 ms; city 136.4 / 120.0 / 8.15 ms (Medium 135.5 / 168.0; Low 216.0 / 226.0). **A Shipping candidate build (39 files / 789.5 MB) now exists and has passed `shots`/`cargo`/`garage` smoke runs plus the save loop, but has not been benchmarked yet**; memory minimums, low-end GPUs and Windows 10 compatibility remain `[to be measured]`. The old canal benchmark (High 94.7 fps) is kept as historical data only and is not part of this acceptance round.
 
 #### 4.11 Coming Soon / Early Access note (storefront-ready)
 
@@ -483,7 +483,7 @@ itch.io tags: `driving`, `truck-simulator`, `simulation`, `relaxing`, `atmospher
 > - New landscapes, contracts and gameplay updates over time (snowfields/highlands, more cargo classes, multi-stop runs, random events, traffic behaviour).
 > - Ongoing fixes and optimisations, documented honestly in the changelog.
 >
-> **Early Access vs. 1.0:** The current build does not include snowfields/highlands, additional cargo classes, multi-stop runs or random events; traffic is still a visual layer; there is no consolidated settings menu or first-run tutorial yet; Shipping builds, installers and store art are still in progress. Every update will say what was added and what is still missing — planned content will never be described as shipped.
+> **Early Access vs. 1.0:** The current build does not include snowfields/highlands, additional cargo classes, multi-stop runs or random events; traffic is still a visual layer; there is no consolidated settings menu or first-run tutorial yet; a Shipping candidate build is verified but installers, icons, code signing, Shipping-build benchmarking and store art are still in progress. Every update will say what was added and what is still missing — planned content will never be described as shipped.
 >
 > **Price:** Early Access pricing and the 1.0 price policy are `[TBD — to be filled in by the release owner]`.
 
@@ -523,14 +523,15 @@ itch.io tags: `driving`, `truck-simulator`, `simulation`, `relaxing`, `atmospher
 | 自动脚本 | `shots` **8 张（仅卡车山路）**；`highway` 6；`weather` 6；`coast` 6；`garage` 14；`city` 11；`cargo` 9；`cruise` 自检（不写档）；`cockpit` 5；`bench` highway/city × 3 档 = 6 任务（运河已剔除） | `ShanhaiAuto.cpp` 当前收尾版；ROADMAP 12:50/13:xx |
 | 性能 | Editor `-game`、1080p、1×25 s、追尾、无后视镜：High highway 90.8/79.3/12.44 ms，city 138.8/122.6/8.01 ms；Medium 139.1/164.4；Low 203.5/204.0；**6/6 达标**；canal 94.7 仅历史存档 | `PERF_BENCH.md` §8.6；用户决定剔除 canal |
 | 字体 | 运行时：Noto Sans SC Regular/Bold + LXGW WenKai Regular（SIL OFL 1.1；3 TTF 46,999,992 B；`unreal/ThirdParty/Fonts/` 8 文件 47,034,570 B）；旧系统字体已从运行时与包中清除；包内 `Content/Fonts` 3 TTF + 5 文本，`Licenses/Fonts/` 5 文件，`NOTICES.txt` 含 FreeType + OFL | FONT_PLAN §10；打包目录实测 |
-| 打包 | **13:44 最终重打包（增量 104 s；源 `96e6f43` + 文档 `5803300`）**；Development 便携包；**清理实跑产物后 55 文件 / 1001.1 MB**（Engine 27 + Shanhai 19 + 根 4 + Licenses 5）；无 `artifacts/`、无 `Saved/`、旧包目录已删除（13:09 先行包与旧口径作废）；Paks：ucas 492.6 MiB + pak 11.1 MiB + utoc 0.6 MiB + global 3.7 MiB；`Content/Fonts` 8 文件（3 TTF + 5 文本，44.86 MiB）；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B 含 OFL | 目录实测（2026-12-21 14:0x）；ROADMAP 14:00 日志 / README「打包」；`Shanhai.exe` 文件版本资源仍 5.9.0（DEF-19） |
+| 打包 | **13:44 最终重打包（增量 104 s；源 `96e6f43` + 文档 `5803300`）**；Development 便携包；**清理实跑产物后 55 文件 / 1001.1 MB**（Engine 27 + Shanhai 19 + 根 4 + Licenses 5）；无 `artifacts/`、无 `Saved/`、旧包目录已删除（13:09 先行包与旧口径作废）；Paks：ucas 492.6 MiB + pak 11.1 MiB + utoc 0.6 MiB + global 3.7 MiB；`Content/Fonts` 8 文件（3 TTF + 5 文本，44.86 MiB）；`Licenses/Fonts` 5 文件；`NOTICES.txt` 11,971 B 含 OFL | 目录实测（2026-12-21 14:0x）；ROADMAP 14:00 日志 / README「打包」；`Shanhai.exe` 文件版本资源仍 5.9.0（DEF-19；Shipping 候选包同） |
+| 打包（Shipping 候选） | **14:10 Shipping 候选发行包（134 s；`RunUAT -clientconfig=Shipping`）**：`artifacts/package_shipping/Windows/Shanhai.exe`；清理实跑产物后 **39 文件 / 789.5 MB**（Engine 11 文件 29.4 MB；`Shanhai-Win64-Shipping.exe` 178.7 MB；ucas 492.6 + pak 11.1 + utoc 0.6 + global.ucas 3.7 MB；`Content/Fonts` 8、`Licenses/Fonts` 5、`NOTICES.txt` 11,971 B）；实跑 `shots` 8 / 77 s、`cargo` 9 / 53 s、`garage` 14 / 47 s（截图 31 张存 `artifacts/ue/shipping-run-shots/`，不入 docs 66 张）；存档写 `%LOCALAPPDATA%\Shanhai\Saved\`（`truckRuns=7 / highwayRuns=4 / level=2 / money=11309 / garages=2 / drivers=[阿海] / achievements 4`、`.bak` 生成；测试档已清）；Shipping 无日志（空日志正常）；未跑 bench；`package.ps1 -Out` 可复现 | 实测 2026-12-21 14:1x；README「Shipping 候选包」/ ROADMAP 14:00 追加 / `8299a57` |
 | 版本 | 0.9.0：`DefaultGame.ini ProjectVersion=0.9.0`、主菜单 `PROLOGUE BUILD 0.9.0`（`01-menu.png` 可见）；Windows exe 文件属性仍为 5.9.0（UE 默认，发布工程待清理） | `DefaultGame.ini`；`01-menu.png`；`Shanhai.exe` 版本信息 |
 | 存档 | 原子写 `.tmp`→替换；有效旧档 `.bak`；损坏 `.corrupt`；`.bak` 自动恢复 + 主菜单 Toast；`Save` 返回 bool + 失败 Toast；四组探针 A/A2/B/C 通过；`.bak` 单代 | README 发布加固；ROADMAP 12:20 |
 
 ### 2. 过时口径（已在上一轮记录，本文件已改写；现有其他文档如仍写旧口径以本节为准）
 
 - 旧口径「4 场景/5 合同/无城市/无货损/无性能/系统字体/版本 0.2.0/F 巡航未生效/HUD 按钮不可点/50 张截图」均已过时。
-- README/ROADMAP/PERF_BENCH 已由 `236175f` 同步 13:44 最终重打包、打包版 2×1080p 基线、运河降权与 DEF-10/20 收尾；`docs/ASSET_SOURCES.md` §4 已由本轮同步；本文件同批更新后以新 commit 为准。
+- README/ROADMAP/PERF_BENCH 已由 `8299a57` 同步 13:44 重打包、Development 打包版 2× 基线、14:10 Shipping 候选包（39 文件 / 789.5 MB）与运河降权；`docs/ASSET_SOURCES.md` 不变；本文件同步后以新 commit 为准。
 - 旧包 `artifacts/package_old_0353/` 等目录已删除；任何历史备份含旧版权字体/旧代码均**禁止分发**。
 
 ### 3. 禁用表述清单（文案 / 截图 / 预告片 / 媒体稿均适用）
@@ -549,16 +550,16 @@ itch.io tags: `driving`, `truck-simulator`, `simulation`, `relaxing`, `atmospher
 - 「Steam 成就」「云存档」「联机」「排行榜」「创意工坊」——无。
 - 「已发售」「现已推出」「即将于 X 月 X 日发售」——未发售、无发布日期；Coming Soon 页与最终口径由 lead 确认。
 - 「运河是主打」「双主角/公路+运河并列」——运河已降权为保留支线；商店主推 4 个卡车场景。
-- 「Shipping 正式包已就绪」——当前仅 Development 便携包；无 Shipping/安装器/图标/签名。
-- 「系统需求已最终确定」——内存下限/低端显卡/Windows 10 兼容仍 `[待实测]`；打包版 2×1080p 已达标，但 Shipping 包尚未产出。
+- 「Shipping 正式包已就绪」「已可发售」——当前仅有 **Shipping 候选便携包**（39 文件 / 789.5 MB，实跑 `shots`/`cargo`/`garage` 与存档闭环通过）与 Development 便携包；无安装器/图标/启动画面/签名/商店后台，Shipping 未跑 bench，人工 QA 未执行。
+- 「系统需求已最终确定」——内存下限/低端显卡/Windows 10 兼容仍 `[待实测]`；Development 打包版 2×1080p 已达标，但 Shipping 候选包未跑 bench，Shipping 版性能尚未确认。
 - 「F 巡航未生效」「HUD 按钮不可点」「版本 0.2.0」「系统字体」——已修复，不要再写旧缺陷。
 
 ### 4. 商店页发布前待办
 
 - [ ] 替换全部 `[待填]` / `[待定]` 占位符（定价、发行主体、联系方式、隐私/协议链接）。
 - [ ] 确认上线形态（Coming Soon / Playtest / Early Access）与发布日期口径。
-- [ ] 在最终 Shipping 包上以 **1920×1080（16:9）** 重拍 6–8 张商店精选截图并制作胶囊/Logo/预告片（现有 66 张为 1440×900 16:10，且含 09–16 保留支线历史图；详见 `RELEASE_MATERIALS.md`）。
+- [ ] 在 **Shipping 候选包**（或后续最终 Shipping 包）上以 **1920×1080（16:9）** 重拍 6–8 张商店精选截图并制作胶囊/Logo/预告片（现有 66 张为 Development 包 1440×900 16:10，且含 09–16 保留支线历史图；详见 `RELEASE_MATERIALS.md`）。
 - [ ] 法务/发行负责人复核 EULA、隐私政策、年龄分级、第三方声明与英文文案；补 `THIRD_PARTY_NOTICES` / Credits。
-- [ ] Shipping 包产出并复测后，回填低端配置/内存下限与 Windows 10 兼容性，删除 `[待实测]`。
+- [ ] 产出安装器/图标/签名并在 Shipping 候选包上补跑 bench、低端配置/内存下限与 Windows 10 兼容性后，回填系统需求，删除 `[待实测]`。
 - [ ] 清理发布包内 `artifacts/` 与 `Saved/`；更新 exe 版本资源（当前 5.9.0）。
 - [ ] 删除本附录再粘贴到商店后台。
