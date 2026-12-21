@@ -100,11 +100,16 @@ void AShanhaiGameMode::BeginPlay()
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	// M4 world auto scripts (world-core): world / chongqing / xian / chengdu / corridor
 	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor"));
-	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench") || AutoName == TEXT("cargo") || AutoName == TEXT("cruise") || AutoName == TEXT("onboard") || AutoName == TEXT("settings") || AutoName == TEXT("traffic") || AutoName == TEXT("lines") || AutoName == TEXT("veh") || AutoName == TEXT("citytour") || AutoName == TEXT("scans") || AutoName == TEXT("villages") || AutoName == TEXT("ladder") || AutoName == TEXT("market") || AutoName == TEXT("explore") || AutoName == TEXT("career") || AutoName == TEXT("multistop") || bWorldScript) AutoScript = EAutoScript::Test;
-	else AutoScript = EAutoScript::None;
-	// M4: the shipped main menu is the city-select world menu. Legacy showcase/bench auto scripts keep the legacy menu.
-	bWorldMenu = (AutoScript == EAutoScript::None) || bWorldScript;
+	// M4 truck-only: only world tours (world/chongqing/xian/chengdu/corridor), M4 gameplay scripts
+	// (market/explore/career/multistop) and `bench` remain. All legacy showcase scripts were retired with the old
+	// mountain / highway / coast / old-city / canal scenes; an unknown script just boots into the interactive world menu.
+	if (bWorldScript || AutoName == TEXT("bench") || IsGameplayAutoScript(AutoName)) { AutoScript = EAutoScript::Test; }
+	else
+	{
+		if (!AutoName.IsEmpty()) { UE_LOG(LogTemp, Warning, TEXT("[Shanhai] Auto script '%s' is retired (truck-only world) - starting interactive menu"), *AutoName); }
+		AutoScript = EAutoScript::None;
+	}
+	bWorldMenu = true; // the city-select world menu is the only main menu
 	bWorldMode = false;
 	if (bWorldMenu) { WorldMenuSel = 0; }
 
@@ -177,8 +182,7 @@ void AShanhaiGameMode::BeginPlay()
 	}
 
 	InitAudio();
-	if (bWorldMenu) { EnterWorldMenu(); }
-	else { EnterMenu(EShanhaiMode::Truck); }
+	EnterWorldMenu();
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] BeginPlay done. Script=%s worldMenu=%d"), *AutoName, bWorldMenu ? 1 : 0);
 }
 
@@ -228,41 +232,25 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 		const float Br = bAuto ? AutoBrake : (bInBrake ? 1.f : 0.f);
 		const float St = bAuto ? AutoSteer : ((bInRight ? 1.f : 0.f) - (bInLeft ? 1.f : 0.f));
 		const bool bHB = bAuto ? false : bInHandbrake;
-		if (Mode == EShanhaiMode::Truck)
+		// M4 truck-only: the active vehicle is always the 6x4 tractor on the world route.
+		TickTruck(Dt, Th, Br, St, bHB);
+		UpdateTraffic(Dt);
+		UpdateTruckVisuals(Dt);
+		UpdateTruckCamera(Dt);
+		if (bMultiStop && State == EShanhaiState::Playing)
 		{
-			TickTruck(Dt, Th, Br, St, bHB);
-			UpdateTraffic(Dt);
-			UpdateTruckVisuals(Dt);
-			UpdateTruckCamera(Dt);
-			if (bMultiStop && State == EShanhaiState::Playing)
-			{
-				// M4 multi-stop: E is edge-triggered and owned by the stop state machine (low speed + inside stop circle).
-				if (!bAuto && PC && PC->WasInputKeyJustPressed(EKeys::E)) { TryInteractStop(); }
-			}
-			else if (!bAuto && bInInteract && Truck.bCanInteract)
-			{
-				FinishRun();
-			}
+			// M4 multi-stop: E is edge-triggered and owned by the stop state machine (low speed + inside stop circle).
+			if (!bAuto && PC && PC->WasInputKeyJustPressed(EKeys::E)) { TryInteractStop(); }
 		}
-		else
+		else if (!bAuto && bInInteract && Truck.bCanInteract)
 		{
-			TickCanal(Dt, Th, Br, St);
-			UpdateCanalVisuals(Dt);
-			UpdateCanalCamera(Dt);
-			if (!bAuto && bInInteract && Canal.bCanInteract)
-			{
-				FinishRun();
-			}
+			FinishRun();
 		}
 		if (!bAuto)
 		{
-			// horn: edge-triggered one-shot (air horn for the truck, a softer low toot for the boat)
+			// horn: edge-triggered one-shot air horn
 			const bool bHornNow = bInHorn;
-			if (bHornNow && !bHornWasDown && SndHorn)
-			{
-				if (Mode == EShanhaiMode::Truck) UGameplayStatics::PlaySound2D(this, SndHorn, 0.72f * MasterVolume, 1.0f);
-				else UGameplayStatics::PlaySound2D(this, SndHorn, 0.40f * MasterVolume, 0.62f);
-			}
+			if (bHornNow && !bHornWasDown && SndHorn) { UGameplayStatics::PlaySound2D(this, SndHorn, 0.72f * MasterVolume, 1.0f); }
 			bHornWasDown = bHornNow;
 		}
 	}
@@ -430,6 +418,8 @@ void AShanhaiGameMode::InitEnvironmentActors()
 
 void AShanhaiGameMode::ApplyMood(EShanhaiMode Mood)
 {
+	(void)Mood;
+	Mood = EShanhaiMode::Truck; // truck-only: the legacy canal afternoon mood is gone; world weather/time presets layer on top
 	if (!SunActor || !FogActor || !PostActor || !SkyActor)
 	{
 		return;
@@ -580,8 +570,7 @@ void AShanhaiGameMode::ClearStage()
 	}
 	StageComps.Reset();
 	TruckRoot = nullptr; TruckExtGroup = nullptr; TruckIntGroup = nullptr; TrailerRoot = nullptr; CabSteerPivot = nullptr;
-	BoatRoot = nullptr; BoatExtGroup = nullptr; BoatIntGroup = nullptr; BoatRadarPivot = nullptr; BoatFlagPivot = nullptr; BoatHelmPivot = nullptr; WhHelmPivot = nullptr;
-	CabLight = nullptr; WhLightA = nullptr; WhLightB = nullptr; WhLightC = nullptr;
+	CabLight = nullptr;
 	TruckWheels.Reset(); TrailerWheels.Reset();
 	TrafficRoot = nullptr; TrafficCars.Reset(); TrafficComps.Reset();
 }
@@ -722,81 +711,16 @@ USceneComponent* AShanhaiGameMode::AddPivotRig(const FString& Group, const FStri
 // =====================================================================================================================
 void AShanhaiGameMode::EnterMenu(EShanhaiMode Backdrop)
 {
-	if (bWorldMenu)
-	{
-		EnterWorldMenu(); // M4: the legacy truck/canal menu is retired; menus always come back to the city-select backdrop
-		return;
-	}
-	bWorldMode = false;
-	WorldRt = FShanhaiWorldRuntime();
-	WorldStreamClock = 0.f;
-	bSettingsOpen = false; // M3.3: returning to the menu always closes the settings modal
-	State = EShanhaiState::Menu;
-	MenuBackdrop = Backdrop;
-	Mode = Backdrop;
-	MenuHover = Backdrop;
-	View = EShanhaiView::Chase;
-	bSeatMenu = false;
-	bHighwayScene = false;
-	bCoastalScene = false;
-	bCityScene = false;
-	ClearStage();
-	if (MirrorPods) MirrorPods->SetVisibility(false, true);
-	bCamInit = false; MenuTime = 0.f;
-	if (Backdrop == EShanhaiMode::Truck)
-	{
-		BuildTruckWorld();
-		ResetTruckSim();
-		UpdateTruckVisuals(0.f);
-	}
-	else
-	{
-		BuildCanalWorld();
-		ResetCanalSim();
-		UpdateCanalVisuals(0.f);
-	}
-	ApplyMood(Backdrop);
-	if (PC) { PC->bShowMouseCursor = true; }
-}
-
-void AShanhaiGameMode::StartMode(EShanhaiMode InMode)
-{
-	State = EShanhaiState::Playing;
-	Mode = InMode;
-	View = EShanhaiView::Chase;
-	bCamInit = false;
-	PlayTime = 0.f; ShakeAmt = 0.f;
-	bSeatMenu = false;
-	ClearStage();
-	if (MirrorPods) MirrorPods->SetVisibility(false, true);
-	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.45f * MasterVolume, 1.0f);
-	if (InMode == EShanhaiMode::Truck)
-	{
-		bHighwayScene = false;
-		bCoastalScene = false;
-		bCityScene = false;
-		Career.ActiveContract = TEXT("mtn_cold");
-		BuildTruckWorld();
-		ResetTruckSim();
-		ShowToast(TEXT("山路冷链 · 鲜货直达 · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  约 1.4 km"), Amber, 3.6f);
-	}
-	else
-	{
-		Career.ActiveContract = TEXT("canal_tea");
-		BuildCanalWorld();
-		ResetCanalSim();
-		ShowToast(TEXT("水乡茶货 · 枫桥号解缆"), TEXT("穿过三座古桥  ·  靠泊枫桥码头  ·  约 0.65 km"), Teal, 3.6f);
-	}
-	ApplyMood(InMode);
-	if (PC) { PC->bShowMouseCursor = true; } // M5.2 DEF-02: cursor stays visible while driving for the HUD buttons
-	HintOverride.Reset();
+	// M4 truck-only: every return to the menu goes to the city-select world menu (the legacy truck/canal menu was retired).
+	(void)Backdrop;
+	EnterWorldMenu();
 }
 
 void AShanhaiGameMode::RestartMode()
 {
 	if (State == EShanhaiState::Result || State == EShanhaiState::Paused)
 	{
-		const FString Id = Career.ActiveContract.IsEmpty() ? (Mode == EShanhaiMode::Canal ? TEXT("canal_tea") : TEXT("mtn_cold")) : Career.ActiveContract;
+		const FString Id = Career.ActiveContract.IsEmpty() ? FString(TEXT("mtn_cold")) : Career.ActiveContract;
 		StartContract(Id);
 	}
 }
@@ -804,15 +728,7 @@ void AShanhaiGameMode::RestartMode()
 // M1.2: garage hub — hero truck backdrop + company/contract board overlay.
 void AShanhaiGameMode::EnterGarage()
 {
-	if (bWorldMode)
-	{
-		// M4: open the garage/contract board over the live world backdrop — no scene rebuild.
-		State = EShanhaiState::Garage;
-		GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, ShanhaiCareer::Contracts().Num() - 1));
-		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.42f * MasterVolume, 1.0f);
-		return;
-	}
-	EnterMenu(EShanhaiMode::Truck);
+	// M4 truck-only: the garage / contract board opens over the live world backdrop — no scene rebuild.
 	State = EShanhaiState::Garage;
 	GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, ShanhaiCareer::Contracts().Num() - 1));
 	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.42f * MasterVolume, 1.0f);
@@ -877,75 +793,33 @@ void AShanhaiGameMode::CycleBrand()
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Company brand -> %s (%d)"), ShanhaiCareer::BrandName(Career.Brand), Career.Brand);
 }
 
-// M1.3: launch a contract from the board (or restart the active one). Contract id survives into FinishRun settlement.
+// M1.3 / M4: launch a contract from the board (or restart the active one). The resolved M4 def drives the world zone
+// routing and the 1-3 stop E loading state machine; legacy contracts (if resolved) run in 重庆主城.
 void AShanhaiGameMode::StartContract(const FString& Id)
 {
-	// M4: resolve featured / dynamic / daily offers (and the legacy 23 for old scripts). The resolved def drives both the
-	// world zone routing and the 1-3 stop E loading state machine.
 	FShanhaiContractDef M4Def;
 	const bool bM4 = ShanhaiMarket::ResolveContract(Career, Id, M4Def);
 	const FShanhaiContractDef* D = bM4 ? &M4Def : ShanhaiCareer::FindContract(Id);
 	if (!D)
 	{
-		StartMode(EShanhaiMode::Truck);
+		ShowToast(TEXT("合同不可用"), TEXT("该合同已下架或不存在"), Amber, 2.4f);
 		return;
 	}
-	if (bWorldMode || bWorldMenu)
+	FString Why;
+	if (!ShanhaiCareer::CanTakeContract(Career, *D, &Why))
 	{
-		FString Why;
-		if (!ShanhaiCareer::CanTakeContract(Career, *D, &Why))
-		{
-			ShowToast(TEXT("暂不可接单"), Why, Amber, 2.4f);
-			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.78f);
-			return;
-		}
-		if (bM4 && D->CityId == TEXT("corridor") && !D->FromCity.IsEmpty() && D->FromCity != D->ToCity) { EnterWorldJourney(D->FromCity, D->ToCity); }
-		else if (bM4 && D->CityId != TEXT("corridor")) { EnterWorldCity(D->CityId); }
-		else if (bM4) { EnterWorldCity(D->FromCity.IsEmpty() ? FString(TEXT("chongqing")) : D->FromCity); }
-		else { EnterWorldCity(TEXT("chongqing")); } // legacy 23 contracts -> deterministic chongqing session
-		Career.ActiveContract = Id;
-		BeginMultiStop(*D);
-		ShowToast(TEXT("已接单 · ") + D->Title, bM4 ? FString::Printf(TEXT("%s  ·  %d 站  ·  %s → %s  ·  低速停靠按 E 装卸"), *D->Cargo, D->Stops.Num(), *D->Origin, *D->Dest) : FString::Printf(TEXT("%s  ·  %s → %s"), *D->Cargo, *D->Origin, *D->Dest), Amber, 3.6f);
-		SaveCareer(TEXT("start_contract"));
-		return;
-	}
-	if (Career.Level < D->MinLevel)
-	{
-		ShowToast(TEXT("合同未解锁"), FString::Printf(TEXT("%s 需要联运等级 Lv.%d"), *D->Title, D->MinLevel), Amber, 2.4f);
+		ShowToast(TEXT("暂不可接单"), Why, Amber, 2.4f);
 		if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.78f);
 		return;
 	}
-	if (D->bCanal) StartMode(EShanhaiMode::Canal);
-	else if (D->bHighway) StartHighway();
-	else if (D->bCity) StartCity();
-	else if (D->bCoast) StartCoast();
-	else StartMode(EShanhaiMode::Truck);
+	if (bM4 && D->CityId == TEXT("corridor") && !D->FromCity.IsEmpty() && D->FromCity != D->ToCity) { EnterWorldJourney(D->FromCity, D->ToCity); }
+	else if (bM4 && D->CityId != TEXT("corridor")) { EnterWorldCity(D->CityId); }
+	else if (bM4) { EnterWorldCity(D->FromCity.IsEmpty() ? FString(TEXT("chongqing")) : D->FromCity); }
+	else { EnterWorldCity(TEXT("chongqing")); } // legacy contracts -> deterministic 重庆主城 world session
 	Career.ActiveContract = Id;
-	ShowToast(TEXT("已接单 · ") + D->Title, FString::Printf(TEXT("%s  ·  %s → %s  ·  洁净抵达 +¥%d"), *D->Cargo, *D->Origin, *D->Dest, D->CleanBonus), D->bCanal ? Teal : Amber, 3.6f);
-	SaveCareer(TEXT("start_contract")); // M5.2 DEF-04
-}
-
-// M2.2: coastal road scene — golden-hour shoreline route with the sea on the left, same depots/bay/cockpit/traffic.
-void AShanhaiGameMode::StartCoast()
-{
-	State = EShanhaiState::Playing;
-	Mode = EShanhaiMode::Truck;
-	bHighwayScene = false;
-	bCoastalScene = true;
-	bCityScene = false;
-	View = EShanhaiView::Chase;
-	bCamInit = false;
-	PlayTime = 0.f; ShakeAmt = 0.f;
-	bSeatMenu = false;
-	ClearStage();
-	if (MirrorPods) MirrorPods->SetVisibility(false, true);
-	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.45f * MasterVolume, 1.0f);
-	BuildTruckWorld();
-	ResetTruckSim();
-	ShowToast(TEXT("海岸专线 · 海风鲜运 · 出发"), TEXT("海港冷链仓 → 云岭配送中心  ·  沿海岸线约 0.95 km"), Amber, 3.6f);
-	ApplyMood(EShanhaiMode::Truck);
-	if (PC) { PC->bShowMouseCursor = true; } // M5.2 DEF-02: cursor stays visible while driving for the HUD buttons
-	HintOverride.Reset();
+	BeginMultiStop(*D);
+	ShowToast(TEXT("已接单 · ") + D->Title, bM4 ? FString::Printf(TEXT("%s  ·  %d 站  ·  %s → %s  ·  低速停靠按 E 装卸"), *D->Cargo, D->Stops.Num(), *D->Origin, *D->Dest) : FString::Printf(TEXT("%s  ·  %s → %s"), *D->Cargo, *D->Origin, *D->Dest), Amber, 3.6f);
+	SaveCareer(TEXT("start_contract"));
 }
 
 // M1.4: spend money in the garage — 0 power / 1 tank / 2 comfort upgrades, 3 second garage, 4 hire driver.
@@ -1036,46 +910,23 @@ void AShanhaiGameMode::ToggleCruise()
 		return;
 	}
 	bool bOn = false;
-	if (Mode == EShanhaiMode::Truck)
+	if (!Truck.bCruise && Truck.Speed <= 4.f)
 	{
-		if (!Truck.bCruise && Truck.Speed <= 4.f)
-		{
-			ShowToast(TEXT("车速过低 · 无法开启巡航"), TEXT("先加速到 15 km/h 以上，再按 F 开启自动巡航"), Amber, 2.2f);
-			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.76f);
-			return;
-		}
-		Truck.bCruise = !Truck.bCruise;
-		bOn = Truck.bCruise;
-		if (bOn)
-		{
-			ShowToast(TEXT("自动巡航 已开启"), TEXT("保持约 50 km/h  ·  W 油门 / S 刹车 / Space 手刹 或再按 F 取消"), Amber, 2.4f);
-		}
-		else
-		{
-			ShowToast(TEXT("自动巡航 已取消"), TEXT("已交还油门控制"), Amber, 1.8f);
-		}
-		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cruise %s mode=Truck speed=%.2f minSpeed=4.00"), bOn ? TEXT("ON") : TEXT("OFF"), Truck.Speed);
+		ShowToast(TEXT("车速过低 · 无法开启巡航"), TEXT("先加速到 15 km/h 以上，再按 F 开启自动巡航"), Amber, 2.2f);
+		if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.76f);
+		return;
+	}
+	Truck.bCruise = !Truck.bCruise;
+	bOn = Truck.bCruise;
+	if (bOn)
+	{
+		ShowToast(TEXT("自动巡航 已开启"), TEXT("保持约 50 km/h  ·  W 油门 / S 刹车 / Space 手刹 或再按 F 取消"), Amber, 2.4f);
 	}
 	else
 	{
-		if (!Canal.bCruise && Canal.Speed <= 1.8f)
-		{
-			ShowToast(TEXT("船速过低 · 无法开启巡航"), TEXT("先给油起航到 6.5 km/h 以上，再按 F 开启定速巡航"), Teal, 2.2f);
-			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.76f);
-			return;
-		}
-		Canal.bCruise = !Canal.bCruise;
-		bOn = Canal.bCruise;
-		if (bOn)
-		{
-			ShowToast(TEXT("定速巡航 已开启"), TEXT("保持约 19 km/h  ·  W 进车 / S 倒车·减速 或再按 F 取消"), Teal, 2.4f);
-		}
-		else
-		{
-			ShowToast(TEXT("定速巡航 已取消"), TEXT("已交还油门控制"), Teal, 1.8f);
-		}
-		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cruise %s mode=Canal speed=%.2f minSpeed=1.80"), bOn ? TEXT("ON") : TEXT("OFF"), Canal.Speed);
+		ShowToast(TEXT("自动巡航 已取消"), TEXT("已交还油门控制"), Amber, 1.8f);
 	}
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cruise %s mode=Truck speed=%.2f minSpeed=4.00"), bOn ? TEXT("ON") : TEXT("OFF"), Truck.Speed);
 	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.40f * MasterVolume, bOn ? 1.12f : 0.92f);
 }
 
@@ -1085,33 +936,18 @@ void AShanhaiGameMode::CycleView()
 	{
 		return;
 	}
-	if (Mode == EShanhaiMode::Truck)
-	{
-		View = (View == EShanhaiView::Chase) ? EShanhaiView::Close : (View == EShanhaiView::Close) ? EShanhaiView::First : EShanhaiView::Chase;
-	}
-	else
-	{
-		View = (View == EShanhaiView::Chase) ? EShanhaiView::Close : (View == EShanhaiView::Close) ? EShanhaiView::First : EShanhaiView::Chase;
-	}
+	View = (View == EShanhaiView::Chase) ? EShanhaiView::Close : (View == EShanhaiView::Close) ? EShanhaiView::First : EShanhaiView::Chase;
 	bCamInit = false;
-	if (Mode == EShanhaiMode::Truck)
-	{
-		if (TruckExtGroup) TruckExtGroup->SetVisibility(View != EShanhaiView::First, true);
-		if (TrailerRoot) TrailerRoot->SetVisibility(View != EShanhaiView::First, true);
-		if (TruckIntGroup) TruckIntGroup->SetVisibility(View == EShanhaiView::First, true);
-	}
-	else
-	{
-		if (BoatExtGroup) BoatExtGroup->SetVisibility(View != EShanhaiView::First, true);
-		if (BoatIntGroup) BoatIntGroup->SetVisibility(View == EShanhaiView::First, true);
-	}
-	if (bSeatMenu && (Mode != EShanhaiMode::Truck || View != EShanhaiView::First))
+	if (TruckExtGroup) TruckExtGroup->SetVisibility(View != EShanhaiView::First, true);
+	if (TrailerRoot) TrailerRoot->SetVisibility(View != EShanhaiView::First, true);
+	if (TruckIntGroup) TruckIntGroup->SetVisibility(View == EShanhaiView::First, true);
+	if (bSeatMenu && View != EShanhaiView::First)
 	{
 		bSeatMenu = false;
 		SaveCockpitSettings();
 	}
-	const TCHAR* VName = (View == EShanhaiView::Chase) ? TEXT("第三人称 · 追尾") : (View == EShanhaiView::Close) ? (Mode == EShanhaiMode::Truck ? TEXT("第三人称 · 侧后近景") : TEXT("第三人称 · 高位全景")) : (Mode == EShanhaiMode::Truck ? TEXT("第一人称 · 驾驶室") : TEXT("第一人称 · 驾驶舱"));
-	ShowToast(VName, TEXT(""), Mode == EShanhaiMode::Truck ? Amber : Teal, 1.5f);
+	const TCHAR* VName = (View == EShanhaiView::Chase) ? TEXT("第三人称 · 追尾") : (View == EShanhaiView::Close) ? TEXT("第三人称 · 侧后近景") : TEXT("第一人称 · 驾驶室");
+	ShowToast(VName, TEXT(""), Amber, 1.5f);
 }
 
 void AShanhaiGameMode::FinishRun()
@@ -1126,13 +962,14 @@ void AShanhaiGameMode::FinishRun()
 	if (SndChime) UGameplayStatics::PlaySound2D(this, SndChime, 0.85f * MasterVolume, 1.0f);
 
 	// ---- M3 cargo：本程数值（统一在此取，mode 分支与 ApplyRun/日志共用同一份）----
-	const bool bCanalRun = (Mode != EShanhaiMode::Truck);
-	const int32 RunHits = bCanalRun ? Canal.Hits : Truck.Hits;
-	const float RunElapsed = bCanalRun ? Canal.Elapsed : Truck.Elapsed;
-	const float RunFuel = bCanalRun ? Canal.Hull : Truck.Fuel;
-	const float RunCond = bCanalRun ? Canal.Hull : Truck.Condition;
-	const float RunCargo = bCanalRun ? Canal.CargoIntegrity : Truck.CargoIntegrity;
-	const float RunOver = bCanalRun ? 0.f : Truck.OverspeedTime;
+	// M4 truck-only: the 6x4 tractor is the only vehicle (canal / boat run removed).
+	const bool bCanalRun = false;
+	const int32 RunHits = Truck.Hits;
+	const float RunElapsed = Truck.Elapsed;
+	const float RunFuel = Truck.Fuel;
+	const float RunCond = Truck.Condition;
+	const float RunCargo = Truck.CargoIntegrity;
+	const float RunOver = Truck.OverspeedTime;
 	const int32 CargoPct = ShanhaiCargo::PctOf(RunCargo);
 	const int32 CargoGrade = ShanhaiCargo::GradeOfPct(CargoPct);
 	const FString CargoStat = FString::Printf(TEXT("%d%% · %s"), CargoPct, ShanhaiCargo::GradeName(CargoGrade));
@@ -1175,25 +1012,6 @@ void AShanhaiGameMode::FinishRun()
 			FString::Printf(TEXT("货物|%s"), *CargoStat)
 		};
 	}
-	else
-	{
-		ResultTitle = (CargoGrade == 2) ? FString(TEXT("货损靠泊"))
-			: (CargoGrade == 1 ? FString(TEXT("微损靠泊"))
-			: (RunHits == 0 ? FString(TEXT("丝滑靠泊")) : (RunHits <= 2 ? FString(TEXT("稳妥靠泊")) : FString(TEXT("平安靠泊")))));
-		ResultSub = TEXT("枫桥号  ·  午后航班  ·  枫桥码头 已系缆");
-		Reward = 1280 + (RunHits == 0 ? 360 : (RunHits <= 2 ? 120 : 0)); // 旧展示值；随后被 Out.Reward 覆盖
-		Money += Reward;
-		CanalRuns++;
-		BestCanal = (BestCanal <= 0.f) ? Canal.Elapsed : FMath::Min(BestCanal, Canal.Elapsed);
-		Canal.StageDone[3] = true;
-		ResultStats = {
-			FString::Printf(TEXT("用时|%02d:%02d"), (int32)RunElapsed / 60, ((int32)RunElapsed) % 60),
-			FString::Printf(TEXT("磕碰次数|%d 次"), RunHits),
-			FString::Printf(TEXT("船体|%d%%"), FMath::RoundToInt(Canal.Hull * 100.f)),
-			FString::Printf(TEXT("三桥通过|%d / 3"), (Canal.StageDone[0] ? 1 : 0) + (Canal.StageDone[1] ? 1 : 0) + (Canal.StageDone[2] ? 1 : 0)),
-			FString::Printf(TEXT("货物|%s"), *CargoStat)
-		};
-	}
 	// -------- career layer (M1): rewards, XP/level, records, achievements, drivers passive income, save --------
 	if (bWorldMode)
 	{
@@ -1209,13 +1027,13 @@ void AShanhaiGameMode::FinishRun()
 		(void)RunCond;
 	}
 	{
-		const bool bHw = bHighwayScene && !bCanalRun;
+		const bool bHw = false; // world sessions settle as truck runs (corridor / city distinction comes from the M4 contract def)
 		const ShanhaiCareer::FRunOutcome Out = ShanhaiCareer::ApplyRun(Career, Career.ActiveContract, bCanalRun, bHw, RunHits, RunElapsed, RunFuel, RunCond, RunCargo);
 		// M3.5: snapshot the three-star result for the result page (mirrored into Ui.* by RefreshUi).
 		LastStars = Out.Stars;
 		LastStarOK[0] = Out.bStarCargo; LastStarOK[1] = Out.bStarTime; LastStarOK[2] = Out.bStarClean;
 		LastStarLabels[0] = TEXT("完好");
-		LastStarLabels[1] = (ActiveDef && ActiveDef->TimeLimit > 0.f) ? FString(TEXT("时效")) : (ActiveDef && ActiveDef->bCanal ? FString(TEXT("无碰")) : FString(TEXT("平稳")));
+		LastStarLabels[1] = (ActiveDef && ActiveDef->TimeLimit > 0.f) ? FString(TEXT("时效")) : FString(TEXT("平稳"));
 		LastStarLabels[2] = TEXT("洁净");
 		// M3.2: human-readable breakdown for the result page (base + clean + garage + weather + time; drivers shown separately).
 		{
@@ -1431,29 +1249,6 @@ void AShanhaiGameMode::ReadInput()
 		}
 	}
 
-	// =================================================================================================================
-	//  M3.3 FIRST-RUN ONBOARDING (Menu && Career.Onboarding < 1): the welcome card owns the menu — only Enter / Space,
-	//  a click on "开始联运", or G / the garage pill (dismiss + enter garage) is accepted; 1/2/3/O/cards are suppressed.
-	// =================================================================================================================
-	if (State == EShanhaiState::Menu && Career.Onboarding < 1 && !bWorldMenu)
-	{
-		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
-		const ShanhaiUi::FLayout L((float)VX, (float)VY);
-		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
-		if (bEnter || bSpace || (bClick && L.OnboardingBtn.IsInside(D)))
-		{
-			DismissOnboarding();
-			return;
-		}
-		if (bG || (bClick && L.MenuGarage.IsInside(D)))
-		{
-			DismissOnboarding();
-			EnterGarage();
-			return;
-		}
-		return;
-	}
-
 	if (State == EShanhaiState::Menu)
 	{
 		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
@@ -1514,20 +1309,6 @@ void AShanhaiGameMode::ReadInput()
 			if (bEnter || bSpace) { EnterWorldCity(ShanhaiWorld::Cities()[FMath::Clamp(WorldMenuSel, 0, 2)].Id); return; }
 			return;
 		}
-		if (bO || (bClick && L.MenuSettings.IsInside(D))) { OpenSettings(); return; } // M3.3 settings entry
-		if (L.CardTruck.IsInside(D)) MenuHover = EShanhaiMode::Truck;
-		else if (L.CardCanal.IsInside(D)) MenuHover = EShanhaiMode::Canal;
-		if (bClick && L.MenuGarage.IsInside(D)) EnterGarage();
-		else if (bG) EnterGarage();
-		else if (bClick && L.CardHighway.IsInside(D)) StartHighway();
-		else if (bClick && (L.CardTruck.IsInside(D) || L.CardCanal.IsInside(D)))
-		{
-			StartMode(MenuHover);
-		}
-		else if (bOne) StartMode(EShanhaiMode::Truck);
-		else if (bTwo) StartMode(EShanhaiMode::Canal);
-		else if (bThree) StartHighway();
-		else if (bEnter || bSpace) StartMode(MenuHover);
 		return;
 	}
 
@@ -1764,7 +1545,7 @@ void AShanhaiGameMode::ReadInput()
 		if (bR || (bClick && L.ResultRetry.IsInside(D))) RestartMode();
 		else if (bEnter || bM || (bClick && L.ResultMenu.IsInside(D))) EnterGarage();
 		else if (bOne) StartContract(TEXT("mtn_cold"));
-		else if (bTwo) StartContract(TEXT("canal_tea"));
+
 		else if (bThree) StartContract(TEXT("hw_express"));
 	}
 }
@@ -2190,40 +1971,6 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			else Ui.Hint = bExpandedRun ? FString(TEXT("沿山道前行 · 平顺驾驶冲三星")) : FString(TEXT("沿山海干线前往云岭镇 · 不必赶时间"));
 		}
 	}
-	else
-	{
-		Ui.ModeTag = TEXT("运河篇  ·  第 01 航");
-		Ui.Title = TEXT("枫桥号  ·  午后航班");
-		Ui.StartLabel = TEXT("柳浪渡口");
-		Ui.EndLabel = TEXT("枫桥码头");
-		const float Span = FMath::Max(1.f, Canal.DockS - Canal.StartS);
-		Ui.Progress = FMath::Clamp((Canal.S - Canal.StartS) / Span, 0.f, 1.f);
-		Ui.Remaining = FString::Printf(TEXT("%.2f km 剩余"), FMath::Max(0.f, (Canal.DockS - Canal.S) / 1000.f));
-		Ui.Seconds = (int32)Canal.Elapsed;
-		Ui.SpeedKmh = FMath::Abs(Canal.Speed) * 3.6f;
-		Ui.SpeedNorm = FMath::Clamp(FMath::Abs(Canal.Speed) / 6.2f, 0.f, 1.f);
-		Ui.Gear = 1;
-		Ui.Fuel = Canal.Hull;
-		Ui.Condition = Ui.Progress;
-		// ---- M3 cargo HUD（运河无超速）----
-		Ui.Cargo = FMath::Clamp(Canal.CargoIntegrity / 100.f, 0.f, 1.f);
-		Ui.CargoGrade = ShanhaiCargo::GradeOfPct(ShanhaiCargo::PctOf(Canal.CargoIntegrity));
-		if (Ui.CargoGrade >= 2) Ui.CargoAlert = FString::Printf(TEXT("%s重损 · 送达将扣 25%% 基础运费"), *Ui.CargoLabel);
-		else if (Ui.CargoGrade == 1) Ui.CargoAlert = FString::Printf(TEXT("%s轻损 · 送达将扣 10%% 基础运费"), *Ui.CargoLabel);
-		Ui.bCruise = Canal.bCruise;
-		Ui.bCanInteract = Canal.bCanInteract;
-		Ui.InteractText = TEXT("按 E 系缆靠泊  ·  结算航次");
-		Ui.ViewName = (View == EShanhaiView::Chase) ? TEXT("第三人称 · 追尾") : (View == EShanhaiView::Close) ? TEXT("第三人称 · 高位全景") : TEXT("第一人称 · 驾驶舱");
-		Ui.Stages = { TEXT("穿过 通济桥"), TEXT("穿过 烟雨廊桥"), TEXT("穿过 虹桥"), TEXT("靠泊 枫桥码头") };
-		Ui.StageDone.Add(Canal.StageDone[0]); Ui.StageDone.Add(Canal.StageDone[1]); Ui.StageDone.Add(Canal.StageDone[2]); Ui.StageDone.Add(Canal.StageDone[3]);
-		if (Canal.bCanInteract) Ui.Hint = TEXT("已抵达枫桥码头 · 按 E 系缆靠泊");
-		else if (Canal.DockS - Canal.S < 80.f) Ui.Hint = TEXT("枫桥码头在前方右侧 · 松油门缓缓靠过去");
-		else if (Canal.S < 110.f) Ui.Hint = TEXT("前方通济桥 · 对准桥洞中线，松油门缓缓穿过去");
-		else if (Canal.S < 270.f) Ui.Hint = TEXT("烟雨廊桥在前方 · 借舵修正船头，别蹭到桥墩");
-		else if (Canal.S < 430.f) Ui.Hint = TEXT("虹桥在前方 · 稳住航向，穿过朱红拱门");
-		else Ui.Hint = TEXT("三桥已过 · 沿着水巷开往枫桥码头");
-	}
-
 	// ---- M4 world HUD copy: title / mode tag / origin → destination / hint come from the active world zone ----
 	if (bWorldMode && State == EShanhaiState::Playing && Mode == EShanhaiMode::Truck && WorldRt.Zones.Num() > 0)
 	{
@@ -2516,12 +2263,10 @@ void AShanhaiGameMode::InitAudio()
 	};
 	SndEngine = LoadSnd(TEXT("SW_Engine"));
 	SndRoad = LoadSnd(TEXT("SW_Road"));
-	SndAmb = LoadSnd(TEXT("SW_Canal"));
-	SndOar = LoadSnd(TEXT("SW_Oar"));
 	SndHorn = LoadSnd(TEXT("SW_Horn"));
 	SndChime = LoadSnd(TEXT("SW_Chime"));
 	SndClick = LoadSnd(TEXT("SW_Click"));
-	if (!SndEngine && !SndAmb)
+	if (!SndEngine)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("[Shanhai] Audio assets not found under /Game/Shanhai/Audio — run unreal/scripts/import_audio.py"));
 		return;
@@ -2543,10 +2288,8 @@ void AShanhaiGameMode::InitAudio()
 	};
 	AudEngine = MakeLoop(SndEngine, TEXT("AudEngine"));
 	AudRoad = MakeLoop(SndRoad, TEXT("AudRoad"));
-	AudAmb = MakeLoop(SndAmb, TEXT("AudCanal"));
-	AudOar = MakeLoop(SndOar, TEXT("AudOar"));
-	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Audio ready: engine=%d road=%d canal=%d oar=%d horn=%d chime=%d click=%d"),
-		SndEngine ? 1 : 0, SndRoad ? 1 : 0, SndAmb ? 1 : 0, SndOar ? 1 : 0, SndHorn ? 1 : 0, SndChime ? 1 : 0, SndClick ? 1 : 0);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Audio ready: engine=%d road=%d horn=%d chime=%d click=%d"),
+		SndEngine ? 1 : 0, SndRoad ? 1 : 0, SndHorn ? 1 : 0, SndChime ? 1 : 0, SndClick ? 1 : 0);
 }
 
 void AShanhaiGameMode::UpdateAudio(float Dt)
@@ -2555,45 +2298,25 @@ void AShanhaiGameMode::UpdateAudio(float Dt)
 	{
 		return;
 	}
-	float Eng = 0.f, Road = 0.f, Amb = 0.f, Oar = 0.f, EngPitch = 1.f, RoadPitch = 1.f;
+	float Eng = 0.f, Road = 0.f, EngPitch = 1.f, RoadPitch = 1.f;
 	const bool bAuto = AutoScript != EAutoScript::None;
 	if (State == EShanhaiState::Menu || State == EShanhaiState::Garage || State == EShanhaiState::Ledger || State == EShanhaiState::Map)
 	{
-		if (MenuBackdrop == EShanhaiMode::Truck)
-		{
-			Eng = 0.15f; Road = 0.05f; EngPitch = 0.72f; RoadPitch = 0.85f;
-		}
-		else
-		{
-			Amb = 0.42f;
-		}
+		Eng = 0.15f; Road = 0.05f; EngPitch = 0.72f; RoadPitch = 0.85f; // menu backdrop: truck idles behind the city-select UI
 	}
 	else if (State == EShanhaiState::Playing || State == EShanhaiState::Result)
 	{
 		const float Duck = (State == EShanhaiState::Result) ? 0.45f : 1.f;
-		if (Mode == EShanhaiMode::Truck)
-		{
-			const float Sp = FMath::Clamp(FMath::Abs(Truck.Speed) / 22.2f, 0.f, 1.f);
-			const float Th = bAuto ? FMath::Clamp(AutoThrottle, 0.f, 1.f) : (bInThrottle ? 1.f : 0.f);
-			Eng = (0.23f + 0.24f * Th + 0.12f * Sp) * Duck;
-			EngPitch = 0.70f + 0.66f * Sp + 0.10f * Th;
-			Road = (0.05f + 0.34f * Sp) * Duck;
-			RoadPitch = 0.82f + 0.36f * Sp;
-		}
-		else
-		{
-			const float Sp = FMath::Clamp(FMath::Abs(Canal.Speed) / 6.2f, 0.f, 1.f);
-			Amb = 0.46f * Duck;
-			Oar = (0.05f + 0.34f * Sp) * Duck;
-		}
+		const float Sp = FMath::Clamp(FMath::Abs(Truck.Speed) / 22.2f, 0.f, 1.f);
+		const float Th = bAuto ? FMath::Clamp(AutoThrottle, 0.f, 1.f) : (bInThrottle ? 1.f : 0.f);
+		Eng = (0.23f + 0.24f * Th + 0.12f * Sp) * Duck;
+		EngPitch = 0.70f + 0.66f * Sp + 0.10f * Th;
+		Road = (0.05f + 0.34f * Sp) * Duck;
+		RoadPitch = 0.82f + 0.36f * Sp;
 	}
 	// State == Paused: targets stay 0 -> everything fades out.
 	EngVolSm = FMath::FInterpTo(EngVolSm, Eng * MasterVolume, Dt, 3.2f);
 	RoadVolSm = FMath::FInterpTo(RoadVolSm, Road * MasterVolume, Dt, 3.2f);
-	AmbVolSm = FMath::FInterpTo(AmbVolSm, Amb * MasterVolume, Dt, 3.2f);
-	OarVolSm = FMath::FInterpTo(OarVolSm, Oar * MasterVolume, Dt, 3.2f);
 	if (AudEngine) { AudEngine->SetVolumeMultiplier(FMath::Max(EngVolSm, 0.0001f)); AudEngine->SetPitchMultiplier(FMath::Clamp(EngPitch, 0.55f, 1.85f)); }
 	if (AudRoad) { AudRoad->SetVolumeMultiplier(FMath::Max(RoadVolSm, 0.0001f)); AudRoad->SetPitchMultiplier(FMath::Clamp(RoadPitch, 0.7f, 1.35f)); }
-	if (AudAmb) AudAmb->SetVolumeMultiplier(FMath::Max(AmbVolSm, 0.0001f));
-	if (AudOar) AudOar->SetVolumeMultiplier(FMath::Max(OarVolSm, 0.0001f));
 }

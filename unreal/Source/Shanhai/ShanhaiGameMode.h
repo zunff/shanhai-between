@@ -31,7 +31,7 @@ class UMaterialInstanceDynamic;
 class UAudioComponent;
 class USoundBase;
 
-enum class EShanhaiMode : uint8 { Truck = 0, Canal = 1 };
+enum class EShanhaiMode : uint8 { Truck = 0 }; // M4 truck-only: the canal / boat mode was removed
 enum class EShanhaiState : uint8 { Menu, Garage, Ledger, Map, Playing, Paused, Result, Market, Explore, GarageOps };
 enum class EShanhaiView : uint8 { Chase, Close, First };
 enum class EAutoScript : uint8 { None, Shots, Test };
@@ -219,37 +219,6 @@ struct FTruckSim
 	float CargoEventCooldown = 0.f; // 急刹/急转共享冷却（2 s）
 };
 
-struct FCanalSim
-{
-	FVector2D Pos = FVector2D::ZeroVector;
-	float Yaw = 0.f;         // radians; actor yaw, forward = (-sin, cos)
-	float Speed = 0.f;       // m/s forward
-	float LateralVel = 0.f;  // m/s sideways (positive = right)
-	float Steer = 0.f;       // smoothed -1..1, + = right
-	float S = 0.f;
-	float Lateral = 0.f;
-	float Hull = 1.f;
-	int32 Hits = 0;
-	float Elapsed = 0.f;
-	float ScrapeCooldown = 0.f;
-	float Shake = 0.f;
-	float StartS = 6.f;
-	float DockS = 600.f;
-	bool bCanInteract = false;
-	bool bCruise = false;
-	float Heave = 0.f;
-	float Roll = 0.f;
-	float Pitch = 0.f;
-	float Wake = 0.f;
-	static constexpr int32 NumStages = 4;
-	float StageS[4] = { 80.f, 240.f, 400.f, 0.f };
-	bool StageDone[4] = { false, false, false, false };
-	// ---- M3 cargo（运河：仅易碎茶货的磕碰 + 满舵急停）----
-	float CargoIntegrity = 100.f;
-	float BrakeHold = 0.f;
-	float CargoEventCooldown = 0.f;
-};
-
 struct FTrafficCar
 {
 	float S = 80.f;
@@ -308,7 +277,6 @@ private:
 	bool SaveCareer(const TCHAR* Where); // M5.2 DEF-04: Save() + "存档写入失败" toast on failure
 	void ShowToast(const FString& Text, const FString& Sub, const FLinearColor& Accent, float Seconds = 2.4f);
 	void EnterMenu(EShanhaiMode Backdrop);
-	void StartMode(EShanhaiMode InMode);
 	void RestartMode();
 	void EnterGarage();
 	void StartContract(const FString& Id);
@@ -323,7 +291,7 @@ private:
 	void CycleWeather();
 	void TogglePause();
 	void ToggleView();
-	void ToggleCruise(); // M5.2 DEF-01: F edge → toggle Truck.bCruise / Canal.bCruise (+ toast/log)
+	void ToggleCruise(); // M5.2 DEF-01: F edge → toggle Truck.bCruise (+ toast/log)
 	void CycleView();
 	void FinishRun();
 	void ReturnToMenu();
@@ -360,13 +328,6 @@ private:
 	USceneComponent* AddPivotRig(const FString& Group, const FString& MeshPart, USceneComponent* Parent, const FVector& Hub);
 
 	// ---------------------------------------------------------------- truck world
-	void StartHighway();
-	void StartCoast();
-	void StartCity();          // M2.3: 山海城 urban district
-	void BuildCityDistrict();  // M2.3: procedural city blocks (ShanhaiCity.cpp)
-	void BuildCoastalSea();
-	void BuildCoastalLandmarks();
-	void BuildSceneScans();    // task-28: Fab/Megascans scanned coastal fishing village + mountain tea shed / shrine (ShanhaiTruck.cpp)
 	void BuildTraffic();
 	void UpdateTraffic(float Dt);
 	void BuildTruckWorld();
@@ -374,22 +335,7 @@ private:
 	void TickTruck(float Dt, float Throttle, float Brake, float SteerAxis, bool bHandbrake);
 	void UpdateTruckVisuals(float Dt);
 	void UpdateTruckCamera(float Dt);
-	void BuildTruckRoad();
-	void ScatterTruckTrees();
-	void BuildTruckDepot();
 	float TerrainHeight(float X, float Z) const;
-
-	// ---------------------------------------------------------------- canal world
-	void BuildCanalWorld();
-	void ResetCanalSim();
-	void TickCanal(float Dt, float Throttle, float Brake, float SteerAxis);
-	void UpdateCanalVisuals(float Dt);
-	void UpdateCanalCamera(float Dt);
-	float CanalCenterX(float Y) const;
-	FVector2D CanalFrame(float S, float Lateral) const;
-	void BuildCanalBase();
-	void ScatterCanalTown();
-	void ScatterCanalGreenery();
 
 	// ---------------------------------------------------------------- M4 world (ShanhaiWorldGen.cpp / ShanhaiWorldAuto.cpp)
 	void ResetWorldRuntime();
@@ -450,22 +396,9 @@ private:
 	USceneComponent* CabSteerPivot = nullptr;
 	TArray<FPivotRig> TruckWheels;
 	TArray<FPivotRig> TrailerWheels;
-	USceneComponent* BoatRoot = nullptr;
-	USceneComponent* BoatExtGroup = nullptr;
-	USceneComponent* BoatIntGroup = nullptr;
-	USceneComponent* BoatRadarPivot = nullptr;
-	USceneComponent* BoatFlagPivot = nullptr;
-	USceneComponent* BoatHelmPivot = nullptr;
-	USceneComponent* WhHelmPivot = nullptr;
 	UPointLightComponent* CabLight = nullptr;
-	UPointLightComponent* WhLightA = nullptr;
-	UPointLightComponent* WhLightB = nullptr;
-	UPointLightComponent* WhLightC = nullptr;
 	float WheelSpinAccum = 0.f;
 	float CabSteerSmoothed = 0.f;
-	float HelmSmoothed = 0.f;
-	float RadarYaw = 0.f;
-	float ShipTime = 0.f;
 	bool bHighwayScene = false;
 	bool bCoastalScene = false; // M2.2 coastal road
 	bool bCityScene = false;    // M2.3 山海城 urban district
@@ -488,15 +421,13 @@ private:
 	UPROPERTY() TObjectPtr<USoundBase> SndEngine;
 	UPROPERTY() TObjectPtr<USoundBase> SndRoad;
 	UPROPERTY() TObjectPtr<USoundBase> SndAmb;
-	UPROPERTY() TObjectPtr<USoundBase> SndOar;
-	UPROPERTY() TObjectPtr<USoundBase> SndHorn;
+		UPROPERTY() TObjectPtr<USoundBase> SndHorn;
 	UPROPERTY() TObjectPtr<USoundBase> SndChime;
 	UPROPERTY() TObjectPtr<USoundBase> SndClick;
 	UPROPERTY() TObjectPtr<UAudioComponent> AudEngine;
 	UPROPERTY() TObjectPtr<UAudioComponent> AudRoad;
 	UPROPERTY() TObjectPtr<UAudioComponent> AudAmb;
-	UPROPERTY() TObjectPtr<UAudioComponent> AudOar;
-	bool bCockpitBuilt = false;
+		bool bCockpitBuilt = false;
 	bool bAudioBuilt = false;
 	float SeatFov = 80.f;
 	float SeatForward = 0.f;
@@ -511,7 +442,7 @@ private:
 	bool bLookWasHeld = false;
 	FVector2D LookMousePrev = FVector2D::ZeroVector;
 	float MasterVolume = 0.7f;
-	float EngVolSm = 0.f, RoadVolSm = 0.f, AmbVolSm = 0.f, OarVolSm = 0.f;
+	float EngVolSm = 0.f, RoadVolSm = 0.f, AmbVolSm = 0.f;
 	bool bHornWasDown = false;
 
 	// ---------------------------------------------------------------- M4 continuous world runtime
@@ -545,7 +476,6 @@ private:
 	EShanhaiState PausedFrom = EShanhaiState::Playing;
 	FShanhaiUi Ui;
 	FShanhaiRoute TruckRoute;
-	FShanhaiRoute CanalRoute;
 	FShanhaiCareer Career;
 	// ---- M4 gameplay: active contract definition + multi-stop E loading state ----
 	FShanhaiContractDef ActiveContractDef; // resolved active contract (M4 featured/dynamic/daily; empty CityId = legacy)
@@ -557,7 +487,6 @@ private:
 	int32 MultiDiscoveries = 0;       // new stop discoveries during this run
 	FString ResultM4Line;             // M4 result page line (city / stops / multistop / daily / loan)
 	FTruckSim Truck;
-	FCanalSim Canal;
 
 	// ---------------------------------------------------------------- camera
 	FVector CamPos = FVector::ZeroVector;

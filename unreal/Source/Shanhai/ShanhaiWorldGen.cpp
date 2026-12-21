@@ -193,10 +193,15 @@ struct FShanhaiWorldGen
 	}
 
 	// ------------------------------------------------------------------------------------------------ component helpers
+	// Every staged component gets a globally unique object name: zones are built / torn down repeatedly inside one
+	// world session (and two adjacent district zones are alive at once), so reusing a name inside Stage would collide
+	// with the previous zone's object (this was the root cause of the HISM reorder-table assertion in multi-zone runs).
 	template <typename T>
 	T* NewZoneComp(USceneComponent* Parent, const FString& Name)
 	{
-		T* C = NewObject<T>(GM->Stage, *Name);
+		static int32 GWorldCompSerial = 0;
+		const FString Unique = FString::Printf(TEXT("%s_%s_%d"), *Name, *Zone->Key.Replace(TEXT(":"), TEXT("_")), ++GWorldCompSerial);
+		T* C = NewObject<T>(GM->Stage, *Unique);
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetupAttachment(Parent ? Parent : Root);
 		C->RegisterComponent();
@@ -1457,7 +1462,9 @@ struct FShanhaiWorldGen
 			if (Kv.Value.Num() == 0) { continue; }
 			UStaticMesh* Mesh = ShanhaiAssets::FindMesh(Kv.Key, TEXT(""));
 			if (!Mesh) { continue; }
-			UHierarchicalInstancedStaticMeshComponent* H = NewZoneComp<UHierarchicalInstancedStaticMeshComponent>(Root, FString::Printf(TEXT("WHism_%s_%d"), *Kv.Key.Replace(TEXT("/"), TEXT("_")), InstCompCount));
+			// Plain ISM (not HISM): instances are added synchronously with no async cluster/reorder builder, which keeps
+			// zone teardown / rebuild deterministic. Per-zone instance counts are small (tens), so HISM culling buys nothing.
+			UInstancedStaticMeshComponent* H = NewZoneComp<UInstancedStaticMeshComponent>(Root, FString::Printf(TEXT("WInst_%s_%d"), *Kv.Key.Replace(TEXT("/"), TEXT("_")), InstCompCount));
 			H->SetStaticMesh(Mesh);
 			H->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			H->SetGenerateOverlapEvents(false);
@@ -1465,7 +1472,7 @@ struct FShanhaiWorldGen
 			H->bCastDynamicShadow = true;
 			H->bAffectDistanceFieldLighting = false;
 			H->SetReceivesDecals(false);
-			for (const FTransform& Xf : Kv.Value) { H->AddInstance(Xf, false); }
+			H->AddInstances(Kv.Value, false, false);
 			++InstCompCount; InstTotal += Kv.Value.Num();
 		}
 		NumInst = InstTotal;
