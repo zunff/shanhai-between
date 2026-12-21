@@ -617,6 +617,97 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		}
 		++AutoStep;
 	}
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("lines"))
+	{
+		// M3.4 content self-test / showcase: 7th & 8th contracts (hw_med 高速医送 · 恒温急件 / city_night 山海城配 · 午夜鲜食),
+		// the 6-row scrolling contract board (8 rows total) and the 8-pill route map. Runs on the Lv.6 career (restore
+		// artifacts/ue/orig-save afterwards; the two new settles are the only intended state changes).
+		switch (AutoStep)
+		{
+		// ---- A. 合同板滚动到第 7 份：hw_med (GarageSel=6 → window shows rows 2..7; range label "显示 2 – 7 / 共 8 份") ----
+		case 0:
+			EnterGarage();
+			GarageSel = 6;
+			AutoWait = 2.0f;
+			break;
+		case 1:
+			TakeShot(TEXT("ue-ln-00-board-hwmed.png"));
+			AutoWait = 0.7f;
+			break;
+		// ---- B. hw_med on 山海高速: lane-assist auto drive (target 21+3=24 m/s, 温控安全线 16 m/s → 超速告警 + 冷机升温掉货) ----
+		// ~7.0 s: HUD shows 「限时 80 秒 · 剩余 73 秒 · 提前送达 +¥360」 pill + 「超速 · 限 58 km/h · 冷机升温 −3.0%/秒」;
+		// ~10.8 s: cargo has fallen into 轻损 (60–89%) -> FinishRun settles a time bonus AND a cargo penalty on the same run.
+		case 2:
+			StartContract(TEXT("hw_med"));
+			bAutoDrive = true;
+			AutoWait = 7.0f;
+			break;
+		case 3:
+			TakeShot(TEXT("ue-ln-01-hwmed-chase.png"));
+			AutoWait = 3.5f;
+			break;
+		case 4:
+			TakeShot(TEXT("ue-ln-02-hwmed-overspeed.png"));
+			AutoWait = 0.3f;
+			break;
+		case 5:
+			FinishRun();
+			AutoWait = 1.7f;
+			break;
+		case 6:
+			TakeShot(TEXT("ue-ln-03-hwmed-result.png"));
+			AutoWait = 0.7f;
+			break;
+		// ---- C. 合同板滚到第 8 份：city_night (GarageSel=7 → window rows 3..8) then 夜晚(weather=3, memory) 城配夜景 ----
+		case 7:
+			EnterGarage();
+			GarageSel = 7;
+			AutoWait = 2.0f;
+			break;
+		case 8:
+			TakeShot(TEXT("ue-ln-04-board-citynight.png"));
+			AutoWait = 0.7f;
+			break;
+		case 9:
+			Career.Weather = 3; // in-memory night for the city_night shots (save is restored from orig-save after the run)
+			StartContract(TEXT("city_night"));
+			bAutoDrive = true;
+			AutoWait = 5.8f; // 中心大道 → 山海城牌楼 (lanterns + 山海城 sign) at night
+			break;
+		case 10:
+			TakeShot(TEXT("ue-ln-05-citynight-gate.png"));
+			AutoWait = 4.8f; // continue toward 市民广场 / 山海中心大厦 lit facade
+			break;
+		case 11:
+			TakeShot(TEXT("ue-ln-06-citynight-street.png"));
+			AutoWait = 0.4f;
+			break;
+		case 12:
+			FinishRun();
+			AutoWait = 1.7f;
+			break;
+		case 13:
+			TakeShot(TEXT("ue-ln-07-citynight-result.png"));
+			AutoWait = 0.7f;
+			break;
+		// ---- D. 8-pill route map, hover on the 7th pill (高速医送) ----
+		case 14:
+			Career.Weather = 0; // memory only, back to dusk for the garage backdrop / map footer
+			EnterGarage();
+			OpenMap();
+			MapHover = 6;
+			AutoWait = 1.8f;
+			break;
+		case 15:
+			TakeShot(TEXT("ue-ln-08-map-8.png"));
+			AutoWait = 0.6f;
+			break;
+		default:
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		++AutoStep;
+	}
 	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("city"))
 	{
 		// M2.3 showcase: 6-contract board → 山海城配 → 山海城 gate → 中心大道 / 山海中心 → close-up → cockpit →

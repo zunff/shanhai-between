@@ -80,6 +80,8 @@ struct FShanhaiUi
 	bool bCity = false; // M2.3 urban district HUD/result copy
 	// garage hub / contract board (M1.2 / M1.3)
 	int32 GarageSel = 0;
+	int32 GarageScroll = 0;   // M3.4: first visible row of the 6-row contract-board window (0..N-6)
+	int32 GarageNeedLv = 2;   // M3.4: MinLevel of the selected (locked) contract -> "等级不足 · 需 Lv.N"
 	bool GarageCanGo = true;
 	TArray<FString> ContractRows; // Title|Cargo · lane|Origin → Dest|¥reward|locked(0/1)|meta
 	FString CompanyName;
@@ -109,6 +111,9 @@ struct FShanhaiUi
 	int32 MapHover = -1; // M2.3: contract index / node hovered on the route map
 	int32 MapGarages = 1;
 	FString LastRewardNote; // M3.2: per-run reward breakdown shown on the result page
+	// ---- M3.2 timed dispatch HUD pill（限时合同：限时 N 秒 / 剩余 M 秒 / 提前送达 +¥B）----
+	float TimeLimit = 0.f;
+	int32 TimeBonus = 0;
 	// ---- M3 cargo HUD ----
 	float Cargo = 1.f;         // 0..1 归一化货物完好度
 	int32 CargoGrade = 0;      // 0 完好 / 1 轻损 / 2 重损
@@ -447,8 +452,9 @@ private:
 	bool bInHandbrake = false, bInInteract = false, bInCruise = false, bInHorn = false;
 	bool bPrevCruise = false; // M5.2 DEF-01: previous F state for edge-triggered cruise toggle
 	bool bPrevView = false, bPrevEsc = false, bPrevInteract = false, bPrevRetry = false, bPrevMenu = false, bPrevOne = false, bPrevTwo = false, bPrevEnter = false, bPrevSpace = false;
-	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevT = false, bPrevFive = false, bPrevSix = false, bPrevGarageUp = false, bPrevGarageDown = false;
+	bool bPrevF4 = false, bPrevNavUp = false, bPrevNavDown = false, bPrevNavLeft = false, bPrevNavRight = false, bPrevThree = false, bPrevFour = false, bPrevG = false, bPrevZ = false, bPrevX = false, bPrevV = false, bPrevB = false, bPrevA = false, bPrevN = false, bPrevTab = false, bPrevT = false, bPrevFive = false, bPrevSix = false, bPrevSeven = false, bPrevEight = false, bPrevGarageUp = false, bPrevGarageDown = false;
 	int32 GarageSel = 0;
+	int32 GarageScroll = 0; // M3.4: first visible row of the 6-row board window (auto-follows GarageSel in RefreshUi)
 	FVector2D MousePos = FVector2D::ZeroVector;
 	bool bClick = false;
 	// ---- M3.3: settings modal state + edge trackers for its W/S/A/D selection/adjustment ----

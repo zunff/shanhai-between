@@ -69,6 +69,8 @@ namespace ShanhaiUi
 		MapPill[3] = FBox2D(FVector2D(900, 382), FVector2D(1168, 426));  // 夜路建材
 		MapPill[4] = FBox2D(FVector2D(560, 574), FVector2D(860, 618));   // 海岸专线
 		MapPill[5] = FBox2D(FVector2D(490, 424), FVector2D(790, 468));   // 山海城配（M2.3）
+		MapPill[6] = FBox2D(FVector2D(1000, 300), FVector2D(1310, 344)); // M3.4 hw_med (coral column, right of the highway corner)
+		MapPill[7] = FBox2D(FVector2D(1000, 487), FVector2D(1310, 531)); // M3.4 city_night (rose column, right of 滨江生鲜门店 on the city line's y)
 		MapCanvas = FBox2D(FVector2D(84, 118), FVector2D(1356, 794));
 		GarageBuy[0] = FBox2D(FVector2D(620, 538), FVector2D(860, 582));
 		GarageBuy[1] = FBox2D(FVector2D(870, 538), FVector2D(1110, 582));
@@ -375,7 +377,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 				TEXT("经营 · 把车队做大")
 			};
 			static const TCHAR* const StepDescs[4] = {
-				TEXT("按 G 或点「进入联运车库」：6 份合同，W / S 选择，Enter 接单出发"),
+				TEXT("按 G 或点「进入联运车库」：8 份合同，W / S 选择，Enter 接单出发"),
 				TEXT("W A S D 驾驶 · F 定速巡航 · C 视角 · F4 驾驶座 · 右键环视 · 靠台停稳按 E"),
 				TEXT("基础运费 + 洁净 + 时效 / 节能 / 连洁；急刹、急转、超速与磕碰会伤货并扣款"),
 				TEXT("车库 Z / X / C / V / B 投资升级、买第二车库 / 雇司机；按 A 看 8 个成就")
@@ -452,22 +454,39 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 				Text(L0 + 11, SP[0], 108, 578, 23.f, bLockSel ? WithA(Cream, 0.45f) : Cream, FontDisplay);
 				Text(L0 + 11, SP[1], 108, 616, 11.5f, Muted, FontRegular);
 				Text(L0 + 11, SP[2], 108, 640, 12.f, WithA(Cream, 0.82f), FontRegular);
-				Text(L0 + 11, bLockSel ? TEXT("达到联运等级 Lv.2 后解锁") : FString::Printf(TEXT("基础 ¥%s  +  洁净奖励"), *SP[3].RightChop(1)), 108, 668, 12.f, bLockSel ? WithA(Cream, 0.42f) : WithA(Amber, 0.92f), FontBold);
+				Text(L0 + 11, bLockSel ? FString::Printf(TEXT("达到联运等级 Lv.%s 后解锁"), SP.Num() >= 7 ? *SP[6] : TEXT("2")) : FString::Printf(TEXT("基础 ¥%s  +  洁净奖励"), *SP[3].RightChop(1)), 108, 668, 12.f, bLockSel ? WithA(Cream, 0.42f) : WithA(Amber, 0.92f), FontBold);
 			}
 		}
-		// ---------------- right: contract board
+		// ---------------- right: contract board (M3.4: 6-row viewport over N contracts + auto-scroll indicator)
+		const int32 NContracts = U.ContractRows.Num();
+		const int32 NVis = 6;
+		const int32 FirstRow = FMath::Clamp(U.GarageScroll, 0, FMath::Max(0, NContracts - NVis));
+		const int32 LastRow = FMath::Min(NContracts, FirstRow + NVis);
 		Text(L0 + 9, TEXT("联 运 合 同 市 场   ·   C O N T R A C T   B O A R D"), 620, 98, 10.f, WithA(Amber, 0.9f), FontBold);
 		Text(L0 + 9, TEXT("今日可接合同"), 620, 108, 28.f, Cream, FontDisplay);
-		Text(L0 + 9, TEXT("6 份合同 · 选一份启程 · 洁净抵达拿全额零磕碰奖励 · 累计 XP 解锁更高等级合同"), 620, 150, 11.5f, Muted, FontRegular);
-		// M2.3: 6 compact rows (54 px tall, 60 px pitch) so the board still clears the investment cards at y=538
-		for (int32 i = 0; i < U.ContractRows.Num() && i < 6; ++i)
+		Text(L0 + 9, FString::Printf(TEXT("%d 份合同 · 选一份启程 · 洁净抵达拿全额零磕碰奖励 · 累计 XP 解锁更高等级合同"), NContracts), 620, 150, 11.5f, Muted, FontRegular);
+		if (NContracts > NVis)
 		{
+			Text(L0 + 9, FString::Printf(TEXT("显示 %d – %d / 共 %d 份  ·  W / S 滚动"), FirstRow + 1, LastRow, NContracts), 1360, 150, 10.5f, WithA(Amber, 0.9f), FontBold, 1.f);
+			// slim scroll indicator in the gutter between the company card (ends x=580) and the board (starts x=620)
+			const float TrackY = 178.f, TrackH = 346.f;
+			Box(L0 + 9, 606, TrackY, 3, TrackH, 1.5f, SR(255, 255, 255, 0.08f));
+			const int32 ScrollMax = NContracts - NVis;
+			const float ThumbH = TrackH * (float)NVis / (float)NContracts;
+			const float ThumbY = TrackY + (TrackH - ThumbH) * (float)FirstRow / (float)FMath::Max(1, ScrollMax);
+			Box(L0 + 10, 604.5f, ThumbY, 6, ThumbH, 3.f, WithA(Amber, 0.62f));
+		}
+		// 6 visible rows: absolute contract index = FirstRow + r
+		for (int32 r = 0; r < NVis; ++r)
+		{
+			const int32 i = FirstRow + r;
+			if (i >= NContracts) break;
 			TArray<FString> P;
 			U.ContractRows[i].ParseIntoArray(P, TEXT("|"), false);
 			if (P.Num() < 6) continue;
 			const bool bSel = (U.GarageSel == i);
 			const bool bLocked = P[4] == TEXT("1");
-			const float RY = 172.f + i * 60.f;
+			const float RY = 172.f + r * 60.f;
 			Box(L0 + 10, 620, RY, 740, 54, 13.f, bSel ? SR(26, 22, 16, 0.95f) : SR(10, 14, 21, 0.88f), bSel ? WithA(Amber, 0.95f) : SR(255, 255, 255, 0.10f), bSel ? 1.8f : 1.f);
 			if (bSel) Box(L0 + 11, 620, RY + 9, 4, 36, 2.f, Amber);
 			const FLinearColor TC = bLocked ? WithA(Cream, 0.38f) : (bSel ? Cream : WithA(Cream, 0.9f));
@@ -505,10 +524,11 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Box(L0 + 10, 620, 650, 240, 50, 25.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
 		Text(L0 + 11, TEXT("返回主菜单  ·  Esc"), 740, 665, 14.f, Cream, FontBold, 0.5f);
 		Box(L0 + 10, 1120, 650, 240, 50, 25.f, U.GarageCanGo ? Amber : SR(255, 255, 255, 0.08f), U.GarageCanGo ? WithA(Cream, 0.5f) : SR(255, 255, 255, 0.16f), 1.2f);
-		Text(L0 + 11, U.GarageCanGo ? TEXT("接单出发  ·  Enter →") : TEXT("等级不足 · 需 Lv.2"), 1240, 665, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
-		Text(L0 + 10, TEXT("W / S 选择合同·1 – 6 直选·Enter 接单出发·Esc 返回   |   投资：Z 动力·X 油箱·C 舒适·V 车库·B 司机·A 成就·T 天气·R 线路图"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
+		Text(L0 + 11, U.GarageCanGo ? FString(TEXT("接单出发  ·  Enter →")) : FString::Printf(TEXT("等级不足  ·  需 Lv.%d"), U.GarageNeedLv), 1240, 665, 14.5f, U.GarageCanGo ? Ink : WithA(Cream, 0.5f), FontBold, 0.5f);
+		Text(L0 + 10, TEXT("W / S 选择合同（列表自动滚动）· 1 – 8 直选 · Enter 接单出发 · Esc 返回   |   投资：Z 动力·X 油箱·C 舒适·V 车库·B 司机·A 成就·T 天气·R 线路图"), 720, 724, 10.5f, WithA(Cream, 0.58f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("基础运费 + 零磕碰奖励 + 车库分成 8% + 司机被动收入  ·  阴雨/夜晚出车运费 +10%  ·  每趟累计 XP、等级与成就"), 720, 746, 10.f, WithA(Cream, 0.40f), FontRegular, 0.5f);
 		Text(L0 + 10, TEXT("货物完好：≥90% 完好（不扣款） · 60–89% 轻损（扣 10% 基础运费） · <60% 重损（扣 25%） · 易碎怕磕碰/急刹/急转 · 温控怕持续超速"), 720, 770, 10.f, WithA(Cream, 0.46f), FontRegular, 0.5f);
+
 		// toast feedback for purchases / locked contracts / insufficient funds (garage has no in-game HUD toast)
 		if (U.ToastAlpha > 0.01f && !U.ToastText.IsEmpty())
 		{
@@ -616,6 +636,9 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		Pill(5, 490, 424, 306, ColCity, TEXT("山海城配 · 早班鲜达  ¥2700"), TEXT("0.9 km  ·  城市干道  ·  ") + Note(5));
 		Pill(4, 560, 574, 300, ColCoast, TEXT("海岸专线 · 海风鲜运  ¥2300"), TEXT("0.95 km  ·  ") + Note(4));
 		Pill(2, 680, 662, 274, ColCanal, TEXT("水乡茶货 · 枫桥号  ¥1640"), TEXT("0.66 km  ·  ") + Note(2));
+		// M3.4: 7th/8th contracts — 高速医送 (Lv.3, timed) & 午夜鲜食 (night city run) — pills 6/7
+		Pill(6, 1000, 302, 310, ColHw, TEXT("高速医送 · 恒温急件  ¥3550"), TEXT("1.4 km  ·  Lv.3  ·  ") + Note(6));
+		Pill(7, 1000, 489, 310, ColCity, TEXT("山海城配 · 午夜鲜食  ¥3180"), TEXT("0.9 km  ·  城配夜线  ·  ") + Note(7));
 
 		// legend + footer
 		Box(L0 + 10, 84, 796, 1272, 1, 0.f, SR(255, 255, 255, 0.08f));
@@ -624,14 +647,14 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			Box(L0 + 11, X, 814, 18, 6, 3.f, C);
 			Text(L0 + 11, Txt, X + 26, 808, 10.5f, WithA(Cream, 0.8f), FontRegular);
 		};
-		Leg(100, ColMtn, TEXT("山路冷链")); Leg(212, ColHw, TEXT("高速急件 / 夜路建材")); Leg(404, ColCoast, TEXT("海岸专线")); Leg(528, ColCanal, TEXT("水乡支线")); Leg(652, ColCity, TEXT("山海城配"));
+		Leg(100, ColMtn, TEXT("山路冷链")); Leg(212, ColHw, TEXT("高速急件 / 夜路建材 / 高速医送")); Leg(422, ColCoast, TEXT("海岸专线")); Leg(512, ColCanal, TEXT("水乡支线")); Leg(604, ColCity, TEXT("山海城配 / 午夜鲜食"));
 		// second-garage legend chip mirrors real ownership (gold = owned)
-		Box(L0 + 11, 760, 814, 18, 8, 3.f, bP2 ? Gold : WithA(Cream, 0.22f));
-		Text(L0 + 11, bP2 ? TEXT("P2 第二车库已购") : TEXT("P2 第二车库未购"), 786, 808, 10.f, bP2 ? WithA(Gold, 0.95f) : WithA(Cream, 0.42f), bP2 ? FontBold : FontRegular);
-		Text(L0 + 12, TEXT("全路网 5 线 6 单  ·  ") + U.MapSub, 1336, 808, 10.5f, WithA(Cream, 0.58f), FontRegular, 1.f);
+		Box(L0 + 11, 756, 814, 18, 8, 3.f, bP2 ? Gold : WithA(Cream, 0.22f));
+		Text(L0 + 11, bP2 ? TEXT("P2 第二车库已购") : TEXT("P2 第二车库未购"), 782, 808, 10.f, bP2 ? WithA(Gold, 0.95f) : WithA(Cream, 0.42f), bP2 ? FontBold : FontRegular);
+		Text(L0 + 12, FString::Printf(TEXT("全路网 5 线 %d 单  ·  "), U.MapNotes.Num()) + U.MapSub, 1336, 808, 10.5f, WithA(Cream, 0.58f), FontRegular, 1.f);
 		Box(L0 + 10, 84, 840, 216, 46, 23.f, SR(255, 255, 255, 0.05f), SR(255, 255, 255, 0.22f), 1.f);
 		Text(L0 + 11, TEXT("返回车库  ·  Esc / R / Tab"), 192, 854, 12.5f, Cream, FontBold, 0.5f);
-		Text(L0 + 11, TEXT("按 1 – 6 直接出发：山路 / 高速 / 运河 / 夜路建材 / 海岸 / 山海城配   ·   也可点击站点或线路胶囊出发（未解锁会提示）"), 790, 856, 10.5f, WithA(Cream, 0.46f), FontRegular, 0.5f);
+		Text(L0 + 11, TEXT("按 1 – 8 直接出发：山路 / 高速急件 / 运河 / 夜路建材 / 海岸 / 山海城配 / 高速医送 / 午夜鲜食   ·   也可点击站点或线路胶囊出发（未解锁会提示）"), 790, 856, 10.5f, WithA(Cream, 0.46f), FontRegular, 0.5f);
 		return L0 + 15;
 	}
 
@@ -784,6 +807,21 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			{
 				Text(L0 + 4, U.ToastText, 720, TY + 11, 14.5f, WithA(Cream, A), FontBold, 0.5f);
 			}
+		}
+
+		// ---- M3.2/M3.4 timed contract pill: 限时 N 秒 · 剩余 M 秒 · 提前送达 +¥B（超时后显示已超时 / 无时效奖；Result 页由下方结算卡负责，不重复画）
+		if (U.TimeLimit > 0.f && U.State != EShanhaiState::Result)
+		{
+			const int32 Lim = FMath::RoundToInt(U.TimeLimit);
+			const int32 El = U.Seconds;
+			const bool bLate = El > Lim;
+			const FLinearColor TC = bLate ? WithA(Cream, 0.55f) : Accent;
+			const FString Txt = bLate
+				? FString::Printf(TEXT("限时 %d 秒  ·  已超时 %d 秒  ·  无时效奖"), Lim, El - Lim)
+				: FString::Printf(TEXT("限时 %d 秒  ·  剩余 %d 秒  ·  提前送达 +¥%d"), Lim, FMath::Max(0, Lim - El), U.TimeBonus);
+			Box(L0 + 1, 28, 180, 372, 36, 18.f, SR(8, 11, 17, 0.66f), WithA(TC, bLate ? 0.30f : 0.55f), 1.2f);
+			Box(L0 + 2, 46, 192, 3.5f, 12, 1.75f, WithA(TC, 0.95f));
+			Text(L0 + 2, Txt, 60, 190, 12.f, bLate ? WithA(Cream, 0.72f) : TC, FontBold);
 		}
 
 		// ---- canal stage list
@@ -1038,7 +1076,25 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 			Text(L0 + 13, TEXT("含零碰撞平稳奖励"), 460, RY + 34, 10.5f, Muted, FontRegular);
 			Text(L0 + 13, FString::Printf(TEXT("¥ %s"), *FText::AsNumber(U.Money > 0 ? U.Money : 0).ToString()), 984, RY + 8, 36.f, Accent, FontNumeric, 1.f);
 		}
-		Text(L0 + 12, U.ResultReward, 720, 640, 12.f, Muted, FontRegular, 0.5f);
+		// M3.4: long breakdowns (extra 天气 / 时效 / 货损 terms) wrap onto two compact lines so the note stays inside the card.
+		// Short notes (<= ~104 display units: clean mountain / highway runs) keep the original single line at 12 pt.
+		{
+			auto WidthUnits = [](const FString& Str) { float W = 0.f; for (const TCHAR Ch : Str) { W += (Ch >= 0x2E80) ? 2.0f : 1.0f; } return W; };
+			const float WU = WidthUnits(U.ResultReward);
+			if (WU > 106.f)
+			{
+				int32 Cut = INDEX_NONE;
+				U.ResultReward.FindChar(TCHAR(0x7D2F), Cut); // '累' (start of 累计 ¥… · 已完成 N 趟)
+				const FString Head = (Cut > 0) ? U.ResultReward.Left(Cut).TrimEnd() : U.ResultReward;
+				const FString Tail = (Cut > 0) ? U.ResultReward.Mid(Cut) : FString();
+				Text(L0 + 12, Head, 720, 628, WidthUnits(Head) > 106.f ? 10.5f : 11.5f, Muted, FontRegular, 0.5f);
+				if (!Tail.IsEmpty()) Text(L0 + 12, Tail, 720, 651, 11.f, WithA(Cream, 0.56f), FontRegular, 0.5f);
+			}
+			else
+			{
+				Text(L0 + 12, U.ResultReward, 720, 640, 12.f, Muted, FontRegular, 0.5f);
+			}
+		}
 		// buttons
 		Box(L0 + 12, 440, 696, 262, 52, 26.f, Accent);
 		Text(L0 + 13, TEXT("再来一趟  ·  R"), 571, 712, 15.5f, Ink, FontBold, 0.5f);

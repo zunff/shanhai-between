@@ -187,7 +187,7 @@ namespace ShanhaiCareer
 				FShanhaiContractDef D; D.Id = Id; D.Title = Title; D.Cargo = Cargo; D.Origin = Org; D.Dest = Dst;
 				D.bCanal = bCanal; D.bHighway = bHighway; D.DistanceKm = Km; D.BaseReward = Base; D.CleanBonus = Clean;
 				D.FuelCost = Fuel; D.MinLevel = MinLv; D.Weather = Weather; D.bCoast = !bCanal && !bHighway && FString(Id) == TEXT("coast_run");
-				D.bCity = !bCanal && !bHighway && FString(Id) == TEXT("city_run"); List.Add(D);
+				D.bCity = !bCanal && !bHighway && (FString(Id) == TEXT("city_run") || FString(Id) == TEXT("city_night")); List.Add(D);
 			};
 			Add(TEXT("mtn_cold"), TEXT("山路冷链 · 鲜货直达"), TEXT("冷链鲜货 12.4 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, false, 1.4f, 1680, 420, 110, 1, TEXT("Dusk"));
 			Add(TEXT("hw_express"), TEXT("高速急件 · 山海高速"), TEXT("冷链急件 12.4 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, true, 1.4f, 2100, 480, 140, 1, TEXT("Dusk"));
@@ -196,11 +196,18 @@ namespace ShanhaiCareer
 			Add(TEXT("coast_run"), TEXT("海岸专线 · 海风鲜运"), TEXT("冰鲜海货 8.6 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, false, 0.95f, 1900, 400, 90, 1, TEXT("Dusk"));
 			// M2.3 city district: 山海城中心仓 → 滨江生鲜门店 (urban fresh delivery, 6th contract)
 			Add(TEXT("city_run"), TEXT("山海城配 · 早班鲜达"), TEXT("城配生鲜 9.2 t"), TEXT("山海城中心仓"), TEXT("滨江生鲜门店"), false, false, 0.9f, 2200, 500, 100, 1, TEXT("Dusk"));
+			// M3.4 content: 7th & 8th contracts appended at the end (indices 6/7 — existing 0..5 stay untouched for scripts/saves).
+			//   hw_med    高速医送 · 恒温急件 — timed medical cold-chain express on 山海高速 (Lv.3; 80 s / +¥360; FragileColdChain, very overspeed-sensitive)
+			//   city_night 山海城配 · 午夜鲜食 — timed night fresh-food city run on 山海城 (Lv.2; 85 s / +¥300; FragileColdChain, night-fresh cargo)
+			Add(TEXT("hw_med"), TEXT("高速医送 · 恒温急件"), TEXT("疫苗与恒温试剂 6.8 t"), TEXT("海港冷链仓"), TEXT("云岭配送中心"), false, true, 1.4f, 2900, 650, 150, 3, TEXT("Dusk"));
+			Add(TEXT("city_night"), TEXT("山海城配 · 午夜鲜食"), TEXT("鲜食便当与鲜乳 7.6 t"), TEXT("山海城中心仓"), TEXT("滨江生鲜门店"), false, false, 0.9f, 2600, 580, 100, 2, TEXT("Night"));
 			// M3.2 timed contracts: express parcels & night construction must arrive within the time limit for a bonus.
 			for (FShanhaiContractDef& D : List)
 			{
 				if (D.Id == TEXT("hw_express")) { D.TimeLimit = 90.f; D.TimeBonus = 280; }
 				else if (D.Id == TEXT("hw_night")) { D.TimeLimit = 80.f; D.TimeBonus = 320; }
+				else if (D.Id == TEXT("hw_med")) { D.TimeLimit = 80.f; D.TimeBonus = 360; }
+				else if (D.Id == TEXT("city_night")) { D.TimeLimit = 85.f; D.TimeBonus = 300; }
 			}
 			// ---- M3 cargo profiles（数值见 docs/DESIGN_M3_CARGO.md §2.3；改数值请同步文档）----
 			for (FShanhaiContractDef& D : List)
@@ -211,6 +218,9 @@ namespace ShanhaiCareer
 				else if (D.Id == TEXT("hw_night"))   { D.CargoType = EShanhaiCargoType::General;     D.CargoName = TEXT("建材"); D.Fragility = 0.00f; D.TempSensitivity = 0.00f; D.SafeSpeed = 0.f; }
 				else if (D.Id == TEXT("coast_run"))  { D.CargoType = EShanhaiCargoType::ColdChain;   D.CargoName = TEXT("海货"); D.Fragility = 0.00f; D.TempSensitivity = 0.80f; D.SafeSpeed = 16.0f; }
 				else if (D.Id == TEXT("city_run"))   { D.CargoType = EShanhaiCargoType::FragileColdChain; D.CargoName = TEXT("鲜配"); D.Fragility = 0.35f; D.TempSensitivity = 0.80f; D.SafeSpeed = 16.0f; }
+				// M3.4: 医送 = 温控+易碎 (超速 3.0%/s, 磕碰/急刹更痛); 夜鲜 = 温控+易碎但更耐受 (2.55%/s 超速, 轻碰损耗小)
+				else if (D.Id == TEXT("hw_med"))     { D.CargoType = EShanhaiCargoType::FragileColdChain; D.CargoName = TEXT("医送"); D.Fragility = 0.45f; D.TempSensitivity = 1.00f; D.SafeSpeed = 16.0f; }
+				else if (D.Id == TEXT("city_night")) { D.CargoType = EShanhaiCargoType::FragileColdChain; D.CargoName = TEXT("夜鲜"); D.Fragility = 0.30f; D.TempSensitivity = 0.85f; D.SafeSpeed = 16.0f; }
 			}
 		}
 		return List;
