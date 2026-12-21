@@ -12,7 +12,7 @@
 | 玩法数据层（v4） | ✅ 编译通过并提交 | 存档 v4 全新（旧 v3 归档 `shanhai_career_legacy_v3.json` 不迁移）；`ShanhaiMarket`（16 动态单 + 3 每日挑战 + 15 特色）、`ShanhaiExplore`（探索度/到访/城市 mastery）、23 成就、经营（多车/3 城车库/司机/贷款/信用/公司）；见 [`GAMEPLAY_M4_DESIGN.md`](docs/GAMEPLAY_M4_DESIGN.md) |
 | 玩法 UI 接线 | 🟡 进行中 | 合同板/货运市场/每日挑战/多停靠 HUD/探索/车库经营页与自检脚本 `market`/`multistop`/`explore`/`career` 由 `gameplay-core` 接入 |
 | 城市 XL-A 内容 | 🟡 原型 → 扩充中 | 重庆/西安/成都街楼/路网/停靠点/行人车流原型已入世界；目标 20–30 km 路网、6–8 街区、250–400 栋、8–10 地标、25–40 停靠点/城；3 个独有机制/城见 [`MULTICITY_MASTER_PLAN.md`](docs/MULTICITY_MASTER_PLAN.md) |
-| 地标复刻（SOP） | 🟡 1/19 交付 | 洪崖洞 ✅（见下节）；来福士/大雁塔/城墙/宽窄巷子等拼装中；审计 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md) |
+| 地标复刻（SOP） | 🟡 2/19 交付 | 洪崖洞 ✅、大雁塔 ✅（见下节）；来福士 lead 复审 FAIL 重做中；城墙/宽窄巷子/熊猫基地等拼装中；审计 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md) |
 | 去船/运河 + 去 Web 原型 | 🟡 资产/文档已清 | 已删 Three.js 旧版（`src/`/`node_modules/`/…）、`public/models/ship`、船工具/UE 船资产、旧截图；代码级运河/旧山海城清理随 world-core/gameplay-core 本轮提交（`ShanhaiCareer/Market/Explore` 已去运河） |
 | bench 6/6、重打包、发布文档 | ⬜ 待 M4 功能齐后 | 旧 r25 包已随旧世界废弃（gitignore 产物已删）；新包/bench 用 M4 脚本（`world` 已可、`chongqing`/`xian`/`chengdu`/`corridor` + bench 组合待接） |
 
@@ -42,10 +42,29 @@
 - **拼装**：Megascans 扫描楼 S1–S3（减面）+ mint.gg CC0 酒楼/骑楼/木屋/町屋 24 栋 + 程序化翘角瓦顶 7 座/金脊金顶/24 栋暖窗/红灯笼串 12 组/「洪崖洞·重庆老火锅·巴渝人家·山城小面」招牌/木吊脚廊 19 柱/granite 崖壁 4 块/条石堡坎/滨江步道；江面倒影为预览场景，不入 GLB。
 - **已披露简化**：真实 11 层压为 5 级台地、高 79→38.6 m 便于城市落位；夜景灯光偏均匀（对比参考的暖金层次仍有差距，后续可再迭代）。
 
-**其余 18 件**：参考图、SOURCES 与 `_plan.md` 已全部入库（`docs/landmark_refs/{chongqing,xian,chengdu}/`）；拼装/验收进行中，完成后逐件追加到本节——进度与门禁见 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md)。
-- 重庆余 5：来福士/朝天门（进行中）、解放碑/观音桥、李子坝轻轨穿楼、长江索道/东水门大桥、盘龙/黄桷湾立交
-- 西安 5：城墙/永宁门、大雁塔（进行中）、钟楼+鼓楼、回民街夜市、兵马俑（临潼）
-- 成都 8：宽窄巷子（进行中）、熊猫基地、安顺廊桥、锦里/武侯祠、春熙路/太古里、天府广场/双子塔、杜甫草堂/浣花溪、环球中心
+### 西安 · 大雁塔（Giants Wild Goose Pagoda）— SOP PASS ✅
+![大雁塔：参考图 vs 复刻](docs/landmark_refs/xian/xa_giant_pagoda_compare.png)
+
+**参考图（Wikimedia Commons + 实拍；来源/许可 [`docs/landmark_refs/xian/SOURCES.md`](docs/landmark_refs/xian/SOURCES.md)）**
+
+| 白天近景（Wikimedia Commons · Alex Kwok） | 砖色/侧影 | 夜景 |
+|---|---|---|
+| ![参考近景](docs/landmark_refs/xian/xa_giant_pagoda_ref.jpg) | ![参考侧景](docs/landmark_refs/xian/xa_giant_pagoda_ref_2.jpg) | ![参考夜景](docs/landmark_refs/xian/xa_giant_pagoda_ref_night_fountain.jpg) |
+
+**复刻预览**：正面 / 45° / 夜景（`public/models/landmarks/xian/previews/xa_giant_pagoda_{front,f34,night}.png`）
+
+| 正面 | 45° | 夜景 |
+|---|---|---|
+| ![正面](public/models/landmarks/xian/previews/xa_giant_pagoda_front.png) | ![f34](public/models/landmarks/xian/previews/xa_giant_pagoda_f34.png) | ![夜景](public/models/landmarks/xian/previews/xa_giant_pagoda_night.png) |
+
+- **交付**（`130aaf3`）：`xa_giant_pagoda.glb` 7.54 MB / 65,958 tris / 贴图 ≤1024²；bbox 124×104×65.98 m（含 16 唐灯、2 石碑、2 石狮、2 石灯、石栏、前后台阶的唐风广场）；[`manifest.json`](public/models/landmarks/xian/manifest.json)、[`SOURCES.md`](public/models/landmarks/xian/SOURCES.md)、[`_plan.md`](docs/landmark_refs/xian/xa_giant_pagoda_plan.md)、[`_review.md`](docs/landmark_refs/xian/xa_giant_pagoda_review.md)。
+- **按参考图纠偏**：mint.gg 的 `big-wild-goose-pagoda` 是红木楼阁+外挑栏杆，**不采用**；按参考实拍做 7 层方形砖塔（25.0→12.8 m 逐层收分、叠涩砖檐、四面半圆券门+石券脸、暖灰砖扫描 PBR、灰瓦攒尖+鎏金塔刹 5 m、蓝底金字「大雁塔」匾），砖石用扫描 PBR，塔刹/石狮/石灯用旧套件与免费素材。
+- **验收**：第 1 轮 FAIL（叠涩/墙角共面 z-fight 黑带、砖缝过密、夜景上射灯不足上部全黑、总高偏高）→ 整改后第 2 轮 PASS。**lead 复审 PASS**（轮廓/层数/叠涩/券门/塔刹/夜景灯光与参考一致）；备注：砖面比真实更干净、缺风化斑驳，远景砖缝偏细，可后续追加旧化。
+
+**其余 17 件**：参考图、SOURCES 与 `_plan.md` 已全部入库（`docs/landmark_refs/{chongqing,xian,chengdu}/`）；拼装/验收进行中，完成后逐件追加到本节——进度与门禁见 [`SOP_STATUS.md`](docs/landmark_refs/SOP_STATUS.md)。
+- 重庆余 5：来福士/朝天门（**lead 复审 FAIL，重做夜景暖橙红+帆形中**）、解放碑/观音桥、李子坝轻轨穿楼、长江索道/东水门大桥、盘龙/黄桷湾立交
+- 西安余 4：城墙/永宁门（**建模中**）、钟楼+鼓楼、回民街夜市、兵马俑（临潼）
+- 成都 8：宽窄巷子（**GLB 已出，待 previews/review/compare**）、熊猫基地、安顺廊桥、锦里/武侯祠、春熙路/太古里、天府广场/双子塔、杜甫草堂/浣花溪、环球中心
 
 ## 实机画面（M4 · `docs/screenshots/`）
 
