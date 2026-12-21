@@ -1,0 +1,65 @@
+{
+ "city": "xian",
+ "generator": "tools/blender/landmarks/xa_*.py",
+ "landmarks": [
+  {
+   "file": "public/models/landmarks/xian/xa_giant_pagoda.glb",
+   "key": "landmark/xian/xa_giant_pagoda",
+   "slug": "xa_giant_pagoda",
+   "title": "大雁塔 · Giant Wild Goose Pagoda (7-storey square brick pagoda + forecourt)",
+   "bbox_m": [
+    124.0,
+    104.0,
+    65.98
+   ],
+   "tris": 65958,
+   "verts": 44483,
+   "bytes": 7542480,
+   "materials": [
+    "XA_Paving",
+    "XA_Granite",
+    "XA_StoneTrim",
+    "XA_PagodaBrick",
+    "XA_NicheDark",
+    "XA_NicheGlow",
+    "XA_RoofTile",
+    "XA_Gold",
+    "M_RoofDark",
+    "M_RoofTile",
+    "M_Brass",
+    "XA_BoardDark",
+    "XA_Plaque",
+    "XA_StoneDark",
+    "XA_SteleCiensi",
+    "XA_SteleDayanta",
+    "M_Stone",
+    "M_StoneSculpt",
+    "M_RoofDark.001",
+    "M_Brass.001",
+    "M_Stone.001",
+    "M_StoneSculpt.001",
+    "M_RoofDark.002",
+    "M_Brass.002",
+    "Mat_Scan_StoneLantern",
+    "Mat_Scan_StoneLantern.001",
+    "XA_RedLacquer",
+    "XA_LanternGlow",
+    "XA_TasselRed"
+   ],
+   "sources": [
+    "Poly Haven CC0 PBR: brick_wall_13 (tinted warm grey pagoda brick), roof_tiles_14 (dark green-grey tiles), granite_tile, brick_pavement_02, stone_wall_04, dark_wood",
+    "ARCH_Pagoda_Finial.glb (project self-built arch kit): gilded finial spire",
+    "ARCH_StoneLion.glb (project self-built arch kit): stone lions at the stair foot",
+    "P_StoneLantern.glb (Megascans scan via public/models/scanned): scanned stone lanterns",
+    "Generated: stele inscriptions (stele_dayanta/stele_ciensi via Pillow + KaiTi), plaque_dayanta; Tang lamp posts, pagoda tiers/corbels / balustrades / podium procedural with real PBR textures",
+    "Reference photos: Wikimedia Commons Giant Wild Goose Pagoda.jpg & Dayan Big Wild Goose Pagoda (9911446125).jpg; Trip.com CDN photos (see docs/landmark_refs/xian/SOURCES.md)"
+   ],
+   "note": "7 tiers 25.0->12.8 m square, 64.8 m incl. gilded finial; corbelled brick eaves, arched doors on four sides, stone archivolts; podium/balustrade/steles/Tang lanterns. Pagoda body procedural with Poly Haven scanned brick PBR (not a box); mint big-wild-goose-pagoda rejected after reference comparison (red timber balconies).",
+   "previews": [
+    "previews/xa_giant_pagoda_front.png",
+    "previews/xa_giant_pagoda_f34.png",
+    "previews/xa_giant_pagoda_night.png"
+   ]
+  }
+ ]
+}

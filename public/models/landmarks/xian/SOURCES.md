@@ -1,0 +1,32 @@
+# 西安地标（landmark/xian/*）— 素材来源 / 许可 / 拼装说明
+
+> 生成：`tools/blender/landmarks/xa_*.py`（Blender 4.5 + 工作区 Python/Pillow 预处理）。成品 GLB 已内嵌全部贴图（≤1024²，JPEG），不依赖外部文件。参考图与验收见 `docs/landmark_refs/xian/`。
+> 口径：真实城市名 + 真实地标；项目暂不售卖、仅作原型，商业发行前需复核图像/建筑版权。
+
+## 1. 外部素材登记
+
+| 素材 | 原始位置（不入库） | 来源 / 作者 / 许可 | 用途 |
+|---|---|---|---|
+| Poly Haven PBR 1k：`brick_wall_13`（灰褐砖）、`brick_pavement_02`（石板铺地）、`roof_tiles_14`（青灰瓦）、`granite_tile`、`stone_wall_04`、`dark_wood`、`dark_wooden_planks`、`brown_mud_dry`、`brown_mud_02`、`clay_plaster` | `artifacts/m4_pool/ph/`（`artifacts/m4_pool/dl_polyhaven.py`） | Poly Haven，CC0，https://polyhaven.com/a/brick_wall_13 等 | 真实 PBR 贴图：城墙/砖塔/广场/木构/黄土坑壁/屋面 |
+| mint.gg `chinese-palace-hall`（重檐大殿，19,066 tris，CC0） | `artifacts/m4_pool/mint_xian/chinese-palace-hall.glb` | mint.gg，CC0，https://mint.gg/free-3d-models/chinese-palace-hall | 重着色 `artifacts/m4_pool/xa_tex/palace_hall_xian.glb`：黄琉璃瓦→灰绿琉璃瓦、汉白玉→青灰石、红柱/青绿彩画保留；用于永宁门城楼/箭楼、钟楼/鼓楼楼阁、唐街 |
+| mint.gg `chinese-paifang-archway`（牌坊，CC0） | `artifacts/m4_pool/mint_xian/chinese-paifang-archway.glb` | mint.gg，CC0，https://mint.gg/free-3d-models/chinese-paifang-archway | 重着色 `paifang_xian.glb`（灰绿瓦/朱柱/青石）：回民街牌坊、唐街 |
+| mint.gg `terracotta-warrior-statue`、`ancient-chinese-warrior`、`chinese-emperor`（CC0） | `artifacts/m4_pool/mint_xian/` | mint.gg，CC0 | 重着色为陶土色（`terracotta_clay.glb` / `ancient_warrior_clay.glb` / `emperor_clay.glb`）：兵马俑阵列 |
+| mint.gg `red-paper-lantern`、`stone-pagoda-lantern`、`wooden-market-stall`、`street-food-kiosk`、`chinese-restaurant`、`ancient-chinese-house` 等 | `artifacts/m4_pool/mint_xian/`、`artifacts/ue/asset_research/bld/` | mint.gg，CC0 | 夜市灯笼/摊位/唐街店屋（按需） |
+| Fab `terracotta_warrior_pixol3d.glb` | `artifacts/fab_m4/terracotta_warrior_pixol3d.glb` | Fab / Pixol3d，CC-BY（lead 用登录 Edge 下载） | 兵马俑主俑（重着色陶土） |
+| Fab `stone_carved_lion_tingtingyang_glb.zip` | `artifacts/fab_m4/` | Fab / tingtingyang，免费 Standard License | 石狮（城墙/钟鼓楼/博物院入口） |
+| 旧自建套件 `ARCH_*`：`ARCH_Pagoda_Finial`（鎏金塔刹）、`ARCH_StoneLion`、`ARCH_Lantern_Red`、`ARCH_LanternPost`、`ARCH_Railing_Meirenkao`、`ARCH_Steps_Stone`、`ARCH_Column_Round`、`ARCH_Bracket_Dougong` 等 | `public/models/architecture/kit/`（仓库内，自建程序化模型+自生成贴图） | 项目自建套件（`tools/blender/architecture/`） | 塔刹、石狮、灯笼、栏杆、台阶、柱、斗拱等点缀 |
+| 扫描件 `S1_OldPlasterHouse`、`S2_OldShopfront`、`S3_NarrowTownhouse`、`P_*`（Barrel/Crate/ClayPitcher/DecoLantern/Stove/StoneLantern/SmokedFish/RopeCoil） | `public/models/scanned/`（仓库内） | Megascans 免费扫描件（Fab Standard License，见 `public/models/scanned/SOURCES.md`） | 回民街铺面/摊位道具、广场石灯 |
+| 既有 mint 写实楼 `asian-shophouse-row`、`chinese-restaurant`、`chinese-courtyard-house` 等 | `public/models/city_assets/`（仓库内） | mint.gg CC0（见 `public/models/city_assets/SOURCES.md`） | 回民街/唐街铺面 |
+| 生成贴图：`plaque_*.jpg`（永宁门/大雁塔/钟楼/鼓楼/回民街/博物院匾额）、`stele_*.jpg`（石碑刻字）、招牌图集 | `artifacts/m4_pool/xa_tex/`，脚本 `tools/blender/landmarks/xa_tex_prep.py` | 自生成（Pillow + Windows 楷体/黑体/微软雅黑；仅文字与程序纹理） | 匾额、石碑、店招（允许的程序化文字/图形） |
+
+## 2. 逐件说明
+
+### xa_giant_pagoda.glb — 大雁塔（hero）
+- 高度 65.98 m；7 层方形砖塔底边 25.0 m，逐层收分至 12.8 m；总 bbox 124 × 104 × 65.98 m；65,958 tris；约 7.5 MB。
+- **扫描/CC0 实模**：旧套件鎏金塔刹（`ARCH_Pagoda_Finial`）、石狮（`ARCH_StoneLion`）、扫描石灯（`P_StoneLantern`，Megascans）；全部表面材质来自 Poly Haven 扫描 PBR（砖、瓦、花岗岩、石板、深木、石材）。
+- **程序化结构（声明）**：七层塔身/叠涩砖檐/券门开洞/转角壁柱/塔顶攒尖/石台基/石栏/台阶/石碑/唐风灯柱——均为结构件，使用真实扫描 PBR 贴图与真实拱券开洞几何，不是"色块盒楼"。
+- 生成脚本：`tools/blender/landmarks/xa_pagoda.py`（`xa_common.py` 共用）。
+- 备注：mint.gg `big-wild-goose-pagoda` 经参考图比对（红木楼阁/外挑栏杆）不采用。
+
+### （后续）xa_citywall.glb / xa_bell_drum_tower.glb / xa_drum_tower.glb / xa_muslim_street.glb / xa_terracotta.glb / xa_tang_street.glb
+见各件构建脚本头注释与 `docs/landmark_refs/xian/<slug>_plan.md`；素材映射同上表。每件来源/许可最终以本节扩写为准。
