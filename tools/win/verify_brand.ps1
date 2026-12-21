@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   山海之间 · 打包产物品牌化校验（DEF-19 / 应用图标）— 只读，不改任何 exe。
 
@@ -71,7 +71,7 @@ public static class BrandVerifyNative {
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $DescLauncher = '山海之间 · 启动器'
-$DescGame = '山海之间 · 公路与运河模拟'
+$DescGame = '山海之间 · 中国公路模拟'
 $Tool = Join-Path $PSScriptRoot 'pe_brand.py'
 $Ico = Join-Path $RepoRoot 'unreal\art_src\app_icon\app.ico'
 $IconDir = Join-Path $RepoRoot 'unreal\art_src\app_icon'
