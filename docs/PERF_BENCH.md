@@ -1,9 +1,9 @@
 # 山海之间 · 性能基准方法（M4.1）
 
-> 状态（2026-12-21）：`FShanhaiBench` 工具与本方法已落盘；`-ShanhaiScript=bench` 的 Auto 接线**尚未实施**（等 city-builder 的 M2.3 城市场景合并后，由 lead / perf-bench 按 §7 的精确 hook 接入并实跑）。**本文件目前没有任何实测 FPS 数字**；实跑后把结果填入 §8 的表格，并同步更新 README / `docs/ROADMAP_V2.md`。
+> 状态（2026-12-21）：`FShanhaiBench` 工具已落盘，`-ShanhaiScript=bench` 已按 §7 接入 `ShanhaiGameMode.h/.cpp` + `ShanhaiAuto.cpp`，并完成**首轮基线实跑**（见 §8）。口径：Editor `-game`、1920×1080 窗口（日志 `VIEWPORT res=1920x1080`，未被 clamp）、3 场景 × 3 档 × **1 次** 25 s 采样（`-ShanhaiBenchRepeats=1`；受本轮时间盒限制，非正式 2 次均值口径）、追尾视角、**不含第一人称后视镜**、不截图。结果：**8/9 组合达到 §5 建议门槛，highway/High 未达标**（avg 39.1 / 1% low 22.7 / p99 43.81 ms）；正式 2 repeats + 打包版复测留待 M4.2 优化后。
 >
-> 基线：`main @ feda1c3`（城市 M2.3 尚未合并；city-builder 的 WIP 已出现 `StartCity()` / `bCityScene` / 合同 `city_run`，合并后以实际代码为准）。
-> 参考机（README）：**RTX 3050 Laptop 6GB + 4 核 i3**，1080p。正式记录时请补 CPU 型号 / 内存 / 驱动版本 / 电源模式 / 系统版本（见 §3.1）。
+> 代码基线：`main @ 391f5e2`（M2.3 山海城已合并：`ShanhaiCity.cpp`、6 合同含 `city_run`、`StartCity()`、6 行板/6 节点地图）+ 本轮 bench 接入改动（提交 hash 见 `git log`）。
+> 实测机：**Intel Core i3-14100F（4 物理核 / 8 线程）+ 16 GB 内存 + NVIDIA GeForce RTX 3050 Laptop 6 GB（驱动 32.0.16.2147）+ 1920×1080 桌面**；详见 §8.1。
 
 相关文件：
 
@@ -150,7 +150,7 @@ $log = 'C:\code\driver\artifacts\ue\bench.log'
 - 打包版日志默认也写 `artifacts\package\Windows\Shanhai\Saved\Logs\Shanhai.log`；用 `-abslog=...` 可固定输出路径（推荐）。
 - `-DisableAllScreenMessages` 只关闭引擎屏幕提示，不影响采样；不加也可以（有提示时略影响观感，不影响数值）。
 - 打包版 CSV 默认写到 `artifacts\package\Windows\Shanhai\Saved\ShanhaiBench\ShanhaiBench.csv`（以日志 `WROTE` 行为准）；编辑器 `-game` 写到 `unreal\Saved\ShanhaiBench\ShanhaiBench.csv`。
-- 可选参数（§7 的示例代码支持）：`-ShanhaiBenchSampleSeconds=25`（默认 25，夹在 4–120）、`-ShanhaiBenchRepeats=2`（默认 2，夹在 1–10）。快速冒烟可用 `-ShanhaiBenchSampleSeconds=5 -ShanhaiBenchRepeats=1`（**不可作为正式门槛数据**）。
+- 可选参数（§7 的示例代码支持）：`-ShanhaiBenchSampleSeconds=25`（默认 25，夹在 3–120）、`-ShanhaiBenchRepeats=2`（默认 2，夹在 1–10）。快速冒烟可用 `-ShanhaiBenchSampleSeconds=5 -ShanhaiBenchRepeats=1`（**不可作为正式门槛数据**）。
 - VSync/帧率上限由 bench 分支通过 `GEngine->Exec` 明确关掉：`r.VSync 0` 与 `t.MaxFPS 0`（在 `ApplyPreset` 之后、预热之前）。若日志出现命令被拒警告，请记录并排查。
 
 ### 3.3 场景矩阵与路线
@@ -162,6 +162,7 @@ $log = 'C:\code\driver\artifacts\ue\bench.log'
 | 2 | `canal` | `StartMode(EShanhaiMode::Canal)`（枫桥号） | 追尾 `Chase` | 航道保持，目标 ~5.6 m/s | ≈ 140 m | 会穿过通济桥（S=95）等；采样窗口不触发靠泊结算 |
 
 - **固定条件**：`Career.Weather = 0`（公路/城市 = 黄昏，运河 = 午后）在 `Start*` 之后于内存中设置并 `ApplyMood(Mode)`，不调用 `ShanhaiCareer::Save`（不会把天气写回存档；退出时恢复原值）；`View = EShanhaiView::Chase; bCamInit = false`；**不调用 `TakeShot`、不 `FinishRun`、不 `SaveProgress`**；HUD 正常绘制（`RefreshUi` + Slate 叠加层保持开启，代表真实 gameplay）。
+- **city 车道/速度兼容（已实测）**：`StartCity()` 把 `bHighwayScene=false / bCityScene=true`；现有车道保持用 `bHighwayScene ? 2.35 : 1.85` 作为车道中心、`(bHighwayScene ? 21.0 : 12.5) + UpPower` 作为目标速度，正好匹配城市 `CityCruise(..., 1.85f, ...)` 的右车道（1.85 m）与城市目标速度（12.5 m/s + UpPower）；首轮 `STATE` 日志显示 city 25 s 内从 S≈22 开到 S≈401.4（≈14.9 m/s）、`state=4 (Playing)`，未到终点（`DropS=880.7`）、未停驶，无需改动既有 lane assist（`city` 脚本也不受影响）。
 - **固定种子/路线**：场景生成使用固定随机种子（车道树 `FRandomStream(87121)`、车流 `447721`、运河植被 `20261220`）；车辆由 `UpdateAuto` 的车道保持控制器驾驶。帧时量化会让每帧的油门略有差异，但路线与配置相同；这也是要**重复 2 次**的原因之一。
 - 场景资产/天气不随档位变化；三档只通过 `ApplyPreset` 改变渲染画质（§4）。
 - 每个任务（run × scene × preset）都会重新 `Start*` 建一次场景，然后才切档 → 每次测量都是「新场景 + 该档」；场景构建耗时单独记在 `BUILD ... buildMs=...`，不计入采样。
@@ -411,9 +412,9 @@ CSV（`<Saved>/ShanhaiBench/ShanhaiBench.csv`）列：`timestamp,label,preset,fr
 
 ## 7. 集成 hook（精确步骤与示例代码）
 
-> **重要**：以下行号基于 `main @ feda1c3`（city-builder 合并后行号会变，尤其 `ShanhaiGameMode.cpp` / `ShanhaiAuto.cpp` / `ShanhaiGameMode.h`）；**一律按函数名/锚点文本定位**。本轮只新建 `ShanhaiBench.*` 与文档；下面的改动在 M2.3 合并后由 lead / perf-bench 实施并实跑。`perf-bench` 不要与 city-builder 同时改这些文件（写冲突）。
+> **状态（2026-12-21）**：本节已在 `main @ 391f5e2`（M2.3 合并后）实施并实跑（见 §8）。实际改动位置：`ShanhaiGameMode.h` 的 `#include "ShanhaiCareer.h"` 后 + 文件末尾 Auto 区新增 8 个成员；`ShanhaiGameMode.cpp` `BeginPlay()` 的 `AutoName` 链加 `"bench"` 并解析 `-ShanhaiBenchSampleSeconds/-ShanhaiBenchRepeats`（实际 clamp 3–120 s / 1–10 次）；`Tick()` 末尾 `RefreshUi(Dt);` 后 `Bench.Sample();`；`ShanhaiAuto.cpp` 在 `city` 分支之后、`UpdateAuto` 末尾 `}` 之前加 `bench` 分支（自行控制 `AutoStep`，**没有**尾部 `++AutoStep;`；额外打了 `VIEWPORT`、`STATE` 行，便于核对分辨率与自动行驶状态）。下面保留完整步骤/代码作为复核与维护参考（行号以实际提交为准，按函数名定位）。
 
-接入后的效果：`-ShanhaiScript=bench` 自动跑 3 场景 × 3 档 × 2 次，每任务 2.5 s 预热 + 25 s 采样（可被 `-ShanhaiBenchSampleSeconds` / `-ShanhaiBenchRepeats` 覆盖），输出 `[Shanhai][Bench]` 行与 CSV，然后退出。**现有 `shots` / `highway` / `garage` / `coast` / `weather` / `cockpit`（以及合并后的 `city`）脚本行为不变**（仅多一次 `Bench.Sample()` 空转 + `EAutoScript::Test` 的识别条件加 `bench`）。
+接入后的效果：`-ShanhaiScript=bench` 自动跑 3 场景 × 3 档 × 2 次（可用 `-ShanhaiBenchRepeats=1` 缩短），每任务 2.5 s 预热 + 25 s 采样（可被 `-ShanhaiBenchSampleSeconds` 覆盖），输出 `[Shanhai][Bench]` 行与 CSV，然后退出。**现有 `shots` / `highway` / `garage` / `coast` / `weather` / `cockpit` / `city` 脚本行为不变**（仅多一次 `Bench.Sample()` 空转 + `EAutoScript::Test` 的识别条件加 `bench`；本轮已实跑 `bench` 与冒烟，未改其它分支逻辑）。
 
 ### 7.1 `ShanhaiGameMode.h`
 
@@ -460,7 +461,7 @@ CSV（`<Saved>/ShanhaiBench/ShanhaiBench.csv`）列：`timestamp,label,preset,fr
 	{
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchSampleSeconds="), BenchSampleSeconds);
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchRepeats="), BenchRepeats);
-		BenchSampleSeconds = FMath::Clamp(BenchSampleSeconds, 4.f, 120.f);
+		BenchSampleSeconds = FMath::Clamp(BenchSampleSeconds, 3.f, 120.f);
 		BenchRepeats = FMath::Clamp(BenchRepeats, 1, 10);
 	}
 ```
@@ -621,48 +622,84 @@ CSV（`<Saved>/ShanhaiBench/ShanhaiBench.csv`）列：`timestamp,label,preset,fr
 
 ---
 
-## 8. 实跑记录（待填；当前**无数据**）
+## 8. 实跑记录（2026-12-21 首轮基线，已填）
 
-> 说明：下面全部是模板占位。实跑后由执行者填数字、删掉「待填」；文件顶部状态同步改为「已实跑」。
+> **口径（重要）**：Editor `-game`（Development）、`-windowed -ResX=1920 -ResY=1080`（日志 `VIEWPORT res=1920x1080`，**未被桌面 clamp**）、`-ShanhaiScript=bench -ShanhaiBenchRepeats=1`（**1 次** 25 s 采样，非正式 2 次均值口径；受本轮 25 分钟时间盒限制）、3 场景（highway/city/canal）× 3 档（High/Medium/Low）、追尾视角、固定天气 0（公路/城市黄昏、运河午后）、**不含第一人称后视镜**、不截图；每个任务都重新 `Start*` 建场景，`BUILD buildMs` 单独记录（不计入采样）。
+> 原始日志：`artifacts/ue/bench-baseline-1080p.log`；CSV：`artifacts/ue/bench-baseline-1080p.csv`（`artifacts/` 不入库；原始 `[Shanhai][Bench]` 行见 §8.2）。冒烟日志：`artifacts/ue/bench-smoke.log`（4 s × 9 任务，`-ShanhaiBenchRepeats=1`，数字与基线同量级：highway High 36.5 / city High 114.1 / canal High 75.8，验证了脚本与三档切换）。
+> 正式协议仍要求 **2 次重复 + 打包版**；下表「单次判定」是按单次 25 s 结果对照 §5 门槛的**参考判定**，不是最终 PASS/FAIL。
 
 ### 8.1 运行元数据
 
 | 项 | 值 |
 |---|---|
-| 日期 / 执行人 | 待填 |
-| commit（`git rev-parse --short HEAD`）/ 工作树是否干净 | 待填 |
-| 构建 | 待填（打包 exe `artifacts/package/Windows/Shanhai.exe` / Editor `-game`） |
-| CPU / 内存 / GPU / 驱动 / OS / 电源模式 | 待填（参考机：RTX 3050 Laptop 6GB + 4 核 i3） |
-| 日志路径 / CSV 路径 | 待填 |
-| 备注（首次 shader 缓存、后台干扰、日志长帧警告、`skippedLongFrames`） | 待填 |
+| 日期 / 执行人 | 2026-12-21 10:42–10:46（Asia/Hong_Kong）/ perf-bench |
+| 代码 | `main @ 391f5e2`（M2.3 山海城）+ 本轮 bench 接入（ShanhaiBench 已接入 GameMode/Auto，commit hash 见 `git log`） |
+| 构建 | Editor `-game`（Development，`UnrealEditor.exe`）；**非打包版**（打包版仍是 03:53 旧版，不含城市/本轮 bench，待重打包后复测） |
+| CPU / 内存 | Intel Core i3-14100F（4 物理核 / 8 线程）/ 15.85 GB 可用（16 GB） |
+| GPU / 驱动 | NVIDIA GeForce RTX 3050 Laptop 6 GB（Win32_VideoController 报 `NVIDIA GeForce RTX 3050`）/ 32.0.16.2147 |
+| OS / 电源模式 | Windows 11 企业版多会话 10.0.26300 / 平衡（未改电源计划；后台无构建/录屏） |
+| 桌面 / 窗口 | 桌面 1920×1080；`-windowed -ResX=1920 -ResY=1080`；bench 日志 `VIEWPORT res=1920x1080`（实际渲染视口 1920×1080，**未 clamp**；无需退到 1600×900） |
+| 采样 | `-ShanhaiBenchRepeats=1`；默认 25 s（实际 `sec=24.99–25.00`）；预热 2.5 s；VSync `r.VSync 0` + `t.MaxFPS 0` |
+| 日志 / CSV | `artifacts/ue/bench-baseline-1080p.log` / `artifacts/ue/bench-baseline-1080p.csv`（另：`unreal/Saved/ShanhaiBench/ShanhaiBench.csv` 为游戏默认写入位置） |
+| 备注 | 无 `skippedLongFrames`（9 个任务全 0）、无 bench 长帧（>1 s）告警；`max` 最大 44.55 ms（highway High）。日志有既有 `LogMaterial: Warning ... missing usage flag Nanite!`（Editor `-game` 每场景重建重复出现 2226 条；打包版旧日志亦有 176 条，Nanite 已关，属既有告警，不影响本口径）。无 Fatal/Assertion；进程正常 `RequestExit(0)`。 |
 
-### 8.2 逐次结果（`[Shanhai][Bench]` 原始行汇总）
+### 8.2 原始 `[Shanhai][Bench]` 汇总行
 
-| 场景 | 档位 | run1 avg / 1% low / p99 / max | run2 avg / 1% low / p99 / max | 均值 avg / 1% low | p99 worst | 判定 |
-|---|---|---:|---:|---:|---:|---|
-| highway | High | 待填 | 待填 | 待填 | 待填 | 待填 |
-| highway | Medium | 待填 | 待填 | 待填 | 待填 | 待填 |
-| highway | Low | 待填 | 待填 | 待填 | 待填 | 待填 |
-| city | High | 待填 | 待填 | 待填 | 待填 | 待填 |
-| city | Medium | 待填 | 待填 | 待填 | 待填 | 待填 |
-| city | Low | 待填 | 待填 | 待填 | 待填 | 待填 |
-| canal | High | 待填 | 待填 | 待填 | 待填 | 待填 |
-| canal | Medium | 待填 | 待填 | 待填 | 待填 | 待填 |
-| canal | Low | 待填 | 待填 | 待填 | 待填 | 待填 |
+```text
+[Shanhai][Bench] highway/High/run1 | frames=977 sec=24.99 avgFps=39.1 onePctLowFps=22.7 p50=24.16ms p95=40.33ms p99=43.81ms min=19.63ms max=44.55ms
+[Shanhai][Bench] highway/Medium/run1 | frames=3356 sec=25.00 avgFps=134.2 onePctLowFps=108.7 p50=7.53ms p95=8.37ms p99=8.64ms min=5.40ms max=23.99ms
+[Shanhai][Bench] highway/Low/run1 | frames=5020 sec=25.00 avgFps=200.8 onePctLowFps=150.3 p50=4.92ms p95=6.07ms p99=6.50ms min=3.38ms max=6.99ms
+[Shanhai][Bench] city/High/run1 | frames=2876 sec=24.99 avgFps=115.1 onePctLowFps=103.2 p50=8.67ms p95=9.27ms p99=9.55ms min=7.44ms max=10.40ms
+[Shanhai][Bench] city/Medium/run1 | frames=4103 sec=24.99 avgFps=164.2 onePctLowFps=142.4 p50=6.11ms p95=6.66ms p99=6.86ms min=4.37ms max=7.70ms
+[Shanhai][Bench] city/Low/run1 | frames=5101 sec=25.00 avgFps=204.1 onePctLowFps=146.1 p50=4.85ms p95=6.29ms p99=6.70ms min=3.25ms max=7.19ms
+[Shanhai][Bench] canal/High/run1 | frames=1979 sec=24.99 avgFps=79.2 onePctLowFps=68.4 p50=12.57ms p95=13.53ms p99=13.84ms min=5.97ms max=26.88ms
+[Shanhai][Bench] canal/Medium/run1 | frames=3355 sec=24.99 avgFps=134.2 onePctLowFps=112.8 p50=7.44ms p95=8.28ms p99=8.62ms min=4.42ms max=9.75ms
+[Shanhai][Bench] canal/Low/run1 | frames=4165 sec=24.99 avgFps=166.6 onePctLowFps=117.2 p50=5.87ms p95=7.46ms p99=7.87ms min=3.78ms max=24.78ms
+```
 
-### 8.3 场景构建耗时（`[Shanhai][Bench] BUILD ... buildMs=`，取各 run 的均值/最大）
+每任务前都有 `PRESET` 行（3 种，无 `partially applied`）：
 
-| 场景 | 档位/run | buildMs（High/Medium/Low 或按 run） | 备注 |
-|---|---|---:|---|
-| highway | 待填 | 待填 | |
-| city | 待填 | 待填 | |
-| canal | 待填 | 待填 | |
+```text
+[Shanhai][Bench] PRESET name=High index=0 sgLevel=2 screenPct=100 csmRes=2048 csmCascades=4 shadowDistScale=0.85 aa=TAA(2)
+[Shanhai][Bench] PRESET name=Medium index=1 sgLevel=1 screenPct=80 csmRes=1024 csmCascades=1 shadowDistScale=0.70 aa=TAA(2)
+[Shanhai][Bench] PRESET name=Low index=2 sgLevel=0 screenPct=67 csmRes=512 csmCascades=1 shadowDistScale=0.60 aa=TAA(2)
+```
 
-### 8.4 结论与下一步（待填）
+### 8.3 逐任务结果与单次判定（vs §5 建议门槛：High 60/30/40；Medium 90/45/25；Low 120/60/17）
 
-- 达标情况：待填（High / Medium / Low 分别 PASS/FAIL；未达标项 → 交给 `PERF_AUDIT.md` 的优化清单）。
-- 与旧日志 ~29 fps（1440×900、默认 Epic、garage 脚本、含截图）的对比只作参考，不作门槛依据。
-- 后续：M4.2 优化后按同一协议复测；记录前后差异。
+| 场景 | 档位 | frames | avgFps | 1% low | p50 ms | p95 ms | p99 ms | min / max ms | 单次判定（参考） |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| highway | High | 977 | **39.1** | **22.7** | 24.16 | 40.33 | **43.81** | 19.63 / 44.55 | **FAIL**（avg<60、1% low<30、p99>40） |
+| highway | Medium | 3356 | 134.2 | 108.7 | 7.53 | 8.37 | 8.64 | 5.40 / 23.99 | PASS |
+| highway | Low | 5020 | 200.8 | 150.3 | 4.92 | 6.07 | 6.50 | 3.38 / 6.99 | PASS |
+| city | High | 2876 | 115.1 | 103.2 | 8.67 | 9.27 | 9.55 | 7.44 / 10.40 | PASS |
+| city | Medium | 4103 | 164.2 | 142.4 | 6.11 | 6.66 | 6.86 | 4.37 / 7.70 | PASS |
+| city | Low | 5101 | 204.1 | 146.1 | 4.85 | 6.29 | 6.70 | 3.25 / 7.19 | PASS |
+| canal | High | 1979 | 79.2 | 68.4 | 12.57 | 13.53 | 13.84 | 5.97 / 26.88 | PASS |
+| canal | Medium | 3355 | 134.2 | 112.8 | 7.44 | 8.28 | 8.62 | 4.42 / 9.75 | PASS |
+| canal | Low | 4165 | 166.6 | 117.2 | 5.87 | 7.46 | 7.87 | 3.78 / 24.78 | PASS |
+
+> 单次采样、Editor `-game`，正式结论待 2 repeats + 打包版复测；上表只用于定位瓶颈与指导 M4.2。
+
+### 8.4 场景构建耗时（`[Shanhai][Bench] BUILD ... buildMs=`）与自动行驶 sanity
+
+| 场景 | High | Medium | Low | 备注 |
+|---|---:|---:|---:|---|
+| highway | 40.9 ms | 61.7 ms | 39.8 ms | 首个任务（High）40.9 ms；暖缓存重建 40–62 ms |
+| city | 77.2 ms | 52.2 ms | 52.1 ms | 首个任务（High）77.2 ms；暖缓存重建 ≈52 ms |
+| canal | **1723.5 ms** | 54.4 ms | 52.2 ms | **首次进入运河 1.72 s**（冷加载运河 GLB/材质，仅进程内第一次）；之后 52–54 ms |
+
+- 冒烟（4 s × 9 任务）同样显示 canal High 首次构建 1735.3 ms、之后 55 ms 量级；highway/city 首任务 74.8/93.2 ms。→ **暖缓存下重建其实很快（≈40–80 ms）；大头是首次冷加载（canal ≈1.7 s；BeginPlay 初始 truck 世界 ≈0.33 s，见 `PERF_AUDIT.md` §2.2）**。`bench` 的 `buildMs` 不含 `ApplyPreset` 与 2.5 s 预热。
+- 自动行驶 sanity（每任务结束的 `STATE` 行）：highway `s=540.4→541.7`、`speedMs=22.3`（25 s 约行 519 m，未到 `DropS`）；city `s=401.4→401.7`、`speedMs=14.9`（未到 `DropS=880.7`）；canal `s=131.7→132.5`、`speedMs=4.9`；全部 `state=4 (Playing)`，未停驶/未到终点 → 25 s 采样窗口内确为追尾自动巡航。
+- 日志帧号/时间戳：三场景各任务间无 >1 s 停顿；`skippedLongFrames=0`。`max` 最大 44.55 ms（highway High），其余 ≤26.88 ms。
+
+### 8.5 结论与下一步
+
+- **首轮基线（Editor `-game`、1080p、1×25 s、追尾、无后视镜）**：**8/9 组合达到 §5 建议门槛；唯一未达标：highway / High** —— `avgFps=39.1`（门槛 60）、`1% low=22.7`（门槛 30）、`p99=43.81 ms`（上限 40）。其余：High city 115.1 / canal 79.2；Medium 三场景 134.2–164.2（均 ≥90）；Low 三场景 166.6–204.1（均 ≥120）。
+- **High 档三场景差异巨大**：highway 39.1 ≪ canal 79.2 < city 115.1。结合 `PERF_AUDIT.md`：highway 的植被 HISM 上限 ≈3.18M tris（松 150×9,811 等）且全部投影；`High` 使用 4 级联/2048 CSM + 100% 屏占比。**「公路篇明显更轻」的旧说法不成立（在 High 档反而最重）**。
+- **High → Medium 跃升巨大**：highway 39.1→134.2（×3.4）、canal 79.2→134.2（×1.7）、city 115.1→164.2（×1.4）。说明 High 的阴影（4 级联 2048 / 1024 MaxResolution / DistanceScale 0.85）+ 100% 屏占比 + PostProcess@2 是主要成本；Medium（1 级联 1024 + 80% 屏占比）大幅降低。Medium/Low 已全部过门槛，**High 是 M4.2 的优化重点**。
+- **下一步优化优先级**（详见 `PERF_AUDIT.md` §5，按收益/风险）：① 阴影：High 4 级联/CSM 分辨率/距离再平衡 + 关小物体阴影（公路篇草花灌木芦苇 HISM、路面/路肩、车流；实测 A/B）；② 公路篇 HISM 植被瘦身（LOD/减株/真正可用的密度档；`sg.FoliageQuality` 空转）与 HISM 剔除；③ 三桥 HISM/合批（702→≤30）与建筑/船 LOD（对 canal/city 的 High 有帮助）；④ 后视镜仅 FP（另测）；⑤ 其他按审计表。每项改动后按同协议复测。
+- **正式化**：M4.2 优化后做 **2 repeats**（或 2×25 s）并优先用**打包版**复测（打包版需重新打包，当前包为 03:53 旧版）；再更新 §8 与 README/ROADMAP 的最终数字。旧日志 ~29 fps（1440×900、默认 Epic、garage、含截图/重建）只作历史参考，与本节口径不可比。
 
 ---
 
@@ -680,7 +717,7 @@ CSV（`<Saved>/ShanhaiBench/ShanhaiBench.csv`）列：`timestamp,label,preset,fr
 10. **不含截图回读**：bench 分支不调用 `TakeShot`；截图开启时（`shots` 等）的帧时会明显更差，不要拿截图脚本的日志帧号估算当正式 FPS。
 11. **RHI/驱动/GPU 时钟**：Windows + DX12（`DefaultGraphicsRHI_DX12`，SM6）；不同驱动版本可能差 5–15%；记录驱动号，不在不同驱动间比较。
 12. **城市（M2.3）**：本轮 `-ShanhaiScript=bench` 的 city 任务依赖 city-builder 合并；在合并前只能跑 highway + canal（临时把场景数改成 2 或等待合并）。合并后审计/结果需补 city 的负载数字。
-13. **首轮编译**：`ShanhaiBench.cpp` 首次加入模块尚未构建；若编译失败属首次编译问题而非运行时数据；先修再跑。
+13. **首轮编译与日志**：2026-12-21 已完成首次构建（`ShanhaiEditor Win64 Development`，UBA 10 个 action，0 错误）与 1080p 冒烟/基线实跑（见 §8）。Editor `-game` 日志会反复出现既有 `LogMaterial: Warning ... missing usage flag Nanite!`（每场景重建重复，打包旧日志亦有 176 条；Nanite 已关，不影响本口径）与 "material instance will recompile every editor launch" 提示；正式验收请用重新打包后的 exe 复测。
 14. **门槛待校准**：§5 是提议值；参考机首轮数据后由 lead 决定是否调整并记录，不要在测试中途改门槛。
 
 ---

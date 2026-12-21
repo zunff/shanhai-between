@@ -198,7 +198,7 @@
 ```
 unreal/
   Shanhai.uproject
-  Config/DefaultEngine.ini      DX12 SM6；关闭 Lumen/VSM/Nanite/距离场；保留自动曝光、Bloom、TSR
+Config/DefaultEngine.ini      DX12 SM6；关闭 Lumen/VSM/Nanite/距离场；保留自动曝光、Bloom、TAA（r.AntiAliasingMethod=2）
   Config/DefaultGame.ini        项目名、打包设置（AlwaysCook /Game/Shanhai、字体 NonUFS 暂存）
   Source/Shanhai/
     ShanhaiGameMode.h/.cpp      状态机（Menu/Playing/Paused/Result）、环境（Sun/SkyAtmosphere/SkyLight/Fog/PP）、
@@ -215,7 +215,7 @@ unreal/
     ShanhaiCareer.h/.cpp        M1 生涯层：合同/成就目录、资金/XP/等级/司机、JSON 存档与旧档迁移（Saved/shanhai_career.json）
     ShanhaiMesh.h/.cpp          程序网格工具：AddQuad/AddStrip/AddVerticalWall/AddBox/Build（地形/路/水面/岸）
     ShanhaiAssets.h/.cpp        读取生成的 inl，按组键加载 StaticMesh / 材质 / 贴图
-    ShanhaiAuto.cpp             自动演示/截图脚本（-ShanhaiScript=shots），带循线驾驶辅助
+ShanhaiAuto.cpp             自动演示/截图脚本（-ShanhaiScript=shots）与 bench 基准脚本（-ShanhaiScript=bench），带循线驾驶辅助
     ShanhaiAssets.generated.inl 导入清单（由 import_assets.py 生成，152 组 / 1255 静态网格）
   scripts/
     import_assets.py            GLB → /Game/Shanhai（Interchange 导入；自动发现 architecture/bridges/logistics）
@@ -247,8 +247,9 @@ src/、index.html 等            旧 Web 原型（冻结参考）
 - 光照由 `SkyAtmosphere + DirectionalLight + SkyLight(实时天光) + ExponentialHeightFog + PostProcess` 组成：
   - 公路篇「黄昏」：低角度暖橙太阳（-9.5°/96°）、暖雾与橙色方向散射、偏暖高光，金色草坡与深绿松林。
   - 运河篇「午后」：高位偏冷太阳（-38°/-122°）、蓝白天空、轻雾与青绿水面。
-- 抗锯齿保留 TSR（`r.AntiAliasingMethod=2`）；自动曝光按场景 EV 范围约束；Bloom/Vignette/轻微胶片颗粒。
+- 抗锯齿当前实际为 **TAA**（`r.AntiAliasingMethod=2`；UE 5.9 中 `0 off / 1 FXAA / 2 TAA / 3 MSAA / 4 TSR / 5 SMAA`，引擎默认 4）。README 旧版写「保留 TSR」有误：`[AntiAliasingQuality@3]` 的 `r.TSR.History.ScreenPercentage=200` 等在 TAA 下不生效。若 M4.2 评估 TSR，需把 `DefaultEngine.ini` 改为 4 并同步 `ShanhaiBench.cpp` 的 AA pin，重拍截图与重跑基准。自动曝光按场景 EV 范围约束；Bloom/Vignette/轻微胶片颗粒。
 - 水面没有平面反射/屏幕空间反射，用双层动画法线 + 低粗糙度（0.055）+ 高光 + 天空高光呈现青绿色反光。
+- 性能基准工具：`unreal/Source/Shanhai/ShanhaiBench.h/.cpp`（`FShanhaiBench`：帧时 avg/1% low/p50/p95/p99 + 三档预设 + CSV）+ `-ShanhaiScript=bench`；方法、门槛、解析脚本与首轮基线见 [`docs/PERF_BENCH.md`](docs/PERF_BENCH.md)，静态审计与 12 条优化建议见 [`docs/PERF_AUDIT.md`](docs/PERF_AUDIT.md)。
 
 ---
 
@@ -321,7 +322,7 @@ RunUAT.bat BuildCookRun -project="<repo>\unreal\Shanhai.uproject" -noP4 -platfor
 ## 已知问题与如实说明
 
 - **音效为程序化合成、尚未人耳试听**：7 个 WAV（引擎/路噪/汽笛/水乡/摇橹/提示/点击）由 `tools/audio/make_audio.py` 合成并经 `import_audio.py` 导入；自动演练环境音频设备未获焦点，仅验证资源全部加载、无报错；听感/响度平衡需真机试听微调。没有音乐/电台。
-- **帧率未做正式基准**：自动演示能流畅跑完 16 个镜头（约 85 秒），但运河镇区资产较重：约 20 个建筑 GLB（≈1.28 M tris）+ 枫桥号（≈0.56 M）+ 三桥（≈0.18 M，但拆成约 700 个静态组件/绘制调用）+ 植被（≈0.84 M，HISM）+ 程序化地形/水面，合计约 2.9 M 三角面、约 1000 个静态组件。若在 3050/i3 上觉得卡，可删减 `ShanhaiCanal.cpp` 顶部 `GCanalBuildings[]` 的几栋建筑，或把三桥合并为少数组件（后续优化方向）。公路篇明显更轻。
+- **性能基准（M4.1，2026-12-21 首轮基线）**：`-ShanhaiScript=bench` 已接入（`FShanhaiBench`，3 场景 × 3 档 × 1×25 s；**Editor `-game`、1920×1080 窗口、i3-14100F（4 核 8 线程）/ RTX 3050 Laptop 6GB / 16 GB、追尾视角、不含第一人称后视镜**；非打包版）。High = 引擎 High(2)（100% 屏占比 / 4 CSM 级联 / CSM 2048），Medium = 80% / 1 级联 / 1024，Low = 67% / 阴影关。结果：**8/9 组合达建议门槛；highway/High 未达标** —— `avg 39.1 fps`（门槛 60）、`1% low 22.7`（门槛 30）、`p99 43.81 ms`（上限 40）；city/High `115.1`、canal/High `79.2`；Medium 三场景 `134.2–164.2`、Low `166.6–204.1`（均过门槛）。**旧说「公路篇明显更轻」不成立**：High 档 highway 最重（植被 HISM 上限 ≈3.18M tris 且全部投影；High 4 级联阴影 + 100% 屏占比）；运河镇区约 20 栋建筑（≈1.405M tris）+ 枫桥号（≈0.56M）+ 三桥（≈0.18M，702 静态组件）+ 植被（≈1.09M 上限，HISM）+ 程序化地形/水面 ≈3.0M tris、≈1000 静态组件。旧版无显式档位时实际按引擎 Epic@3（10 CSM 级联）加载，bench 的 High 已比它轻。**正式 2 次均值 + 打包版复测待 M4.2 优化后补**；当前打包 exe 仍是 03:53 旧版（不含城市与 bench）。原始 `[Shanhai][Bench]` 行、构建耗时（canal 首次冷加载 1.72 s / 暖缓存 ≈52 ms；highway/city ≈40–77 ms）、门槛与解析脚本见 [`docs/PERF_BENCH.md`](docs/PERF_BENCH.md) §8；静态审计与 12 条按收益/风险排序的优化建议见 [`docs/PERF_AUDIT.md`](docs/PERF_AUDIT.md)。
 - **建筑/桥/植被细节**：三桥按独立子节点组装（未合并、无 LOD），廊桥/虹桥桥面以下无碰撞；树木按最小离路距离随机散布，未逐棵避让建筑/石阶。
 - **AI 车流仅视觉**：山路 8 辆、高速 12 辆低模车沿路线循环行驶（含对向），不参与碰撞/让行，可能穿过玩家车；运河仍只有静态乌篷船 GLB。
 - **后视镜为虚拟镜 pod**：左右两颗实时 SceneCapture 贴在相机空间（ETS2 也有 Virtual Mirrors 选项），不随右键环视变成车外实体镜面；原内饰两块烘焙静态图已隐藏。

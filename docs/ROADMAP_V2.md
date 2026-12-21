@@ -81,8 +81,8 @@
 - [ ] M3.4 成就/里程碑提示、等级解锁反馈、结算页升级（经验条/公司等级）。
 
 ### M4 · 画质与性能（上架门槛）
-- [ ] M4.1 性能基准：1080p 三档画质下的 fps / 帧时间 / 加载时间记录入 docs；目标 3050 中高 ≥ 50–60 fps。
-- [ ] M4.2 渲染优化：合并三桥/建筑组件（减少 ~700 静态组件）、HISM/LOD、阴影距离、TSR 设置、剔除、纹理压缩。
+- [~] M4.1 性能基准：1080p 三档画质下的 fps / 帧时间 / 加载时间记录入 docs；目标 3050 中高 ≥ 50–60 fps。**2026-12-21 首轮完成**：`FShanhaiBench` + `-ShanhaiScript=bench` 已接入并实跑（Editor `-game`、1920×1080、3 场景 × 3 档 × 1×25 s、追尾、无后视镜；`docs/PERF_BENCH.md` §8）。**8/9 达建议门槛；highway/High 未达标**（avg 39.1 / 1% low 22.7 / p99 43.81 ms，门槛 60/30/40）；city High 115.1、canal High 79.2；Medium/Low 全部过门槛。**待办**：M4.2 优化后做正式 2 次均值 + 打包版复测并回填。旧说「公路更轻」不成立（High 档 highway 最重）。
+- [ ] M4.2 渲染优化：合并三桥/建筑组件（减少 ~700 静态组件）、HISM/LOD、阴影距离、TSR 设置、剔除、纹理压缩。**实测后优先级**（`docs/PERF_AUDIT.md` §5）：① High 阴影再平衡（4 级联/CSM/距离）+ 关小物体/无效阴影（公路草花灌木芦苇、路面/路肩、车流）；② 公路篇 HISM 植被瘦身/LOD/真正可用的密度档（`sg.FoliageQuality` 空转）+ HISM 剔除；③ 三桥 HISM/合批（702→≤30）与建筑/船 LOD/实例化；④ 第一人称后视镜降频/降分辨率（另测 `highway-fp`）；⑤ TAA→TSR 评估（当前实际 TAA，README 已更正）。
 - [ ] M4.3 美术打磨：高速服务区机位/雨棚（修 `ue-hw-05-bay`）；门架/路牌真实文字贴图；路面湿度/积水；车漆/玻璃质感；天空/体积雾；城市建筑细节；车辆模型（AI 车/挂车）。
 - [ ] M4.4 代码重构收尾：拆分巨型 cpp；删除死代码/调试脚本；README/注释同步。
 
@@ -102,6 +102,12 @@
 - 磁盘：不要留 `unreal/Intermediate`、`unreal/Saved` 大缓存（保留 `shanhai_save.txt`/`shanhai_cockpit.txt`/`shanhai_career.json`）；`Binaries` 只留运行所需（约 29 MB）；详见 README「已知问题」清理说明。
 
 ## 6. 工作日志
+
+### 2026-12-21 10:50（续跑第 22 轮 · M4.1 性能基准接入 + 1080p 三档首轮基线）
+- **接入 `-ShanhaiScript=bench`**：`FShanhaiBench`（`ShanhaiBench.h/.cpp`）已在仓库；`ShanhaiGameMode.h` include + `Bench` 等 8 成员；`BeginPlay` AutoName 加 `"bench"`（可选 `-ShanhaiBenchSampleSeconds=3–120` / `-ShanhaiBenchRepeats=1–10`）；`Tick` 末尾 `Bench.Sample()`；`ShanhaiAuto.cpp` 新增 bench 状态机（highway→`StartHighway`、city→`StartCity`、canal→`StartMode(Canal)`；固定天气 0/追尾；`ApplyPreset`→`r.VSync 0`/`t.MaxFPS 0`→2.5 s 预热（编译门冻结）→25 s 采样→`End/LogSummary/WriteReport`→下一任务→`RequestExit`；自行控制 `AutoStep`，不改既有脚本）。`ShanhaiEditor Win64 Development` 构建通过（UBA 10 actions，0 错）。
+- **首轮基线**（Editor `-game`、1920×1080 实测 `VIEWPORT res=1920x1080`、i3-14100F 4C/8T + RTX 3050 Laptop 6GB + 16 GB、`-ShanhaiBenchRepeats=1` × 25 s、追尾、无后视镜、不截图；日志 `artifacts/ue/bench-baseline-1080p.log`，CSV 同名，artifacts 不入库）：**8/9 组合达 §5 建议门槛，highway/High 未达标**——highway High `avg 39.1 / 1% low 22.7 / p99 43.81 ms`（门槛 60/30/40）、Medium `134.2/108.7`、Low `200.8/150.3`；city High `115.1/103.2`、Medium `164.2/142.4`、Low `204.1/146.1`；canal High `79.2/68.4`、Medium `134.2/112.8`、Low `166.6/117.2`。High→Medium 跃升 highway ×3.4 / canal ×1.7 / city ×1.4 → High 的 4 级联/2048 CSM + 100% 屏占比 + PostProcess@2 是主要成本；**旧说「公路篇明显更轻」不成立**（High 档 highway 最重；HISM 植被上限 ≈3.18M tris 且全部投影）。构建耗时：canal 首次冷加载 1.72 s、暖缓存 ≈52 ms；highway/city ≈40–77 ms。无 `skippedLongFrames`、无 Fatal/Assertion；9 任务均 `state=4 Playing`（highway s≈540、city s≈401、canal s≈132；未到终点/未停驶）。
+- **文档**：`docs/PERF_BENCH.md` §8 填入原始 `[Shanhai][Bench]` 行、逐任务表、构建耗时、结论与下一步（正式 2 repeats + 打包版待 M4.2 后复测）；`docs/PERF_AUDIT.md` 回填实测结论；README 修正 **TSR→实际 TAA**（`r.AntiAliasingMethod=2` = TAA，UE 5.9 的 TSR=4；旧日志的 `r.TSR.History.ScreenPercentage=200` 未生效）与「公路更轻」表述，补基线表与 bench 工具说明。ROADMAP M4.1 置 `[~]`（工具+首轮基线完成；High 未达标/2 次均值/打包版待做）。**打包 exe 仍为 03:53 旧版**（不含城市/bench），待 M4.2 后重打包复测。
+- 下一步：M4.2 优化 pass（优先：High 阴影再平衡 + 关小物体阴影；公路篇 HISM 植被瘦身/剔除；三桥 HISM/合批与建筑/船 LOD；后视镜仅 FP 另测）→ 同协议 2×25 s 复测；M2.5/M3/M5 按队列。
 
 ### 2026-12-21 10:35（续跑第 21 轮 · M2.3 山海城城市配送 + M2.4 v2 地图交互）
 - **M2.3 山海城 · 城市配送 SH-CT**（新场景、第 6 份合同）：`ShanhaiCity.cpp`（~2000 行）整套程序化城市——924.7 m 中心大道 + 滨江大道（`CtrlCity`，`DropS=880.7`，lat 6.6 城配月台）；35 个地块/山海中心大厦 58 m 塔+裙楼/市民广场/转角楼侧墙广告（`DressCornerWall`）/牌楼/候车亭/红绿灯/斑马线/路名牌；滨江水面、垂柳、码头牌楼亭、游船、对岸与路端天际线；16 辆城市车流；49 盏点光路灯（夜/黄昏暖光池）；190 条水面碎光 + 24 条远岸倒影条带 + 近岸暗带（`M_CityGlow`）。44 格 CJK 招牌图集（`art_src/make_city_signs.py` → `city_signs.png` 4096×2560；`ShanhaiCitySigns.generated.inl`；新材质 `M_CitySigns`/`M_CityGlow`，`make_materials.py` 22→24 材质）。`ShanhaiCareer` 新增 `city_run`（bCity；¥2200 + 洁净 ¥500）；`ShanhaiTruck.cpp` 城配分支（`TerrainHeight=0`/`BuildCityDistrict()`/横向走廊 8.15 m/靠台上限 8.55）；`ShanhaiGameMode` 地图 6 节点/6 行/6 胶囊、`TryMapPick` 鼠标点选、`MapHover` 悬停；`ShanhaiUI` 合同 6 行、6 站点地铁图、P2 徽标、速度弧改 Box 点阵半圆（修掉错位“仪表弧”，底部提示条不再被压）、第一人称隐藏底部重复 Hint；`ShanhaiAuto` 新增 `-ShanhaiScript=city` 11 步（`ue-ct-00…10`）与夜/江景机位。
@@ -254,7 +260,7 @@
 **距"可上架"仍缺（按优先级）**
 1. **M2.5 雪原/更多地貌**（城市缺口已由 M2.3 补齐）；城市建筑细节（盒体/LOD/碰撞、山海中心侧墙）、跨江大桥/行人等排入 M4。
 2. **M3 玩法深度**：易碎/温控货损（与剐蹭/驾驶风格挂钩）、多停靠点、随机事件；车流行为（跟车/避让/夜灯）仍为纯视觉（城市 16 辆复用通用布局）。
-3. **M4 画质/性能**：1080p 三档画质 FPS 基准与优化（合并三桥/建筑组件、LOD/阴影/TSR）；雨丝粒子、湿滑反光、真实车灯 SpotLight 与路灯光源自发光；运河小木船/蜿蜒水巷与连片瓦房改版；代码拆分（GameMode/Truck/Canal/UI/City 单文件过大）；城市/海岸路径点光与程序化网格的帧率实测。
+3. **M4 画质/性能**：**首轮基准已落地（M4.1 [~]，见 `docs/PERF_BENCH.md` §8）**：Editor `-game` 1080p、1×25 s、High 档 highway 39.1 fps 未达标（1% low 22.7 / p99 43.8 ms），city 115.1 / canal 79.2，Medium/Low 全过门槛 → **M4.2 优化优先级**：High 阴影再平衡 + 关小物体/无效阴影、公路篇 HISM 植被瘦身/LOD/剔除、三桥 HISM/合批（702 组件）+ 建筑/船 LOD、后视镜降频/降分辨率（FP 另测）、TAA→TSR 评估；另：雨丝粒子、湿滑反光、真实车灯 SpotLight 与路灯光源自发光；运河小木船/蜿蜒水巷与连片瓦房改版；代码拆分（GameMode/Truck/Canal/UI/City 单文件过大）；正式 2 次均值 + 打包版复测待优化后补。
 4. **M5 发布**：Shipping 打包与瘦身、图标/启动画面、首次启动引导、存档异常处理、完整 QA 清单与上架物料（商店文案/版本号/许可）；**重打包并入 M2.3/M2.4 v2 并复验**。
 5. **残项**：司机履历/等级、车辆涂装与车型差异、公司名自定义输入（当前 3 预设循环）、音效人耳试听调音、旧 `shots` 山路/运河截图未随本轮 UI（6 行合同板/新速度弧）重拍。
 

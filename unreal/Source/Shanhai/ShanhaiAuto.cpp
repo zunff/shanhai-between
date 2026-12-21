@@ -6,6 +6,8 @@
 #include "HAL/PlatformMisc.h"
 #include "Misc/Paths.h"
 #include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "UnrealClient.h"
 
 void AShanhaiGameMode::UpdateAuto(float Dt)
 {
@@ -813,6 +815,92 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			break;
 		}
 		++AutoStep;
+	}
+
+	// ============================== M4.1 BENCH ==============================
+	// -ShanhaiScript=bench : 3 scenes x 3 presets x BenchRepeats, BenchSampleSeconds sample after a 2.5 s warm-up.
+	// AutoStep carries the phase; this branch drives AutoStep itself -> NO trailing "++AutoStep;" here.
+	else if (AutoScript == EAutoScript::Test && AutoName == TEXT("bench"))
+	{
+		switch (AutoStep)
+		{
+		case 0:
+		{
+			if (BenchTask == 0)
+			{
+				BenchSavedWeather = Career.Weather;
+				if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
+				{
+					const FIntPoint ViewSize = GEngine->GameViewport->Viewport->GetSizeXY();
+					UE_LOG(LogTemp, Display, TEXT("[Shanhai][Bench] VIEWPORT res=%dx%d"), ViewSize.X, ViewSize.Y);
+				}
+			}
+			BenchRun = BenchTask / 9 + 1;               // repeat 1..BenchRepeats
+			const int32 SceneIdx = (BenchTask / 3) % 3; // 0 highway, 1 city, 2 canal
+			const int32 Preset = BenchTask % 3;         // 0 High, 1 Medium, 2 Low
+			static const TCHAR* const SceneNames[3] = { TEXT("highway"), TEXT("city"), TEXT("canal") };
+			const FString SceneName(SceneNames[SceneIdx]);
+			BenchPendingPreset = FShanhaiBench::PresetName(Preset);
+			BenchPendingLabel = FString::Printf(TEXT("%s/%s/run%d"), *SceneName, *BenchPendingPreset, BenchRun);
+
+			// Present the player's original weather for the Start* call (in case a fallback StartContract saves),
+			// then force the measurement weather in memory only (restored on exit; bench never saves progress).
+			Career.Weather = BenchSavedWeather;
+			bAutoDrive = true;
+			const double BuildStart = FShanhaiBench::NowSeconds();
+			if (SceneIdx == 0) { StartHighway(); }
+			else if (SceneIdx == 1) { StartCity(); }
+			else { StartMode(EShanhaiMode::Canal); }
+			const double BuildMs = (FShanhaiBench::NowSeconds() - BuildStart) * 1000.0;
+
+			// Fixed weather 0 (truck/city: golden hour; canal: afternoon), chase camera, no screenshots.
+			Career.Weather = 0;
+			ApplyMood(Mode);
+			View = EShanhaiView::Chase;
+			bCamInit = false;
+
+			// Apply the quality tier + uncapped frame rate; the prelude's compile gate freezes AutoWait while shaders
+			// compile, so the 2.5 s warm-up really starts after compilation has finished.
+			Bench.ApplyPreset(GetWorld(), Preset);
+			GEngine->Exec(GetWorld(), TEXT("r.VSync 0"));
+			GEngine->Exec(GetWorld(), TEXT("t.MaxFPS 0"));
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Bench] BUILD scene=%s preset=%s run=%d buildMs=%.1f"),
+				*SceneName, *BenchPendingPreset, BenchRun, BuildMs);
+
+			AutoWait = 2.5f;
+			AutoStep = 1;
+			break;
+		}
+		case 1:
+			// Warm-up done: open the sampling window. Tick() calls Bench.Sample() after RefreshUi() every frame.
+			Bench.Begin(BenchPendingLabel, BenchPendingPreset);
+			AutoStep = 2;
+			break;
+		case 2:
+			if (Bench.GetElapsedSeconds() >= BenchSampleSeconds)
+			{
+				Bench.End();
+				Bench.LogSummary();
+				Bench.WriteReport();
+				{
+					const float SNow = (Mode == EShanhaiMode::Truck) ? Truck.S : Canal.S;
+					const float VNow = (Mode == EShanhaiMode::Truck) ? Truck.Speed : Canal.Speed;
+					UE_LOG(LogTemp, Display, TEXT("[Shanhai][Bench] STATE label=%s mode=%d s=%.1f speedMs=%.1f state=%d"),
+						*BenchPendingLabel, (int32)Mode, SNow, VNow, (int32)State);
+				}
+				AutoWait = 0.75f;
+				AutoStep = 3;
+			}
+			break;
+		case 3:
+			++BenchTask;
+			AutoStep = (BenchTask >= 9 * BenchRepeats) ? 4 : 0;
+			break;
+		default:
+			Career.Weather = BenchSavedWeather; // in-memory only (no Save); process exits below
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
 	}
 
 }

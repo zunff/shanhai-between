@@ -78,8 +78,17 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	if (AutoName == TEXT("shots")) AutoScript = EAutoScript::Shots;
-	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city")) AutoScript = EAutoScript::Test;
+	else if (AutoName == TEXT("test") || AutoName == TEXT("cockpit") || AutoName == TEXT("highway") || AutoName == TEXT("garage") || AutoName == TEXT("weather") || AutoName == TEXT("coast") || AutoName == TEXT("city") || AutoName == TEXT("bench")) AutoScript = EAutoScript::Test;
 	else AutoScript = EAutoScript::None;
+
+	// M4.1 bench: optional quick-smoke overrides (defaults: 25 s sample, 2 repeats).
+	if (AutoName == TEXT("bench"))
+	{
+		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchSampleSeconds="), BenchSampleSeconds);
+		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchRepeats="), BenchRepeats);
+		BenchSampleSeconds = FMath::Clamp(BenchSampleSeconds, 3.f, 120.f);
+		BenchRepeats = FMath::Clamp(BenchRepeats, 1, 10);
+	}
 
 	InitEnvironmentActors();
 
@@ -204,6 +213,7 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 
 	UpdateAudio(Dt);
 	RefreshUi(Dt);
+	Bench.Sample(); // M4.1: no-op unless a bench window is open; first call after Begin() only latches the clock
 }
 
 // =====================================================================================================================
