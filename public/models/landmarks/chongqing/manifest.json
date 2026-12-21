@@ -120,5 +120,29 @@
   ],
   "review": "docs/landmark_refs/chongqing/cq_cablecar_bridge_review.md",
   "compare": "docs/landmark_refs/chongqing/cq_cablecar_bridge_compare.png"
+ },
+ {
+  "file": "cq_panlong_interchange.glb",
+  "title": "盘龙 / 黄桷湾立交（8D 多层立交模块）",
+  "bbox_m": [
+   182.17,
+   176.0,
+   32.79
+  ],
+  "tris": 334519,
+  "bytes": 15914824,
+  "sources": [
+   "程序化：6 条高架匝道 + 2 条地面主干道（Catmull-Rom 样条扫掠箱梁，road_hwy/road_two/road_one/road_arterial 车道贴图 + concrete PBR）、桥墩/盖梁、混凝土护栏、金属栏杆、路灯、指路牌门架",
+   "自生成 sign_hjw_1/2/3.png（绿底白字中英文 + 箭头，Pillow）",
+   "项目 CC0 植被 camphor / ginkgo / maple；公共车辆 yellow-taxi-sedan、white-crossover-suv、blue-city-bus、white-delivery-van 等点景",
+   "程序化草地/土坡/地埋灯；江面仅预览"
+  ],
+  "previews": [
+   "previews/cq_panlong_interchange_front.png",
+   "previews/cq_panlong_interchange_f34.png",
+   "previews/cq_panlong_interchange_night.png"
+  ],
+  "review": "docs/landmark_refs/chongqing/cq_panlong_interchange_review.md",
+  "compare": "docs/landmark_refs/chongqing/cq_panlong_interchange_compare.png"
  }
 ]
