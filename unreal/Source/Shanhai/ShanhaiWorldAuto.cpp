@@ -149,6 +149,24 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		++AutoStep;
 	};
 
+	// Corridor shot S derived from the corridor recipe's Features (data-driven: the corridor may be re-authored / extended):
+	// tunnel = mid, bridge = S0 + Offset, landmark = approach S0 - max(45, 2|Lat|+20), other = S0 + Offset.
+	auto CorrFeatureS = [](const FShanhaiCorridorRecipe* K, const TCHAR* Kind, float Offset, float Fallback) -> float
+	{
+		if (!K) { return Fallback; }
+		for (const FShanhaiCorridorFeatureDef& F : K->Features)
+		{
+			if (F.Kind == Kind)
+			{
+				if (FCString::Stricmp(Kind, TEXT("tunnel")) == 0) { return 0.5f * (F.S0 + F.S1); }
+				if (FCString::Stricmp(Kind, TEXT("landmark")) == 0) { return F.S0 - FMath::Max(45.f, FMath::Abs(F.Lat) * 2.f + 20.f); }
+				return F.S0 + Offset;
+			}
+		}
+		return Fallback;
+	};
+	const FShanhaiCorridorRecipe* CorYX = ShanhaiWorld::FindCorridor(TEXT("chongqing_xian"));
+
 	// ---------------------------------------------------------------------------------------------------- world
 	if (AutoName == TEXT("world"))
 	{
@@ -238,7 +256,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		// ---- 渝陕 corridor prototype
 		case 18:
 			EnterWorldCorridor(TEXT("chongqing_xian"));
-			bAutoDrive = false; WorldPlaceTruck(2185.f, 2.15f, 0.f);
+			bAutoDrive = false; WorldPlaceTruck(CorrFeatureS(CorYX, TEXT("bridge"), 45.f, 2185.f), 2.15f, 0.f);
 			View = EShanhaiView::Close; // side-rear 3/4 over the bridge parapet: deck, piers and river below
 			bCamInit = false;
 			NextStep(4.6f);
@@ -249,7 +267,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			break;
 		case 20:
 			View = EShanhaiView::Chase; bCamInit = false;
-			WorldPlaceTruck(1390.f, 2.15f, 0.f);
+			WorldPlaceTruck(CorrFeatureS(CorYX, TEXT("tunnel"), 0.f, 1390.f), 2.15f, 0.f);
 			NextStep(2.6f);
 			break;
 		case 21:
@@ -257,8 +275,8 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 			NextStep(0.8f);
 			break;
 		case 22:
-			WorldPlaceTruck(3652.f, 2.15f, 0.f);
-			NextStep(2.6f);
+			WorldPlaceTruck(CorrFeatureS(CorYX, TEXT("landmark"), 100.f, 3652.f), 2.15f, 0.f);
+			NextStep(3.6f);
 			break;
 		case 23:
 			TakeShot(TEXT("ue-wc-12-corridor-lintong.png"));
