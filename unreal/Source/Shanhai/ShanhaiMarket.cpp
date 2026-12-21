@@ -102,14 +102,22 @@ namespace
 		return S;
 	}
 
-	// POI pools per city (hubs first, then landmarks / delivery points)
-	struct FCityPois { const TCHAR* Hub[3]; int32 NumHubs; const TCHAR* Spot[9]; int32 NumSpots; };
-	FCityPois PoolsOf(const FString& City)
+	// POI order along the city drive route (ascending S; mirrors ShanhaiCityRecipe_*.inl). Contracts always emit
+	// pickup -> (transfer) -> dropoff in this order, so the player never has to turn around against the one-way route.
+	const TArray<FString>& CityPoiOrder(const FString& City)
 	{
-		if (City == TEXT("chongqing")) return { { TEXT("cq_ranch"), TEXT("cq_warehouse"), nullptr }, 2, { TEXT("cq_jiefangbei"), TEXT("cq_hongyadong"), TEXT("cq_libazi"), TEXT("cq_chaotianmen"), TEXT("cq_guanyinqiao"), TEXT("cq_nanbinlu"), TEXT("cq_ciqikou"), nullptr, nullptr }, 7 };
-		if (City == TEXT("xian")) return { { TEXT("xa_warehouse"), nullptr, nullptr }, 1, { TEXT("xa_yongningmen"), TEXT("xa_zhonglou"), TEXT("xa_gulou"), TEXT("xa_huiminjie"), TEXT("xa_dayanta"), TEXT("xa_datangu"), TEXT("xa_linTong"), nullptr, nullptr }, 7 };
-		if (City == TEXT("chengdu")) return { { TEXT("cd_warehouse"), TEXT("cd_ranch"), nullptr }, 2, { TEXT("cd_chunxi"), TEXT("cd_kuanzhai"), TEXT("cd_jinli"), TEXT("cd_jiuyanqiao"), TEXT("cd_tianfu"), TEXT("cd_panda"), TEXT("cd_caotang"), TEXT("cd_global"), nullptr }, 8 };
-		return { { nullptr, nullptr, nullptr }, 0, { nullptr }, 0 };
+		static TArray<FString> Cq, Xa, Cd;
+		if (Cq.Num() == 0)
+		{
+			Cq = { TEXT("cq_warehouse"), TEXT("cq_jiefangbei"), TEXT("cq_ciqikou"), TEXT("cq_hongyadong"), TEXT("cq_libazi"), TEXT("cq_chaotianmen"), TEXT("cq_guanyinqiao"), TEXT("cq_ranch"), TEXT("cq_nanbinlu") };
+			Xa = { TEXT("xa_yongningmen"), TEXT("xa_zhonglou"), TEXT("xa_gulou"), TEXT("xa_huiminjie"), TEXT("xa_dayanta"), TEXT("xa_datangu"), TEXT("xa_warehouse") };
+			Cd = { TEXT("cd_panda"), TEXT("cd_caotang"), TEXT("cd_ranch"), TEXT("cd_kuanzhai"), TEXT("cd_jinli"), TEXT("cd_anshun"), TEXT("cd_jiuyanqiao"), TEXT("cd_chunxi"), TEXT("cd_tianfu"), TEXT("cd_warehouse") };
+		}
+		if (City == TEXT("chongqing")) return Cq;
+		if (City == TEXT("xian")) return Xa;
+		if (City == TEXT("chengdu")) return Cd;
+		static TArray<FString> Empty;
+		return Empty;
 	}
 
 	FString FlavourOf(const FString& City, int32 Pick)
@@ -190,24 +198,23 @@ namespace
 
 		if (City == TEXT("corridor"))
 		{
+			// Corridor direction always follows the recipe (成渝 G85: chengdu -> chongqing, 渝陕 G65: chongqing -> xian), so the
+			// stops are ascending in composed S: origin city pickup -> (corridor service area) -> destination city dropoff.
 			const bool bChengyu = R.Range(2) == 0;
-			const bool bReverse = R.Range(2) == 0;
 			const bool bMid = R.Range(100) < 45;
 			FString Orig, Dest, Mid;
 			if (bChengyu)
 			{
-				FromCity = bReverse ? TEXT("chengdu") : TEXT("chongqing");
-				ToCity = bReverse ? TEXT("chongqing") : TEXT("chengdu");
-				Orig = bReverse ? (R.Range(2) == 0 ? TEXT("cd_warehouse") : TEXT("cd_ranch")) : (R.Range(2) == 0 ? TEXT("cq_ranch") : TEXT("cq_warehouse"));
-				Dest = bReverse ? (R.Range(2) == 0 ? TEXT("cq_ranch") : TEXT("cq_warehouse")) : (R.Range(2) == 0 ? TEXT("cd_warehouse") : TEXT("cd_ranch"));
+				FromCity = TEXT("chengdu"); ToCity = TEXT("chongqing");
+				Orig = R.Range(2) == 0 ? TEXT("cd_ranch") : TEXT("cd_warehouse");
+				Dest = R.Range(2) == 0 ? TEXT("cq_warehouse") : TEXT("cq_nanbinlu");
 				Mid = TEXT("cor_chengyu_sa");
 			}
 			else
 			{
-				FromCity = bReverse ? TEXT("xian") : TEXT("chongqing");
-				ToCity = bReverse ? TEXT("chongqing") : TEXT("xian");
-				Orig = bReverse ? TEXT("xa_warehouse") : (R.Range(2) == 0 ? TEXT("cq_ranch") : TEXT("cq_warehouse"));
-				Dest = bReverse ? (R.Range(2) == 0 ? TEXT("cq_ranch") : TEXT("cq_warehouse")) : TEXT("xa_warehouse");
+				FromCity = TEXT("chongqing"); ToCity = TEXT("xian");
+				Orig = R.Range(2) == 0 ? TEXT("cq_ranch") : TEXT("cq_warehouse");
+				Dest = R.Range(2) == 0 ? TEXT("xa_warehouse") : TEXT("xa_yongningmen");
 				Mid = R.Range(2) == 0 ? TEXT("cor_yushan_sa") : TEXT("cor_yushan_lintong");
 			}
 			Km = 18.5f + 0.1f * (float)R.Range(35);
@@ -220,36 +227,41 @@ namespace
 		else
 		{
 			FromCity = City; ToCity = City;
-			const FCityPois Pools = PoolsOf(City);
+			const TArray<FString>& Order = CityPoiOrder(City);
+			const int32 N = FMath::Max(3, Order.Num());
 			const int32 StopRoll = R.Range(100);
 			if (StopRoll < 22)
 			{
-				// 1-stop: cargo already loaded -> single dropoff at a landmark / delivery point
-				const FString Spot = Pools.Spot[R.Range(Pools.NumSpots)];
-				D.Stops.Add(MakeStop(Spot, TEXT("dropoff"), 1, P.Name));
+				// 1-stop: cargo already loaded -> single dropoff at a landmark / delivery point (never the first depot)
+				const int32 Idx = 1 + R.Range(FMath::Max(1, N - 1));
+				D.Stops.Add(MakeStop(Order[Idx], TEXT("dropoff"), 1, P.Name));
 				Km = 3.6f + 0.1f * (float)R.Range(16);
 			}
 			else if (StopRoll < 70)
 			{
-				// 2-stop: pickup -> dropoff (origin is a hub 70% of the time)
-				FString Orig = (R.Range(100) < 70) ? Pools.Hub[R.Range(Pools.NumHubs)] : Pools.Spot[R.Range(Pools.NumSpots)];
-				FString Dest = Pools.Spot[R.Range(Pools.NumSpots)];
-				for (int32 Try = 0; Try < 8 && Dest == Orig; ++Try) Dest = Pools.Spot[R.Range(Pools.NumSpots)];
-				D.Stops.Add(MakeStop(Orig, TEXT("pickup"), 1, P.Name));
-				D.Stops.Add(MakeStop(Dest, TEXT("dropoff"), 1, P.Name));
+				// 2-stop: pickup -> dropoff, ascending S
+				int32 A = R.Range(N), B = R.Range(N);
+				for (int32 Try = 0; Try < 8 && B == A; ++Try) B = R.Range(N);
+				if (A > B) { const int32 Tmp = A; A = B; B = Tmp; }
+				D.Stops.Add(MakeStop(Order[A], TEXT("pickup"), 1, P.Name));
+				D.Stops.Add(MakeStop(Order[B], TEXT("dropoff"), 1, P.Name));
 				Km = 4.8f + 0.1f * (float)R.Range(29);
 			}
 			else
 			{
-				// 3-stop: pickup -> transfer -> dropoff
-				const FString Orig = Pools.Hub[R.Range(Pools.NumHubs)];
-				FString Mid = Pools.Spot[R.Range(Pools.NumSpots)];
-				FString Dest = Pools.Spot[R.Range(Pools.NumSpots)];
-				for (int32 Try = 0; Try < 8 && (Dest == Mid || Dest == Orig); ++Try) Dest = Pools.Spot[R.Range(Pools.NumSpots)];
-				for (int32 Try = 0; Try < 8 && Mid == Orig; ++Try) Mid = Pools.Spot[R.Range(Pools.NumSpots)];
-				D.Stops.Add(MakeStop(Orig, TEXT("pickup"), 1, P.Name));
-				D.Stops.Add(MakeStop(Mid, TEXT("transfer"), 3, P.Name));
-				D.Stops.Add(MakeStop(Dest, TEXT("dropoff"), 1, P.Name));
+				// 3-stop: pickup -> transfer -> dropoff, ascending S
+				int32 Idx[3] = { 0, 1, 2 }; int32 Got = 0;
+				for (int32 Try = 0; Try < 48 && Got < 3; ++Try)
+				{
+					const int32 V = R.Range(N); bool bDup = false;
+					for (int32 k = 0; k < Got; ++k) { if (Idx[k] == V) bDup = true; }
+					if (!bDup) { Idx[Got++] = V; }
+				}
+				if (Got < 3) { Idx[0] = 0; Idx[1] = 1; Idx[2] = 2; }
+				for (int32 a = 0; a < 2; ++a) for (int32 b = a + 1; b < 3; ++b) if (Idx[a] > Idx[b]) { const int32 Tmp = Idx[a]; Idx[a] = Idx[b]; Idx[b] = Tmp; }
+				D.Stops.Add(MakeStop(Order[Idx[0]], TEXT("pickup"), 1, P.Name));
+				D.Stops.Add(MakeStop(Order[Idx[1]], TEXT("transfer"), 3, P.Name));
+				D.Stops.Add(MakeStop(Order[Idx[2]], TEXT("dropoff"), 1, P.Name));
 				Km = 5.6f + 0.1f * (float)R.Range(25);
 			}
 			const int32 URoll = R.Range(100);
@@ -309,8 +321,8 @@ namespace
 		static const TCHAR* CityIds[3] = { TEXT("chongqing"), TEXT("xian"), TEXT("chengdu") };
 		const int32 CityIdx = (Index == 0) ? (int32)((uint32)DateKey % 3u) : (int32)(((uint32)DateKey + 1u) % 3u);
 		const FString City = CityIds[CityIdx];
-		const FCityPois Pools = PoolsOf(City);
-
+		const TArray<FString>& Order = CityPoiOrder(City);
+		const int32 N = Order.Num();
 		FMarketOffer O;
 		O.Slot = Index; O.Refresh = 0; O.Churn = 0;
 		FShanhaiContractDef D;
@@ -323,11 +335,10 @@ namespace
 			// 全城急件 (city, 2 stops, timed, Fragile / FreshFlower alternating)
 			const EShanhaiCargoType Type = (DateKey % 2 == 0) ? EShanhaiCargoType::Fragile : EShanhaiCargoType::FreshFlower;
 			const FCargoProfile* P = CargoProfiles().FindByPredicate([Type](const FCargoProfile& X) { return X.Type == Type; });
-			const FString Dest = Pools.Spot[R.Range(Pools.NumSpots)];
-			FString Orig = Pools.Hub[R.Range(Pools.NumHubs)];
-			if (Orig == Dest) Orig = Pools.Hub[(R.Range(Pools.NumHubs) + 1) % Pools.NumHubs];
-			D.Stops.Add(MakeStop(Orig, TEXT("pickup"), 1, P->Name));
-			D.Stops.Add(MakeStop(Dest, TEXT("dropoff"), 1, P->Name));
+			// ascending S: pickup at a lower-S stop, dropoff at a higher-S stop
+			int32 A = R.Range(N - 1); const int32 B = A + 1 + R.Range(FMath::Max(1, N - 1 - A));
+			D.Stops.Add(MakeStop(Order[A], TEXT("pickup"), 1, P->Name));
+			D.Stops.Add(MakeStop(Order[B], TEXT("dropoff"), 1, P->Name));
 			D.DistanceKm = FMath::RoundToFloat((4.8f + 0.1f * (float)(DateKey % 20)) * 10.f) / 10.f;
 			D.Title = FString::Printf(TEXT("每日挑战 · 全城急件 · %s"), *ShanhaiExplore::CityName(City));
 			D.CargoType = Type; D.Fragility = P->Frag; D.TempSensitivity = P->Temp; D.SafeSpeed = P->Safe;
@@ -343,14 +354,13 @@ namespace
 			// 高值专送 (city, 3 stops, HighValue / Ceramic alternating)
 			const EShanhaiCargoType Type = (DateKey % 2 == 0) ? EShanhaiCargoType::HighValue : EShanhaiCargoType::Ceramic;
 			const FCargoProfile* P = CargoProfiles().FindByPredicate([Type](const FCargoProfile& X) { return X.Type == Type; });
-			const FString Orig = Pools.Hub[R.Range(Pools.NumHubs)];
-			FString Mid = Pools.Spot[R.Range(Pools.NumSpots)];
-			FString Dest = Pools.Spot[R.Range(Pools.NumSpots)];
-			for (int32 Try = 0; Try < 8 && (Mid == Orig); ++Try) Mid = Pools.Spot[R.Range(Pools.NumSpots)];
-			for (int32 Try = 0; Try < 8 && (Dest == Mid || Dest == Orig); ++Try) Dest = Pools.Spot[R.Range(Pools.NumSpots)];
-			D.Stops.Add(MakeStop(Orig, TEXT("pickup"), 1, P->Name));
-			D.Stops.Add(MakeStop(Mid, TEXT("transfer"), 3, P->Name));
-			D.Stops.Add(MakeStop(Dest, TEXT("dropoff"), 1, P->Name));
+			int32 Idx[3] = { 0, 1, 2 }; int32 Got = 0;
+			for (int32 Try = 0; Try < 48 && Got < 3; ++Try) { const int32 V = R.Range(N); bool bDup = false; for (int32 k = 0; k < Got; ++k) { if (Idx[k] == V) bDup = true; } if (!bDup) { Idx[Got++] = V; } }
+			if (Got < 3) { Idx[0] = 0; Idx[1] = 1; Idx[2] = 2; }
+			for (int32 a = 0; a < 2; ++a) for (int32 b = a + 1; b < 3; ++b) if (Idx[a] > Idx[b]) { const int32 Tmp = Idx[a]; Idx[a] = Idx[b]; Idx[b] = Tmp; }
+			D.Stops.Add(MakeStop(Order[Idx[0]], TEXT("pickup"), 1, P->Name));
+			D.Stops.Add(MakeStop(Order[Idx[1]], TEXT("transfer"), 3, P->Name));
+			D.Stops.Add(MakeStop(Order[Idx[2]], TEXT("dropoff"), 1, P->Name));
 			D.DistanceKm = FMath::RoundToFloat((5.8f + 0.1f * (float)((DateKey + 3) % 20)) * 10.f) / 10.f;
 			D.Title = FString::Printf(TEXT("每日挑战 · 高值专送 · %s"), *ShanhaiExplore::CityName(City));
 			D.CargoType = Type; D.Fragility = P->Frag; D.TempSensitivity = P->Temp; D.SafeSpeed = P->Safe;
@@ -368,15 +378,16 @@ namespace
 			const FCargoProfile* P = CargoProfiles().FindByPredicate([Type](const FCargoProfile& X) { return X.Type == Type; });
 			if (bChengyu)
 			{
-				FromCity = TEXT("chongqing"); ToCity = TEXT("chengdu");
-				D.Stops.Add(MakeStop(TEXT("cq_ranch"), TEXT("pickup"), 1, P->Name));
-				D.Stops.Add(MakeStop(TEXT("cd_warehouse"), TEXT("dropoff"), 1, P->Name));
+				// recipe direction: 成渝高速 G85 chengdu -> chongqing
+				FromCity = TEXT("chengdu"); ToCity = TEXT("chongqing");
+				D.Stops.Add(MakeStop(TEXT("cd_ranch"), TEXT("pickup"), 1, P->Name));
+				D.Stops.Add(MakeStop(TEXT("cq_warehouse"), TEXT("dropoff"), 1, P->Name));
 			}
 			else
 			{
 				FromCity = TEXT("chongqing"); ToCity = TEXT("xian");
-				D.Stops.Add(MakeStop(TEXT("cq_warehouse"), TEXT("pickup"), 1, P->Name));
-				D.Stops.Add(MakeStop(TEXT("xa_warehouse"), TEXT("dropoff"), 1, P->Name));
+				D.Stops.Add(MakeStop(TEXT("cq_ranch"), TEXT("pickup"), 1, P->Name));
+				D.Stops.Add(MakeStop(TEXT("xa_yongningmen"), TEXT("dropoff"), 1, P->Name));
 			}
 			D.CityId = TEXT("corridor"); D.bLongHaul = true;
 			D.DistanceKm = FMath::RoundToFloat((19.0f + 0.1f * (float)(DateKey % 15)) * 10.f) / 10.f;
@@ -499,49 +510,49 @@ namespace ShanhaiMarket
 			};
 			// ---------------- 重庆 5 ----------------
 			Add(TEXT("feat_cq_hyd_night"), TEXT("洪崖洞夜景急送 · 火锅冷链"), TEXT("chongqing"), TEXT(""), TEXT(""),
-				{ { TEXT("cq_ranch"), TEXT("pickup"), 1 }, { TEXT("cq_chaotianmen"), TEXT("transfer"), 3 }, { TEXT("cq_hongyadong"), TEXT("dropoff"), 1 } },
+				{ { TEXT("cq_hongyadong"), TEXT("pickup"), 1 }, { TEXT("cq_chaotianmen"), TEXT("transfer"), 3 }, { TEXT("cq_guanyinqiao"), TEXT("dropoff"), 1 } },
 				TEXT("鲜毛肚"), EShanhaiCargoType::FragileColdChain, 0.35f, 0.85f, 16.0f, 8.4f, 2, 7.5f, 2900, 720, 955.f, 520, TEXT("night"));
 			Add(TEXT("feat_cq_libazi"), TEXT("李子坝穿楼 · 文创打卡件"), TEXT("chongqing"), TEXT(""), TEXT(""),
-				{ { TEXT("cq_guanyinqiao"), TEXT("pickup"), 1 }, { TEXT("cq_libazi"), TEXT("dropoff"), 1 } },
+				{ { TEXT("cq_jiefangbei"), TEXT("pickup"), 1 }, { TEXT("cq_libazi"), TEXT("dropoff"), 1 } },
 				TEXT("文创相机"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 3.2f, 1, 5.2f, 1750, 430, 0.f, 0, TEXT("dusk"));
 			Add(TEXT("feat_cq_suodao"), TEXT("长江索道 · 江岸药急送"), TEXT("chongqing"), TEXT(""), TEXT(""),
-				{ { TEXT("cq_jiefangbei"), TEXT("pickup"), 1 }, { TEXT("cq_suodao"), TEXT("transfer"), 3 }, { TEXT("cq_nanbinlu"), TEXT("dropoff"), 1 } },
+				{ { TEXT("cq_libazi"), TEXT("pickup"), 1 }, { TEXT("cq_chaotianmen"), TEXT("transfer"), 3 }, { TEXT("cq_nanbinlu"), TEXT("dropoff"), 1 } },
 				TEXT("江岸药剂"), EShanhaiCargoType::Pharma, 0.55f, 1.30f, 15.0f, 4.8f, 3, 8.0f, 3200, 760, 1017.f, 560, TEXT("night"));
 			Add(TEXT("feat_cq_panlong"), TEXT("盘龙立交 · 山城重钢"), TEXT("chongqing"), TEXT(""), TEXT(""),
-				{ { TEXT("cq_chaotianmen"), TEXT("pickup"), 1 }, { TEXT("cq_panlong"), TEXT("dropoff"), 1 } },
+				{ { TEXT("cq_chaotianmen"), TEXT("pickup"), 1 }, { TEXT("cq_nanbinlu"), TEXT("dropoff"), 1 } },
 				TEXT("钢构件"), EShanhaiCargoType::General, 0.0f, 0.0f, 0.0f, 16.0f, 2, 9.2f, 2500, 600, 0.f, 0, TEXT("dusk"));
 			Add(TEXT("feat_cq_ciqikou"), TEXT("磁器口 · 盖碗茶与麻花"), TEXT("chongqing"), TEXT(""), TEXT(""),
-				{ { TEXT("cq_ciqikou"), TEXT("pickup"), 1 }, { TEXT("cq_jiefangbei"), TEXT("transfer"), 3 }, { TEXT("cq_hongyadong"), TEXT("dropoff"), 1 } },
+				{ { TEXT("cq_ciqikou"), TEXT("pickup"), 1 }, { TEXT("cq_hongyadong"), TEXT("transfer"), 3 }, { TEXT("cq_chaotianmen"), TEXT("dropoff"), 1 } },
 				TEXT("明前茶"), EShanhaiCargoType::TeaLeaf, 0.95f, 0.30f, 17.0f, 4.6f, 2, 8.6f, 2300, 560, 1091.f, 420, TEXT("dusk"));
 			// ---------------- 西安 4 ----------------
 			Add(TEXT("feat_xa_ruins"), TEXT("城墙文物专运 · 永宁门"), TEXT("xian"), TEXT(""), TEXT(""),
-				{ { TEXT("xa_warehouse"), TEXT("pickup"), 1 }, { TEXT("xa_zhonglou"), TEXT("transfer"), 3 }, { TEXT("xa_yongningmen"), TEXT("dropoff"), 1 } },
+				{ { TEXT("xa_yongningmen"), TEXT("pickup"), 1 }, { TEXT("xa_zhonglou"), TEXT("transfer"), 3 }, { TEXT("xa_gulou"), TEXT("dropoff"), 1 } },
 				TEXT("文物箱"), EShanhaiCargoType::Ceramic, 1.10f, 0.0f, 0.0f, 5.8f, 4, 9.8f, 3700, 880, 0.f, 0, TEXT("dusk"));
 			Add(TEXT("feat_xa_huimin"), TEXT("回民街 · 长安夜宴"), TEXT("xian"), TEXT(""), TEXT(""),
 				{ { TEXT("xa_gulou"), TEXT("pickup"), 1 }, { TEXT("xa_huiminjie"), TEXT("transfer"), 3 }, { TEXT("xa_datangu"), TEXT("dropoff"), 1 } },
 				TEXT("夜宴食材"), EShanhaiCargoType::ColdChain, 0.0f, 1.00f, 16.0f, 7.8f, 2, 8.4f, 2550, 600, 1067.f, 420, TEXT("night"));
-			Add(TEXT("feat_xa_bingmayong"), TEXT("兵马俑 · 临潼专线"), TEXT("corridor"), TEXT("xian"), TEXT("xian"),
-				{ { TEXT("xa_warehouse"), TEXT("pickup"), 1 }, { TEXT("cor_yushan_lintong"), TEXT("dropoff"), 1 } },
+			Add(TEXT("feat_xa_bingmayong"), TEXT("兵马俑 · 临潼专线"), TEXT("corridor"), TEXT("chongqing"), TEXT("xian"),
+				{ { TEXT("cq_warehouse"), TEXT("pickup"), 1 }, { TEXT("cor_yushan_lintong"), TEXT("transfer"), 3 }, { TEXT("xa_yongningmen"), TEXT("dropoff"), 1 } },
 				TEXT("陶俑文创"), EShanhaiCargoType::HighValue, 1.15f, 0.20f, 16.0f, 9.6f, 5, 22.0f, 4300, 980, 2545.f, 600, TEXT("dusk"));
 			Add(TEXT("feat_xa_dayanta"), TEXT("大雁塔 · 不夜城灯彩"), TEXT("xian"), TEXT(""), TEXT(""),
 				{ { TEXT("xa_zhonglou"), TEXT("pickup"), 1 }, { TEXT("xa_dayanta"), TEXT("transfer"), 3 }, { TEXT("xa_datangu"), TEXT("dropoff"), 1 } },
 				TEXT("灯彩展板"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 4.2f, 1, 7.8f, 1950, 480, 992.f, 380, TEXT("night"));
 			// ---------------- 成都 4 ----------------
 			Add(TEXT("feat_cd_panda"), TEXT("熊猫基地 · 文创早班"), TEXT("chengdu"), TEXT(""), TEXT(""),
-				{ { TEXT("cd_warehouse"), TEXT("pickup"), 1 }, { TEXT("cd_panda"), TEXT("dropoff"), 1 } },
+				{ { TEXT("cd_panda"), TEXT("pickup"), 1 }, { TEXT("cd_kuanzhai"), TEXT("dropoff"), 1 } },
 				TEXT("熊猫文创"), EShanhaiCargoType::Fragile, 1.00f, 0.0f, 0.0f, 3.5f, 1, 6.4f, 1850, 460, 0.f, 0, TEXT("morning"));
 			Add(TEXT("feat_cd_hotpot"), TEXT("宽窄巷子 · 蓉城火锅冷链"), TEXT("chengdu"), TEXT(""), TEXT(""),
 				{ { TEXT("cd_ranch"), TEXT("pickup"), 1 }, { TEXT("cd_kuanzhai"), TEXT("transfer"), 3 }, { TEXT("cd_jinli"), TEXT("dropoff"), 1 } },
 				TEXT("火锅食材"), EShanhaiCargoType::FragileColdChain, 0.35f, 0.85f, 16.0f, 8.2f, 3, 8.8f, 3100, 760, 1116.f, 520, TEXT("night"));
 			Add(TEXT("feat_cd_global"), TEXT("环球中心 · 电子集配"), TEXT("chengdu"), TEXT(""), TEXT(""),
-				{ { TEXT("cd_warehouse"), TEXT("pickup"), 1 }, { TEXT("cd_chunxi"), TEXT("transfer"), 3 }, { TEXT("cd_global"), TEXT("dropoff"), 1 } },
+				{ { TEXT("cd_jiuyanqiao"), TEXT("pickup"), 1 }, { TEXT("cd_chunxi"), TEXT("transfer"), 3 }, { TEXT("cd_warehouse"), TEXT("dropoff"), 1 } },
 				TEXT("电子模组"), EShanhaiCargoType::Electronics, 0.90f, 0.0f, 0.0f, 6.4f, 4, 9.6f, 3400, 800, 1215.f, 460, TEXT("dusk"));
 			Add(TEXT("feat_cd_caotang"), TEXT("草堂 · 川茶雅集"), TEXT("chengdu"), TEXT(""), TEXT(""),
-				{ { TEXT("cd_caotang"), TEXT("pickup"), 1 }, { TEXT("cd_tianfu"), TEXT("transfer"), 3 }, { TEXT("cd_anshun"), TEXT("dropoff"), 1 } },
+				{ { TEXT("cd_caotang"), TEXT("pickup"), 1 }, { TEXT("cd_anshun"), TEXT("transfer"), 3 }, { TEXT("cd_tianfu"), TEXT("dropoff"), 1 } },
 				TEXT("川茶"), EShanhaiCargoType::TeaLeaf, 0.95f, 0.30f, 17.0f, 4.8f, 2, 8.2f, 2400, 580, 1042.f, 400, TEXT("morning"));
 			// ---------------- 城际走廊 2 ----------------
-			Add(TEXT("feat_cor_chengyu"), TEXT("成渝冷链 · 双城直达"), TEXT("corridor"), TEXT("chongqing"), TEXT("chengdu"),
-				{ { TEXT("cq_ranch"), TEXT("pickup"), 1 }, { TEXT("cd_warehouse"), TEXT("dropoff"), 1 } },
+			Add(TEXT("feat_cor_chengyu"), TEXT("成渝冷链 · 双城直达"), TEXT("corridor"), TEXT("chengdu"), TEXT("chongqing"),
+				{ { TEXT("cd_ranch"), TEXT("pickup"), 1 }, { TEXT("cor_chengyu_sa"), TEXT("transfer"), 3 }, { TEXT("cq_warehouse"), TEXT("dropoff"), 1 } },
 				TEXT("成渝鲜货"), EShanhaiCargoType::ColdChain, 0.0f, 1.00f, 16.0f, 10.5f, 4, 20.0f, 5200, 1200, 2320.f, 700, TEXT("night"));
 			Add(TEXT("feat_cor_yushan"), TEXT("渝陕文脉 · 长安文物回运"), TEXT("corridor"), TEXT("chongqing"), TEXT("xian"),
 				{ { TEXT("cq_chaotianmen"), TEXT("pickup"), 1 }, { TEXT("cor_yushan_lintong"), TEXT("transfer"), 3 }, { TEXT("xa_yongningmen"), TEXT("dropoff"), 1 } },
