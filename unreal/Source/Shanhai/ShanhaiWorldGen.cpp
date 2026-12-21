@@ -760,6 +760,8 @@ struct FShanhaiWorldGen
 		const int32 TowerBudget = FMath::Clamp(FMath::RoundToInt(15.f * MidP.Skyline * (Len / 1000.f)), 0, 30);
 		int32 TowersLeft = TowerBudget;
 		const bool bTowerRoom = Len > 60.f;
+		// Left-side river bands occupy the buildable strip: no street-front lots, no backdrop towers inside [RiverS0..RiverS1].
+		const TArray<FShanhaiRiverBand> RiverBands = RiversOf(C);
 
 		for (int32 Side = -1; Side <= 1; Side += 2)
 		{
@@ -768,6 +770,12 @@ struct FShanhaiWorldGen
 			int32 OldLeft = 0;
 			while (Cur < LS1 - 22.f)
 			{
+				if (Side < 0)
+				{
+					bool bInRiver = false;
+					for (const FShanhaiRiverBand& R : RiverBands) { if (Cur + 0.5f >= R.S0 - 1.f && Cur + 0.5f < R.S1 + 2.f) { Cur = R.S1 + 2.5f; bInRiver = true; break; } }
+					if (bInRiver) { continue; }
+				}
 				float GapEnd = 0.f;
 				if (InGap(Side, Cur + 0.5f, GapEnd)) { Cur = FMath::Max(Cur + 0.5f, GapEnd); continue; }
 				const FBandParams BP = ParamsAt(C, Rd, Side, Cur + 2.f);
@@ -1886,12 +1894,18 @@ void AShanhaiGameMode::BuildWorldZone(int32 ZoneIdx)
 	Z.bBuilt = true;
 	Z.BuildMs = (float)((FPlatformTime::Seconds() - T0) * 1000.0);
 	// accumulate per-city / per-corridor stats (auto-script assertions)
-	FShanhaiWorldStats& St = WorldRt.Stats.FindOrAdd(Z.Id);
-	++St.ZonesBuilt;
-	St.PathBuildings += G.NumBuildings; St.Scanned += G.NumScanned; St.Towers += G.NumTowers;
-	St.LandmarksPlaced += G.NumLandmarks; St.LandmarksMissing += G.NumLandmarksMissing;
-	St.Stops += G.NumStops; St.People += G.NumPeople; St.Vehicles += G.NumVeh; St.Lights += G.Lights.Num(); St.HismInstances += G.NumInst; St.Signs += G.NumSigns;
-	St.LastBuildMs = Z.BuildMs; St.MaxBuildMs = FMath::Max(St.MaxBuildMs, Z.BuildMs); St.TotalBuildMs += Z.BuildMs;
+	// Stats are per session and counted ONCE per zone: teleporting away and back (or revisiting a district in a journey)
+	// rebuilds the zone but must not double count buildings / landmarks / stops in the [World][Assert] line.
+	if (!Z.bStatsCounted)
+	{
+		Z.bStatsCounted = true;
+		FShanhaiWorldStats& St = WorldRt.Stats.FindOrAdd(Z.Id);
+		++St.ZonesBuilt;
+		St.PathBuildings += G.NumBuildings; St.Scanned += G.NumScanned; St.Towers += G.NumTowers;
+		St.LandmarksPlaced += G.NumLandmarks; St.LandmarksMissing += G.NumLandmarksMissing;
+		St.Stops += G.NumStops; St.People += G.NumPeople; St.Vehicles += G.NumVeh; St.Lights += G.Lights.Num(); St.HismInstances += G.NumInst; St.Signs += G.NumSigns;
+		St.LastBuildMs = Z.BuildMs; St.MaxBuildMs = FMath::Max(St.MaxBuildMs, Z.BuildMs); St.TotalBuildMs += Z.BuildMs;
+	}
 	UE_LOG(LogTemp, Display, TEXT("[World][Stream] BUILD %s S=[%.0f..%.0f] local=[%.0f..%.0f] in %.0f ms (activeZones=%d)"), *Z.Key, Z.S0, Z.S1, Z.LocalS0, Z.LocalS1, Z.BuildMs, CountBuiltWorldZones());
 }
 

@@ -197,9 +197,26 @@ void EnterWorldCorridor(CorridorId);                               void EnterWor
 - **性能**：单城 559–756 组件（其中 ~370 个为建筑/人/车 StaticMeshComponent），走廊 61 组件 + 1278 HISM 树；构建 58–430 ms。未做 bench（P1 后按 lead 方案把 bench 改接 重庆主城 / 渝陕走廊）；走廊/城市同时活跃 2 zones 时点光 ≈ 50–60（<90）。建筑合批/实例化（HISM 重复楼）与贴图 ≤1024 审计未做。
 - **桥**：大桥水面/桥墩在 z=−9，追尾/近景机位基本看不到水面（`123-world-corridor-bridge.png` 是近景卡车+护栏+桥灯）；如需“跨江感”可把桥面抬升或加观景机位。
 - **隧道**：净高 9.0 m 后追尾相机正常；内壁为单色混凝土 PBR，灯带较简；P5 可加瓷砖腰线/紧急停车带。
-- **truck-only 清理**（lead 新指令）：本文件描述的 world 路径完全卡车专用；`ShanhaiCanal.cpp`/`EShanhaiMode::Canal`/旧场景（山海城/山路/高速/海岸）与旧 auto 脚本的移除在 P1 之后单独提交（见提交日志 `truck-only`）。
+- **truck-only 清理（已完成，commit `4bf9f01`）**：`ShanhaiCanal.cpp`（船/运河/船桨音效/运河 HUD·停靠·结果）与 `ShanhaiCity.cpp`（旧山海城）已删除；`EShanhaiMode` 只剩 `Truck`；旧山路/高速/海岸/旧城 builders、旧菜单/onboarding 页、旧 auto 脚本（shots/cockpit/highway/weather/coast/city/cargo/cruise/…) 全部退役；`ShanhaiAuto.cpp` 只保留 world 脚本 + gameplay 脚本（market/explore/career/multistop）+ bench；未知脚本名会 Warning 后进交互式世界菜单。`ShanhaiCareer::CanalRuns/BestCanal/bCanal` 仅为 v4 存档迁移兼容保留。旧画面存档在 tag `legacy-shanhai-r25`。
 
-## 8. 验证记录
+## 8. truck-only 后的脚本 / 机位 / bench（P1.5）
+
+### 机位 = 数据驱动（`ShanhaiWorldAuto.cpp`，city agents 无需改脚本）
+- **城市巡拍** `-ShanhaiScript=chongqing|xian|chengdu`：`BuildCityTourSpots(recipe)` 自动生成机位，按 S 升序：
+  - 每个 `Districts[]` 一条街景：`S = D.S0 + min(110, 0.30×(D.S1−D.S0))`（tag = district id，停留 3.2 s）；
+  - 每个 `Landmarks[]`（`S≥0` 且 `ResolveLandmarkGroup` 可解析到已导入 GLB）一条地标机位：`S = 地标 S − 12`（tag = 规范 slug，停留 5.0 s；缺 GLB 的地标不拍）；
+  - 相邻机位 S 差 <25 m 时合并为一个；输出 `artifacts/ue/ue-wc-<city>-NN-<tag>.png`（NN 按 S 升序从 1 起）。改地标 S/街区区间后**无需**改脚本，重启脚本自动跟随。
+- **`corridor` 巡拍**：由 `ShanhaiCorridors.inl` 各走廊的 `Features[]` 自动生成：`service` → `S0+70`（停 5 s）；`tunnel` → 中点（3 s）；`bridge` → 中点+20（3.6 s）；`gantry` → `S0+8`（2.8 s）；`landmark` → `S0−12`（5 s，若 GLB 缺也拍，画面无地标）；tag = feature `Id`。跨 corridor 自动 `EnterWorldCorridor`，同走廊跨 zone 直接传送（流式自动建/卸街区/段）。
+- **`world` 巡拍**：菜单 3 态（01–03）→ 重庆 `jiefangbei` / `hongyadong` 地标前 → 西安 `yongningmen` / `dayanta` → 成都 `kuanzhai` / `chunxi` → 渝陕 大桥/隧道/临潼（10–12）→ journey 13–15。城市机位取自 `GWorldSpots`（`<city>/<slug>` = `地标 S − 12`；`<city>/entry` = 首街区 `S0+110`），不再有硬编码 S；地标缺失时退回旧默认值。若 city agent 改了地标 slug，`world` 6 张城市图需保持 `jiefangbei/hongyadong/yongningmen/dayanta/kuanzhai/chunxi` 这些 slug 存在（当前配方均保留）。
+- **断言**：`[World][Assert] city=…` 在 `chongqing/xian/chengdu/world` 结束前打印；`corridor` 打印走廊断言。**Stats 按 zone 去重**：每个 zone 只累计一次（`FShanhaiActiveZone::bStatsCounted`，传送离开再回来/旅程里 revisit 不会 double count）。`FShanhaiWorldStats` 字段：ZonesBuilt/PathBuildings/Scanned/Towers/LandmarksPlaced/LandmarksMissing/Stops/People/Vehicles/Lights/HismInstances/Signs/MaxBuildMs。地标目标：重庆 6 / 西安 **5**（城内：永宁门/钟楼/鼓楼/回民街/大雁塔；兵马俑归渝陕走廊，走廊单独断言）/ 成都 8；`ShanhaiExplore::OfficialLandmarks("xian")` 仍 6。
+- **河道让位**：`BuildCityLots` 左侧若 `Cur` 落在任一 `Rivers[]` 的 `[S0−1, S1+2]` 内则跳过到 `S1+2.5`：河带内不生成街楼/老街/塔楼（`BuildCityRoadAndGround` 已按 `Rivers[]` 分段画草地/水面/堤岸）。河带内也不会有树/花箱（它们按道路 `TreeSpacing` 生成在堤岸内侧人行道，不受影响）。
+
+### bench（`-ShanhaiScript=bench`，truck-only world）
+- 矩阵 = 2 scene × 3 preset（High/Medium/Low）× `BenchRepeats`（默认 2）= 6 tasks/repeat；`BenchSampleSeconds` 默认 25 s，2.5 s warm-up。
+- scene `highway` → `EnterWorldCorridor("chongqing_xian")` + `WorldPlaceTruck(2480, 2.15, 12)`（过桥后的开放高速段；走廊 4.59 km 时在 S 2480–2850 采样）；scene `city` → `EnterWorldCity("chongqing")` + `WorldPlaceTruck(120, 1.85, 12)`（解放碑街区 S 120–330）。固定天气 0（`WorldWeatherOverride=0; ApplyWorldMood()`；退出恢复 -1），追尾视角，不截图不存档。
+- 过滤：`-ShanhaiBenchScene=highway|city`、`-ShanhaiBenchPreset=high|medium|low`；label `highway/<preset>/runN`、`city/<preset>/runN`；报告 `Bench.LogSummary/WriteReport` 不变（`artifacts/ue/`）。走廊扩到 22 km 后 `highway` 的 S=2480 仍在首段开放高速；如走廊起点/隧道布局大改，改 `ShanhaiAuto.cpp` bench 里的这一个 S 即可。
+
+## 9. 验证记录
 
 | 项 | 结果 |
 |---|---|

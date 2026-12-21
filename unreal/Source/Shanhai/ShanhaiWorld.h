@@ -213,6 +213,7 @@ struct FShanhaiActiveZone
 	float LocalOff = 0.f;             // = S0 (legacy alias)
 	bool bReversed = false;
 	bool bBuilt = false;
+	bool bStatsCounted = false;       // stats are accumulated once per zone (revisits / rebuilds do not double count)
 	float BuildMs = 0.f;              // last build time (ms) for logs
 	TArray<UActorComponent*> Comps;   // owned components (destroyed on unload)
 };

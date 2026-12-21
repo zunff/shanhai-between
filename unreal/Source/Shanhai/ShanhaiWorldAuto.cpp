@@ -30,7 +30,8 @@ namespace
 		const int32 LmMissing = St ? St->LandmarksMissing : 0;
 		const int32 LmTarget = C->Landmarks.Num();
 		const int32 Stops = C->Stops.Num();
-		const int32 LmTargetX = C->Id == TEXT("xian") ? 6 : (C->Id == TEXT("chengdu") ? 8 : 6);
+		// 城内需落地 GLB 的地标数：重庆 6 / 西安 5（xa_bingmayong 归渝陕走廊，走廊单独断言）/ 成都 8
+		const int32 LmTargetX = C->Id == TEXT("xian") ? 5 : (C->Id == TEXT("chengdu") ? 8 : 6);
 		const bool bRoad = RoadKm >= C->TargetRoadKm;
 		const bool bDist = DistN >= C->TargetDistricts;
 		const bool bBld = B >= C->TargetBuildingsMin && B <= C->TargetBuildingsMax;
@@ -57,6 +58,77 @@ namespace
 		for (const FShanhaiCorridorFeatureDef& F : K->Features) { if (F.Kind == TEXT("service")) ++Services; else if (F.Kind == TEXT("tunnel")) ++Tunnels; else if (F.Kind == TEXT("bridge")) ++Bridges; else if (F.Kind == TEXT("gantry")) ++Gantries; else if (F.Kind == TEXT("landmark")) ++Lms; }
 		UE_LOG(LogTemp, Display, TEXT("[World][Assert] corridor=%s roadKm=%.2f features=%d (services=%d tunnels=%d bridges=%d gantries=%d landmarks=%d) stops=%d vehicles=%d people=%d lights=%d zonesBuilt=%d maxBuildMs=%.0f | targets: 15-25km, 2-3 services, tunnel+bridge, landmarks => %s"),
 			*K->Id, Km, K->Features.Num(), Services, Tunnels, Bridges, Gantries, Lms, K->Stops.Num(), St ? St->Vehicles : 0, St ? St->People : 0, St ? St->Lights : 0, St ? St->ZonesBuilt : 0, St ? St->MaxBuildMs : 0.f, (Km >= 15.f && Km <= 25.f) ? TEXT("PASS (full corridor)") : TEXT("PENDING (prototype segment)"));
+	}
+}
+
+
+// ---------------------------------------------------------------------------------------------------- data-driven spots
+// Camera spots are derived from the recipe, never hard-coded: XL-A city agents can grow a city to 20-30 km / 6-8 districts /
+// 6-8 landmarks (and change landmark S / district ranges) without touching this script.
+namespace
+{
+	struct FWorldAutoSpot { FString Tag; float S = 0.f; float Settle = 2.6f; };
+
+	TArray<FWorldAutoSpot> BuildCityTourSpots(const FShanhaiCityRecipe& C)
+	{
+		TArray<FWorldAutoSpot> Out;
+		const float Len = ShanhaiWorld::RoadLength(C.Roads[0]);
+		auto Add = [&Out, Len](const FString& Tag, float S, float Settle)
+		{
+			const float CS = FMath::Clamp(S, 20.f, FMath::Max(24.f, Len - 40.f));
+			for (const FWorldAutoSpot& E : Out) { if (FMath::Abs(E.S - CS) < 25.f) { return; } } // keep teleports >= 25 m apart
+			FWorldAutoSpot& N = Out.AddDefaulted_GetRef(); N.Tag = Tag; N.S = CS; N.Settle = Settle;
+		};
+		// one street-level shot just inside each district (tag = district id)
+		for (const FShanhaiDistrictDef& D : C.Districts) { Add(D.Id, D.S0 + FMath::Min(110.f, 0.30f * (D.S1 - D.S0)), 3.2f); }
+		// one forecourt shot 12 m before every landmark that has an imported GLB (tag = canonical slug)
+		for (const FShanhaiLandmarkDef& L : C.Landmarks)
+		{
+			if (L.S < 0.f || ShanhaiWorld::ResolveLandmarkGroup(L.CityFolder, L.Slug).IsEmpty()) { continue; }
+			Add(L.Slug, L.S - 12.f, 5.0f);
+		}
+		Out.Sort([](const FWorldAutoSpot& A, const FWorldAutoSpot& B) { return A.S < B.S; });
+		return Out;
+	}
+
+	// Cached lookups for the `world` script: landmark approach S ("<city>/<slug>") + first-district entry ("<city>/entry").
+	struct FWorldSpotCache
+	{
+		TMap<FString, float> Map;
+		bool bBuilt = false;
+		void Ensure()
+		{
+			if (bBuilt) { return; }
+			bBuilt = true;
+			for (const FShanhaiCityRecipe& C : ShanhaiWorld::Cities())
+			{
+				const float Len = ShanhaiWorld::RoadLength(C.Roads[0]);
+				if (C.Districts.Num() > 0) { Map.Add(C.Id + TEXT("/entry"), FMath::Clamp(C.Districts[0].S0 + 110.f, 30.f, Len - 60.f)); }
+				for (const FShanhaiLandmarkDef& L : C.Landmarks)
+				{
+					if (L.S >= 0.f) { Map.Add(C.Id + TEXT("/") + L.Slug, FMath::Clamp(L.S - 12.f, 30.f, Len - 60.f)); }
+				}
+			}
+		}
+		float Get(const FString& CityId, const TCHAR* Key, float Fallback)
+		{
+			Ensure();
+			if (const float* V = Map.Find(CityId + TEXT("/") + Key)) { return *V; }
+			return Fallback;
+		}
+	};
+	FWorldSpotCache GWorldSpots;
+	TArray<FWorldAutoSpot> GWorldCitySpots;
+	FString GWorldCitySpotsKey;
+	const TArray<FWorldAutoSpot>& GetCityTourSpots(const FString& CityId)
+	{
+		if (GWorldCitySpotsKey != CityId)
+		{
+			GWorldCitySpotsKey = CityId;
+			GWorldCitySpots.Reset();
+			if (const FShanhaiCityRecipe* C = ShanhaiWorld::FindCity(CityId)) { GWorldCitySpots = BuildCityTourSpots(*C); }
+		}
+		return GWorldCitySpots;
 	}
 }
 
@@ -107,16 +179,16 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		case 6:
 			WorldMenuHoverRoute = -1; WorldMenuHover = -1;
 			EnterWorldCity(TEXT("chongqing"));
-			bAutoDrive = false; WorldPlaceTruck(118.f, 1.85f, 0.f);
-			NextStep(4.6f); // let the start toast fade before the screenshot
+			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("chongqing"), TEXT("jiefangbei"), 118.f), 1.85f, 0.f);
+			NextStep(5.2f); // let the start toast fade + landmark textures stream before the screenshot
 			break;
 		case 7:
 			TakeShot(TEXT("ue-wc-04-chongqing-jiefangbei.png"));
 			NextStep(0.8f);
 			break;
 		case 8:
-			WorldPlaceTruck(566.f, 1.85f, 0.f);
-			NextStep(2.4f);
+			WorldPlaceTruck(GWorldSpots.Get(TEXT("chongqing"), TEXT("hongyadong"), 566.f), 1.85f, 0.f);
+			NextStep(4.6f);
 			break;
 		case 9:
 			TakeShot(TEXT("ue-wc-05-chongqing-hongyadong.png"));
@@ -126,16 +198,16 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		case 10:
 			WorldMenuSel = 1;
 			EnterWorldCity(TEXT("xian"));
-			bAutoDrive = false; WorldPlaceTruck(112.f, 1.85f, 0.f);
-			NextStep(4.8f);
+			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("xian"), TEXT("yongningmen"), 112.f), 1.85f, 0.f);
+			NextStep(5.2f);
 			break;
 		case 11:
 			TakeShot(TEXT("ue-wc-06-xian-yongningmen.png"));
 			NextStep(0.8f);
 			break;
 		case 12:
-			WorldPlaceTruck(760.f, 1.85f, 0.f);
-			NextStep(2.6f);
+			WorldPlaceTruck(GWorldSpots.Get(TEXT("xian"), TEXT("dayanta"), 870.f), 1.85f, 0.f);
+			NextStep(4.6f);
 			break;
 		case 13:
 			TakeShot(TEXT("ue-wc-07-xian-dayanta.png"));
@@ -145,16 +217,16 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		case 14:
 			WorldMenuSel = 2;
 			EnterWorldCity(TEXT("chengdu"));
-			bAutoDrive = false; WorldPlaceTruck(566.f, 1.85f, 0.f);
-			NextStep(4.8f);
+			bAutoDrive = false; WorldPlaceTruck(GWorldSpots.Get(TEXT("chengdu"), TEXT("kuanzhai"), 566.f), 1.85f, 0.f);
+			NextStep(5.2f);
 			break;
 		case 15:
 			TakeShot(TEXT("ue-wc-08-chengdu-kuanzhai.png"));
 			NextStep(0.8f);
 			break;
 		case 16:
-			WorldPlaceTruck(1074.f, 1.85f, 0.f);
-			NextStep(2.6f);
+			WorldPlaceTruck(GWorldSpots.Get(TEXT("chengdu"), TEXT("chunxi"), 1074.f), 1.85f, 0.f);
+			NextStep(4.6f);
 			break;
 		case 17:
 			TakeShot(TEXT("ue-wc-09-chengdu-chunxi.png"));
@@ -252,24 +324,22 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		return true;
 	}
 
-	// ---------------------------------------------------------------------------------------------------- city tours
+	// ---------------------------------------------------------------------------------------------------- city tours (data-driven)
 	if (AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu"))
 	{
-		struct FSpot { const TCHAR* Tag; float S; };
-		static const FSpot CQSpots[] = { {TEXT("jiefangbei"), 118.f}, {TEXT("jiefangbei-plaza"), 246.f}, {TEXT("ciqikou"), 468.f}, {TEXT("hongyadong"), 566.f}, {TEXT("raffles"), 1004.f}, {TEXT("nanbinlu"), 1560.f} };
-		static const FSpot XASpots[] = { {TEXT("yongningmen"), 112.f}, {TEXT("zhonglou"), 396.f}, {TEXT("huiminjie"), 588.f}, {TEXT("dayanta"), 870.f}, {TEXT("datang"), 986.f} };
-		static const FSpot CDSpots[] = { {TEXT("panda"), 152.f}, {TEXT("kuanzhai"), 566.f}, {TEXT("jinli"), 770.f}, {TEXT("chunxi"), 1074.f}, {TEXT("tianfu"), 1218.f} };
-		const FSpot* Spots = CQSpots; int32 N = UE_ARRAY_COUNT(CQSpots);
-		if (AutoName == TEXT("xian")) { Spots = XASpots; N = UE_ARRAY_COUNT(XASpots); }
-		else if (AutoName == TEXT("chengdu")) { Spots = CDSpots; N = UE_ARRAY_COUNT(CDSpots); }
-
+		const TArray<FWorldAutoSpot>& Spots = GetCityTourSpots(AutoName);
+		const int32 N = Spots.Num();
+		if (N == 0) { FPlatformMisc::RequestExit(false); return true; }
 		if (AutoStep == 0)
 		{
 			WorldMenuSel = (AutoName == TEXT("xian")) ? 1 : ((AutoName == TEXT("chengdu")) ? 2 : 0);
 			EnterWorldCity(AutoName);
 			bAutoDrive = false;
 			WorldPlaceTruck(Spots[0].S, 1.85f, 0.f);
-			NextStep(3.2f);
+			FString Plan;
+			for (const FWorldAutoSpot& Sp : Spots) { Plan += FString::Printf(TEXT(" %s@%.0f"), *Sp.Tag, Sp.S); }
+			UE_LOG(LogTemp, Display, TEXT("[World][Auto] city tour %s: %d data-driven spots:%s"), *AutoName, N, *Plan);
+			NextStep(Spots[0].Settle + 0.6f);
 			return true;
 		}
 		const int32 K = (AutoStep - 1) / 2;
@@ -281,14 +351,14 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		}
 		if ((AutoStep - 1) % 2 == 0)
 		{
-			TakeShot(FString::Printf(TEXT("ue-wc-%s-%02d-%s.png"), *AutoName, K + 1, Spots[K].Tag));
+			TakeShot(FString::Printf(TEXT("ue-wc-%s-%02d-%s.png"), *AutoName, K + 1, *Spots[K].Tag));
 			NextStep(0.7f);
 		}
 		else if (K + 1 < N)
 		{
 			bAutoDrive = false;
 			WorldPlaceTruck(Spots[K + 1].S, 1.85f, 0.f);
-			NextStep(2.4f);
+			NextStep(Spots[K + 1].Settle);
 		}
 		else
 		{
@@ -297,24 +367,45 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		return true;
 	}
 
-	// ---------------------------------------------------------------------------------------------------- corridor tour
+	// ---------------------------------------------------------------------------------------------------- corridor tour (data-driven)
 	if (AutoName == TEXT("corridor"))
 	{
-		struct FSpot { const TCHAR* Zone; const TCHAR* Tag; float S; };
-		static const FSpot Spots[] = {
-			{TEXT("chongqing_xian"), TEXT("yubei-service-area"), 560.f},
-			{TEXT("chongqing_xian"), TEXT("huayingshan-tunnel"), 1390.f},
-			{TEXT("chongqing_xian"), TEXT("jialing-bridge"), 2255.f},
-			{TEXT("chongqing_xian"), TEXT("lintong-service-area"), 3652.f},
-			{TEXT("chengdu_chongqing"), TEXT("tuojiang-bridge"), 3200.f},
-		};
-		const int32 N = UE_ARRAY_COUNT(Spots);
+		// Spots come from every corridor's Features: service area (S0+70), tunnel (mid), bridge (mid+20), gantry (S0+8),
+		// landmark (S0-12). Works for the P1 prototype (渝陕 4.6 km) and XL-A corridors (15-25 km, multiple zones/features).
+		struct FCorSpot { FString Zone; FString Tag; float S = 0.f; float Settle = 3.0f; };
+		static TArray<FCorSpot> Spots;
+		static bool bSpotsBuilt = false;
+		if (!bSpotsBuilt)
+		{
+			bSpotsBuilt = true;
+			for (const FShanhaiCorridorRecipe& K : ShanhaiWorld::Corridors())
+			{
+				const float Len = ShanhaiWorld::RoadLength(K.Roads[0]);
+				for (const FShanhaiCorridorFeatureDef& F : K.Features)
+				{
+					float S = 0.f, Settle = 3.0f;
+					if (F.Kind == TEXT("service")) { S = F.S0 + 70.f; Settle = 5.0f; }
+					else if (F.Kind == TEXT("tunnel")) { S = 0.5f * (F.S0 + F.S1); Settle = 3.0f; }
+					else if (F.Kind == TEXT("bridge")) { S = 0.5f * (F.S0 + F.S1) + 20.f; Settle = 3.6f; }
+					else if (F.Kind == TEXT("gantry")) { S = F.S0 + 8.f; Settle = 2.8f; }
+					else if (F.Kind == TEXT("landmark")) { S = F.S0 - 12.f; Settle = 5.0f; }
+					else { continue; }
+					FCorSpot& N = Spots.AddDefaulted_GetRef();
+					N.Zone = K.Id; N.Tag = F.Slug.IsEmpty() ? F.Kind : F.Slug; N.S = FMath::Clamp(S, 20.f, FMath::Max(24.f, Len - 60.f)); N.Settle = Settle;
+				}
+			}
+			FString Plan;
+			for (const FCorSpot& Sp : Spots) { Plan += FString::Printf(TEXT(" %s@%.0f"), *Sp.Tag, Sp.S); }
+			UE_LOG(LogTemp, Display, TEXT("[World][Auto] corridor tour: %d data-driven spots:%s"), Spots.Num(), *Plan);
+		}
+		const int32 N = Spots.Num();
+		if (N == 0) { FPlatformMisc::RequestExit(false); return true; }
 		if (AutoStep == 0)
 		{
 			EnterWorldCorridor(Spots[0].Zone);
 			bAutoDrive = false;
 			WorldPlaceTruck(Spots[0].S, 2.15f, 0.f);
-			NextStep(3.2f);
+			NextStep(Spots[0].Settle + 0.6f);
 			return true;
 		}
 		const int32 K = (AutoStep - 1) / 2;
@@ -326,24 +417,26 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		}
 		if ((AutoStep - 1) % 2 == 0)
 		{
-			TakeShot(FString::Printf(TEXT("ue-wc-corridor-%02d-%s.png"), K + 1, Spots[K].Tag));
+			TakeShot(FString::Printf(TEXT("ue-wc-corridor-%02d-%s.png"), K + 1, *Spots[K].Tag));
 			NextStep(0.7f);
 		}
 		else
 		{
-			if (K + 1 < N && FCString::Stricmp(Spots[K + 1].Zone, Spots[K].Zone) != 0)
+			if (K + 1 < N && Spots[K + 1].Zone != Spots[K].Zone)
 			{
 				EnterWorldCorridor(Spots[K + 1].Zone);
-				NextStep(3.2f);
+				bAutoDrive = false;
+				WorldPlaceTruck(Spots[K + 1].S, 2.15f, 0.f);
+				NextStep(FMath::Max(3.6f, Spots[K + 1].Settle));
 			}
 			else
 			{
-				NextStep(2.2f);
+				if (K + 1 < N) { bAutoDrive = false; WorldPlaceTruck(Spots[K + 1].S, 2.15f, 0.f); NextStep(Spots[K + 1].Settle); }
+				else { NextStep(0.2f); }
 			}
-			bAutoDrive = false;
-			WorldPlaceTruck(Spots[K + 1].S, 2.15f, 0.f);
 		}
 		return true;
 	}
+
 	return false;
 }
