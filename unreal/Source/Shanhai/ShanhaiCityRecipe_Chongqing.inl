@@ -3,8 +3,8 @@
 // streamer are data-driven. See docs/WORLD_CORE_NOTES.md §1b / §4 and docs/CITY_CHONGQING_M4.md.
 //
 // XL-A layout (city-chongqing): 23.27 km / 244 control points / 8 districts / 35 stops / 6 landmarks.
-// The arterial is one continuous spline {16,1700}->{22,1780} at the portal (shared with ShanhaiCorridors.inl); direction is
-// hub -> portal (bExitDirection=true). It reads as four big loops:
+// The arterial is one continuous spline ending exactly at the portal {22,1780} (shared with ShanhaiCorridors.inl);
+// direction hub -> portal (bExitDirection=true). It reads as four big loops:
 //   1) 解放碑 CBD: north out of the hub, gentle S-curves, then a 125 deg right-hand sweep over the top (R=680) -> D1;
 //      the sweep continues down the east side and around the southern loop (R=520-650) through 洪崖洞 -> 朝天门 (D2-D3);
 //   2) 李子坝 mountain switchbacks: 7 alternating bends (R=120-200) heading west (D4);
@@ -13,11 +13,27 @@
 //   4) 观音桥: a U-turn loop (R=400) and two sweeping bends (R=280-320) (D7); 盘龙·黄桷湾立交: four 180 deg hairpin ramp
 //      loops (R=105) stacked north-south, then a 45 deg tail that turns left into the portal (D8).
 // Measured with the same Catmull-Rom + 2 m arc-length resample as FShanhaiRoute: total 23,269.5 m, min curve radius
-// 70.9 m (sine of the junction with the corridor look-ahead: also 70.9 m), self-clearance between route sections
-// >600 m apart: 197 m. No self-intersection.
-// Building budget: mint street GLBs (ShanhaiBuildings) + Megascans scanned old-street rows (ShanhaiBuildings S1-S3);
-// old-street bands: 洪崖洞 right 3450-4050 (600 m), 磁器口 both sides 11550-12250 (700 m). River bands occupy the left
-// buildable strip (the generator skips left-side lots/towers there): 嘉陵江 3050-8550, 南滨路/长江 13560-17190.
+// 70.9 m (junction with the corridor look-ahead: also 70.9 m), self-clearance between route sections >600 m apart:
+// 197 m. No self-intersection.
+//
+// --- Visual round 2 (lead QA): tighter urban canyon + denser street rows + longer old-street bands ---
+// * Sidewalk 4.9 -> 3.0 m, Setback 14.0-14.2 -> 12.4-12.6 m: the facade now sits just outside the kerb (pavement ends
+//   at HalfWidth 8.6 + 3.0 = 11.6 m; facade at 12.4-12.6 m; lamp arm tip 11.3 m, pedestrians max 12.4 m -> no clipping).
+// * Every tree row is 12 m apart (was 18 m) and pedestrian / parked-vehicle densities are up, so even the sparse
+//   frontage between buildings reads as a tree-lined street instead of bare grass.
+// * Old-street bands (Fab/Megascans scanned rows): 洪崖洞 right side 3120-4320 (1.2 km, starts right at the D2 entry
+//   shot S=3110) and 磁器口 both sides 11280-12480 (1.2 km, D5 entry shot S=11290 sits just inside it). LotGap 8 spaces
+//   the scanned houses (~45% frontage coverage) and keeps the count inside the 650 budget.
+// * Street budget 500-650 (TargetBuildingsMin/Max = 250/650 global; this recipe lands ~590-630 incl. scanned). Because a
+//   mint.gg street block is ~17 m wide and costs 1 count, a continuous wall-to-wall street over the 46 km of frontage
+//   would need ~2,700 buildings; inside 650 the density is therefore balanced (~1.5-2x round 1: D 0.07-0.25, LotGap
+//   3-8; 6.5-18 buildings/km/side). SkylineDensity is tuned so the 8 zones budget ~120 backdrop towers in total
+//   (was 208), and BuildMinH/MaxH are raised so street blocks use their full depth-limited height (~18-27 m).
+// * Landmarks: Lat moved as close to the road as the model depth allows while the front face stays off the carriageway
+//   (front ~14-15 m from the centre line, i.e. just outside the 11.6 m pavement): 解放碑 +53 (98x77 m), 来福士 +60
+//   (112x92 m), 洪崖洞 -29 (60x28 m), 李子坝 +33 (74x38 m), 索道/大桥 -28 (188x26.5 m), 盘龙 -103 (182x176 m).
+//   (A 77-176 m deep model cannot sit at |Lat| 42-85 without its front covering the road; -103 for Panlong is the
+//   minimum that keeps the 176 m deep interchange module outside the kerb.)
 inline FShanhaiCityRecipe ShanhaiBuildRecipeChongqing()
 {
 	using namespace ShanhaiRecipes;
@@ -30,6 +46,7 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeChongqing()
 	C.Seed = 20261222; C.DefaultWeather = 0; C.SignSet = 0; C.bExitDirection = true; C.SpawnS = 24.f;
 	C.DropStopId = TEXT("cq_nanbinlu"); C.StartStopId = TEXT("cq_warehouse"); C.HubStopId = TEXT("cq_warehouse");
 	C.Accent = FLinearColor(1.0f, 0.56f, 0.24f);
+	C.TargetBuildingsMin = 500; C.TargetBuildingsMax = 650;
 	{
 		// 解放碑大道 → 嘉陵江滨 → 磁器口 → 南滨路 → 观音桥 → 盘龙立交 → 渝陕高速 portal (22,1780);
 		// 244 control points, 8 per line. Do NOT change the last point.
@@ -66,9 +83,9 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeChongqing()
 			{-697.5,1125.2},{-547.3,1157.8},{-421,1245.4},{-360,1306},{-287,1379},{-214,1452},{-141,1525},{-68,1598},
 			{-42.5,1624.4},{-7.5,1670},{14.5,1723},{22,1780}
 		});
-		R.Theme = TEXT("modern"); R.HalfWidth = 8.6f; R.Sidewalk = 4.9f; R.Lanes = 4; R.SpeedLimit = 50.f;
-		R.BuildDensity = 0.20f; R.BuildMinH = 13.f; R.BuildMaxH = 36.f; R.Setback = 14.0f; R.SkylineDensity = 0.75f;
-		R.LampSpacing = 30.f; R.TreeSpacing = 18.f; R.PedDensity = 0.75f; R.VehDensity = 0.55f;
+		R.Theme = TEXT("modern"); R.HalfWidth = 8.6f; R.Sidewalk = 3.0f; R.Lanes = 4; R.SpeedLimit = 50.f;
+		R.BuildDensity = 0.16f; R.BuildMinH = 16.f; R.BuildMaxH = 42.f; R.Setback = 12.6f; R.SkylineDensity = 0.34f;
+		R.LampSpacing = 28.f; R.TreeSpacing = 12.f; R.PedDensity = 0.92f; R.VehDensity = 0.74f;
 		C.Roads.Add(R);
 	}
 	// Left-side river bands (Lat<0, the left buildable strip is skipped by the generator inside these S ranges).
@@ -77,54 +94,55 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeChongqing()
 		MkRiver(3050.f, 8550.f, -62.f, 100.f),
 		MkRiver(13560.f, 17190.f, -62.f, 100.f),
 	};
-	// 16 signalised crossings (+ zebra + street-lot gap), kept away from landmarks, old-street bands and stop bays.
-	C.Crossings = { 520.f, 1020.f, 1620.f, 3150.f, 4650.f, 5600.f, 7350.f, 9000.f, 10000.f, 11350.f, 12850.f, 14650.f, 15850.f, 18750.f, 20050.f, 22400.f };
-	// Old-street scanned rows (Fab/Megascans S1-S3). 洪崖洞 old street: right side 3450-4050; 磁器口古镇 old street:
-	// both sides 11550-12250. LotGap of the district (8 / 10) spaces the scanned houses; no towers inside old rows.
+	// 16 signalised crossings (+ zebra + street-lot gap), kept away from landmarks, stop bays and the old-street rows.
+	C.Crossings = { 520.f, 1020.f, 1620.f, 3150.f, 4650.f, 5600.f, 7350.f, 9000.f, 10000.f, 11080.f, 12850.f, 14650.f, 15850.f, 18750.f, 20050.f, 22400.f };
+	// Old-street scanned rows (Fab/Megascans S1-S3): 洪崖洞 right side 3120-4320 (1.2 km, riverside old street; D2 entry
+	// shot at S=3110 looks straight into it) and 磁器口 both sides 11280-12480 (1.2 km; D5 entry shot at S=11290 is just
+	// inside the row). LotGap 8 gives ~14.6 m spacing (6.5 m scanned house + 8 m lane/courtyard); no towers in old rows.
 	C.ThemeBands = {
-		MkBand(+1, 3450.f, 4050.f, TEXT("old")),
-		MkBand(+1, 11550.f, 12250.f, TEXT("old")),
-		MkBand(-1, 11550.f, 12250.f, TEXT("old")),
+		MkBand(+1, 3120.f, 4320.f, TEXT("old")),
+		MkBand(+1, 11280.f, 12480.f, TEXT("old")),
+		MkBand(-1, 11280.f, 12480.f, TEXT("old")),
 	};
-	// 8 districts; S intervals continuous and covering [0, 23,269.5]. Each 2.44-3.61 km.
+	// 8 districts; S intervals continuous and covering [0, 23,269.5]. Each 2.39-3.62 km.
 	// MkDistrictT(Id, Name, S0, S1, Accent, Blurb, Theme, BuildDensity, Setback, MinH, MaxH, Skyline, LotGap, Ped, Veh)
 	C.Districts = {
 		MkDistrictT(TEXT("cq_jfb"), TEXT("解放碑 · 渝中半岛"), 0.f, 3000.f, FLinearColor(1.0f, 0.62f, 0.25f),
-			TEXT("山城中心 · 解放碑与摩天楼霓虹"), TEXT("modern"), 0.22f, 14.2f, 15.f, 40.f, 0.90f, 18.f, 0.88f, 0.62f),
+			TEXT("山城中心 · 解放碑与摩天楼霓虹"), TEXT("modern"), 0.16f, 12.6f, 16.f, 42.f, 0.34f, 3.f, 0.95f, 0.78f),
 		MkDistrictT(TEXT("cq_hyd"), TEXT("洪崖洞 · 嘉陵江"), 3000.f, 5430.f, FLinearColor(1.0f, 0.44f, 0.22f),
-			TEXT("吊脚楼夜景 · 嘉陵江畔老街"), TEXT("dense"), 0.14f, 14.0f, 12.f, 30.f, 0.75f, 8.f, 0.82f, 0.52f),
+			TEXT("吊脚楼夜景 · 嘉陵江畔老街"), TEXT("dense"), 0.25f, 12.4f, 12.f, 30.f, 0.36f, 8.f, 0.92f, 0.72f),
 		MkDistrictT(TEXT("cq_ctm"), TEXT("朝天门 · 来福士"), 5430.f, 8550.f, FLinearColor(0.35f, 0.82f, 0.86f),
-			TEXT("两江交汇 · 帆形塔群与水晶连廊"), TEXT("modern"), 0.19f, 14.2f, 16.f, 42.f, 0.85f, 20.f, 0.80f, 0.56f),
-		MkDistrictT(TEXT("cq_lizi"), TEXT("李子坝 · 山道"), 8550.f, 11040.f, FLinearColor(0.62f, 0.86f, 0.44f),
-			TEXT("轻轨穿楼 · 连续发卡弯山道"), TEXT("dense"), 0.18f, 14.0f, 12.f, 28.f, 0.70f, 18.f, 0.72f, 0.50f),
-		MkDistrictT(TEXT("cq_cqk"), TEXT("磁器口古镇"), 11040.f, 13570.f, FLinearColor(0.96f, 0.76f, 0.36f),
-			TEXT("千年古镇 · 青石板与陈麻花茶香"), TEXT("dense"), 0.11f, 14.0f, 9.f, 24.f, 0.55f, 10.f, 0.92f, 0.46f),
+			TEXT("两江交汇 · 帆形塔群与水晶连廊"), TEXT("modern"), 0.18f, 12.6f, 16.f, 42.f, 0.34f, 4.f, 0.92f, 0.72f),
+		MkDistrictT(TEXT("cq_lizi"), TEXT("李子坝 · 山道"), 8550.f, 11180.f, FLinearColor(0.62f, 0.86f, 0.44f),
+			TEXT("轻轨穿楼 · 连续发卡弯山道"), TEXT("dense"), 0.10f, 12.4f, 14.f, 34.f, 0.38f, 5.f, 0.85f, 0.65f),
+		MkDistrictT(TEXT("cq_cqk"), TEXT("磁器口古镇"), 11180.f, 13570.f, FLinearColor(0.96f, 0.76f, 0.36f),
+			TEXT("千年古镇 · 青石板与陈麻花茶香"), TEXT("dense"), 0.12f, 12.4f, 10.f, 24.f, 0.42f, 8.f, 0.95f, 0.5f),
 		MkDistrictT(TEXT("cq_nbl"), TEXT("南滨路 · 长江"), 13570.f, 17190.f, FLinearColor(0.98f, 0.78f, 0.42f),
-			TEXT("滨江夜景 · 索道大桥与南山灯火"), TEXT("dense"), 0.22f, 14.2f, 14.f, 36.f, 0.75f, 18.f, 0.82f, 0.55f),
+			TEXT("滨江夜景 · 索道大桥与南山灯火"), TEXT("dense"), 0.13f, 12.6f, 14.f, 36.f, 0.30f, 5.f, 0.90f, 0.70f),
 		MkDistrictT(TEXT("cq_jb"), TEXT("江北 · 观音桥"), 17190.f, 19890.f, FLinearColor(0.94f, 0.52f, 0.72f),
-			TEXT("观音桥商圈 · 九街不夜城"), TEXT("modern"), 0.20f, 14.2f, 15.f, 40.f, 0.85f, 20.f, 0.86f, 0.62f),
+			TEXT("观音桥商圈 · 九街不夜城"), TEXT("modern"), 0.10f, 12.6f, 16.f, 42.f, 0.40f, 3.f, 0.95f, 0.78f),
 		MkDistrictT(TEXT("cq_pl"), TEXT("盘龙 · 黄桷湾立交"), 19890.f, 23270.f, FLinearColor(0.52f, 0.72f, 1.0f),
-			TEXT("出城段 · 8D 立交回环与渝陕高速入口"), TEXT("dense"), 0.15f, 14.0f, 12.f, 30.f, 0.75f, 22.f, 0.70f, 0.50f),
+			TEXT("出城段 · 8D 立交回环与渝陕高速入口"), TEXT("dense"), 0.07f, 12.4f, 14.f, 34.f, 0.30f, 5.f, 0.85f, 0.62f),
 	};
 	// 6 canonical landmarks (GLB public/models/landmarks/chongqing/<file>.glb; aliases resolved in ShanhaiWorld.cpp):
-	//   cq_jiefangbei <- cq_jiefangbei.glb (98x77x78 m)  right side, S=2350, front face 17 m off the centre line
-	//   cq_hongyadong <- cq_hongyadong.glb (60x28x39 m)  left/river side, S=3900, on the bank between road and 嘉陵江
-	//   cq_chaotianmen <- cq_raffles.glb (112x92x223 m)  right side, S=6900, at the southern confluence bend
-	//   cq_libazi     <- cq_liziba.glb (74x38x29 m)      right side, S=9700, mid-way through the switchbacks
-	//   cq_suodao     <- cq_cablecar_bridge.glb (188x26.5x58 m) left/river bank, S=14100, on the 南滨路 river straight
-	//   cq_panlong    <- cq_panlong_interchange.glb (182x176x33 m) left side, S=22000, beside the exit hairpin ramps
+	//   cq_jiefangbei <- cq_jiefangbei.glb (98x77x78 m)     right side, S=2350, Lat +53 -> front 14.5 m off centre line
+	//   cq_hongyadong <- cq_hongyadong.glb (60x28x39 m)     left/river bank, S=3900, Lat -29 -> front -14.8 m
+	//   cq_chaotianmen <- cq_raffles.glb (112x92x223 m)     right side, S=6900, Lat +60 -> front 14.0 m
+	//   cq_libazi     <- cq_liziba.glb (74x38x29 m)         right side, S=9700, Lat +33 -> front 14.2 m
+	//   cq_suodao     <- cq_cablecar_bridge.glb (188x26.5x58 m) left/river bank, S=14100, Lat -28 -> front -14.75 m
+	//   cq_panlong    <- cq_panlong_interchange.glb (182x176x33 m) left side, S=22000, Lat -103 -> front -15.0 m
 	// Gap = half-width + margin of the forecourt reserved in the street-lot row on the landmark side.
 	C.Landmarks = {
-		MkLm(TEXT("cq_jiefangbei"), TEXT("解放碑"), TEXT("chongqing"), 2350.f, 56.f, 0.f, 56.f),
-		MkLm(TEXT("cq_hongyadong"), TEXT("洪崖洞"), TEXT("chongqing"), 3900.f, -31.f, 0.f, 36.f),
-		MkLm(TEXT("cq_chaotianmen"), TEXT("来福士 · 朝天门"), TEXT("chongqing"), 6900.f, 63.f, 0.f, 64.f),
-		MkLm(TEXT("cq_libazi"), TEXT("李子坝轻轨穿楼"), TEXT("chongqing"), 9700.f, 36.f, 0.f, 43.f),
-		MkLm(TEXT("cq_suodao"), TEXT("长江索道 · 东水门大桥"), TEXT("chongqing"), 14100.f, -30.f, 0.f, 102.f),
-		MkLm(TEXT("cq_panlong"), TEXT("盘龙 · 黄桷湾立交"), TEXT("chongqing"), 22000.f, -105.f, 0.f, 99.f),
+		MkLm(TEXT("cq_jiefangbei"), TEXT("解放碑"), TEXT("chongqing"), 2350.f, 53.f, 0.f, 55.f),
+		MkLm(TEXT("cq_hongyadong"), TEXT("洪崖洞"), TEXT("chongqing"), 3900.f, -29.f, 0.f, 36.f),
+		MkLm(TEXT("cq_chaotianmen"), TEXT("来福士 · 朝天门"), TEXT("chongqing"), 6900.f, 60.f, 0.f, 64.f),
+		MkLm(TEXT("cq_libazi"), TEXT("李子坝轻轨穿楼"), TEXT("chongqing"), 9700.f, 33.f, 0.f, 43.f),
+		MkLm(TEXT("cq_suodao"), TEXT("长江索道 · 东水门大桥"), TEXT("chongqing"), 14100.f, -28.f, 0.f, 102.f),
+		MkLm(TEXT("cq_panlong"), TEXT("盘龙 · 黄桷湾立交"), TEXT("chongqing"), 22000.f, -103.f, 0.f, 99.f),
 	};
 	// Discovery radius: the world's 2D landmark-proximity check measures to the placement origin (Lat), not the front
-	// face. Large models sit 31-105 m off the centre line (Raffles is 92 m deep, the Panlong interchange 176 m deep), so
-	// the default 60 m trigger would never fire for cq_chaotianmen (+63) / cq_panlong (-105). Keep the trigger 34 m
+	// face. Large models sit 28-103 m off the centre line (Raffles is 92 m deep, the Panlong interchange 176 m deep), so
+	// the default 60 m trigger would never fire for cq_chaotianmen (+60) / cq_panlong (-103). Keep the trigger 34 m
 	// beyond |Lat| so every landmark is discovered when driving past its forecourt.
 	for (FShanhaiLandmarkDef& L : C.Landmarks) { L.DiscoverRadius = FMath::Max(60.f, FMath::Abs(L.Lat) + 34.f); }
 	// 35 stops, all on the right-hand side (Lat 11.5-12.2). 9 legacy ids kept unchanged:
@@ -152,7 +170,7 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeChongqing()
 		MkStop(TEXT("cq_cqk_chenmabu"), TEXT("磁器口陈麻花"), TEXT("delivery"), 12150.f, 11.5f, TEXT("cq_cqk"), TEXT("")),
 		MkStop(TEXT("cq_cqk_tea"), TEXT("磁器口茶馆"), TEXT("pickup"), 12600.f, 11.5f, TEXT("cq_cqk"), TEXT("")),
 		MkStop(TEXT("cq_shapingba"), TEXT("沙坪坝"), TEXT("delivery"), 13100.f, 11.5f, TEXT("cq_cqk"), TEXT("")),
-		MkStop(TEXT("cq_ranch"), TEXT("火锅生鲜仓"), TEXT("pickup"), 13750.f, 12.0f, TEXT("cq_nbl"), TEXT("")),
+		MkStop(TEXT("cq_ranch"), TEXT("火锅生鲜仓"), TEXT("pickup"), 13750.f, 12.f, TEXT("cq_nbl"), TEXT("")),
 		MkStop(TEXT("cq_longmenhao"), TEXT("龙门浩"), TEXT("delivery"), 13950.f, 11.5f, TEXT("cq_nbl"), TEXT("")),
 		MkStop(TEXT("cq_suodao"), TEXT("长江索道 · 东水门大桥"), TEXT("delivery"), 14260.f, 11.5f, TEXT("cq_nbl"), TEXT("cq_suodao")),
 		MkStop(TEXT("cq_nanbinlu"), TEXT("南滨路"), TEXT("delivery"), 14450.f, 11.5f, TEXT("cq_nbl"), TEXT("")),
