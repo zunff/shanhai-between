@@ -29,3 +29,9 @@
 - 坑 76×32 m 深约 2 m：5 道纵向 + 4 道横向夯土隔梁（loess_rammed_earth 重着色）；陶俑 52 尊 = 5 Fab/Pixol3d 立俑（减面 12.6k）+ 2 Fab 跪射俑（减面 12.5k）+ 45 mint 重着色陶土俑（3.5k，过洞成列）。未做战马/战车。
 - GLB：1 mesh node / 25 primitives / 21 张 ≤1024² 贴图 / 277,225 tris / 34.1 MB；底 z=0；**原点在正面广场前缘中心（front-edge origin）**：正面 +Z_gltf/UE+Y 近路侧，几何向 −Y_UE 纵深 82 m。
 - previews：front / f34 / night + 额外 interior / interior_night；compare：左 3 参考图，右 f34 + 右下 interior 小图；review PASS（含第 1 轮自检整改记录）。
+
+## 第 2 轮（lead R1 FAIL → 整改）
+- 坑收窄 62×32 m，隔梁改 6 纵（x=±25/±15/±5，厚 1.0 m，顶高约 1.7 m）+ 2 横（y=9.0/18.2）→ 7 过洞；陶俑 52→**118 尊**：前部 7 排×12 列密阵（84 席）+ 后部 3 排 34 尊 = mint 陶土俑 115（1,671 tris/尊）+ Fab 立俑 1 尊（原模 148,080 tris 未减面，7 壳片重叠、减面即破）+ Fab 跪射俑 2 尊（12,533 tris）。
+- 室内 hero 机位：过洞内低机位（x=−10，眼高约坑底上 1.37 m，19 mm），前景 Fab 立俑+持矛陶土俑，中景跪射俑+两列纵深；内景日/夜双版；外馆机位不变。
+- compare：右主图 = interior（军阵）+ inset = f34（外馆）；左参考换 clean Wikimedia 51714 + Pexels 29767812/28844766；删除 NatGeo/Alamy 水印参考。
+- GLB：382,591 tris / 51.1 MB / 1 mesh node / 25 primitives / 21 张 ≤1024² 贴图；bbox/原点 front-edge 不变（116×82×18.46）。

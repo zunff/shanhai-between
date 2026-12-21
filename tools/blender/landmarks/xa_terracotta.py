@@ -140,7 +140,7 @@ for sx in (-1, 1):
     C.cyl('cheek_ball', sx * 9.85, TY0 - 0.35 - STEPW * 0.46 - 0.15, ZT + 1.14, ZT + 1.40, 0.24, M_TRIM, seg=10, r_top=0.06, uv=0.6)
 
 # gallery floor ring around the pit (top at ZT) + pit floor at ZPIT
-PITX0, PITX1, PITY0, PITY1 = -38.0, 38.0, -10.0, 22.0
+PITX0, PITX1, PITY0, PITY1 = -31.0, 31.0, -10.0, 22.0
 ZPIT = 0.30
 GAL0, GAL1 = 0.24, ZT           # gallery slab thickness
 for nm, x0, x1, y0, y1 in [('gal_f', -48, 48, -20, PITY0), ('gal_b', -48, 48, PITY1, 28), ('gal_l', -48, PITX0, PITY0, PITY1), ('gal_r', PITX1, 48, PITY0, PITY1)]:
@@ -263,23 +263,23 @@ for sx in (-1, 1):
     C.box('purlin_mid', sx * 22.0, 3.5, 12.35, 0.22, 38.0, 0.26, M_STEEL, uv=0.4)
     C.box('purlin_mid2', sx * 8.0, 3.5, 12.75, 0.22, 38.0, 0.26, M_STEEL, uv=0.4)
 
-# ================================================================ excavated pit: rammed-earth partition walls (隔梁), 11 corridors / 6 lanes
-XL = [-28.0, -14.0, 0.0, 14.0, 28.0]            # longitudinal partition walls (along Y)
-YT = [-2.0, 5.5, 13.0, 20.5]                   # transverse partition walls
+# ================================================================ excavated pit: lower/thinner rammed-earth partition walls + dense front array
+XL = [-25.0, -15.0, -5.0, 5.0, 15.0, 25.0]      # 6 longitudinal partition walls -> 7 lanes (5 inner lanes ~9 m wide)
+YT = [9.0, 18.2]                                 # transverse partition walls (front dense section | rear sparse section)
 PIT_Y0, PIT_Y1 = PITY0 + 0.55, PITY1 - 0.55
 for i, xw in enumerate(XL):
-    zt_ = 2.16 - 0.06 * (i % 2)
-    slab('lwall_%d' % i, xw - 0.62, xw + 0.62, PIT_Y0, PIT_Y1, ZPIT, zt_, M_EARTH, uv=1 / 2.2, uv_off=(0.13 * i, 0.07))
-    slab('lwall_cap_%d' % i, xw - 0.74, xw + 0.74, PIT_Y0, PIT_Y1, zt_, zt_ + 0.10, M_EARTH2, uv=1 / 2.2)
+    zt_ = 2.02 - 0.04 * (i % 2)                  # partition walls ~1.7 m above pit floor; 1.9 m figures stand proud (heads/shoulders above)
+    slab('lwall_%d' % i, xw - 0.50, xw + 0.50, PIT_Y0, PIT_Y1, ZPIT, zt_, M_EARTH, uv=1 / 2.2, uv_off=(0.13 * i, 0.07))
+    slab('lwall_cap_%d' % i, xw - 0.61, xw + 0.61, PIT_Y0, PIT_Y1, zt_, zt_ + 0.09, M_EARTH2, uv=1 / 2.2)
 for j, yw in enumerate(YT):
-    zt_ = 2.08 - 0.05 * (j % 2)
-    slab('twall_%d' % j, PITX0 + 0.55, PITX1 - 0.55, yw - 0.75, yw + 0.75, ZPIT, zt_, M_EARTH, uv=1 / 2.2, uv_off=(0.21, 0.11 * j))
-    slab('twall_cap_%d' % j, PITX0 + 0.55, PITX1 - 0.55, yw - 0.88, yw + 0.88, zt_, zt_ + 0.10, M_EARTH2, uv=1 / 2.2)
-# loose earthen floor patches between corridors
-for (dx, dy, w, d) in [(-24, 8.5, 5.0, 2.2), (4, 16.0, 7.0, 2.4), (32, 0.5, 4.0, 2.0), (-8, -6.0, 4.0, 1.6)]:
-    slab('dust', dx - w / 2, dx + w / 2, dy - d / 2, dy + d / 2, ZPIT, ZPIT + 0.025, M_EARTH, uv=1 / 2.2)
+    zt_ = 1.96 - 0.04 * (j % 2)
+    slab('twall_%d' % j, PITX0 + 0.55, PITX1 - 0.55, yw - 0.50, yw + 0.50, ZPIT, zt_, M_EARTH, uv=1 / 2.2, uv_off=(0.21, 0.11 * j))
+    slab('twall_cap_%d' % j, PITX0 + 0.55, PITX1 - 0.55, yw - 0.61, yw + 0.61, zt_, zt_ + 0.09, M_EARTH2, uv=1 / 2.2)
+# loose earthen floor patches (mostly in the gaps / side lanes)
+for (dx, dy, w, d) in [(-27.8, -8.2, 2.2, 1.6), (12.6, 9.8, 5.0, 1.4), (0.0, 20.6, 10.0, 1.3), (-20.0, 12.2, 3.6, 1.4), (26.8, -3.0, 2.0, 2.6)]:
+    slab('dust', dx - w / 2, dx + w / 2, dy - d / 2, dy + d / 2, ZPIT, ZPIT + 0.03, M_EARTH, uv=1 / 2.2)
 
-# ================================================================ terracotta warrior array (instanced, decimated templates)
+# ================================================================ terracotta array (instanced, decimated templates): dense front formation
 TEMPLATES = {}
 def asset_template(key, path, dec_ratio=None):
     if key in TEMPLATES: return TEMPLATES[key]
@@ -307,7 +307,6 @@ def put(key, path, dec_ratio, x, y, z, fit_h, rotz=0.0, name=None, lean=0.0):
     ob.hide_render = False; ob.hide_viewport = False
     bpy.context.scene.collection.objects.link(ob)
     s = fit_h / ext.z
-    # slight forward/back tilt (lean) for natural variety: rotate about X before Z
     R = C.Matrix.Rotation(rotz, 4, 'Z') @ C.Matrix.Rotation(lean, 4, 'X')
     ob.matrix_world = C.Matrix.Translation(C.Vector((x, y, z))) @ R @ C.Matrix.Diagonal((s, s, s, 1.0))
     return ob
@@ -315,30 +314,41 @@ def put(key, path, dec_ratio, x, y, z, fit_h, rotz=0.0, name=None, lean=0.0):
 FAB_STAND = os.path.join(FABM, 'terracotta_warrior_pixol3d.glb')
 FAB_ARCHER = os.path.join(FABM, 'chinese_kneeling_archer_qin_raw_scan.glb')
 CLAY = os.path.join(TX, 'ancient_warrior_clay.glb')
-random.seed(11)
+random.seed(20261222)
 ZARR = ZPIT + 0.02
-# hero figures (Fab): 5 standing warriors + 2 kneeling archers at the front rows
-HERO_STAND = [(-8.6, -5.2, 0.0), (-5.2, -5.2, 0.04), (5.3, -5.2, -0.03), (8.7, -5.2, 0.03), (-7.0, -0.4, 0.02), (7.0, 2.2, -0.02)]
-for i, (hx, hy, rz) in enumerate(HERO_STAND):
-    # standing warrior source faces +Y -> rotate pi to face the entrance (-Y)
-    put('fab_stand', FAB_STAND, 0.085, hx, hy, ZARR, 1.90, rotz=math.pi + rz, name='hero_stand_%d' % i)
-for i, (hx, hy) in enumerate([(-20.6, -2.9), (20.9, -2.6)]):
-    put('fab_arch', FAB_ARCHER, 0.42, hx, hy, ZARR, 1.22, rotz=math.pi * 0.75, name='hero_archer_%d' % i)
-# mass array: 52 clay warriors in 6 lanes (pairs) + 2 end lanes, rows front->back
-COLS = [(-33.0, 0), (-22.7, 0), (-19.3, 0), (-8.7, 0), (-5.3, 0), (5.3, 0), (8.7, 0), (19.3, 0), (22.7, 0), (33.0, 0)]
-ROWS = [-4.6, -2.2, 0.2, 2.6, 5.0, 7.4]
-n_arr = 0
-for ri, ry in enumerate(ROWS):
-    for ci, (cx, _) in enumerate(COLS):
-        # leave the hero spots (front rows of the middle lanes) to the Fab figures
-        if ri <= 1 and max(abs(cx), 0) in (5.3, 8.7, 19.3, 22.7, 20.7, 33.0) and False: pass
-        if ri == 0 and (abs(cx) in (5.3, 8.7) or cx in (-20.7, -19.3, 19.3, 22.7)): continue
-        if ri == 1 and abs(cx) in (5.3, 8.7): continue
-        if ri == 2 and cx in (5.3, 8.7, 19.3, 22.7): continue
-        x = cx + random.uniform(-0.14, 0.14); y = ry + random.uniform(-0.16, 0.16)
-        put('clay_warrior', CLAY, 0.18, x, y, ZARR, 1.86 + random.uniform(-0.03, 0.03), rotz=random.uniform(-0.06, 0.06), name='arr_%d_%d' % (ri, ci))
-        n_arr += 1
-print('array clay warriors', n_arr, flush=True)
+LANES = [-28.0, -22.2, -17.8, -12.2, -7.8, -2.2, 2.2, 7.8, 12.2, 17.8, 22.2, 28.0]   # 12 columns: 5 inner lanes (pairs) + 2 end lanes (singles)
+ROWS_FRONT = [-6.4, -4.2, -2.0, 0.2, 2.4, 4.6, 6.8]                                  # 7 dense rows (13.2 m) in the front section
+ROWS_REAR = [11.4, 14.2, 17.0]                                                       # 3 sparse rows behind the transverse wall
+# hero figures (Fab): standing warriors flanking the camera lane + centre lane; kneeling archers inside the camera lane
+HERO_STAND = [(-12.2, -6.4, 0.08)]
+HERO_ARCH = [(-7.65, -1.2, -0.35), (-12.35, 2.6, 0.35)]
+HEROES = [(x, y) for x, y, _ in HERO_STAND] + [(x, y) for x, y, _ in HERO_ARCH]
+# Fab standing warrior: the GLB is built from 7 overlapping partial shells (148k tris); any decimation below ~0.8 breaks it,
+# so keep it at full resolution and use it ONCE as the central hero (foreground-left). Front-row escorts are clay-recoloured mint warriors.
+TEMPLATES.pop('fab_stand', None)
+put('fab_stand', FAB_STAND, None, HERO_STAND[0][0], HERO_STAND[0][1], ZARR, 1.92, rotz=HERO_STAND[0][2], name='hero_stand_0')
+for i, (hx, hy, rz) in enumerate(HERO_ARCH):
+    put('fab_arch', FAB_ARCHER, 0.42, hx, hy, ZARR, 1.24, rotz=math.pi + rz, name='hero_archer_%d' % i)
+
+n_clay = 0; n_front = 0
+def place_clay(x, y, z=ZARR, h=1.88, rz=None):
+    global n_clay
+    put('clay_warrior', CLAY, 0.085, x + random.uniform(-0.10, 0.10), y + random.uniform(-0.10, 0.10), z,
+        h + random.uniform(-0.035, 0.035), rotz=random.uniform(-0.07, 0.07) if rz is None else rz,
+        name='arr_%d' % n_clay, lean=random.uniform(-0.025, 0.025))
+    n_clay += 1
+
+for ri, ry in enumerate(ROWS_FRONT):
+    for ci, cx in enumerate(LANES):
+        if any(abs(cx - hx) < 0.9 and abs(ry - hy) < 0.9 for hx, hy in HEROES): continue
+        place_clay(cx, ry); n_front += 1
+for ri, ry in enumerate(ROWS_REAR):
+    for ci, cx in enumerate(LANES):
+        if ri == 2 and abs(cx) < 10: continue             # the very back row: side lanes only
+        place_clay(cx, ry, h=1.86)
+    if ri < 2:
+        place_clay(-28.0, ry + 0.55, h=1.62)              # one fallen / shorter figure as variety
+print('clay warriors placed', n_clay, 'front', n_front, 'heroes', len(HEROES), flush=True)
 
 # ================================================================ forecourt: stele, lions, ticket gates, lamps
 # big stone stele "秦始皇帝陵博物院" left of the walkway
@@ -396,14 +406,14 @@ if 'norender' in sys.argv:
 
 # ================================================================ previews
 # interior daylight fill (area lights under the ceiling) + exterior sun; night: warm interior + cool skylight + facade wash
-DAY_IN = [dict(type='AREA', name='inA', loc=(-24.0, 4.0, 11.5), target=(-24.0, 4.0, 0.3), energy=15000, color=(1.0, 0.90, 0.78), size=30, size_y=18),
-          dict(type='AREA', name='inB', loc=(0.0, 4.0, 11.5), target=(0.0, 4.0, 0.3), energy=18000, color=(1.0, 0.90, 0.78), size=32, size_y=18),
-          dict(type='AREA', name='inC', loc=(24.0, 4.0, 11.5), target=(24.0, 4.0, 0.3), energy=15000, color=(1.0, 0.90, 0.78), size=30, size_y=18),
-          dict(type='AREA', name='inGate', loc=(0.0, -22.0, 11.4), target=(0.0, -6.0, 2.0), energy=4200, color=(1.0, 0.92, 0.82), size=18, size_y=5)]
-NIGHT_L = [dict(type='AREA', name='ninA', loc=(-24.0, 4.0, 11.6), target=(-24.0, 4.0, 0.3), energy=4200, color=(1.0, 0.76, 0.52), size=26, size_y=14),
-           dict(type='AREA', name='ninB', loc=(0.0, 4.0, 11.6), target=(0.0, 4.0, 0.3), energy=5200, color=(1.0, 0.76, 0.52), size=28, size_y=14),
-           dict(type='AREA', name='ninC', loc=(24.0, 4.0, 11.6), target=(24.0, 4.0, 0.3), energy=4200, color=(1.0, 0.76, 0.52), size=26, size_y=14),
-           dict(type='AREA', name='ninGate', loc=(0.0, -19.0, 10.8), target=(0.0, -9.0, 2.0), energy=2800, color=(1.0, 0.78, 0.55), size=22, size_y=4),
+DAY_IN = [dict(type='AREA', name='inA', loc=(-24.0, 4.0, 11.5), target=(-24.0, 4.0, 0.3), energy=20000, color=(1.0, 0.86, 0.70), size=30, size_y=18),
+          dict(type='AREA', name='inB', loc=(0.0, 4.0, 11.5), target=(0.0, 4.0, 0.3), energy=25000, color=(1.0, 0.87, 0.72), size=32, size_y=18),
+          dict(type='AREA', name='inC', loc=(24.0, 4.0, 11.5), target=(24.0, 4.0, 0.3), energy=20000, color=(1.0, 0.86, 0.70), size=30, size_y=18),
+          dict(type='AREA', name='inGate', loc=(0.0, -22.0, 11.4), target=(0.0, -6.0, 2.0), energy=4500, color=(1.0, 0.90, 0.76), size=18, size_y=5)]
+NIGHT_L = [dict(type='AREA', name='ninA', loc=(-24.0, 4.0, 11.6), target=(-24.0, 4.0, 0.3), energy=8000, color=(1.0, 0.56, 0.28), size=26, size_y=14),
+           dict(type='AREA', name='ninB', loc=(0.0, 4.0, 11.6), target=(0.0, 4.0, 0.3), energy=9500, color=(1.0, 0.56, 0.28), size=28, size_y=14),
+           dict(type='AREA', name='ninC', loc=(24.0, 4.0, 11.6), target=(24.0, 4.0, 0.3), energy=8000, color=(1.0, 0.56, 0.28), size=26, size_y=14),
+           dict(type='AREA', name='ninGate', loc=(0.0, -19.0, 10.8), target=(0.0, -9.0, 2.0), energy=4500, color=(1.0, 0.74, 0.48), size=22, size_y=4),
            dict(type='SPOT', loc=(0.0, -34.0, 1.0), target=(0.0, -18.5, 8.0), energy=22000, color=(1.0, 0.78, 0.52), angle=70, blend=0.85, radius=0.8),
            dict(type='SPOT', loc=(-20.0, -32.0, 1.0), target=(-22.0, -19.0, 5.0), energy=11000, color=(1.0, 0.78, 0.52), angle=72, blend=0.85, radius=0.8),
            dict(type='SPOT', loc=(20.0, -32.0, 1.0), target=(22.0, -19.0, 5.0), energy=11000, color=(1.0, 0.78, 0.52), angle=72, blend=0.85, radius=0.8),
@@ -412,12 +422,12 @@ NIGHT_L = [dict(type='AREA', name='ninA', loc=(-24.0, 4.0, 11.6), target=(-24.0,
            dict(type='POINT', loc=(-11.0, -40.0, 3.6), energy=380, color=(1.0, 0.66, 0.36), radius=0.5),
            dict(type='POINT', loc=(11.0, -40.0, 3.6), energy=380, color=(1.0, 0.66, 0.36), radius=0.5)]
 cfg = {
-    'day': dict(sun_energy=4.4, sun_rot=(48, 0, -36), sky=(0.52, 0.65, 0.86), sky_strength=1.15, exposure=0.30, samples=36, ground=(0.19, 0.185, 0.175), lights=DAY_IN,
+    'day': dict(sun_energy=4.4, sun_rot=(48, 0, -36), sky=(0.52, 0.65, 0.86), sky_strength=1.15, exposure=0.34, samples=36, ground=(0.19, 0.185, 0.175), lights=DAY_IN,
                 views=[('front', (0.0, -84.0, 9.6), (0.0, -8.0, 7.6), 24), ('f34', (58.0, -80.0, 24.0), (0.0, -6.0, 7.0), 29),
-                       ('interior', (-12.5, -2.3, 4.4), (1.0, 9.2, 1.8), 24)]),
-    'night': dict(sun_energy=0.08, sun_rot=(55, 0, 150), sun_color=(0.55, 0.68, 1.0), sky=(0.010, 0.018, 0.050), sky_strength=0.45, exposure=1.25, samples=48,
+                       ('interior', (-10.0, -2.35, 1.98), (-10.0, 10.6, 1.58), 19)]),
+    'night': dict(sun_energy=0.08, sun_rot=(55, 0, 150), sun_color=(0.55, 0.68, 1.0), sky=(0.010, 0.018, 0.050), sky_strength=0.45, exposure=1.02, samples=46,
                   ground=(0.035, 0.037, 0.045), lights=NIGHT_L,
-                  views=[('night', (32.0, -76.0, 11.5), (0.0, -8.0, 8.6), 29), ('interior_night', (-12.5, -2.3, 4.4), (1.0, 9.2, 1.8), 24)]),
+                  views=[('night', (32.0, -76.0, 11.5), (0.0, -8.0, 8.6), 29), ('interior_night', (-10.0, -2.35, 1.98), (-10.0, 10.6, 1.58), 19)]),
 }
 C.render_previews(SLUG, cfg)
 print('ALL DONE in %.0fs' % (time.time() - T0))

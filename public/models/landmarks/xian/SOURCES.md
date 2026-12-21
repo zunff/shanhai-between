@@ -51,14 +51,17 @@
 - 参考图：TripAdvisor 夜市街口实拍（主参考，干净无水印）+ Alamy KW4EX1/ANGP2J 摊位预览（带水印，仅内部构图/摊车细节参考，不进 README）；见 `docs/landmark_refs/xian/SOURCES.md` 与 `xa_huiminjie_review.md`。
 - 备注：S1/S3 原始 56–71 万 tris 未入库（仅 S2 减面收编）；人物为低模 CC0 人物；未做「西蜀第一街」（不符西安）；蒸汽为半透明面片、未做体积烟雾。
 
-### xa_bingmayong.glb（别名 xa_terracotta.glb）— 兵马俑 · 秦始皇帝陵博物院
-- bbox 116.0 × 82.0 × 18.46 m；**277,225 tris**；34.1 MB；**1 mesh node / 25 primitives**；21 张 ≤1024² 贴图（Fab 俑贴图 1024²、mint 陶土俑 1024²、Poly Haven PBR 等）。
-- **原点（front-edge，重要）**：底 z=0；原点在正面广场前缘中心，正面朝 −Y→glTF +Z/UE +Y（近路侧），几何自原点向 −Y_UE（Blender +Y）纵深 82 m、X 居中（±58 m）。旧版居中 bbox（±41 m）已废弃，落位请按 front-edge 重算（建议 `Lat ≈ roadHalf+sidewalk+1~2 m`，`Gap≈0`）。
-- **扫描/外部实模**：Fab `artifacts/fab_m4/terracotta_warrior_pixol3d.glb`（Pixol3d，CC-BY，见 `docs/FAB_SCANS.md`）→ Decimate 148,080→12,586 tris ×5 尊（前排主立俑）；Fab `artifacts/fab_m4/chinese_kneeling_archer_qin_raw_scan.glb`（Fab 免费扫描，4096² 贴图经 downsample）→ 29,842→12,533 tris ×2（跪射俑）；mint.gg CC0 `ancient-chinese-warrior` 重着色陶土 `artifacts/m4_pool/xa_tex/ancient_warrior_clay.glb` → 19.6k→3,539 tris ×45 尊（过洞成列）；旧套件 `ARCH_StoneLion` ×2。
+### xa_bingmayong.glb（别名 xa_terracotta.glb）— 兵马俑 · 秦始皇帝陵博物院（第 2 轮：坑内密集军阵版）
+- bbox **116.0 × 82.0 × 18.46 m**（外馆/台基/广场不变）；**382,591 tris**；**51.1 MB**；**1 mesh node / 25 primitives / 21 张 ≤1024² 贴图**；底 z=0。
+- **原点（front-edge，不变）**：原点在正面广场前缘中心，正面朝 −Y→glTF +Z/UE +Y（近路侧），几何向 −Y_UE（Blender +Y）纵深 82 m、X 居中（±58 m）。落位 `Lat ≈ roadHalf+sidewalk+1~2 m`、`Gap≈0`。
+- **陶俑军阵（118 尊，集中在前部）**：① **Fab `artifacts/fab_m4/terracotta_warrior_pixol3d.glb`**（Pixol3d，CC-BY，见 `docs/FAB_SCANS.md`）— 该 GLB 由 7 个重叠局部壳片组成（148,080 tris），减面 <0.8 即破面；故**保留原始 148,080 tris，1 尊**放在坑道机位左前景作核心主俑；② **Fab `artifacts/fab_m4/chinese_kneeling_archer_qin_raw_scan.glb`**（Fab 免费扫描，4096²→1024²）— Decimate 29,842→12,533 tris，**2 尊跪射俑**在机位所在坑道中前段（右中、左后）；③ **mint.gg CC0 `ancient-chinese-warrior`** 重着色陶土 `artifacts/m4_pool/xa_tex/ancient_warrior_clay.glb` — Decimate 19,560→**1,671 tris**，**115 尊**：前部 7 排×12 列密阵（行距 2.2 m，列距 4.4–5.6 m，前部约 13.2 m×58 m）+ 后部 3 排较疏（34 尊）；轻微随机偏转/高度/前倾；④ 旧套件 `ARCH_StoneLion` ×2。
+- **坑道**：62×32 m 下沉夯土坑（原 76×32 收窄）；**6 道纵向 + 2 道横向夯土隔梁**（厚 1.0 m、高约 1.4–1.7 m，1.9 m 陶俑高出隔梁露出头肩）；7 条过洞（中间 5 条各约 9 m 宽、两端各约 5 m）。机位在 x=−10 过洞内：眼高约 1.37 m（坑底上）沿过洞纵深看。
 - **CC0 材质（Poly Haven）**：`brick_wall_13`、`granite_tile`、`brick_pavement_02`、`brown_mud_dry`（重着色 `loess_rammed_earth.jpg`）、`brown_mud_02`、`dark_wooden_planks`、`roof_tiles_14`。
-- **生成/程序化（结构件，允许）**：Pillow+楷体 `plaque_museum.jpg`（「秦始皇帝陵博物院」馆名匾）、`stele_museum.jpg`（石碑）；96×48×2.42 m 砖石台基+19.2 m 宽 10 级台阶+花岗岩栏杆；90×44 m 展厅（6 榀 14 节间钢桁架、12 钢柱、檩条、双坡金属屋面、脊部 5.6×40 m 发光天窗带、4 条顶棚采光带、砖墙+壁柱+腰线+高侧窗光带、入口门廊/雨棚/金边）；76×32 m 夯土坑（5 纵 4 横隔梁、坑底砖、散土、观景钢栏杆）；闸机 5 立柱 4 通道（绿 LED、玻璃闸翼）、售票亭、石碑座、灯柱 ×6。自发光：天窗/采光带/高侧窗（冷白）、门廊内暖光、售票亭窗、灯柱暖白。
-- 生成脚本：`tools/blender/landmarks/xa_terracotta.py`；材质/贴图：`tools/blender/landmarks/xa_tex_prep.py`（loess 重着色、plaque/stele 生成）。
-- 备注：一号坑真实约 6,000 尊、展厅 230×62 m；本件 52 尊（5+2+45）、展厅 90×44 m（含台基/广场 116×82 m），未做战马/战车。参考见 `docs/landmark_refs/xian/xa_bingmayong_review.md`。
+- **生成/程序化（结构件）**：`plaque_museum.jpg`（馆名匾）、`stele_museum.jpg`（石碑）；96×48×2.42 m 砖石台基+19.2 m 宽 10 级台阶+栏杆；90×44 m 展厅（6 榀 14 节间钢桁架、12 钢柱、檩条、双坡金属屋面、脊部 5.6×40 m 发光天窗带、4 条顶棚采光带、砖墙+壁柱+腰线+高侧窗光带、入口门廊/雨棚/金边）；坑底砖/散土/观景钢栏杆；闸机 5 柱 4 通道、售票亭、石碑座、灯柱 ×6。自发光：天窗/采光带/高侧窗（冷白）、门廊/坑内暖光、售票亭窗、灯柱。
+- 生成脚本：`tools/blender/landmarks/xa_terracotta.py`；材质/贴图：`tools/blender/landmarks/xa_tex_prep.py`。
+- **参考图（全部干净无水印）**：Wikimedia Commons《51714-Terracota-Army.jpg》一号坑全景 + Pexels 29767812（Jan Dvorak，俯拍成排陶俑，Pexels License）+ Pexels 28844766（坑内列俑近景，Pexels License）；原 NatGeo/Alamy 水印图已删除。
+- 预览：`xa_bingmayong_{front,f34,night}.png` + 额外 `xa_bingmayong_{interior,interior_night}.png`（主 hero = 坑道内低机位军阵；夜景版暖橙+冷白天窗带）；compare 主图 = interior，inset = f34 外馆。
+- 备注：真实一号坑约 6,000 尊、展厅 230×62 m；本件 118 尊、展厅 90×44 m（含台基/广场 116×82 m），未做战马/战车；Fab 立俑只放 1 尊（原模 148k tris 不能减面），其余前排用陶土俑；详见 `docs/landmark_refs/xian/xa_bingmayong_review.md`。
 
 ### （可选/后续）xa_datangu.glb（大唐不夜城）
 见各件构建脚本头注释与 `docs/landmark_refs/xian/<slug>_plan.md`；素材映射同上表。每件来源/许可最终以本节扩写为准。

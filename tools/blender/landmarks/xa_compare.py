@@ -38,7 +38,7 @@ CARDS = {
  'xa_bingmayong': dict(ref=('xa_terracotta_ref.jpg', 'xa_terracotta_ref_2.jpg', 'xa_terracotta_ref_3.jpg'), preview='xa_bingmayong_interior.png', inset='xa_bingmayong_f34.png',
      title='兵马俑 · 秦始皇帝陵博物院（Terracotta Army, Lintong）· 参考图 vs 复刻',
      ref_cap='参考：Wikimedia Commons《51714-Terracota-Army.jpg》一号坑全景 + Pexels 实拍（成排陶俑俯拍 / 坑内列俑近景，Pexels License）',
-     rep_cap='复刻：90×44 m 钢桁架展厅（天窗带/高侧窗/钢柱）+ 76×32 m 夯土坑（5 纵 4 横隔梁）+ 52 尊陶俑（5 立俑/2 跪射俑/45 陶土俑）+ 广场石碑闸机',
+     rep_cap='复刻：90×44 m 钢桁架展厅 + 62×32 m 夯土坑（6 纵 2 横隔梁）+ 118 尊陶俑（Fab 立俑/2 跪射俑 + 115 陶土俑，前 7 排密阵）+ 广场石碑闸机',
      inset_cap='外馆：大跨钢桁架展厅 + 广场'),
 }
 

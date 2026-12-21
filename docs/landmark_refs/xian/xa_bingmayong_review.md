@@ -1,7 +1,7 @@
-# 兵马俑 · 秦始皇帝陵博物院（Terracotta Army, Lintong）· 验收记录（第 1 轮 → 整改 → PASS）
+# 兵马俑 · 秦始皇帝陵博物院（Terracotta Army, Lintong）· 验收记录（第 1 轮 lead FAIL → 第 2 轮整改 → PASS）
 参考图：`xa_terracotta_ref.jpg`（Wikimedia Commons《51714-Terracota-Army.jpg》一号坑全景：大跨度展厅、成排夯土隔梁、俑阵）、`xa_terracotta_ref_1.jpg`（National Geographic 陶俑面部/铠甲特写）、`xa_terracotta_ref_2.jpg`（Alamy 坑道近景：过洞内列俑、土隔梁）
-复刻预览：`public/models/landmarks/xian/previews/xa_bingmayong_{front,f34,night,interior,interior_night}.png`（别名 `xa_terracotta_*`）；对比图：`xa_bingmayong_compare.png`（左：一号坑全景 + 陶俑特写 + 坑道近景；右：f34 外观日景 + 右下角展厅内俑阵小图）；别名对比图 `xa_terracotta_compare.png`。
-成品：`xa_bingmayong.glb`（别名 `xa_terracotta.glb`，字节相同）— bbox **116.0 × 82.0 × 18.46 m**；**277,225 tris**；**34.1 MB**；**1 mesh node / 25 primitives / 21 张 ≤1024² 贴图**；底 z=0；**原点在正面广场前缘中心（front-edge origin）**：正面 −Y→glTF +Z/UE +Y（近路侧），几何自原点向 −Y_UE（Blender +Y）纵深 82 m；X 居中。
+复刻预览：`public/models/landmarks/xian/previews/xa_bingmayong_{front,f34,night,interior,interior_night}.png`（主 hero = `interior.png` 坑道内军阵；别名 `xa_terracotta_*`）；对比图：`xa_bingmayong_compare.png`（左：Wikimedia 一号坑全景 + Pexels 29767812 俯拍成排陶俑 + Pexels 28844766 坑内列俑近景，全部干净无水印；右：主图 `interior.png` 坑内军阵 + 右下角 `f34.png` 外馆小图）；别名对比图 `xa_terracotta_compare.png`。
+成品（R2）：`xa_bingmayong.glb`（别名 `xa_terracotta.glb`，字节相同）— bbox **116.0 × 82.0 × 18.46 m**；**382,591 tris**；**51.1 MB**；**1 mesh node / 25 primitives / 21 张 ≤1024² 贴图**；底 z=0；**原点在正面广场前缘中心（front-edge origin）**：正面 −Y→glTF +Z/UE +Y（近路侧），几何自原点向 −Y_UE（Blender +Y）纵深 82 m；X 居中。
 
 | 维度 | 参考图特征 | 复刻情况 | 结果 |
 |---|---|---|---|
@@ -24,3 +24,22 @@
 - **扫描件**：`S1/S2/S3` 等 Megascans 建筑扫描未使用（面数/主题不符）；本件扫描件 = Fab `terracotta_warrior_pixol3d.glb`（Pixol3d，CC-BY，见 `docs/FAB_SCANS.md`）与 Fab `chinese_kneeling_archer_qin_raw_scan.glb`（Fab 免费扫描，4096² 贴图经 downsample 到 1024²）；其余为 mint.gg CC0 实模 + Poly Haven CC0 材质 + 自建结构件（台基/墙/桁架/屋盖/台阶/闸机/灯柱/石碑座）。
 - **1 mesh node / 25 primitives**：全部部件按材质合并进一个 mesh（1 node，25 个 material primitives）；21 张 ≤1024² 贴图。
 - **原点/落位（重要）**：`front-edge` 原点 — 正面广场/门廊朝 +Y_UE，原点在广场前缘（碑/狮/闸机/台阶均在 +Y 近端一侧 0–30 m 内），建筑向 −Y_UE 延伸至 82 m。沿路放置时 `Lat ≈ roadHalf + sidewalk + 1~2 m`（最近几何即广场前缘，不再向前伸出）；若放在支路/停靠场，可用 `Lat = roadHalf + sidewalk + 2 m`、`Gap = 0`。旧版若按居中 bbox（±41 m）放置，请按新原点重算。
+
+
+---
+
+## 第 2 轮（lead 复审 R1 FAIL → 整改）
+### lead 意见（`77fbad4` 第 1 轮 FAIL）
+① 主 compare 右图是外馆灰棚，坑内军阵只是右下小 inset；② 坑内预览几乎空坑：52 尊撒在 76×32 m 五纵四横 20 条坑道里，每道 2–3 尊，不像兵马俑军阵；③ 参考全是成列成排密密麻麻陶俑，复刻第一眼应是「坑内成列陶俑 + 夯土隔梁 + 桁架天窗」；④ 左参考含 Alamy 水印图 2 张，README 会展示 → 换干净 Wikimedia/Pexels。
+### 整改内容
+1. **A) 重排军阵**：坑道收窄为 62×32 m；隔梁改为 **6 道纵向（x=−25/−15/−5/5/15/25，厚 1.0 m，顶高约 1.7 m）+ 2 道横向（y=9.0/18.2）**，形成 7 条过洞（中间 5 条各约 9 m 宽）；陶俑从 52 尊增至 **118 尊**：**前部 7 排 × 12 列 = 84 尊密阵**（约 13.2 m 深 × 58 m 宽，行距 2.2 m）+ 后部 3 排较疏 34 尊；隔梁比俑低 → 1.9 m 陶俑头肩高出隔梁，密集感来自成排头肩+整列俑身。前排主位：**Fab/Pixol3d 立俑 1 尊（原始 148,080 tris，未减面，左侧前景）** + **Fab 跪射俑 2 尊（29,842→12,533 tris，机位坑道中前段）** + mint 重着色陶土俑 115 尊（19,560→1,671 tris，过洞成列）。
+   - 重要工程发现（如实记录）：`terracotta_warrior_pixol3d.glb` 是由 **7 个重叠局部壳片**拼成的整像（每片 ~22k tris，合 148k）；一旦合并后 Decimate（试过 0.085 / 0.42 / 0.22，甚至只取「最高」单件 0.58）都会破成浮空碎片/破洞——这是 R1 里 Fab 立俑碎裂的原因（旧机位远未发现）。故 R2 **保留原始 148k tris，只放 1 尊**作核心主俑；其余前排用与主俑同色系的陶土俑。`chinese_kneeling_archer_qin_raw_scan.glb` 为单件完整网格，减面后完整（已验）。
+2. **B) 室内 hero 机位**：改为**坑道内低机位**（x=−10 过洞中心，眼高约坑底上 1.37 m，19 mm 镜头，朝过洞纵深看）：前景左侧 Fab 立俑（~1.9 m 高，距机位 ~3 m）、右侧陶土持矛俑、中景 2 尊跪射俑 + 两列陶土俑纵深至后部桁架；顶棚钢桁架 + 4 条冷白采光带；日景内景提亮（Area 15k/18k/15k → 20k/25k/20k，曝光 0.30→0.34，暖白 1.0/0.86/0.70）；新增 `interior_night.png`：暖橙坑内顶光（8k–9.5k，1.0/0.56/0.28）+ 冷白天窗带，曝光 1.02，与日景明显区分。
+3. **C) compare 重出**：右主图 = `interior.png`（坑内军阵），右下 inset = `f34.png`（外馆），inset 标注「外馆：大跨钢桁架展厅 + 广场」；左 = 3 张干净参考图。
+4. **D) 参考图全部换干净**：删除 `xa_terracotta_ref_1.jpg`（NatGeo）、替换 `xa_terracotta_ref_2.jpg`（Alamy 水印）；现为 Wikimedia Commons 51714 全景 + Pexels 29767812（Jan Dvorak，俯拍成排陶俑）+ Pexels 28844766（坑内列俑近景），Pexels License；`docs/landmark_refs/xian/SOURCES.md` 已登记。
+5. 外馆/台基/广场/原点/bbox 未变（116×82×18.46，front-edge）；GLB 1 mesh node / 25 primitives / 21 张 ≤1024² 贴图 / 382,591 tris / 51.1 MB（Fab 原模 148k 含 2048²→1024² 贴图，体积增大但仍 ≤80 MB）。
+6. 复检（`read_image`）：`interior.png` 左侧 Fab 立俑完整（发髻/铠甲/拱手/底座）、中段跪射俑完整、陶土列俑成排纵深、隔梁/桁架/采光带正常，无浮空碎片；`interior_night.png` 暖橙氛围；`f34/front/night` 外馆正常；`xa_bingmayong_compare.png` 左 3 干净参考 + 右军阵主图 + 外馆 inset，字幕不裁切。→ **PASS（第 2 轮）**
+### 仍存取舍
+- 真实一号坑 6,000+ 尊；本件 118 尊（~2%），以「前部 7×12 密阵 + 后部疏阵 + 隔梁/桁架/天窗」表达军阵识别性；未做战马/战车。
+- Fab 立俑仅 1 尊（原模不可减面）；其余前排为陶土重着色 mint 俑（1.67k tris/尊，细节较简）。
+- 坑底地面较平（程序化砖铺 + 散土片）；参考中的陶俑残片/修复痕迹未逐一复刻。
