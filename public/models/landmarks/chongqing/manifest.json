@@ -73,5 +73,29 @@
   ],
   "review": "docs/landmark_refs/chongqing/cq_jiefangbei_review.md",
   "compare": "docs/landmark_refs/chongqing/cq_jiefangbei_compare.png"
+ },
+ {
+  "file": "cq_liziba.glb",
+  "title": "李子坝轻轨穿楼（单轨穿楼 + 观景平台）",
+  "bbox_m": [
+   74.0,
+   37.58,
+   29.31
+  ],
+  "tris": 160054,
+  "bytes": 9136812,
+  "sources": [
+   "mint.gg CC0: brick-apartment-building ×2（下段 1–4 层）、modern-apartment-building ×2（上段）",
+   "mint.gg CC0: monorail-train（车头 ×2）",
+   "程序化：轨道梁（混凝土扫掠箱梁）、T 形墩、站体玻璃/金属框架、4 节单轨车身（白漆+绿腰线+深色车窗内透+转向架）、观景平台/栏杆、彩绘堡坎、站牌（sign_liziba*.png）、mural_liziba.jpg",
+   "项目 CC0 植被 camphor / ginkgo；mint park-bench（可选）"
+  ],
+  "previews": [
+   "previews/cq_liziba_front.png",
+   "previews/cq_liziba_f34.png",
+   "previews/cq_liziba_night.png"
+  ],
+  "review": "docs/landmark_refs/chongqing/cq_liziba_review.md",
+  "compare": "docs/landmark_refs/chongqing/cq_liziba_compare.png"
  }
 ]
