@@ -1,6 +1,6 @@
 # 反馈优化轮 — 中国地图 / 第一人称 / 城市场景（2026-12-22）
 
-> 触发：用户看图后指出①主菜单没有真正的中国地图；②第一人称视野被仪表台/镜面遮挡、观感差；③街景仍显朴素。本轮针对这三点做源码修改并实机截图核对；**未重新打包、未重跑 bench**，r26 Dev/Shipping 包仍对应 `2928c33`，本轮的 r27 打包/基准留待下一轮。
+> 触发：用户看图后指出①主菜单没有真正的中国地图；②第一人称视野被仪表台/镜面遮挡、观感差；③街景仍显朴素。本轮针对这三点做源码修改并实机截图核对；**已打 r27 Dev 包并冒烟通过**（`artifacts/package_r27_dev`），**未打 r27 Shipping、未重跑 bench**；r26 Dev/Shipping 包仍保留对应 `2928c33`。
 
 ## 1. 中国地图（主菜单）
 
@@ -55,12 +55,14 @@
 | 世界巡游 | `-ShanhaiScript=world` → 完成 15 张截图 + 走廊 `PASS (full corridor)`；未出现 Fatal/Ensure；`artifacts/ue/feedback-round2-world.log`（该脚本只活跃经过的街区，城市计数断言仍以城市脚本为准） |
 | 第一人称 | `-ShanhaiScript=cockpit` → 3 张截图 + `cockpit tour complete`；`artifacts/ue/feedback-cockpit-final.log` |
 | 截图归档 | `docs/screenshots/165–176`（菜单地图 3、城市纵深 6、第一人称 3） + `177`（S4 预览）；源图 `artifacts/ue/ue-wc-*` |
+| **r27 Dev 打包** | `package.ps1 -Config Development -Out artifacts\package_r27_dev`（临时 BOM 运行后已还原脚本）；成功：55 文件 / 2,670,692,584 B = **2,547.0 MiB**；`Shanhai.exe` 0.9.0 品牌 2/2 exe 校验 OK；`Manifest_UFSFiles` 含 `S4_MarketHouse` 全套 uasset/ubulk；`artifacts/ue/pkg-r27-dev.log` |
+| **r27 Dev 包冒烟** | 根 `artifacts\package_r27_dev\Windows\Shanhai.exe -ShanhaiScript=cockpit -windowed -ResX=1440 -ResY=900`：3 张第一人称截图 + `cockpit tour complete`；`[World][Depth] ... extraScanS4=4 ... s4Registered=1`；0 Fatal/Ensure；`artifacts/ue/pkg-r27-dev-smoke.log`。冒烟后已清包内 `Windows\artifacts`、`Windows\Shanhai\Saved`（文件数回到 55）。 |
 | 视觉复核（lead） | 已看：菜单地图三城/路线清晰；重庆/西安/成都大街景纵深与 S4 放置日志；第一人称眼点、路面占比、双镜位置与 HUD 不重叠；S4 预览茶铺正面。**未做**：逐张全量 165–177 审美验收、普通玩家长时间驾驶测试。 |
 | 素材来源 | 新增 0 个外部下载；S4 复用既有 5 个 Megascans 部件；地图数据 Natural Earth（公有领域）。浏览器本轮实际打开 Fab 页面检索/核对免费项，未发生购买/新下载。 |
 
 ## 6. 未做 / 下一步
 
-- **未重新打包** r27 Dev/Shipping；`package.ps1` 未运行（按项目规则 lead 统一打包，本轮时间留给出图核对）。现有 r26 包不含本轮改动。
+- **未打 r27 Shipping**；`package.ps1 -Config Shipping` 未运行。**r27 Dev 已出**（见 §5），现有 r26 Dev/Shipping 仍对应旧版。
 - **未重跑 bench**（镜头/场景改动未做性能复测；新增深度组件可能影响 High 档，下一轮应重跑 city/corridor × High/Medium/Low）。
 - **未更新关卡截图编号以外的大文档**：README/STORE_PAGE/RELEASE_* 的 r26 数字仍成立（r26 是旧包）；本轮只有本文件、`FAB_SCANS.md`、`ASSET_SOURCES.md`、`WORLD_CORE_NOTES.md`、`CHANGELOG.md`、`public/models/scanned/SOURCES.md` 增补。
 - **仍缺**：写实卡车整件/驾驶舱（Fab 免费里没找到合适的现代半挂带内饰件；Sketchfab 有 CC-BY 候选但需单独下载/拆舱降面，尚未接入）、更多现代中国街楼扫描、纯卡车扫描（底盘/轮胎/挂车）；17:9/21:9 安全区、手柄、英文、人工 QA 等与前一轮相同。

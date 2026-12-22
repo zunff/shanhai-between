@@ -3,7 +3,7 @@
 > 一款「不赶时间」的中国卡车模拟（Unreal Engine 5.9 原生 PC）——**同一张无缝连续大地图**：重庆 · 西安 · 成都 + 2 条压缩城际走廊。
 > 当前阶段：**M4 多城市重构完成 · 原型 0.9.0（2026-12-22）**——三城 XL-A + 两条 15–25 km 城际走廊 + 19/19 地标复刻 + 玩法 v4 全部实跑通过；仍为**非商业原型、暂不售卖（Release No-Go，见下方「验收与如实状态」）**。旧 M3 山海城/山路/高速/海岸/运河内容已归档到 git tag `legacy-shanhai-r25`，历史文档在 [`docs/legacy/`](docs/legacy/)。
 >
-> **2026-12-22 反馈优化轮（未打包，r26 包仍对应旧版）**：主菜单改为 Natural Earth 中国公路网+川渝陕放大图；第一人称眼点/FOV/后视镜重调；新增 `BuildCityDepth` 街景纵深、河岸/盲道/铺装细节与扫描件 `S4_MarketHouse`（山海茶铺）。三城脚本仍 `PASS (XL-A)`，新截图 `docs/screenshots/165–177`；详见 [`docs/FEEDBACK_OPTIMIZATION.md`](docs/FEEDBACK_OPTIMIZATION.md)。本轮**未重打包、未重跑 bench**；现有 r26 Dev/Shipping 包不含这些改动。
+> **2026-12-22 反馈优化轮（r27 Dev 已出；r27 Shipping/bench 未做）**：主菜单改为 Natural Earth 中国公路网+川渝陕放大图；第一人称眼点/FOV/后视镜重调；新增 `BuildCityDepth` 街景纵深、河岸/盲道/铺装细节与扫描件 `S4_MarketHouse`（山海茶铺）。三城脚本仍 `PASS (XL-A)`，新截图 `docs/screenshots/165–177`；详见 [`docs/FEEDBACK_OPTIMIZATION.md`](docs/FEEDBACK_OPTIMIZATION.md)。**可运行新包**：`artifacts\package_r27_dev\Windows\Shanhai.exe`（55 文件 / 2,547.0 MiB，品牌 2/2，根启动器 cockpit 冒烟 3 图通过）；r26 Dev/Shipping 保留为旧版；本轮**未重跑 bench、未打 r27 Shipping**。
 
 ## 当前进度（05:55 HKT · 如实）
 
