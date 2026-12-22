@@ -243,6 +243,89 @@
 			Box(L0 + 47, TM.X - 5.5f, TM.Y - 5.5f, 11, 11, 5.5f, Cream, Ink, 2.f);
 		}
 
+		// M5.1b: in-transit company drivers — road route + moving cab marker from game-clock trip progress.
+		// Driver states carry origin/dest display names + DepartMin/ArriveMin; origin/dest resolve to nav graph POIs,
+		// and the same A* planner builds the road polyline. The dot interpolates along that polyline by elapsed fraction
+		// (the game clock pauses while the map is open, so it shows the live position at map-open time).
+		{
+			const FShanhaiCareer& GC = Owner->GetCareer();
+			const ShanhaiNav::FGraph& GG = ShanhaiNav::GlobalGraph();
+			static TMap<FString, ShanhaiNav::FRoute> DriverRouteCache;
+			const FLinearColor DrvCol(0.46f, 0.76f, 1.f, 0.90f);
+			auto ResolveStop = [&](const FString& Query, const FString& Region, FString& OutId) -> bool
+			{
+				FString Nm;
+				if (!Query.IsEmpty() && ShanhaiNav::ResolveDestination(Query, OutId, Nm)) { return true; }
+				const FString City = (Region == TEXT("xian")) ? TEXT("西安") : ((Region == TEXT("chengdu")) ? TEXT("成都") : TEXT("重庆"));
+				return ShanhaiNav::ResolveDestination(City, OutId, Nm);
+			};
+			int32 InTransit = 0;
+			for (const FDriverState& D : GC.DriverStates)
+			{
+				if (!D.bHired || D.OrderId.IsEmpty() || D.ArriveMin <= D.DepartMin) { continue; }
+				if (GC.GameMinutes < D.DepartMin || GC.GameMinutes >= D.ArriveMin) { continue; }
+				FString OId, DstId;
+				if (!ResolveStop(D.Origin, D.Region, OId) || !ResolveStop(D.Dest, D.Region, DstId)) { continue; }
+				const FString RouteKey = OId + TEXT(">") + DstId;
+				ShanhaiNav::FRoute* R = DriverRouteCache.Find(RouteKey);
+				if (!R)
+				{
+					if (DriverRouteCache.Num() > 48) { DriverRouteCache.Reset(); }
+					TArray<FString> Targets; Targets.Add(DstId);
+					R = &DriverRouteCache.Add(RouteKey, ShanhaiNav::PlanRoute(OId, Targets, ShanhaiNav::FPlanOptions(), ShanhaiNav::EAlgo::AStar));
+				}
+				const float Prog = FMath::Clamp((float)(GC.GameMinutes - D.DepartMin) / (float)(D.ArriveMin - D.DepartMin), 0.f, 1.f);
+				FVector2D CurW = FVector2D::ZeroVector;
+				bool bHaveW = false;
+				if (R->bValid && R->Pts.Num() >= 2 && R->Cum.Num() == R->Pts.Num())
+				{
+					TArray<FVector2f> Pts; Pts.Reserve(R->Pts.Num());
+					for (const FVector2D& P : R->Pts) { const FVector2D M = NavWorldToMap(P); Pts.Add(FVector2f(M.X, M.Y)); }
+					NavPoly(L0 + 50, Pts, WithA(DrvCol, 0.48f), 2.4f);
+					const float Trav = Prog * FMath::Max(0.f, R->Cum.Last());
+					int32 Hi = 0;
+					while (Hi + 1 < R->Cum.Num() && R->Cum[Hi + 1] < Trav) { ++Hi; }
+					const int32 Lo = FMath::Min(Hi, R->Pts.Num() - 2);
+					const float Seg = FMath::Max(1e-3f, R->Cum[Lo + 1] - R->Cum[Lo]);
+					const float A = FMath::Clamp((Trav - R->Cum[Lo]) / Seg, 0.f, 1.f);
+					CurW = FMath::Lerp(R->Pts[Lo], R->Pts[Lo + 1], (double)A);
+					bHaveW = true;
+				}
+				if (!bHaveW)
+				{
+					// Fallback if the road route is unavailable: straight origin→dest chord (still shows the live fraction).
+					if (const int32 ON = GG.FindNode(OId); ON >= 0)
+					{
+						if (const int32 DN = GG.FindNode(DstId); DN >= 0)
+						{
+							const FVector2D OP = GG.Nodes[ON].Pos, DP = GG.Nodes[DN].Pos;
+							const FVector2D OM = NavWorldToMap(OP), DM = NavWorldToMap(DP);
+							TArray<FVector2f> Seg2; Seg2.Add(FVector2f(OM.X, OM.Y)); Seg2.Add(FVector2f(DM.X, DM.Y));
+							NavPoly(L0 + 50, Seg2, WithA(DrvCol, 0.40f), 1.8f);
+							CurW = FMath::Lerp(OP, DP, (double)Prog);
+							bHaveW = true;
+						}
+					}
+				}
+				if (!bHaveW) { continue; }
+				const FVector2D CM = NavWorldToMap(CurW);
+				Box(L0 + 51, CM.X - 10, CM.Y - 10, 20, 20, 10.f, WithA(DrvCol, 0.18f), WithA(DrvCol, 0.88f), 1.4f);
+				Box(L0 + 52, CM.X - 5, CM.Y - 5, 10, 10, 5.f, DrvCol, Cream, 1.6f);
+				auto Def = ShanhaiCareer::FindDriver(D.Id);
+				const FString Lbl = NavFit(Def ? Def->Name : D.Id, 76.f, 8.8f, FontBold);
+				const float LW = TextW(Lbl, FontOf(FontBold, 8.8f)) + 12.f;
+				float LX = CM.X + 11.f; float LY = CM.Y - 9.f;
+				if (LX + LW > 988.f) { LX = FMath::Max(86.f, CM.X - 11.f - LW); }
+				if (LY < 184.f) { LY = CM.Y + 8.f; }
+				Box(L0 + 52, LX, LY, LW, 18.f, 6.f, SR(8, 16, 30, 0.92f), WithA(DrvCol, 0.72f), 1.f);
+				Text(L0 + 53, Lbl, LX + 6, LY + 3.f, 8.8f, Cream, FontBold);
+				++InTransit;
+			}
+			// legend entry (drawn here so the count reflects the current game-minute)
+			Box(L0 + 50, 905.f, 823.f, 16, 4, 2.f, DrvCol);
+			Text(L0 + 51, InTransit > 0 ? FString::Printf(TEXT("在途司机 %d"), InTransit) : FString(TEXT("在途司机")), 927.f, 818.f, 8.5f, WithA(Cream, 0.56f), FontRegular);
+		}
+
 		// legend + footer hint
 		{
 			const float LY = 818.f;

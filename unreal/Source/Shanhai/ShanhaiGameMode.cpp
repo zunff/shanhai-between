@@ -166,6 +166,7 @@ void AShanhaiGameMode::BeginPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchRepeats="), BenchRepeats);
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchScene="), BenchOnlyScene);
 		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchPreset="), BenchOnlyPreset);
+		FParse::Value(FCommandLine::Get(), TEXT("ShanhaiBenchWeather="), BenchWeather);
 		if (BenchOnlyScene.Equals(TEXT("canal"), ESearchCase::IgnoreCase))
 		{
 			UE_LOG(LogTemp, Warning, TEXT("[Shanhai][Bench] scene 'canal' is no longer benchmarked (retained side route, paused) — valid scenes: highway | city; no task will run"));
@@ -294,12 +295,13 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 				if (FP != INDEX_NONE) { OpenFacilityPanel(FP); }
 			}
 		}
-		else if (!bAuto && bInInteract && Truck.bCanInteract)
+		else if (!bAuto && bEPressed && State == EShanhaiState::Playing && Truck.Speed < 1.8f)
 		{
-			// M5: service areas / depots open the facility panel; plain delivery bays keep the legacy direct settle.
-			const int32 FP = FindFacilityPoiAtTruck();
+			// M5.1b: plain driving — E is edge-triggered at low speed for every facility POI (service / depot /
+			// freight pickup / store delivery). At a legacy delivery bay without a facility POI, E still settles directly.
+			const int32 FP = FindFacilityPoiAtTruck(true);
 			if (FP != INDEX_NONE) { OpenFacilityPanel(FP); }
-			else { FinishRun(); }
+			else if (Truck.bCanInteract) { FinishRun(); }
 		}
 		if (!bAuto)
 		{
@@ -1290,8 +1292,8 @@ void AShanhaiGameMode::ReadInput()
 			const bool bUp = bNowUp && !bPrevSetUp, bDown = bNowDown && !bPrevSetDown;
 			const bool bLeft = bNowLeft && !bPrevSetLeft, bRight = bNowRight && !bPrevSetRight;
 			bPrevSetUp = bNowUp; bPrevSetDown = bNowDown; bPrevSetLeft = bNowLeft; bPrevSetRight = bNowRight;
-			if (bUp) { SettingsSel = (SettingsSel + 3) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.08f); }
-			if (bDown) { SettingsSel = (SettingsSel + 1) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.08f); }
+			if (bUp) { SettingsSel = (SettingsSel + 4) % 5; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.08f); }
+			if (bDown) { SettingsSel = (SettingsSel + 1) % 5; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.08f); }
 			if (bLeft) AdjustSetting(SettingsSel, -1);
 			if (bRight) AdjustSetting(SettingsSel, +1);
 			if (bClick)
@@ -1301,7 +1303,7 @@ void AShanhaiGameMode::ReadInput()
 					CloseSettings();
 					return;
 				}
-				for (int32 i = 0; i < 4; ++i)
+				for (int32 i = 0; i < 5; ++i)
 				{
 					if (!L.SettingsRow[i].IsInside(D)) continue;
 					SettingsSel = i;
@@ -1317,6 +1319,13 @@ void AShanhaiGameMode::ReadInput()
 					{
 						if (L.SettingsVolMinus.IsInside(D)) AdjustSetting(1, -1);
 						else if (L.SettingsVolPlus.IsInside(D)) AdjustSetting(1, +1);
+					}
+					else if (i == 2)
+					{
+						for (int32 q = 0; q < 4; ++q)
+						{
+							if (L.SettingsWeatherPill[q].IsInside(D)) SetWeatherModeSetting(q - 1);
+						}
 					}
 					else if (SndClick)
 					{
@@ -1520,6 +1529,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.SettingsSel = SettingsSel;
 	Ui.SettingsQuality = FMath::Clamp(Career.Quality, 0, 2);
 	Ui.SettingsVolumePct = FMath::Clamp(FMath::RoundToInt(MasterVolume * 100.f), 0, 100);
+	Ui.SettingsWeatherMode = FMath::Clamp(Career.WeatherMode, -1, 2);
 	Ui.bHoverMenuSettings = false;
 	if (PC && AutoScript == EAutoScript::None && !bSettingsOpen)
 	{
@@ -2198,7 +2208,26 @@ void AShanhaiGameMode::AdjustSetting(int32 Sel, int32 Dir)
 	{
 		SetVolumeSetting(Career.Volume + Dir * 10);
 	}
-	// Rows 2 (驾驶座视角) and 3 (键位) are read-only notes: A/D does nothing.
+	else if (Sel == 2)
+	{
+		// Order shown by the pills: 自动(-1) → 晴(0) → 雨(1) → 雾(2); Dir=+1 moves right.
+		const int32 Idx = FMath::Clamp(Career.WeatherMode, -1, 2) + 1;
+		SetWeatherModeSetting((Idx + Dir + 4) % 4 - 1);
+	}
+	// Rows 3 (驾驶座视角) and 4 (键位) are read-only notes: A/D does nothing.
+}
+
+void AShanhaiGameMode::SetWeatherModeSetting(int32 NewMode)
+{
+	NewMode = FMath::Clamp(NewMode, -1, 2);
+	Career.WeatherMode = NewMode;
+	const TCHAR* Name = (NewMode == 0) ? TEXT("锁定晴天") : (NewMode == 1 ? TEXT("锁定雨天") : (NewMode == 2 ? TEXT("锁定雾天") : TEXT("自动天气")));
+	const TCHAR* Sub = (NewMode < 0) ? TEXT("恢复按存档种子与游戏日自动变化") : TEXT("已立即生效并写入当前存档槽（可用控制台 ShanhaiWeather.SetMode 恢复自动）");
+	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, NewMode == 1 ? 0.34f : 0.42f * MasterVolume, 1.02f);
+	ShowToast(FString::Printf(TEXT("天气 · %s"), Name), Sub, NewMode == 1 ? Teal : Amber, 2.2f);
+	// M5: weather lock is a per-slot gameplay field (each save has its own seed/schedule); global file only carries quality/volume/onboarding.
+	const bool bSaved = (AutoScript != EAutoScript::None || CurrentSlot >= 1) ? SaveCareer(TEXT("settings_weather")) : true;
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Settings weatherMode -> %d (%s) saved=%d slot=%d"), NewMode, Name, bSaved ? 1 : 0, CurrentSlot);
 }
 
 void AShanhaiGameMode::InitAudio()

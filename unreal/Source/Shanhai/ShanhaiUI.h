@@ -20,8 +20,8 @@ namespace ShanhaiUi
 		// rows of the selected line's right-hand list (MapRow) + canvas / back-button hit boxes. (Was 8 per-contract pills.)
 		FBox2D MapNode[6], MapPill[5], MapRow[6], MapCanvas;
 		FVector2D MapNodePos[6];
-		// M3.3: first-run onboarding CTA + settings panel (menu/pause entry, 4 rows, quality pills, volume zones, back)
-		FBox2D OnboardingBtn, MenuSettings, PauseSettings, SettingsRow[4], SettingsQualityPill[3], SettingsVolMinus, SettingsVolPlus, SettingsBack;
+		// M3.3 / M5.1: first-run onboarding CTA + settings panel (menu/pause entry, 5 rows incl. weather lock, quality/weather pills, volume zones, back)
+		FBox2D OnboardingBtn, MenuSettings, PauseSettings, SettingsRow[5], SettingsQualityPill[3], SettingsWeatherPill[4], SettingsVolMinus, SettingsVolPlus, SettingsBack;
 		FLayout(float InW, float InH);
 		FVector2D ToDesign(float X, float Y) const;
 	};

@@ -1,10 +1,23 @@
 # 更新日志 / Changelog — M5
 
 > **项目**：《山海之间 · 中国公路模拟》 / *Shanhai Between: China Trucking*（暂定英文名）｜ Windows PC · Unreal Engine 5.9 原生版
-> **当前条目**：**M5.1 第一人称视野优化（0.10.1）** + M5「联运公司 2.0 + 路网/驾驶真实化」（0.10.0）——**非商业原型，未发布、暂不售卖；No-Go 未达可上架** ｜ 版本号：**0.10.1**（`DefaultGame.ini ProjectVersion=0.10.1`）
-> **事实基线**：M5（0.10.0）已提交并推送 `f8b042a` + `5a73443`（161 张截图/日志）+ `1944084`；**0.10.1（M5.1 第一人称优化）改动/证据/r29 Dev+Shipping 打包/校验/冒烟/commit/push 已完成并推送 `origin/main`**（见下方 M5.1 条目、[`M5_ACCEPTANCE.md`](M5_ACCEPTANCE.md) §7/§8、[`M5_FIRST_PERSON.md`](M5_FIRST_PERSON.md)；精确提交号以 `git log` 为准）。
-> **口径**：只有已进入源码/仓库、并有实跑或审计证据的内容才写「已完成」。**雨态/雾态 bench、人工 QA、16:9 物料、可上架合规、设施面板生产入口/司机地图标记/天气锁定设置等已记录缺口仍未做**。**当前为 No-Go（0.10.1 非商业原型，未达可上架；暂不售卖）**。
+> **当前条目**：**M5.2 缺口收尾（0.10.2）** + M5.1 第一人称视野优化（0.10.1） + M5「联运公司 2.0 + 路网/驾驶真实化」（0.10.0）——**非商业原型，未发布、暂不售卖；No-Go 未达可上架** ｜ 版本号：**0.10.2**（`DefaultGame.ini ProjectVersion=0.10.2`）
+> **事实基线**：M5（0.10.0）`f8b042a` + `5a73443` + `1944084`；M5.1（0.10.1）`37eef5d` + `0cc640a`（已推送、r29 已打包）；**0.10.2（M5.2）改动/证据/r30 打包/commit/push 见下方 M5.2 条目、[`M5_SETTINGS_FACILITY.md`](M5_SETTINGS_FACILITY.md)、[`M5_ACCEPTANCE.md`](M5_ACCEPTANCE.md) §9；精确提交号以 `git log` 为准**。
+> **口径**：只有已进入源码/仓库、并有实跑或审计证据的内容才写「已完成」。0.10.2 关闭了天气锁定设置 UI、pickup/delivery 设施生产入口、司机在途路线/动态位置入图、雨/雾态三档 bench；**自动 T 口 61.5° 物理转向、多站进行中设施面板 E、人工 QA、16:9 物料、可上架合规仍未做**。**当前为 No-Go（0.10.2 非商业原型，未达可上架；暂不售卖）**。
 > **旧版**：M4（0.9.0）完整条目保留在下方；M3 及以前（0.9.0 RC，山海城 / 山路 / 高速 / 海岸 / 运河 + Web 原型）历史见 git tag **`legacy-shanhai-r25`**（`95d1ac3`）与 [`docs/legacy/CHANGELOG.md`](legacy/CHANGELOG.md)。
+
+---
+
+## M5.2 — 缺口收尾：天气锁设置 / 设施 E 入口 / 司机在途地图 / 雨雾 bench（**0.10.2 原型版** · 2026-12-22 夜）
+
+**触发**：0.10.1 第一人称优化交付后，按目标继续收尾 M5 记录在案的缺口（[`M5_SETTINGS_FACILITY.md`](M5_SETTINGS_FACILITY.md)）。
+
+- **设置页天气锁定 UI**（关闭「无天气锁设置入口」）：O 设置面板扩为 5 行；第 3 行「天气锁定」4 药丸 自动/晴/雨/雾，`A/D`/点击循环；写 `Career.WeatherMode`（-1/0/1/2）并随当前存档槽落盘；即时驱动天气运行时。设置卡片/行高/药丸命中重排；画质/音量/说明行保持不变。
+- **货运站/仓库/门店生产 E 入口**（关闭「面板仅 service/depot」）：`FindFacilityPoiAtTruck(bool bIncludeStops)` 支持 pickup/delivery；普通驾驶低速（<1.8m/s）按 E 打开 kind=1 设施面板（接公司单/刷新当地货源/进入货运市场）；在卸货泊位 `bCanInteract` 时额外显示可用「交付并结算本趟」（`FinishRun`）；多站合同进行中 E 仍专用于装卸，回归 `multistop` ALL PASS。
+- **司机在途路线/动态位置入全屏地图**（关闭「司机只显示在卡片」）：对 `DriverStates` 已雇且在途（`DepartMin≤GameMinutes<ArriveMin`）的司机，解析 Origin/Dest 到路网节点，`PlanRoute` A* 得真实道路折线（按 O→D 缓存），按游戏时钟进度沿折线插值出动态圆点；绘制蓝色路线、脉冲司机点、中文司机名标签与左下「在途司机 N」图例；规划失败时退回直线弦+进度点。`ui` 重跑 18 图 ALL PASS，地图截图显示林师傅（西安）/周师傅（重庆）与「在途司机 2」。
+- **雨态/雾态三档 bench**（关闭「只有晴态 bench」）：`-ShanhaiBenchWeather=clear|rain|fog`，固定 16:30；非晴态 warm-up 7.5s、标签 `scene/preset/weather/runN`、BUILD 日志带 weather/mode；退出清 debug。**雨态 12/12 PASS**（High avg 105.9–116.9、1%low 79.9–92.9、p99≤10.59ms；Med 145.8–152.5；Low 179.8–190.6）；**雾态 12/12 PASS**（High avg 106.3–118.8、1%low 80.2–90.5、p99≤10.62ms；Med 151.4–153.9；Low 191.1–197.8）；运行时日志确认 rainDrops=1400、雨滴/玻璃材质与 SSR 档位切换。
+- **新验证脚本 `settings`**：10/10 PASS（天气自动→晴→雨→雾→自动；说明/图例/面板行）；5 张截图 `docs/screenshots/m5-settings/`；`ui`/`slots`/`company`/`multistop`/`career`/`market`/`explore` 旧脚本全部 `ALL PASS`。
+- **r30 打包/校验/冒烟**：**Dev** `artifacts\package_r30_dev\Windows` 55 文件 / 2,689,716,856 B = 2,565.1 MiB（BuildCookRun 281.95 s，brand 0.10.2 2/2 OK，`settings` 冒烟 10/10 PASS + 5 图）；**Shipping** `artifacts\package_r30_ship\Windows` 39 文件 / 2,467,540,760 B = 2,353.2 MiB（276.57 s，brand 0.10.2 2/2 OK，`world` 冒烟 exit=0 15 图）；冒烟产物已清，旧 r29/r28/r27/r26 保留。**commit/push**：0.10.2 源码/文档/截图/日志已提交并推送 `origin/main`（提交号见 `git log` / 最终答复）。
 
 ---
 

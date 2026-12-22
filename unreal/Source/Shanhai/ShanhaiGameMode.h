@@ -155,6 +155,7 @@ struct FShanhaiUi
 	int32 SettingsSel = 0;           // 0 quality · 1 master volume · 2 seat-view (read-only) · 3 keymap (read-only)
 	int32 SettingsQuality = 0;       // Career.Quality mirrored for the UI (0 High / 1 Medium / 2 Low)
 	int32 SettingsVolumePct = 70;    // MasterVolume * 100 mirrored for the UI
+	int32 SettingsWeatherMode = -1;  // Career.WeatherMode mirrored for the UI (-1 auto / 0 clear / 1 rain / 2 fog)
 	// ---- M4 world menu (city select: 重庆 / 西安 / 成都 + 每日挑战 / 继续 / 车库 / 设置) ----
 	bool bWorldMenu = false;         // draw the M4 city-select main menu instead of the legacy truck/canal menu
 	bool bWorldMode = false;         // HUD copy comes from the active world zone (city / corridor)
@@ -398,6 +399,7 @@ private:
 	void AdjustSetting(int32 Sel, int32 Dir); // W/S selects a row; A/D (or clicks) adjusts quality / volume
 	void SetQualitySetting(int32 Q);          // 0 High / 1 Medium / 2 Low → Bench.ApplyPreset + save + log
 	void SetVolumeSetting(int32 Pct);         // 0..100 (step 10 in the panel) → MasterVolume + save + log
+	void SetWeatherModeSetting(int32 Mode);   // -1 auto / 0 lock clear / 1 lock rain / 2 lock fog → Career.WeatherMode + save + log
 
 	// ---------------------------------------------------------------- cockpit extras (truck first person)
 	void BuildTruckCockpitExtras();
@@ -476,7 +478,7 @@ private:
 	void OpenFacilityPanel(int32 PoiIndex);
 	void ExecuteFacilityAction(int32 Row);
 	void UpdateGuide();
-	int32 FindFacilityPoiAtTruck() const;
+	int32 FindFacilityPoiAtTruck(bool bIncludeStops = false) const;
 	void ApplyWorldStartUi(const FShanhaiCityRecipe* A, const FShanhaiCityRecipe* B, const FString& Kind);
 	void BuildWorldTruckAndTraffic();
 	void ApplyWorldMood();
@@ -738,5 +740,6 @@ private:
 	FString BenchPendingPreset;       // "High" / "Medium" / "Low"
 	FString BenchOnlyScene;           // optional A/B filter: -ShanhaiBenchScene=highway|city (canal removed 2026-12-21: retained side route)
 	FString BenchOnlyPreset;          // optional A/B filter: -ShanhaiBenchPreset=high|medium|low
+	FString BenchWeather;             // optional weather-state bench: -ShanhaiBenchWeather=clear|rain|fog (default clear)
 	int32 QualityPreset = 0;          // M4.2: shipped default tier = High (0); -ShanhaiQuality=low|medium|high
 };

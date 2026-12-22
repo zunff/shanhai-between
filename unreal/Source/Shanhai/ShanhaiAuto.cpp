@@ -107,7 +107,8 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 	//   scene 0 "highway" = 渝陕高速 (chongqing_xian corridor, truck placed at S=2480 on the open expressway past the bridge)
 	//   scene 1 "city"    = 重庆主城 (chongqing city, truck placed at S=120 in the 解放碑 district)
 	// Filters: -ShanhaiBenchScene=highway|city, -ShanhaiBenchPreset=high|medium|low, -ShanhaiBenchSampleSeconds=N,
-	// -ShanhaiBenchRepeats=N. Fixed weather 0 (golden hour), chase camera, no screenshots, no saves.
+	// -ShanhaiBenchRepeats=N. Fixed clock 16:30; weather clear by default, optional -ShanhaiBenchWeather=rain|fog for
+	// the wet-road / fog-state matrix. Chase camera, no screenshots, no saves.
 	// AutoStep carries the phase; this branch drives AutoStep itself -> NO trailing "++AutoStep;" here.
 	if (AutoScript == EAutoScript::Test && AutoName == TEXT("bench"))
 	{
@@ -140,7 +141,11 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			BenchRun = BenchTask / 6 + 1;               // repeat 1..BenchRepeats
 			const FString SceneName(SceneNames[SceneIdx]);
 			BenchPendingPreset = FShanhaiBench::PresetName(Preset);
-			BenchPendingLabel = FString::Printf(TEXT("%s/%s/run%d"), *SceneName, *BenchPendingPreset, BenchRun);
+			const FString WeatherName = BenchWeather.IsEmpty() ? FString(TEXT("clear")) : BenchWeather.ToLower();
+			const int32 WMode = (WeatherName == TEXT("rain")) ? 1 : ((WeatherName == TEXT("fog")) ? 2 : 0);
+			BenchPendingLabel = (WMode == 0)
+				? FString::Printf(TEXT("%s/%s/run%d"), *SceneName, *BenchPendingPreset, BenchRun)
+				: FString::Printf(TEXT("%s/%s/%s/run%d"), *SceneName, *BenchPendingPreset, *WeatherName, BenchRun);
 
 			// Start the world session directly (bench never saves progress). The previous bench zone set is torn down by
 			// StartWorldSession; weather is forced to 0 in memory only and restored on exit.
@@ -162,9 +167,9 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			// Fixed weather 0 (golden hour on both scenes), chase camera, no screenshots.
 			WorldWeatherOverride = 0;
 			ApplyWorldMood();
-			// M5: the real day/night system replaces the legacy preset; pin golden-hour clear for every bench task so the
-			// numbers stay comparable with the M4 baseline (the weather runtime overrides ApplyWorldMood on the next Tick).
-			SetWeatherDebugClock(16 * 60 + 30, 0);
+			// M5: the real day/night system replaces the legacy preset; pin 16:30 for every bench task and use the
+			// requested weather lock (default clear) so numbers stay comparable across runs.
+			SetWeatherDebugClock(16 * 60 + 30, WMode);
 			View = EShanhaiView::Chase;
 			bCamInit = false;
 
@@ -173,10 +178,10 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			Bench.ApplyPreset(GetWorld(), Preset);
 			GEngine->Exec(GetWorld(), TEXT("r.VSync 0"));
 			GEngine->Exec(GetWorld(), TEXT("t.MaxFPS 0"));
-			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Bench] BUILD scene=%s preset=%s run=%d buildMs=%.1f world=%s s=%.1f"),
-				*SceneName, *BenchPendingPreset, BenchRun, BuildMs, SceneIdx == 0 ? TEXT("corridor:chongqing_xian") : TEXT("city:chongqing"), Truck.S);
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai][Bench] BUILD scene=%s preset=%s run=%d buildMs=%.1f world=%s s=%.1f weather=%s mode=%d"),
+				*SceneName, *BenchPendingPreset, BenchRun, BuildMs, SceneIdx == 0 ? TEXT("corridor:chongqing_xian") : TEXT("city:chongqing"), Truck.S, *WeatherName, WMode);
 
-			AutoWait = 4.5f; // warm-up: zone build + first-wave texture / mesh-card streaming settle before sampling
+			AutoWait = (WMode == 0) ? 4.5f : 7.5f; // wet/fog warm-up: weather blend + wet-road/SSR shader settle before sampling
 			AutoStep = 1;
 			break;
 		}

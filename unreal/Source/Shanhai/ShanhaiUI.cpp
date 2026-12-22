@@ -12,6 +12,8 @@
 
 #include "ShanhaiExplore.h"
 
+#include "ShanhaiCareer.h"
+
 #include "ShanhaiGameplayUI.h"
 #include "ShanhaiNavUI.h"
 #include "ShanhaiM5OverlayUI.h"
@@ -187,15 +189,17 @@ namespace ShanhaiUi
 
 		PauseSettings = FBox2D(FVector2D(590, 602), FVector2D(850, 632));      // "O · 设置" pill on the pause card
 
-		for (int32 i = 0; i < 4; ++i) SettingsRow[i] = FBox2D(FVector2D(392, 272 + i * 86), FVector2D(1048, 272 + i * 86 + 76));
+		for (int32 i = 0; i < 5; ++i) SettingsRow[i] = FBox2D(FVector2D(392, 268 + i * 72), FVector2D(1048, 268 + i * 72 + 64));
 
-		for (int32 q = 0; q < 3; ++q) SettingsQualityPill[q] = FBox2D(FVector2D(820 + q * 64, 294), FVector2D(878 + q * 64, 326)); // 低 / 中 / 高
+		for (int32 q = 0; q < 3; ++q) SettingsQualityPill[q] = FBox2D(FVector2D(820 + q * 64, 282), FVector2D(878 + q * 64, 314)); // 低 / 中 / 高
 
-		SettingsVolMinus = FBox2D(FVector2D(830, 386), FVector2D(898, 420));   // left half of the volume bar (row 1)
+		for (int32 q = 0; q < 4; ++q) SettingsWeatherPill[q] = FBox2D(FVector2D(820 + q * 56, 426), FVector2D(870 + q * 56, 458)); // 自动 / 晴 / 雨 / 雾 (row 2)
 
-		SettingsVolPlus = FBox2D(FVector2D(902, 386), FVector2D(986, 420));    // right half of the volume bar
+		SettingsVolMinus = FBox2D(FVector2D(830, 374), FVector2D(898, 410));   // left half of the volume bar (row 1)
 
-		SettingsBack = FBox2D(FVector2D(628, 658), FVector2D(812, 700));
+		SettingsVolPlus = FBox2D(FVector2D(902, 374), FVector2D(986, 410));    // right half of the volume bar
+
+		SettingsBack = FBox2D(FVector2D(628, 650), FVector2D(812, 692));
 
 	}
 
@@ -441,13 +445,15 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 
 
-		static const TCHAR* const RowLabels[4] = { TEXT("画质预设"), TEXT("主音量"), TEXT("驾驶座视角"), TEXT("键位") };
+		static const TCHAR* const RowLabels[5] = { TEXT("画质预设"), TEXT("主音量"), TEXT("天气锁定"), TEXT("驾驶座视角"), TEXT("键位") };
 
-		static const TCHAR* const RowHints[4] = {
+		static const TCHAR* const RowHints[5] = {
 
 			TEXT("A / D 或点低 / 中 / 高 · 立即生效并写入存档 · 默认 高"),
 
 			TEXT("A / D 或点音量条左右两侧 · 步进 10%（0–100%）· 驾驶中 M 键也可切换"),
+
+			TEXT("A / D 或点选：自动 / 晴 / 雨 / 雾 · 立即生效并写入当前存档槽"),
 
 			TEXT("F4 面板可调 FOV / 座椅前后·高低·左右 / 俯仰（仅卡车第一人称）"),
 
@@ -455,15 +461,15 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 		};
 
-		for (int32 i = 0; i < 4; ++i)
+		for (int32 i = 0; i < 5; ++i)
 
 		{
 
-			const float RY = 272.f + i * 86.f;
+			const float RY = 268.f + i * 72.f;
 
 			const bool bSel = (U.SettingsSel == i);
 
-			Box(SL + 1, 392, RY, 656, 76, 14.f,
+			Box(SL + 1, 392, RY, 656, 64, 14.f,
 
 				bSel ? SR(255, 158, 78, 0.13f) : SR(255, 255, 255, 0.035f),
 
@@ -471,11 +477,11 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 				bSel ? 1.5f : 1.f);
 
-			if (bSel) Box(SL + 2, 392, RY + 14, 3.5f, 48, 1.75f, WithA(Amber, 0.95f));
+			if (bSel) Box(SL + 2, 392, RY + 10, 3.5f, 44, 1.75f, WithA(Amber, 0.95f));
 
-			Text(SL + 2, RowLabels[i], 414, RY + 12, 14.5f, bSel ? Cream : WithA(Cream, 0.86f), FontBold);
+			Text(SL + 2, RowLabels[i], 414, RY + 9, 14.5f, bSel ? Cream : WithA(Cream, 0.86f), FontBold);
 
-			Text(SL + 2, RowHints[i], 414, RY + 42, 10.5f, bSel ? WithA(Cream, 0.72f) : Muted, FontRegular);
+			Text(SL + 2, RowHints[i], 414, RY + 35, 10.5f, bSel ? WithA(Cream, 0.72f) : Muted, FontRegular);
 
 			if (i == 0)
 
@@ -491,13 +497,13 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 					const bool bOn = (U.SettingsQuality == QPreset[q]);
 
-					Box(SL + 3, 820 + q * 64, RY + 22, 58, 32, 16.f,
+					Box(SL + 3, 820 + q * 64, RY + 14, 58, 32, 16.f,
 
 						bOn ? Amber : SR(255, 255, 255, 0.06f),
 
 						bOn ? WithA(Cream, 0.55f) : SR(255, 255, 255, 0.18f), 1.f);
 
-					Text(SL + 4, QNames[q], 849 + q * 64, RY + 29, 12.5f, bOn ? Ink : WithA(Cream, 0.78f), FontBold, 0.5f);
+					Text(SL + 4, QNames[q], 849 + q * 64, RY + 20, 12.5f, bOn ? Ink : WithA(Cream, 0.78f), FontBold, 0.5f);
 
 				}
 
@@ -509,13 +515,39 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 				const float Frac = FMath::Clamp((float)U.SettingsVolumePct / 100.f, 0.f, 1.f);
 
-				Box(SL + 3, 836, RY + 43, 140, 6, 3.f, SR(255, 255, 255, 0.14f));
+				Box(SL + 3, 836, RY + 39, 140, 6, 3.f, SR(255, 255, 255, 0.14f));
 
-				if (Frac > 0.005f) Box(SL + 4, 836, RY + 43, 140 * Frac, 6, 3.f, bSel ? Amber : Teal);
+				if (Frac > 0.005f) Box(SL + 4, 836, RY + 39, 140 * Frac, 6, 3.f, bSel ? Amber : Teal);
 
-				Box(SL + 5, 830 + 140 * Frac, RY + 39, 14, 14, 7.f, Cream);
+				Box(SL + 5, 830 + 140 * Frac, RY + 35, 14, 14, 7.f, Cream);
 
-				Text(SL + 4, FString::Printf(TEXT("%d%%"), U.SettingsVolumePct), 1044, RY + 13, 20.f, bSel ? Amber : Cream, FontNumeric, 1.f);
+				Text(SL + 4, FString::Printf(TEXT("%d%%"), U.SettingsVolumePct), 1044, RY + 9, 20.f, bSel ? Amber : Cream, FontNumeric, 1.f);
+
+			}
+
+			else if (i == 2)
+
+			{
+
+				static const TCHAR* const WNames[4] = { TEXT("自动"), TEXT("晴"), TEXT("雨"), TEXT("雾") };
+
+				static const int32 WVal[4] = { -1, 0, 1, 2 };
+
+				for (int32 q = 0; q < 4; ++q)
+
+				{
+
+					const bool bOn = (U.SettingsWeatherMode == WVal[q]);
+
+					Box(SL + 3, 820 + q * 56, RY + 14, 50, 32, 16.f,
+
+						bOn ? Amber : SR(255, 255, 255, 0.06f),
+
+						bOn ? WithA(Cream, 0.55f) : SR(255, 255, 255, 0.18f), 1.f);
+
+					Text(SL + 4, WNames[q], 845 + q * 56, RY + 20, 11.5f, bOn ? Ink : WithA(Cream, 0.78f), FontBold, 0.5f);
+
+				}
 
 			}
 
@@ -523,7 +555,7 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 			{
 
-				Text(SL + 3, TEXT("只读说明"), 1040, RY + 28, 10.5f, WithA(Cream, 0.45f), FontRegular, 1.f);
+				Text(SL + 3, TEXT("只读说明"), 1040, RY + 24, 10.5f, WithA(Cream, 0.45f), FontRegular, 1.f);
 
 			}
 
@@ -531,11 +563,11 @@ int32 SShanhaiOverlay::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 		// back button (clickable; Esc / O also close)
 
-		Box(SL + 3, 628, 658, 184, 42, 21.f, Amber, WithA(Cream, 0.45f), 1.f);
+		Box(SL + 3, 628, 650, 184, 42, 21.f, Amber, WithA(Cream, 0.45f), 1.f);
 
-		Text(SL + 4, TEXT("返回 · Esc"), 720, 669, 14.f, Ink, FontBold, 0.5f);
+		Text(SL + 4, TEXT("返回 · Esc"), 720, 661, 14.f, Ink, FontBold, 0.5f);
 
-		Text(SL + 3, TEXT("W / S 选择   ·   A / D 调整   ·   Esc / O 关闭   ·   改动立即生效并自动写入存档"), 720, 714, 10.5f, WithA(Cream, 0.55f), FontRegular, 0.5f);
+		Text(SL + 3, TEXT("W / S 选择   ·   A / D 调整   ·   Esc / O 关闭   ·   改动立即生效并自动写入存档"), 720, 708, 10.5f, WithA(Cream, 0.55f), FontRegular, 0.5f);
 
 	};
 

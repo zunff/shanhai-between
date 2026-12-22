@@ -8,6 +8,7 @@
 #include "ShanhaiUI.h"
 #include "ShanhaiCompany.h"
 #include "ShanhaiSaveSlots.h"
+#include "ShanhaiWeather.h"
 #include "ShanhaiNavUI.h"
 #include "ShanhaiM5OverlayUI.h"
 #include "Misc/Paths.h"
@@ -2014,14 +2015,16 @@ void AShanhaiGameMode::UpdateGuide()
 	Ui.bGuideActive = (AutoScript == EAutoScript::None || AutoName == TEXT("ui")) && !bGuideHidden && !Career.bGuideDismissed && (Career.GuideMask & 31) != 31 && State != EShanhaiState::Slots;
 }
 
-int32 AShanhaiGameMode::FindFacilityPoiAtTruck() const
+int32 AShanhaiGameMode::FindFacilityPoiAtTruck(bool bIncludeStops) const
 {
 	int32 Best = INDEX_NONE; float BestD = 1e9f;
 	for (int32 i = 0; i < WorldRt.Pois.Num(); ++i)
 	{
 		const FShanhaiWorldPoi& P = WorldRt.Pois[i];
 		const FString T = P.Type.ToLower();
-		if (T != TEXT("service") && T != TEXT("depot")) continue;
+		const bool bBase = (T == TEXT("service") || T == TEXT("depot"));
+		const bool bStop = bIncludeStops && (T == TEXT("pickup") || T == TEXT("delivery"));
+		if (!bBase && !bStop) continue;
 		const float D = FMath::Abs(P.CompS - Truck.S);
 		if (D <= FMath::Max(P.Radius, 22.f) && D < BestD) { BestD = D; Best = i; }
 	}
@@ -2035,7 +2038,7 @@ void AShanhaiGameMode::OpenFacilityPanel(int32 PoiIndex)
 	const FString T = P.Type.ToLower();
 	Ui.bFacilityOpen = true; Ui.FacilitySel = 0; FacilityPoiIndex = PoiIndex; Ui.FacilityRows.Reset(); FacilityActions.Reset();
 	Ui.FacilityKind = (T == TEXT("service")) ? 0 : ((T == TEXT("depot")) ? 2 : 1);
-	Ui.FacilityKicker = (Ui.FacilityKind == 0) ? TEXT("服务区") : (Ui.FacilityKind == 2 ? TEXT("车库 · 车行") : TEXT("货运站 · 仓库 · 门店"));
+	Ui.FacilityKicker = (Ui.FacilityKind == 0) ? TEXT("服务区") : (Ui.FacilityKind == 2 ? TEXT("车库 · 车行") : (T == TEXT("pickup") ? TEXT("货运站 · 仓库 · 产地") : TEXT("门店 · 收货点")));
 	Ui.FacilityTitle = P.Name;
 	Ui.FacilitySub = FString::Printf(TEXT("%s · %s"), *ShanhaiExplore::CityName(P.CityId), *ShanhaiCompany::GameTimeLabel(Career));
 	auto AddRow = [this](const FString& Label, const FString& Sub, bool bEnabled, const TCHAR* Action)
@@ -2060,6 +2063,12 @@ void AShanhaiGameMode::OpenFacilityPanel(int32 PoiIndex)
 	}
 	else
 	{
+		// M5.1b: pickup / delivery stops are real production facility entries in plain driving. At the delivery bay the
+		// legacy settlement is kept as an explicit row so E→panel never strands the player away from FinishRun.
+		if (Truck.bCanInteract && !bMultiStop)
+		{
+			AddRow(TEXT("交付并结算本趟"), TEXT("在当前停靠位签收 · 结算运费、货损与用时"), true, TEXT("deliver"));
+		}
 		AddRow(TEXT("接一张公司承运单"), TEXT("从公司运单池匹配当前城市（玩家可接）"), true, TEXT("take_order"));
 		AddRow(TEXT("刷新当地货源"), TEXT("按回车库规则刷新市场（≥120 游戏秒）"), true, TEXT("refresh_market"));
 		AddRow(TEXT("进入货运市场"), TEXT("16 动态 / 3 每日 / 15 特色 / 自有挂车"), true, TEXT("market"));
@@ -2076,6 +2085,16 @@ void AShanhaiGameMode::ExecuteFacilityAction(int32 Row)
 	if (P.Num() >= 3 && P[2] == TEXT("0")) { ShowToast(TEXT("暂不可用"), P.Num() > 1 ? P[1] : FString(), GcAmber, 1.8f); return; }
 	const FString Action = FacilityActions[Row];
 	if (Action == TEXT("close")) { Ui.bFacilityOpen = false; return; }
+	if (Action == TEXT("deliver"))
+	{
+		if (!bMultiStop && Truck.bCanInteract && State == EShanhaiState::Playing)
+		{
+			Ui.bFacilityOpen = false;
+			FinishRun();
+		}
+		else { ShowToast(TEXT("需停入卸货泊位"), TEXT("请低速停入泊位并停稳后再交付"), GcAmber, 2.0f); }
+		return;
+	}
 	if (Action == TEXT("rest60") || Action == TEXT("rest360") || Action == TEXT("restmorning"))
 	{
 		int64 Min = 60;
@@ -2224,7 +2243,7 @@ bool AShanhaiGameMode::ReadInputNavMap()
 
 bool AShanhaiGameMode::IsGameplayAutoScript(const FString& Name) const
 {
-	return Name == TEXT("market") || Name == TEXT("explore") || Name == TEXT("career") || Name == TEXT("multistop") || Name == TEXT("company") || Name == TEXT("slots") || Name == TEXT("ui");
+	return Name == TEXT("market") || Name == TEXT("explore") || Name == TEXT("career") || Name == TEXT("multistop") || Name == TEXT("company") || Name == TEXT("slots") || Name == TEXT("ui") || Name == TEXT("settings");
 }
 
 void AShanhaiGameMode::UpdateAutoGameplay(float Dt)
@@ -2409,6 +2428,145 @@ void AShanhaiGameMode::UpdateAutoGameplay(float Dt)
 		default:
 			GcEnd();
 			ShanhaiMarket::SetDateOverride(0);
+			FPlatformMisc::RequestExit(false);
+			break;
+		}
+		return;
+	}
+
+	// M5.1b settings + facility-stop script: O settings weather lock (auto/clear/rain/fog) persistence + E facility
+	// entries for pickup/delivery stops (plain driving) and legacy delivery bay. Screenshots: artifacts/ue/ue-m5-settings-*.
+	if (AutoName == TEXT("settings"))
+	{
+		static int32 PickupStopIdx = INDEX_NONE;
+		switch (AutoStep)
+		{
+		case 0:
+		{
+			GcBegin(TEXT("settings"));
+			ShanhaiMarket::SetDateOverride(20261222);
+			Career = ShanhaiCareer::Defaults();
+			Career.CompanyName = TEXT("山海联运");
+			Career.Money = 120000; Career.Level = 3; Career.Onboarding = 1;
+			CurrentSlot = 1;
+			ShanhaiCompany::EnsureOrders(Career);
+			EnterWorldCity(TEXT("chongqing"));
+			State = EShanhaiState::Paused;
+			OpenSettings();
+			SettingsSel = 2;
+			AutoWait = 1.4f; AutoStep = 1; break;
+		}
+		case 1:
+			GcCheck(bSettingsOpen && Ui.bShowSettings && Ui.SettingsSel == 2 && Ui.SettingsWeatherMode == -1,
+				TEXT("settings: weather-lock row (2) selected; default = auto (-1)"),
+				FString::Printf(TEXT("open=%d sel=%d uiMode=%d careerMode=%d"), bSettingsOpen ? 1 : 0, Ui.SettingsSel, Ui.SettingsWeatherMode, Career.WeatherMode));
+			TakeShot(TEXT("ue-m5-settings-01-weather-auto.png")); AutoWait = 0.9f; AutoStep = 2; break;
+		case 2:
+			AdjustSetting(2, +1); AutoWait = 0.7f; AutoStep = 3; break;
+		case 3:
+			GcCheck(Career.WeatherMode == 0 && Ui.SettingsWeatherMode == 0 && ShanhaiWeather::TargetKind(Career.WeatherSeed, Career.GameMinutes, Career.WeatherMode) == ShanhaiWeather::EKind::Clear,
+				TEXT("settings: weather auto -> clear (0) live + UI"), FString::Printf(TEXT("career=%d ui=%d"), Career.WeatherMode, Ui.SettingsWeatherMode));
+			AdjustSetting(2, +1); AutoWait = 2.2f; AutoStep = 4; break;
+		case 4:
+			GcCheck(Career.WeatherMode == 1 && Ui.SettingsWeatherMode == 1 && ShanhaiWeather::TargetKind(Career.WeatherSeed, Career.GameMinutes, Career.WeatherMode) == ShanhaiWeather::EKind::Rain,
+				TEXT("settings: weather locked to rain (1) live + UI"), FString::Printf(TEXT("career=%d ui=%d"), Career.WeatherMode, Ui.SettingsWeatherMode));
+			TakeShot(TEXT("ue-m5-settings-02-weather-rain.png")); AutoWait = 0.9f; AutoStep = 5; break;
+		case 5:
+			AdjustSetting(2, +1); AutoWait = 2.2f; AutoStep = 6; break;
+		case 6:
+			GcCheck(Career.WeatherMode == 2 && Ui.SettingsWeatherMode == 2 && ShanhaiWeather::TargetKind(Career.WeatherSeed, Career.GameMinutes, Career.WeatherMode) == ShanhaiWeather::EKind::Fog,
+				TEXT("settings: weather locked to fog (2) live + UI"), FString::Printf(TEXT("career=%d ui=%d"), Career.WeatherMode, Ui.SettingsWeatherMode));
+			TakeShot(TEXT("ue-m5-settings-03-weather-fog.png")); AutoWait = 0.9f; AutoStep = 7; break;
+		case 7:
+			AdjustSetting(2, +1); AutoWait = 0.7f; AutoStep = 8; break;
+		case 8:
+			GcCheck(Career.WeatherMode == -1 && Ui.SettingsWeatherMode == -1
+				&& ShanhaiWeather::TargetKind(Career.WeatherSeed, Career.GameMinutes, -1) == ShanhaiWeather::WeatherAt(Career.WeatherSeed, Career.GameMinutes),
+				TEXT("settings: weather cycle wraps back to auto (-1) = seed/date schedule"), FString::Printf(TEXT("career=%d ui=%d"), Career.WeatherMode, Ui.SettingsWeatherMode));
+			CloseSettings();
+			State = EShanhaiState::Playing;
+			AutoWait = 0.8f; AutoStep = 9; break;
+		case 9:
+		{
+			// Find a freight pickup stop (not service/depot): production facility entry must accept it in plain driving.
+			PickupStopIdx = INDEX_NONE;
+			for (int32 i = 0; i < WorldRt.Pois.Num(); ++i)
+			{
+				const FString T = WorldRt.Pois[i].Type.ToLower();
+				if ((T == TEXT("pickup") || T == TEXT("delivery")) && FMath::Abs(WorldRt.Pois[i].CompS - 14450.f) > 30.f) { PickupStopIdx = i; break; }
+			}
+			GcCheck(PickupStopIdx != INDEX_NONE, TEXT("facility: found a pickup/delivery stop POI in Chongqing"), FString::Printf(TEXT("idx=%d pois=%d"), PickupStopIdx, WorldRt.Pois.Num()));
+			if (PickupStopIdx != INDEX_NONE)
+			{
+				const FShanhaiWorldPoi& P = WorldRt.Pois[PickupStopIdx];
+				bAutoDrive = false;
+				WorldPlaceTruck(P.CompS, 1.85f, 0.f);
+			}
+			AutoWait = 1.1f; AutoStep = 10; break;
+		}
+		case 10:
+		{
+			if (PickupStopIdx == INDEX_NONE) { AutoStep = 12; AutoWait = 0.2f; break; }
+			const FShanhaiWorldPoi& P = WorldRt.Pois[PickupStopIdx];
+			const int32 FP = FindFacilityPoiAtTruck(true);
+			GcCheck(FP != INDEX_NONE && FMath::Abs(WorldRt.Pois[FP].CompS - P.CompS) < 1.f,
+				TEXT("facility: pickup/delivery stop accepted by FindFacilityPoiAtTruck(true)"),
+				FString::Printf(TEXT("pickup=%s@%.0f found=%d@%.0f"), *P.Name, P.CompS, FP == INDEX_NONE ? -1 : FP, FP == INDEX_NONE ? -1.f : WorldRt.Pois[FP].CompS));
+			if (FP != INDEX_NONE) { OpenFacilityPanel(FP); }
+			AutoWait = 1.0f; AutoStep = 11; break;
+		}
+		case 11:
+		{
+			bool bHasOrder = false, bHasRefresh = false, bHasMarket = false;
+			for (int32 r = 0; r < FacilityActions.Num(); ++r)
+			{
+				const FString A = FacilityActions[r];
+				if (A == TEXT("take_order")) bHasOrder = true;
+				if (A == TEXT("refresh_market")) bHasRefresh = true;
+				if (A == TEXT("market")) bHasMarket = true;
+			}
+			const FString PType = (PickupStopIdx == INDEX_NONE) ? FString() : WorldRt.Pois[PickupStopIdx].Type;
+			GcCheck(Ui.bFacilityOpen && Ui.FacilityKind == 1 && Ui.FacilityRows.Num() >= 4 && bHasOrder && bHasRefresh && bHasMarket,
+				TEXT("facility: pickup/delivery stop opens kind=1 panel with 接公司单/刷新货源/进入市场"),
+				FString::Printf(TEXT("open=%d kind=%d rows=%d order=%d refresh=%d market=%d type=%s"), Ui.bFacilityOpen ? 1 : 0, Ui.FacilityKind, Ui.FacilityRows.Num(), bHasOrder ? 1 : 0, bHasRefresh ? 1 : 0, bHasMarket ? 1 : 0, *PType));
+			TakeShot(TEXT("ue-m5-settings-04-facility-stop.png")); AutoWait = 0.9f; AutoStep = 12; break;
+		}
+		case 12:
+			Ui.bFacilityOpen = false;
+			bAutoDrive = false;
+			WorldPlaceTruck(14450.f, 1.85f, 0.f); // legacy delivery bay at Chongqing DropS; nearest stop is a delivery POI
+			AutoWait = 1.1f; AutoStep = 13; break;
+		case 13:
+		{
+			const int32 FP = FindFacilityPoiAtTruck(true);
+			GcCheck(Truck.bCanInteract && FP != INDEX_NONE && WorldRt.Pois[FP].Type.ToLower() == TEXT("delivery"),
+				TEXT("facility: delivery bay at DropS maps to a delivery stop facility entry"),
+				FString::Printf(TEXT("canInteract=%d found=%d type=%s"), Truck.bCanInteract ? 1 : 0, FP == INDEX_NONE ? -1 : FP, FP == INDEX_NONE ? TEXT("-") : *WorldRt.Pois[FP].Type));
+			if (FP != INDEX_NONE) { OpenFacilityPanel(FP); }
+			AutoWait = 1.0f; AutoStep = 14; break;
+		}
+		case 14:
+		{
+			bool bDeliver = false, bDeliverEnabled = false;
+			for (int32 r = 0; r < FacilityActions.Num(); ++r)
+			{
+				if (FacilityActions[r] == TEXT("deliver"))
+				{
+					bDeliver = true;
+					TArray<FString> P; Ui.FacilityRows[r].ParseIntoArray(P, TEXT("|"), false);
+					bDeliverEnabled = P.Num() >= 3 && P[2] == TEXT("1");
+				}
+			}
+			GcCheck(Ui.bFacilityOpen && Ui.FacilityKind == 1 && bDeliver && bDeliverEnabled,
+				TEXT("facility: delivery bay kind=1 panel exposes enabled 交付并结算本趟 row"),
+				FString::Printf(TEXT("open=%d kind=%d rows=%d deliver=%d enabled=%d canInteract=%d"), Ui.bFacilityOpen ? 1 : 0, Ui.FacilityKind, Ui.FacilityRows.Num(), bDeliver ? 1 : 0, bDeliverEnabled ? 1 : 0, Truck.bCanInteract ? 1 : 0));
+			TakeShot(TEXT("ue-m5-settings-05-facility-delivery.png")); AutoWait = 0.9f; AutoStep = 15; break;
+		}
+		default:
+			Ui.bFacilityOpen = false;
+			bSettingsOpen = false;
+			ShanhaiMarket::SetDateOverride(0);
+			GcEnd();
 			FPlatformMisc::RequestExit(false);
 			break;
 		}

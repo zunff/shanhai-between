@@ -1,4 +1,4 @@
-# M5 验收报告（0.10.0 原型 → 0.10.1 第一人称优化 · 2026-12-22）
+# M5 验收报告（0.10.0 原型 → 0.10.1 第一人称 → 0.10.2 缺口收尾 · 2026-12-22）
 
 > 口径：只写**已实跑**的结果；日志在 `artifacts/ue/`，归档副本在 `docs/screenshots/m5-*/`。每项给出命令/脚本、日志、截图、结论与缺口。旧 r27 保留，新包为 r28。
 
@@ -131,3 +131,24 @@
 - **旧包**：r28 Dev/Shipping（0.10.0）、r27 Dev、r26 Dev/Shipping 保留；r29 未重打包内 README/CREDITS；`package.ps1`/`verify_brand.ps1` 已恢复无 BOM。
 - **commit/push**：0.10.1 改动+证据+包日志/文档已提交并推送 `origin/main`；推送经重试（HTTP/1.1）并 `git ls-remote` 核对；精确提交号见 `git log` 顶部。
 - **仍未完成（延续）**：设施面板生产入口齐全、司机全屏地图动态位置/路线、天气锁定设置 UI、自动 T 口物理转向、雨态/雾态三档 bench、人工 QA、16:9 物料、安装器/签名/法务复核/Win10 干净机、在线联运/驾驶生存。当前仍为 **0.10.1 非商业原型 No-Go**。
+
+## 9. 0.10.2 缺口收尾（M5.2 · 2026-12-22 夜）
+
+详见 [`M5_SETTINGS_FACILITY.md`](M5_SETTINGS_FACILITY.md)。本轮关闭 4 个记录缺口：
+
+1. **设置页天气锁定 UI**：O 设置 5 行，第 3 行「天气锁定」自动/晴/雨/雾 4 药丸，`A/D` 或点击循环；写 `Career.WeatherMode`（-1/0/1/2）并随当前存档槽保存；即时驱动天气运行时。截图 `m5-settings/ue-m5-settings-01-weather-auto.png`、`02-weather-rain.png`、`03-weather-fog.png`。
+2. **pickup/delivery 设施生产 E 入口**：`FindFacilityPoiAtTruck(true)` 支持货运站/仓库/产地（pickup）与门店/收货点（delivery）；普通驾驶低速按 E 打开 kind=1 设施面板（接公司单/刷新货源/进入市场）；卸货泊位 `Truck.bCanInteract` 时增加可用的「交付并结算本趟」行。多站 E 仍专用于装卸/交付。截图 `04-facility-stop.png`（较场口 kind=1 4 行）、`05-facility-delivery.png`（南滨路泊位 kind=1 5 行，含可用交付行）。
+3. **司机在途路线/动态位置入全屏地图**：已雇且在途司机按 Origin/Dest 解析路网节点，A*（缓存）画真实道路折线，按 `(GameMinutes-DepartMin)/(ArriveMin-DepartMin)` 沿路线插值动态圆点 + 中文名标签；左下「在途司机 N」图例；失败回退直线弦+进度点。`ui` 重跑 18 图 ALL PASS，`ue-m5-ui-17-nav-map.png` 可见林师傅（西安）/周师傅（重庆）与「在途司机 2」。
+4. **雨态/雾态 × 三档 bench**：新增 `-ShanhaiBenchWeather=clear|rain|fog`（默认 clear 保持旧基线）；16:30 固定，非晴 warm-up 7.5s，标签 `scene/preset/weather/runN`。雨态 `m5-bench-rain.log` **12/12 PASS**（High avg 105.9–116.9 / 1%low 79.9–92.9 / p99≤10.59ms；Med 145.8–152.5；Low 179.8–190.6；rainDrops=1400、SSR 档位切换）；雾态 `m5-bench-fog.log` **12/12 PASS**（High avg 106.3–118.8 / 1%low 80.2–90.5 / p99≤10.62ms；Med 151.4–153.9；Low 191.1–197.8）。
+
+**验证日志**：`settings-test2.log`（`[GC][settings] DONE fails=0 / RESULT: ALL PASS`，10 PASS）；`m5-ui-r1.log`（`DONE fails=0 / ALL PASS`，18 图）；`gap-slots`/`gap-company`/`gap-multistop`/`gap-career`/`gap-market`/`gap-explore` 全 `DONE fails=0 / ALL PASS`；`gap-slots.log` 中旧备份文件 move 日志仅见 slots 既有现象（0 fail）。
+**未重跑**：`truck`/`weather`/`cockpit`/`chongqing`/`nav`/`xian`/`chengdu`/`corridor` 及晴态 bench（0.10.2 未改第一人称、世界、导航几何；前序 0.10.0/0.10.1 证据保留）；雾/雨 bench 不含夜间或雨+夜组合矩阵。
+**仍未完成**：自动 T 口 61.5° 物理转向、多站合同进行中 pickup/delivery 设施面板 E（E 仍专用于装卸；服务区/车库可开）、司机地图为时钟进度示意插值（非实体车、开图暂停）、人工 QA/16:9/安装器/签名/法务/Win10 干净机、在线联运/驾驶生存。
+
+### r30 打包与交付（0.10.2）
+
+- **r30 Dev**：`artifacts/package_r30_dev/Windows`，**55 文件 / 2,689,716,856 B = 2,565.1 MiB**；BuildCookRun **281.95 s**（`pkg-r30-dev.log`）；`verify-r30-dev.log` `verify_brand` **0.10.2 2/2 OK**。根启动器 `settings` 冒烟 **10/10 PASS、5 图**（`pkg-r30-dev-smoke.log`：自动→晴→雨→雾→自动 + 较场口 pickup/delivery 设施面板 + 南滨路泊位交付行；0 Fatal/Assertion）；清 `Windows/artifacts`、`Windows/Shanhai/Saved` 后恢复 55 文件。
+- **r30 Shipping**：`artifacts/package_r30_ship/Windows`，**39 文件 / 2,467,540,760 B = 2,353.2 MiB**；BuildCookRun **276.57 s**（`pkg-r30-ship.log`）；`verify-r30-ship.log` **0.10.2 2/2 OK**；`Shanhai-Win64-Shipping.exe -ShanhaiScript=world` 冒烟 **exit=0、15 图**（菜单 3 + 三城 + 走廊 + journey 抵西安）；清产物后恢复 39 文件。
+- **旧包**：r29 Dev/Shipping（0.10.1）、r28（0.10.0）、r27 Dev、r26 Dev/Shipping 保留；r30 包内未重打 README/CREDITS（许可文件随包）；`package.ps1`/`verify_brand.ps1` 无 BOM 恢复。
+- **commit/push**：0.10.2 源码/文档/截图/日志/r30 包日志已提交并推送 `origin/main`（推送回执 + `git ls-remote origin main` 核对；提交号见 `git log` 与最终交付答复）。
+- **回归沿用**：0.10.1 的 `truck`/`weather-run7`/`cockpit` 与 0.10.0 的 `chongqing`/`nav`/`xian`/`chengdu`/`corridor`/晴态 bench 未在 0.10.2 重跑（0.10.2 未改第一人称、世界生成、导航几何、天气运行时；前序证据保留）；0.10.2 实跑覆盖 `settings`、`ui`、`slots/company/multistop/career/market/explore`、雨/雾 bench、r30 两包冒烟。

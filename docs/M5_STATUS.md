@@ -1,4 +1,11 @@
-# M5 实时状态板（lead 维护；最后更新 2026-12-22 19:20 HKT · 0.10.1 第一人称优化已交付）
+# M5 实时状态板（lead 维护；最后更新 2026-12-22 21:16 HKT · 0.10.2 缺口收尾已交付）
+
+## 0.10.2 / r30 最终状态（21:16 HKT）
+- 缺口收尾：① 设置页 O 新第 3 行天气锁定（自动/晴/雨/雾 4 药丸 + A/D 循环，写 `Career.WeatherMode` 随槽落盘、即时生效）；② 普通驾驶低速 E 可在 pickup/delivery 停靠点开 kind=1 设施面板（接公司单/刷新货源/进入市场），卸货泊位多出可用「交付并结算本趟」；多站 E 仍专用于装卸；③ 全屏地图画在途司机 A* 真实道路折线 + 游戏时钟进度动态点 + 中文名 + 「在途司机 N」图例；④ bench 新增 `-ShanhaiBenchWeather=rain|fog`：雨态 12/12 PASS、雾态 12/12 PASS；晴态 12/12 保留。
+- 验证：`settings` 10/10 PASS；`ui` 18 图 ALL PASS（地图含林师傅/周师傅 + 在途司机 2）；`slots`/`company`/`multistop`/`career`/`market`/`explore` 全 ALL PASS；`m5-settings/` 5 图 + 日志；`m5-ui` 18 图刷新；雨/雾 bench 日志归档。
+- r30 打包：Dev 55 文件 / 2,565.1 MiB（brand 0.10.2 2/2 OK，`cockpit` 冒烟 3 图）；Shipping 39 文件 / 2,353.2 MiB（brand 0.10.2 2/2 OK，`world` 冒烟 exit=0 15 图）；旧 r29/r28/r27/r26 保留；冒烟产物已清。
+- 0.10.2 改动/证据/文档已提交推送 `origin/main`（提交号见 `git log` 与最终答复）。`unreal/Saved` 保持原始 v4 恢复状态。
+- 仍未做：自动 T 口 61.5° 物理转向、多站进行中 pickup/delivery 设施面板 E（E 专用于装卸）、司机地图为进度示意插值（非实体车/开图暂停）、人工 QA/16:9/安装器/签名/法务/Win10 干净机、在线联运/驾驶生存。
 
 ## 0.10.1 / r29 最终状态（19:20 HKT）
 - 第一人称优化：默认眼点 `(40,150,290)→(58,195,278)`、FOV 92°→96°、俯仰 −2.5° 不变；实体左镜 (150,330,263)/右镜 (−128,390,263)、MountTop/Low/DriverEye 重调；F4 范围扩大、Reset 文案修正、`shanhai_cockpit.txt Layout=2` 旧设置自动重置（保留音量）；`cockpit` 固定 12:00 晴。顶棚遮挡 32%→10%、前窗外景 29%→40%、左镜完整/右镜贴边；对照图 `docs/screenshots/m5-fp/10,11,12-*.png`，详述 `docs/M5_FIRST_PERSON.md`。
