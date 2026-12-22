@@ -1,7 +1,7 @@
 # M5 实时状态板（lead 维护；最后更新 2026-12-22 16:42 HKT · 已交付并推送）
 
 ## 最终状态（16:42 HKT）
-- 代码/资产/文档：`f8b042a`；截图/日志：`5a73443`；已推送 `origin/main`，`git ls-remote origin main` = `5a7344315a9f8c1396e828d185c1847e25164715`。
+- 代码/资产/文档：`f8b042a`；截图/日志：`5a73443`；文档终版：`1944084`；已推送 `origin/main`，`git ls-remote origin main` = `19440841bccbf65d3f3c0ebf685b594675dbf7bf`。
 - r28 Dev 55 文件/2,565.1 MiB、r28 Shipping 39 文件/2,353.2 MiB；两包 brand 0.10.0 2/2 OK；Dev `chongqing` 冒烟 33 图 PASS；Shipping `world` 冒烟 15 图；冒烟产物已清。
 - 实跑全部通过：slots/company(73)/ui(18 图)/weather-run6(16 图)/truck(11 图)/nav9(自测 0 fail, 8 图)/chongqing(33 图, XL-A/elev/branches)/xian/chengdu/corridor/旧 4 脚本/bench 12 次全过线（High avg 98.3–107.7, 1%low 63.6–94.8, p99≤12.77ms）。
 - 已知缺口见 `M5_ACCEPTANCE.md` §6、README「未完成/限制」：自动 T 口物理转向未自动化（入口重置后支路驾驶）；设施生产入口仅 service/depot；司机未画到地图；天气锁设置入口缺；雨态 bench 未做；人工 QA/16:9/上架合规未做；Shacman 内饰为自建。

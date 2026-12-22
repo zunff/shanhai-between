@@ -58,7 +58,7 @@
 - **bench（干态/晴，16:30 固定；1440×900；2 场景 × 3 档 × 2 轮，25 s/轮，warm-up 4.5 s）**：✅ **12/12 PASS**（`m5-bench.log`，见 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) §3）：**High avg 98.3–107.7、1% low 63.6–94.8、p99 10.35–12.77 ms；Medium 131.6–138.5；Low 161.3–174.4**。门槛：High avg≥60 / 1% low≥30 / p99≤40 ms；Med≥90；Low≥120。**雨态/雾态 × 三档未做正式 bench**（雨态仅有 `weather-run6.log` 功能与画面验证）。
 - **r28 Dev 包**：✅ 已过 — **55 文件 / 2,565.1 MiB**；`verify_brand` 品牌 0.10.0 **2/2 OK**；根启动器 `chongqing` 冒烟 → `PASS (XL-A)` + `PASS (M5 elevation)` + `PASS (M5 branches)`，33 图。日志/包体最终以 lead 记录为准。
 - **r28 Shipping 包**：✅ 已过 — **39 文件 / 2,353.2 MiB**；`verify_brand` 品牌 0.10.0 **2/2 OK**（`verify-r28-ship.log`）；根启动器 `world` 冒烟跑完 **15 图**（菜单 3 + 三城 + 走廊 + 渝陕 journey 抵西安）；两包冒烟产物已清理。构建 4 分 31 秒，`pkg-r28-ship.log`。
-- **commit / push**：✅ 已推送 `origin/main` → **`5a73443`**（代码/文档/资产 `f8b042a`，截图/日志 161 张 `5a73443`；旧 M4 `1eef35d`/`3d87c24` 一并推送）。旧 r27 Dev 包不含 M5、r26 为 M4 包，均保留。两包 `Licenses\Fonts`/`Content\Fonts`/`NOTICES.txt` 合规文件随包；Shacman CC BY 署名见 [`CREDITS.md`](docs/CREDITS.md)（包内后续可随 README/CREDITS 更新，本轮未重打）。
+- **commit / push**：✅ 已推送 `origin/main` → **`1944084`**（代码/资产/文档 `f8b042a`，161 张截图/日志 `5a73443`，文档终版 `1944084`；旧 M4 `1eef35d`/`3d87c24` 一并推送）。旧 r27 Dev 包不含 M5、r26 为 M4 包，均保留。两包 `Licenses\Fonts`/`Content\Fonts`/`NOTICES.txt` 合规文件随包；Shacman CC BY 署名见 [`CREDITS.md`](docs/CREDITS.md)（包内后续可随 README/CREDITS 更新，本轮未重打）。
 
 ## 实机画面（M5 · 0.10.0）
 
@@ -361,7 +361,7 @@ assets/                      CC0 源贴图/音频；artifacts/ = 下载池/日�
 ## 当前结论（M5 · 0.10.0）
 
 **发布结论：No-Go（0.10.0 · 非商业原型，暂不售卖；未达可上架标准）**
-- 已完成：见上文「M5 概览 › 已完成并实跑 PASS（证据）」——存档/公司/UI/天气/车辆/世界/导航/旧回归均实跑 PASS，bench 干态 12/12 PASS，r28 Dev（55 文件/2,565.1 MiB）与 Shipping（39 文件/2,353.2 MiB）均已打包、brand 0.10.0 2/2 OK、冒烟通过；新截图 161 张；已推送 `origin/main` `5a73443`。
+- 已完成：见上文「M5 概览 › 已完成并实跑 PASS（证据）」——存档/公司/UI/天气/车辆/世界/导航/旧回归均实跑 PASS，bench 干态 12/12 PASS，r28 Dev（55 文件/2,565.1 MiB）与 Shipping（39 文件/2,353.2 MiB）均已打包、brand 0.10.0 2/2 OK、冒烟通过；新截图 161 张；已推送 `origin/main` `1944084`。
 - 未完成：雨态/雾态 bench、人工 QA、16:9 物料、可上架合规；无在线联运/油费/维修/疲劳/生存；其余限制见「未完成 / 限制（如实）」。
 - 与「可上架」的差距：无安装器/卸载器、无代码签名、无 16:9 商店图/Logo/胶囊/Key Art/预告片/Press Kit、无人工键鼠全流程 QA/Win10 干净机测试、无英文 UI/手柄；**商业发行前须复核真实地标/参考图/CC-BY 署名（Shacman）/商标与素材许可**（当前仅内部非商业原型，用户口径「暂不售卖」）。
 - 本 README 的「完成」仅指 **M5 工程里程碑（可运行原型 + 实跑验证 + 文档）**，不代表可公开发售。完整门禁见 [`RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)、[`QA_CHECKLIST.md`](docs/QA_CHECKLIST.md)（M4/0.9.0 口径，发布前需按 M5 更新）。
