@@ -20,7 +20,7 @@
 | 时钟 / 天气 | 1:12 游戏时钟（新档 07:00；菜单/公司/市场/设置/地图/设施面板暂停）；真实昼夜（太阳高度/色温/夜景）；晴/雨/雾按存档种子+游戏日确定性变化（每天 1–2 次）；第一人称雨刷 + 玻璃雨痕；全视角雨丝（1400/900/600）；湿路/浅积水/SSR（High/Medium） | `weather-run6.log`：16 图 `ALL PASS`（最终 DLL）、自检 27/27；`docs/screenshots/m5-weather/`；[`M5_WEATHER_SPEC.md`](docs/M5_WEATHER_SPEC.md) |
 | 设施 / 引导 / 成就 / 地标 | 服务区休整 +1h/+6h/到次日 06:00；车库设施面板；5 步「公司起步」引导（G 收起）；36 成就（旧 23 + 新 12 + 重庆四支路）；20 官方地标口径（含临潼兵马俑） | `m5-ui-11/14/15`；`m5-company.log`（36 成就）；`m5-old-explore.log` |
 | bench（干态，16:30 晴） | 2 场景 × 3 档 × 2 轮、25 s/轮：**High avg 98.3–107.7 / 1% low 63.6–94.8 / p99 10.35–12.77 ms；Medium 131.6–138.5；Low 161.3–174.4；12/12 PASS** | `m5-bench.log`；[`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) §3；**雨态/雾态未单独 bench** |
-| 打包 r28 | **Dev 已过**：55 文件 / 2,565.1 MiB、品牌 0.10.0 2/2 OK、根启动器 `chongqing` 冒烟 PASS（XL-A/elevation/branches，33 图）；**Shipping 打包中（包体数字待 lead 补）** | 见「验收与打包（r28 · lead 更新）」与 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) §6 |
+| 打包 r28 | **Dev 55 文件 / 2,565.1 MiB；Shipping 39 文件 / 2,353.2 MiB**；两包 brand 0.10.0 **2/2 OK**；Dev `chongqing` 冒烟 PASS（XL-A/elevation/branches，33 图）；Shipping `world` 冒烟 15 图 | 见「验收与打包（r28 · lead 更新）」与 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) §6 |
 
 ### 已完成并实跑 PASS（证据）
 
@@ -39,7 +39,7 @@
 
 ### 未完成 / 限制（如实）
 
-- **待收尾**：**r28 Shipping 打包中（数字/校验/冒烟待 lead 补）**；commit/push 未做；**人工 QA、16:9 物料、可上架合规未做**；旧 r27 Dev 包不含 M5。bench 干态 12/12 已过，但**雨态/雾态 × 三档未做正式 bench**（仅 `weather-run6.log` 功能与画面验证）。详见「验收与打包（r28 · lead 更新）」。
+- **待收尾/缺口**：**人工 QA、16:9 物料、可上架合规未做**；旧 r27 Dev 包不含 M5。bench 干态 12/12 已过，但**雨态/雾态 × 三档未做正式 bench**（仅 `weather-run6.log` 功能与画面验证）。设施面板生产入口仅 service/depot、司机地图标记/天气锁定设置等局部差距见「未完成 / 限制（如实）」；详见「验收与打包（r28 · lead 更新）」。
 - **范围**：单机原型，**无在线联运**；**无油费/维修/疲劳/生存**（不加油不修车；公司成本来自司机工资、购车、车库、挂车、技术升级、贷款利息等）；无英文 UI/手柄/安装器/签名。
 - **车头/内饰**：写实外观为国产 **Shacman X6000（CC BY 4.0，须署名，见 [`CREDITS.md`](docs/CREDITS.md)）**；四款车头**同外观、不同涂装**（海蓝/赤橙/青绿/玄铁）；第一人称仍是**项目自建完整驾驶室 `cab_interior`**；Scania 外观与内饰均未采用（内饰低模不达标）；源模型残留中文车牌/小铭牌/原厂圆标（已被徽标覆盖），商业发行前需清标或换许可。
 - **Chase 构图**：挂车（高 4.30 m）比 Shacman 驾驶室（3.57 m）高，正后被挂车挡住；默认第三人称改**左后 3/4**（后 13.5 m / 左 9.0 m / 高 8.6 m），**挂车尾部约 3 m 出画**；`Close` 可见全车头 + 挂车；对比图 `05b-chase-behind-23m-before.png` 保留。
@@ -53,12 +53,12 @@
 
 ## 验收与打包（r28 · lead 更新）
 
-> r28 收尾数据以 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) 与 lead 最终更新为准；本节在 lead 填完 Shipping/commit 前保留占位。
+> r28 收尾数据以 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) 与仓库最终记录为准；本节数据已按实跑/打包结果填齐。
 
 - **bench（干态/晴，16:30 固定；1440×900；2 场景 × 3 档 × 2 轮，25 s/轮，warm-up 4.5 s）**：✅ **12/12 PASS**（`m5-bench.log`，见 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) §3）：**High avg 98.3–107.7、1% low 63.6–94.8、p99 10.35–12.77 ms；Medium 131.6–138.5；Low 161.3–174.4**。门槛：High avg≥60 / 1% low≥30 / p99≤40 ms；Med≥90；Low≥120。**雨态/雾态 × 三档未做正式 bench**（雨态仅有 `weather-run6.log` 功能与画面验证）。
 - **r28 Dev 包**：✅ 已过 — **55 文件 / 2,565.1 MiB**；`verify_brand` 品牌 0.10.0 **2/2 OK**；根启动器 `chongqing` 冒烟 → `PASS (XL-A)` + `PASS (M5 elevation)` + `PASS (M5 branches)`，33 图。日志/包体最终以 lead 记录为准。
 - **r28 Shipping 包**：✅ 已过 — **39 文件 / 2,353.2 MiB**；`verify_brand` 品牌 0.10.0 **2/2 OK**（`verify-r28-ship.log`）；根启动器 `world` 冒烟跑完 **15 图**（菜单 3 + 三城 + 走廊 + 渝陕 journey 抵西安）；两包冒烟产物已清理。构建 4 分 31 秒，`pkg-r28-ship.log`。
-- **commit / push**：见本节末尾最终收尾记录（lead 提交代码/文档/截图后回填）；旧 r27 Dev 包不含 M5、r26 为 M4 包，均保留。两包 `Licenses\Fonts`/`Content\Fonts`/`NOTICES.txt` 合规文件随包；Shacman CC BY 署名见 [`CREDITS.md`](docs/CREDITS.md)（包内后续可随 README/CREDITS 更新，本轮未重打）。
+- **commit / push**：✅ 已推送 `origin/main` → **`5a73443`**（代码/文档/资产 `f8b042a`，截图/日志 161 张 `5a73443`；旧 M4 `1eef35d`/`3d87c24` 一并推送）。旧 r27 Dev 包不含 M5、r26 为 M4 包，均保留。两包 `Licenses\Fonts`/`Content\Fonts`/`NOTICES.txt` 合规文件随包；Shacman CC BY 署名见 [`CREDITS.md`](docs/CREDITS.md)（包内后续可随 README/CREDITS 更新，本轮未重打）。
 
 ## 实机画面（M5 · 0.10.0）
 
@@ -361,8 +361,8 @@ assets/                      CC0 源贴图/音频；artifacts/ = 下载池/日�
 ## 当前结论（M5 · 0.10.0）
 
 **发布结论：No-Go（0.10.0 · 非商业原型，暂不售卖；未达可上架标准）**
-- 已完成：见上文「M5 概览 › 已完成并实跑 PASS（证据）」——存档/公司/UI/天气/车辆/世界/导航/旧回归均实跑 PASS，bench 干态 12/12 PASS，r28 Dev（55 文件/2,565.1 MiB）与 Shipping（39 文件/2,353.2 MiB）均已打包、brand 0.10.0 2/2 OK、冒烟通过；新截图 161 张。
-- 未完成：commit/push 收尾记录见本节；雨态/雾态 bench、人工 QA、16:9 物料、可上架合规；无在线联运/油费/维修/疲劳/生存；其余限制见「未完成 / 限制（如实）」。
+- 已完成：见上文「M5 概览 › 已完成并实跑 PASS（证据）」——存档/公司/UI/天气/车辆/世界/导航/旧回归均实跑 PASS，bench 干态 12/12 PASS，r28 Dev（55 文件/2,565.1 MiB）与 Shipping（39 文件/2,353.2 MiB）均已打包、brand 0.10.0 2/2 OK、冒烟通过；新截图 161 张；已推送 `origin/main` `5a73443`。
+- 未完成：雨态/雾态 bench、人工 QA、16:9 物料、可上架合规；无在线联运/油费/维修/疲劳/生存；其余限制见「未完成 / 限制（如实）」。
 - 与「可上架」的差距：无安装器/卸载器、无代码签名、无 16:9 商店图/Logo/胶囊/Key Art/预告片/Press Kit、无人工键鼠全流程 QA/Win10 干净机测试、无英文 UI/手柄；**商业发行前须复核真实地标/参考图/CC-BY 署名（Shacman）/商标与素材许可**（当前仅内部非商业原型，用户口径「暂不售卖」）。
 - 本 README 的「完成」仅指 **M5 工程里程碑（可运行原型 + 实跑验证 + 文档）**，不代表可公开发售。完整门禁见 [`RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)、[`QA_CHECKLIST.md`](docs/QA_CHECKLIST.md)（M4/0.9.0 口径，发布前需按 M5 更新）。
 

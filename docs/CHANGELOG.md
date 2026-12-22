@@ -2,8 +2,8 @@
 
 > **项目**：《山海之间 · 中国公路模拟》 / *Shanhai Between: China Trucking*（暂定英文名）｜ Windows PC · Unreal Engine 5.9 原生版
 > **当前条目**：M5「联运公司 2.0 + 路网/驾驶真实化」——**0.10.0 原型版（非商业原型，未发布、暂不售卖；No-Go 未达可上架）** ｜ 版本号：**0.10.0**（`DefaultGame.ini ProjectVersion=0.10.0`，已由 0.9.0 更新）
-> **事实基线**：M5 工作区改动（未 commit；r28 打包由 lead 收尾）+ 实跑证据（2026-12-22 14:12–16:14 HKT；日志/截图归档 `docs/screenshots/m5-*/`）+ [`M5_ACCEPTANCE.md`](M5_ACCEPTANCE.md)。
-> **口径**：只有已进入源码/仓库、并有实跑或审计证据的内容才写「已完成」。M5 各系统脚本、旧玩法回归、bench（干态）已 PASS；**r28 Shipping 打包/冒烟、雨态 bench、commit/push 待 lead 收尾**。**当前为 No-Go（0.10.0 非商业原型，未达可上架；暂不售卖）**。
+> **事实基线**：M5 改动与证据已提交并推送 `origin/main`：`f8b042a`（源码/资产/文档）+ `5a73443`（161 张截图/日志）；r28 Dev/Shipping 打包完成（见 §打包结果）；实跑证据（2026-12-22 14:12–16:14 HKT；`docs/screenshots/m5-*/`）+ [`M5_ACCEPTANCE.md`](M5_ACCEPTANCE.md)。
+> **口径**：只有已进入源码/仓库、并有实跑或审计证据的内容才写「已完成」。M5 各系统脚本、旧玩法回归、bench（干态）、r28 Dev/Shipping 打包/brand/冒烟、commit/push 均已完成；**雨态/雾态 bench、人工 QA、16:9 物料、可上架合规未做**。**当前为 No-Go（0.10.0 非商业原型，未达可上架；暂不售卖）**。
 > **旧版**：M4（0.9.0）完整条目保留在下方；M3 及以前（0.9.0 RC，山海城 / 山路 / 高速 / 海岸 / 运河 + Web 原型）历史见 git tag **`legacy-shanhai-r25`**（`95d1ac3`）与 [`docs/legacy/CHANGELOG.md`](legacy/CHANGELOG.md)。
 
 ---

@@ -99,7 +99,7 @@
 - **r28 Dev**：`artifacts/package_r28_dev/Windows`，**55 文件 / 2,689,697,384 B = 2,565.1 MiB**；`pkg-r28-dev.log`、`verify-r28-dev.log`（`verify_brand` 0.10.0 2/2 OK）；根启动器 `chongqing` 冒烟 **PASS（XL-A / M5 elevation / M5 branches，33 图，0 Fatal/Assertion）**，`pkg-r28-dev-smoke.log`；冒烟后清 `Windows/artifacts`、`Windows/Shanhai/Saved`，恢复 55 文件。
 - **r28 Shipping**：`artifacts/package_r28_ship/Windows`，**39 文件 / 2,467,524,376 B = 2,353.2 MiB**；构建 4m31s（`pkg-r28-ship.log`）；`verify-r28-ship.log`（`verify_brand` 0.10.0 2/2 OK）；根启动器 `world` 冒烟跑完 **15 图**（3 菜单 + 三城 + 走廊 + journey 抵西安），`Windows/artifacts/ue/` 内可复核；冒烟产物待清理后恢复 39 文件。Shipping 的 `-abslog` 不落指定外部路径（日志走用户目录），以 15 图产出与正常退出为证。
 - **旧包**：r27 Dev（55 文件/2,547.0 MiB，M4 + 后视镜反馈轮，不含 M5）、r26 Dev/Shipping（M4 0.9.0）保留；旧包不覆盖。
-- **commit/push**：由 lead 最终执行/回填（代码/文档与截图分批提交，见 git log）。
+- **commit/push**：✅ 已推送 `origin/main` → **`5a73443`**（代码/资产/文档 `f8b042a`；161 张截图/日志 `5a73443`；旧 M4 `1eef35d`/`3d87c24` 一并推送；`git ls-remote origin main` 核对为 `5a73443`）。初始 push 遇到 RPC reset/网络超时，改用 HTTP/1.1 + 重试后成功。
 - **已知规格偏差（如实）**：
   1. 自动脚本的 21690 岔口 61.5° 左转物理转向未自动化（入口重置后沿支路完成；T 口左转手测项）。
   2. 设施面板生产入口目前只对服务区/仓库（`service`/`depot`）生效；货运站/门店的“就地接单/刷新货源”分支存在但未接生产 E 入口；到站装卸/交付仍走停靠 E 流程。
