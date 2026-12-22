@@ -1,9 +1,9 @@
 # 山海之间 · 中国公路模拟
 
 > 一款「不赶时间」的中国卡车模拟（Unreal Engine 5.9 原生 PC）——**同一张无缝连续大地图**：重庆 · 西安 · 成都 + 2 条压缩城际走廊。
-> 当前阶段：**M5 联运公司 2.0 + 路网/驾驶真实化 · 原型 0.10.2（2026-12-22）**——0.10.0 的 3 存档槽 v5、12 司机真出车/公司承运单池/6-tab 公司页/账本、4 牵引车头 + 3 挂车 + 18 货类 + 自有挂车市场、Shacman X6000 国产写实外观 + 自建完整内饰 + 4 车头涂装、重庆 4 支路 + 全局高程、A*/Dijkstra 自由导航/多途经点/偏离重算、1:12 时钟/真实昼夜/晴雨雾/雨刷/湿路积水、服务区休整/设施交互/5 步引导/36 成就/20 地标口径；**0.10.1 新增：对照欧卡2官方第一人称实机图重调驾驶室眼点/FOV/实体后视镜，顶棚遮挡 32%→10%、左镜完整入画，新增 `m5-fp` 对比图与 `cockpit` 晴日固定机位**；**0.10.2 新增：设置页天气锁定（自动/晴/雨/雾）、货运站/仓库/门店生产 E 入口与「交付并结算本趟」、司机在途路线/动态位置入全屏地图、雨态/雾态三档 bench**；仍为**非商业原型、暂不售卖（Release No-Go，见下方「当前结论（M5.2 · 0.10.2）」）**。旧 M4（0.9.0）内容保留为历史；M3 山海城/山路/高速/海岸/运河内容归档到 git tag `legacy-shanhai-r25`，历史文档在 [`docs/legacy/`](docs/legacy/)。
+> 当前阶段：**M5 联运公司 2.0 + 路网/驾驶真实化 · 原型 0.10.3（2026-12-22 深夜）**——0.10.0 的 3 存档槽 v5、12 司机真出车/公司承运单池/6-tab 公司页/账本、4 牵引车头 + 3 挂车 + 18 货类 + 自有挂车市场、Shacman X6000 国产写实外观 + 自建完整内饰 + 4 车头涂装、重庆 4 支路 + 全局高程、A*/Dijkstra 自由导航/多途经点/偏离重算、1:12 时钟/真实昼夜/晴雨雾/雨刷/湿路积水、服务区休整/设施交互/5 步引导/36 成就/20 地标口径；**0.10.1：对照欧卡2官方第一人称实机图重调驾驶室眼点/FOV/实体后视镜，顶棚遮挡 32%→10%、左镜完整入画**；**0.10.2：设置页天气锁定（自动/晴/雨/雾）、货运站/仓库/门店生产 E 入口与「交付并结算本趟」、司机在途路线/动态位置入全屏地图、雨态/雾态三档 bench**；**0.10.3：按用户「仪表盘把视野都挡完了」反馈重排驾驶室内饰——仪表台/仪表罩/仪表屏/方向盘整体下移、方向盘缩小 0.84，眼点/FOV 不变，前窗开放区 34%→47%，仪表罩顶 46%→59%**；仍为**非商业原型、暂不售卖（Release No-Go，见下方「当前结论（M5.3 · 0.10.3）」）**。旧 M4（0.9.0）内容保留为历史；M3 山海城/山路/高速/海岸/运河内容归档到 git tag `legacy-shanhai-r25`，历史文档在 [`docs/legacy/`](docs/legacy/)。
 >
-> **M5 文档入口**：[玩家向玩法说明](docs/M5_GAMEPLAY.md) · [规格](docs/M5_SPEC.md) · [验收报告](docs/M5_ACCEPTANCE.md) · [第一人称优化](docs/M5_FIRST_PERSON.md) · [0.10.2 缺口收尾](docs/M5_SETTINGS_FACILITY.md) · [实时状态](docs/M5_STATUS.md) · [署名与许可](docs/CREDITS.md) · [更新日志](docs/CHANGELOG.md) · [素材来源](docs/ASSET_SOURCES.md)。
+> **M5 文档入口**：[玩家向玩法说明](docs/M5_GAMEPLAY.md) · [规格](docs/M5_SPEC.md) · [验收报告](docs/M5_ACCEPTANCE.md) · [第一人称优化 0.10.1](docs/M5_FIRST_PERSON.md) · [驾驶室仪表台重排 0.10.3](docs/M5_COCKPIT_LAYOUT.md) · [0.10.2 缺口收尾](docs/M5_SETTINGS_FACILITY.md) · [实时状态](docs/M5_STATUS.md) · [署名与许可](docs/CREDITS.md) · [更新日志](docs/CHANGELOG.md) · [素材来源](docs/ASSET_SOURCES.md)。
 
 ## M5 概览（0.10.x · 2026-12-22）
 
@@ -12,6 +12,8 @@
 > **0.10.1 / r29 更新（2026-12-22 晚）**：用户反馈第一人称不够开阔；对照欧卡2官方第一人称实机图（[`docs/refs/m5_first_person/`](docs/refs/m5_first_person/SOURCES.md)）发现旧眼点 `(40,150,290)/FOV 92°` 离顶棚仅约 10 cm、顶棚/遮阳板占画面顶部约 32%、前窗只露约 29%。新默认 **眼点 `(58,195,278)` / FOV 96° / 俯仰 −2.5°**，顶棚带降到约 10%，天空/楼群/道路成为主画面，轮盘居中、左镜完整可见、右镜贴边；重调实体后视镜与镜臂，旧 `shanhai_cockpit.txt` 自动重置座位字段（保留音量），F4 可调范围扩大、Reset 文案修正；`cockpit` 脚本固定 12:00 晴以消除存档天气/时段干扰。详述/实测对比/实拍见 [`docs/M5_FIRST_PERSON.md`](docs/M5_FIRST_PERSON.md)，对比图 [`10-compare-before-vs-after.png`](docs/screenshots/m5-fp/10-compare-before-vs-after.png)、[`11-compare-ets2-vs-after.png`](docs/screenshots/m5-fp/11-compare-ets2-vs-after.png)。`truck` ALL PASS、`weather-run7` ALL PASS、`cockpit` 3 图通过。**r29 Dev 55 文件/2,565.1 MiB、Shipping 39 文件/2,353.2 MiB，brand 0.10.1 2/2 OK；Dev `cockpit` 冒烟 3 图、Shipping `world` 冒烟 15 图通过；已提交推送（见 §r29 与 git log）。**
 
 > **0.10.2 / r30 更新（2026-12-22 夜，缺口收尾）**：① **设置页 O** 新增第 3 行「天气锁定」：`A/D` 或点 自动/晴/雨/雾 四药丸，循环并即时生效、写入当前存档槽（`Career.WeatherMode`；未来/现有档均可锁天气，槽间独立）。② **货运站/仓库/门店生产 E 入口**：普通驾驶低速按 E 可在 `pickup`/`delivery` 停靠点开 `kind=1` 设施面板（接公司单/刷新货源/进入市场）；在卸货泊位额外出现「交付并结算本趟」；多站合同 E 仍专用于装卸，不受影响。③ **司机在途路线/动态位置入全屏地图**：按 `Career.DriverStates` 在途起止 POI 用 A* 画真实道路折线，并按游戏时钟进度沿路线插值移动圆点 + 中文司机名标签，左下「在途司机 N」图例；`ui` 重跑 18 图仍 ALL PASS。④ **雨态/雾态 × 三档 bench**：新增 `-ShanhaiBenchWeather=clear|rain|fog`；雨态 12/12 PASS（High avg 105.9–116.9 / 1%low 79.9–92.9 / p99≤10.59ms；Med 145.8–152.5；Low 179.8–190.6），雾态见 [`M5_SETTINGS_FACILITY.md`](docs/M5_SETTINGS_FACILITY.md) §4.2。新脚本 `settings` 10/10 PASS；旧 `slots/company/multistop/career/market/explore` 全 PASS。截图 [`docs/screenshots/m5-settings/`](docs/screenshots/m5-settings/)（5 图）；详述 [`M5_SETTINGS_FACILITY.md`](docs/M5_SETTINGS_FACILITY.md)。
+
+> **0.10.3 / r31 更新（2026-12-22 深夜，仪表台不再挡视野）**：用户指出 0.10.1 对比图里「你这个仪表盘把视野都挡完了」——查 GLB 实测坐标，仪表罩顶 `z=2.80`、方向盘顶 `z=2.74` 与眼点 `z=2.78` 同高，屏幕中心被罩+轮盘+仪表台占住（前窗开放区仅约 34% 高）。本轮**改内饰几何而非相机**：仪表台/饰条/出风口/启动键 **−18 cm**，仪表罩 **−22 cm**，仪表屏 **−19 cm**，转向柱 **−14 cm**，方向盘枢轴 **−14 cm 且缩放 0.84**；眼点 `(58,195,278)`、FOV 96°、俯仰 −2.5°、后视镜、外景/Chase、天气/UI 全部不变。效果：仪表罩顶 y≈418→**530**、轮盘顶 y≈500→**585–600**，前窗开放区 308→**420 px（34%→47%）**，数字仪表仍在轮盘内可读；`cockpit` 3 图、`truck` ALL PASS（11 图，含 cockpit regression）、`weather` ALL PASS（16 图，雨刷/雨痕正常）。新对比图 [`10`](docs/screenshots/m5-fp/10-compare-before-vs-after.png)（0.10.1 vs 0.10.3）、[`11`](docs/screenshots/m5-fp/11-compare-ets2-vs-after.png)（ETS2 s04 vs 0.10.3）、[`12`](docs/screenshots/m5-fp/12-compare-before-vs-after-rain.png)（雨天）；详述 [`M5_COCKPIT_LAYOUT.md`](docs/M5_COCKPIT_LAYOUT.md)，r31 包结果见「验收与打包（r28 → r31）」。
 
 | 模块 | 内容 | 实跑证据 |
 |---|---|---|
@@ -27,6 +29,7 @@
 | 打包 r28 | **Dev 55 文件 / 2,565.1 MiB；Shipping 39 文件 / 2,353.2 MiB**；两包 brand 0.10.0 **2/2 OK**；Dev `chongqing` 冒烟 PASS（XL-A/elevation/branches，33 图）；Shipping `world` 冒烟 15 图 | 见「验收与打包（r28 · lead 更新）」与 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) §6 |
 | 第一人称视野（0.10.1） | 眼点 (40,150,290)→**(58,195,278)**；FOV 92°→**96°**；俯仰 −2.5°不变；左镜 (150,330,263)、右镜 (−128,390,263)、DriverEye (58,195,278)；顶棚遮挡 **32%→10%**；A 柱外移、左镜完整入画；F4 范围扩大 + Layout=2 迁移 | `fp-final-truck2.log` `ALL PASS`、`weather-run7.log` `ALL PASS`（16 图）、`fp-final-cockpit.log`（3 图）、`fp-legacy-cockpit.log`；[`M5_FIRST_PERSON.md`](docs/M5_FIRST_PERSON.md)、[`docs/screenshots/m5-fp/`](docs/screenshots/m5-fp/) |
 | 缺口收尾（0.10.2） | 设置页天气锁（自动/晴/雨/雾，4 药丸 + A/D，`Career.WeatherMode` 落盘）；设施 E 入口扩到 pickup/delivery + 泊位「交付并结算本趟」；司机在途 A* 路线 + 时间进度动态点 + 名字标签 + 「在途司机 N」；bench `-ShanhaiBenchWeather=rain|fog` | `settings` 10/10 PASS；`ui` 18 图 ALL PASS；旧 6 脚本 ALL PASS；雨态 bench 12/12 PASS；[`M5_SETTINGS_FACILITY.md`](docs/M5_SETTINGS_FACILITY.md)、[`docs/screenshots/m5-settings/`](docs/screenshots/m5-settings/) |
+| 驾驶室仪表台重排（0.10.3） | 仪表台 −18 / 仪表罩 −22 / 屏 −19 / 转向柱 −14 / 方向盘枢轴 −14 cm + 0.84×；眼点/FOV/后视镜/外景/天气不变；前窗开放区 34%→47%，仪表罩顶 46%→59%，轮盘顶 56–58%→65–67% | `cockpit` 3 图；`truck` ALL PASS；`weather` ALL PASS；[`M5_COCKPIT_LAYOUT.md`](docs/M5_COCKPIT_LAYOUT.md)、[`docs/screenshots/m5-fp/`](docs/screenshots/m5-fp/)（10/11/12 重制） |
 
 ### 已完成并实跑 PASS（证据）
 
@@ -41,7 +44,7 @@
   - 重庆：`PASS (XL-A)` 23.27 km / 8 区 / 593 栋 / 6 地标 / 35 停靠；`PASS (M5 elevation)` 8.0–62.0 m（relief 54.0 m）；`PASS (M5 branches)` 4/4、9.87 km、6 信号、8 POI、8 stops、211 栋 / 1068 树。
   - 西安 `m5-xian.log`：`PASS (XL-A)` 24.77 km / 556 栋 / 5 地标 / 32 停靠 / relief 6.0 m；成都 `m5-chengdu.log`：`PASS (XL-A)` 26.89 km / 642 栋 / 8 地标 / 32 停靠 / relief 6.8 m；`m5-corridor.log`：`PASS (full corridor)`（渝陕+成渝）；43 张回归图在 `docs/screenshots/m5-world/regression/`。
   - **自动脚本的 21690 岔口 61.5° 左转未自动化**：脚本以入口重置上支路（已写 `M5_WORLD_NAV_SPEC.md` §4/7/8）；T 口物理转向列为手测项/未自动化（`EndS` 汇入同样建议手测）。
-- **截图**：0.10.0 的 6 个新目录 `docs/screenshots/m5-{ui,weather,truck,company,regression,world}/` 共 **161 张 PNG（1440×900）**：m5-ui 18、m5-weather 16、m5-truck 12（11 实拍 + 1 对比）、m5-company 9（6 company + 3 slots）、m5-regression 18、m5-world 88（nav 8 + elev 4 + 重庆 33 + 回归 43）；**0.10.1 新增 `m5-fp/`（14 图含 3 张 ETS2 参考 + 5 日志）**，并同步更新 m5-truck 07、m5-weather 13–15 为 run7 新镜头；**0.10.2 新增 `m5-settings/`（5 图 + settings/bench 日志）并刷新 `m5-ui/` 18 图（地图含司机标记）**。
+- **截图**：0.10.0 的 6 个新目录 `docs/screenshots/m5-{ui,weather,truck,company,regression,world}/` 共 **161 张 PNG（1440×900）**；**0.10.1 新增 `m5-fp/`**；**0.10.2 新增 `m5-settings/`（5 图 + 日志）并刷新 `m5-ui/` 18 图（地图含司机标记）**；**0.10.3 `m5-fp/` 更新为 19 PNG + 2 参考 JPG（旧 0.10.1 保留 04a/05a/06a/15a，新 04/05/06/07/08/09，r31 Dev 冒烟 04b/05b/06b，重制 10/11/12 对比图）；`m5-truck` 13 PNG（含历史 05b）与 `m5-weather` 16 PNG 刷新为 0.10.3**。当前 `m5-*/` 合计 **186 张 PNG + 2 JPG**，均来自实跑；日志随各目录/`m5-regression/` 归档。
 
 ### 未完成 / 限制（如实）
 
@@ -80,9 +83,16 @@
 - **旧包**：r29（0.10.1 第一人称）、r28（0.10.0 M5）、r27 Dev、r26 Dev/Shipping 保留；**r30 包内未重打 README/CREDITS**（许可文件随包）；`package.ps1`/`verify_brand.ps1` 已恢复无 BOM。
 - **commit / push**：0.10.2 源码/文档/截图/日志已提交并推送 `origin/main`（推送回执 + `git ls-remote origin main` 核对；精确提交见 `git log` 顶部与最终交付答复）。
 
+### r31 打包与校验（0.10.3 · 2026-12-22 深夜）
+
+- **r31 Dev**：`artifacts\package_r31_dev\Windows`，**55 文件 / 2,689,719,416 B = 2,565.1 MiB**；BuildCookRun **202.50 s**（`pkg-r31-dev.log`）；`verify-r31-dev.log` 品牌 **0.10.3 2/2 OK**。根启动器 `cockpit` 冒烟：**exit=0、3 图**（`pkg-r31-dev-smoke.log`：日志确认 `12 cab modules lowered` + `MOD_Steer_Column attached to scaled wheel pivot (0.84)` + `cockpit tour complete: 3 first-person shots`；0 Fatal/Assertion），图归档 `m5-fp/04b,05b,06b`；清 `Windows\artifacts`、`Windows\Shanhai\Saved` 后恢复 55 文件。
+- **r31 Shipping**：`artifacts\package_r31_ship\Windows`，**39 文件 / 2,467,541,784 B = 2,353.2 MiB**；BuildCookRun **220.01 s**（`pkg-r31-ship.log`）；`verify-r31-ship.log` 品牌 **0.10.3 2/2 OK**。`Shanhai-Win64-Shipping.exe -ShanhaiScript=world` 冒烟：**首跑仅落 5 图即 exit=0（无错误日志、原因未确认）；复跑 15 图 exit=0**（菜单 3 + 三城 + 走廊 + journey 抵西安；以复跑为准，复跑后清产物恢复 39 文件）。Shipping 不落外部 `-abslog`，用户目录 `%LOCALAPPDATA%\Shanhai\Saved` 为历史冒烟数据、未动。
+- **旧包**：r30（0.10.2）、r29（0.10.1）、r28（0.10.0）、r27/r26 保留；r31 包内未重打 README/CREDITS；`package.ps1`/`verify_brand.ps1` 恢复无 BOM。
+- **commit / push**：0.10.3 源码/文档/截图/日志已提交并推送 `origin/main`（回执 + `git ls-remote` 核对；提交号见 `git log` 与最终答复）。
+
 ## 实机画面（M5 · 0.10.x）
 
-**8 个目录：0.10.0 的 6 个目录 / 161 张 1440×900 + 0.10.1 `m5-fp`（14 图：ETS2 参考 3、旧默认 3、新默认/雨战 6、对比图 3 + 日志 5）+ 0.10.2 `m5-settings`（5 图 + 日志）**，均来自实跑；`m5-ui` 在 0.10.2 已刷新 18 图；`m5-world`、`m5-regression` 另含回归图与日志。精选：
+**8 个目录：0.10.0 的 6 个目录 / 161 张 1440×900 + `m5-fp`（19 PNG + 2 参考 JPG：ETS2 s04/s35 与旧/新默认、0.10.1 历史 04a/05a/06a/15a、0.10.3 新图 04–09、r31 包内冒烟 04b–06b、对比图 10–12、日志）+ `m5-settings`（5 图 + 日志）**，均来自实跑；`m5-ui` 在 0.10.2 已刷新 18 图；`m5-world`、`m5-regression` 另含回归图与日志。精选：
 
 | 联运公司 · 总览（6 tab 之一） | 司机（12 名 / 真出车） |
 |---|---|
@@ -355,7 +365,7 @@ docs/                        方案/设计/素材/地标参考图与审计；leg
   LANDMARK_SOP.md            地标复刻 SOP 细则
   ASSET_SHOPPING_LIST.md     素材需求与拼装规划；ASSET_CANDIDATES_M4.md 候选；FAB_SCANS.md / ASSET_SOURCES.md 台账
   landmark_refs/<city>/      每地标：参考图 *_ref*.jpg、SOURCES.md、*_plan.md、*_review.md、*_compare.png
-  screenshots/               M4 实机截图（114–177）+ M5 实机截图（m5-*/：ui/weather/truck/company/regression/world 161 张 + 0.10.1 m5-fp 14 图/5 日志 + 0.10.2 m5-settings 5 图/日志；m5-ui 刷新）
+  screenshots/               M4 实机截图（114–177）+ M5 实机截图（m5-*/ 共 186 PNG + 2 JPG：6 个 0.10.0 目录 161 张 + m5-fp 19 PNG/2 JPG + m5-settings 5 图；m5-truck/m5-weather 刷新为 0.10.3）
 unreal/Source/Shanhai/       游戏源码（World*/CityRecipes/WorldGen/Truck/GameMode/UI/Career/Market/Explore/Auto…）
 unreal/scripts/              import_assets.py 等
 public/models/               运行时 GLB：landmarks/<city>/、scanned/、city_assets/、vehicles/、people/、props/、truck/（含 m5/ Shacman + 三挂车）、architecture/、bridges/、logistics/、vegetation/（含 SOURCES）
@@ -378,10 +388,10 @@ assets/                      CC0 源贴图/音频；artifacts/ = 下载池/日�
 - **已从当前主线移除**：旧 Three.js Web 原型（`src/`、`index.html`、`package.json`、`node_modules/`、`dist/`、`vite`/`ts` 配置、`scripts/final-verify.mjs`）；船/运河资产（`public/models/ship`、`tools/blender/ship-*`、`unreal/Content/Shanhai/ship`）；旧 `tools/asset-scout`；旧截图 `docs/screenshots/01–113`；M3 阶段文档移入 `docs/legacy/`（`ROADMAP_V2.md`、`STORE_PAGE.md`、`QA_CHECKLIST.md`、`PERF_*`、`DESIGN_M3_CARGO.md`、`FONT_PLAN.md`、`CONTENT_PLAN.md` 等 13 份）。
 - **规范**：`artifacts/`、`unreal/Content|Saved|Intermediate|Binaries` 不入库；源码 UTF-8 无 BOM/CRLF；提交只 `git add` 自己文件。
 
-## 当前结论（M5.2 · 0.10.2）
+## 当前结论（M5.3 · 0.10.3）
 
-**发布结论：No-Go（0.10.2 · 非商业原型，暂不售卖；未达可上架标准）**
-- 已完成：见上文「M5 概览 › 已完成并实跑 PASS（证据）」——存档/公司/UI/天气/车辆/世界/导航/旧回归均实跑 PASS；**0.10.1 第一人称视野优化**（对照欧卡2官方图；`truck`/`weather-run7`/`cockpit` 全过，r29 已过）；**0.10.2 缺口收尾**（O 设置天气锁定；普通驾驶 pickup/delivery 设施 E 入口 + 泊位交付；司机在途 A* 路线/动态点/名字入全屏地图；`settings` 10/10 PASS、`ui` 18 图 ALL PASS、旧 6 脚本 ALL PASS）；**晴/雨/雾 bench 各 12/12 PASS**（共 36 次采样）；**r30 Dev（55 文件/2,565.1 MiB，`settings` 冒烟 10/10 + 5 图）/ Shipping（39 文件/2,353.2 MiB，`world` 冒烟 exit=0 15 图）** 已打包、brand 0.10.2 2/2 OK；新截图 `m5-settings/` 5 图 + `m5-ui/` 刷新；已推送 `origin/main`（0.10.2 提交，见 git log / 最终答复）。
+**发布结论：No-Go（0.10.3 · 非商业原型，暂不售卖；未达可上架标准）**
+- 已完成：见上文「M5 概览 › 已完成并实跑 PASS（证据）」——存档/公司/UI/天气/车辆/世界/导航/旧回归均实跑 PASS；0.10.1 第一人称镜头/后视镜、0.10.2 缺口收尾（天气锁定设置、pickup/delivery 设施 E、司机地图、雨雾 bench）保持；**0.10.3 按用户反馈重排驾驶室仪表台**（仪表台 −18 / 仪表罩 −22 / 屏 −19 / 转向柱 −14 / 方向盘 −14 cm + 0.84×，相机不变；前窗开放区 34%→47%，仪表罩顶 46%→59%；`cockpit` 3 图、`truck` ALL PASS、`weather` ALL PASS）；**r31 Dev（55 文件/2,565.1 MiB，`cockpit` 冒烟 3 图）/ Shipping（39 文件/2,353.2 MiB，`world` 复跑冒烟 15 图）** 已打包、brand 0.10.3 2/2 OK；重制对比图 `m5-fp/10,11,12`；已推送 `origin/main`（0.10.3 提交，见 git log / 最终答复）。
 - 未完成：自动 T 口 61.5° 物理转向自动化、多站合同进行中 pickup/delivery 设施面板 E、人工 QA、16:9 物料、可上架合规；无在线联运/油费/维修/疲劳/生存；夜间/雨+夜 bench 组合矩阵未做；其余限制见「未完成 / 限制（如实）」与 [`M5_SETTINGS_FACILITY.md`](docs/M5_SETTINGS_FACILITY.md) §6。
 - 与「可上架」的差距：无安装器/卸载器、无代码签名、无 16:9 商店图/Logo/胶囊/Key Art/预告片/Press Kit、无人工键鼠全流程 QA/Win10 干净机测试、无英文 UI/手柄；**商业发行前须复核真实地标/参考图/CC-BY 署名（Shacman）/商标与素材许可**（当前仅内部非商业原型，用户口径「暂不售卖」）。
 - 本 README 的「完成」仅指 **M5 工程里程碑（可运行原型 + 实跑验证 + 文档）**，不代表可公开发售。完整门禁见 [`RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)、[`QA_CHECKLIST.md`](docs/QA_CHECKLIST.md)（M4/0.9.0 口径，发布前需按 M5 更新）。

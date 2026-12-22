@@ -1,4 +1,4 @@
-# M5 验收报告（0.10.0 原型 → 0.10.1 第一人称 → 0.10.2 缺口收尾 · 2026-12-22）
+# M5 验收报告（0.10.0 原型 → 0.10.1 第一人称 → 0.10.2 缺口收尾 → 0.10.3 仪表台重排 · 2026-12-22）
 
 > 口径：只写**已实跑**的结果；日志在 `artifacts/ue/`，归档副本在 `docs/screenshots/m5-*/`。每项给出命令/脚本、日志、截图、结论与缺口。旧 r27 保留，新包为 r28。
 
@@ -152,3 +152,42 @@
 - **旧包**：r29 Dev/Shipping（0.10.1）、r28（0.10.0）、r27 Dev、r26 Dev/Shipping 保留；r30 包内未重打 README/CREDITS（许可文件随包）；`package.ps1`/`verify_brand.ps1` 无 BOM 恢复。
 - **commit/push**：0.10.2 源码/文档/截图/日志/r30 包日志已提交并推送 `origin/main`（推送回执 + `git ls-remote origin main` 核对；提交号见 `git log` 与最终交付答复）。
 - **回归沿用**：0.10.1 的 `truck`/`weather-run7`/`cockpit` 与 0.10.0 的 `chongqing`/`nav`/`xian`/`chengdu`/`corridor`/晴态 bench 未在 0.10.2 重跑（0.10.2 未改第一人称、世界生成、导航几何、天气运行时；前序证据保留）；0.10.2 实跑覆盖 `settings`、`ui`、`slots/company/multistop/career/market/explore`、雨/雾 bench、r30 两包冒烟。
+
+## 10. 0.10.3 驾驶室仪表台重排（M5.3 · 2026-12-22 深夜）
+
+详见 [`M5_COCKPIT_LAYOUT.md`](M5_COCKPIT_LAYOUT.md)。
+
+**触发**：用户看 0.10.1 对比图后指出「你这个仪表盘把视野都挡完了」。
+
+**诊断（GLB 实测）**：仪表罩 `MOD_Cluster_Binnacle` z=2.39..2.80、仪表屏 2.50..2.70、方向盘 `STEER_WHEEL` z=2.25..2.74、仪表台 `MOD_Dash_Assembly` z=1.99..2.50；眼点 z=2.78 → 仪表罩/方向盘顶与眼同高，压在地平线上（y≈418/500），前窗开放区仅 308 px（34%）。0.10.1 的眼点/FOV 调整不能解决内饰几何阻挡。
+
+**改动**（`unreal/Source/Shanhai/ShanhaiWorldGen.cpp`，不改 GLB、不改相机/世界/天气/UI）：
+- 仪表台 `MOD_Dash_Assembly`、`MOD_Dash_PassengerTrim`、7 个 `MOD_Vent_*`、`MOD_Start_Button` 相对 Z −18 cm；
+- `MOD_Cluster_Binnacle` −22 cm；`MOD_Cluster_Display` −19 cm（相对罩上提 3 cm）；
+- `MOD_Steer_Column` −14 cm 并挂到方向盘 pivot；方向盘 pivot `(58,271,248.5)→(58,271,234.5)`（−14 cm）且缩放 0.84×（52→43.7 cm）；
+- 共 12 个 `cab_interior` 模块；`AddGroupTo` 收集组件后按网格名施加，启动日志逐项输出 dz；转向仍绕真实轮心 ±8.5°；Chase/Close/外景/后视镜/顶棚/眼点/FOV/俯仰/F4 范围全部不变。
+
+**效果（同机位 12:00 晴，1440×900；`m5-fp/04a` vs `04`）**：
+
+| 指标 | 0.10.1 | 0.10.3 | ETS2 s04 |
+|---|---|---|---|
+| 顶棚下沿 | y≈110（12%） | y≈110（12%） | 约 11–14% |
+| 仪表罩顶 | y≈418（46%） | **y≈530（59%）** | 约 58–62% |
+| 轮盘顶 | y≈500–525（56–58%） | **y≈585–600（65–67%）** | 约 62–66% |
+| 前窗开放区（顶棚→仪表罩） | 308 px（34%） | **420 px（47%）** | 约 46–48% |
+| 方向盘宽 | 约 460 px（32%） | **约 385 px（27%）** | 约 20% |
+| 数字仪表 | 完整、顶在画面中心 | 轮盘内可读（33 km/h / D4 / 里程 / 油耗） | 同区 |
+
+**验证（0.10.3 开发构建）**：
+- `cockpit`（`artifacts/ue/ue-wc-fp-01..03`，`cockpit-0.10.3.log`）：3 机位（解放碑接近/中心、洪崖洞）实拍；归档 `m5-fp/04–06`。
+- `truck`（`truck-0.10.3.log`）：**ALL PASS（failures=0）**，11 图；`[Truck][Assert] cockpit regression: interior=1 exteriorHidden=1 mirrorPods=1 trailerVisibleInMirrors=1 => PASS`；外景/涂装/挂车/坡度不变。`m5-truck` 11 图刷新。
+- `weather`（`weather-0.10.3.log`）：**ALL PASS**，16 图；雨刷 A/B、雨天 12:00/17:10 第一人称构图正常，雨丝/玻璃雨痕/湿路不变；`m5-weather` 16 图刷新（旧 0.10.1 雨天图保留 `m5-fp/15a`）。
+- 截图/对比：`m5-fp/04a,05a,06a`（旧 0.10.1）、新 `04,05,06,07,08,09`；重制 `10`（0.10.1 vs 0.10.3）、`11`（ETS2 s04 vs 0.10.3）、`12`（雨天 0.10.1 vs 0.10.3）；`make_compare_fp.ps1`（`artifacts/ue/`，不入库）。
+- **未重跑**：`settings`/`ui`/`slots`/`company`/`multistop`/`career`/`market`/`explore`/雨雾/晴 bench/`chongqing`/`nav`/`xian`/`chengdu`/`corridor`（本轮仅改 First person 内饰模块变换；0.10.2 实跑证据保留）；人工 QA/16:9/安装器/签名等仍未做。
+
+### r31 打包与交付（0.10.3）
+
+- **r31 Dev**：`artifacts/package_r31_dev/Windows`，**55 文件 / 2,689,719,416 B = 2,565.1 MiB**；BuildCookRun **202.50 s**（`pkg-r31-dev.log`）；`verify-r31-dev.log` `verify_brand` **0.10.3 2/2 OK**。根启动器 `cockpit` 冒烟 **exit=0、3 图**（`pkg-r31-dev-smoke.log`：日志确认 `12 cab modules lowered`、`MOD_Steer_Column attached to scaled wheel pivot (0.84)`、`cockpit tour complete: 3 first-person shots`；0 Fatal/Assertion）；图归档 `m5-fp/04b-r31-dev-fp01-jfb-approach.png`、`05b-r31-dev-fp02-jfb-centre.png`、`06b-r31-dev-fp03-hongyadong.png`；清 `Windows/artifacts`、`Windows/Shanhai/Saved` 后恢复 55 文件。
+- **r31 Shipping**：`artifacts/package_r31_ship/Windows`，**39 文件 / 2,467,541,784 B = 2,353.2 MiB**；BuildCookRun **220.01 s**（`pkg-r31-ship.log`）；`verify-r31-ship.log` **0.10.3 2/2 OK**。`Shanhai-Win64-Shipping.exe -ShanhaiScript=world` 冒烟：**首跑仅落 5 图即 exit=0**（无外部日志可查、原因未确认）；**立即复跑得到 15 图、exit=0**（菜单 3 + 三城 + 走廊 + journey 抵西安；以复跑为准）；两跑后均清 `Windows/artifacts` 与 `Windows/Shanhai/Saved`，恢复 39 文件。Shipping 不落外部 `-abslog`；`%LOCALAPPDATA%\Shanhai\Saved` 属历史冒烟数据未动。
+- **旧包**：r30（0.10.2）、r29（0.10.1）、r28（0.10.0）、r27/r26 保留；r31 包内未重打 README/CREDITS；`package.ps1`/`verify_brand.ps1` 无 BOM 恢复。
+- **commit/push**：0.10.3 源码/文档/截图/日志已提交并推送 `origin/main`（推送回执 + `git ls-remote origin main` 核对；提交号见 `git log` / 最终答复）。

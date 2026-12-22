@@ -2232,8 +2232,49 @@ void AShanhaiGameMode::BuildWorldTruckAndTraffic()
 		}
 	}
 	TruckIntGroup = MakeGroup(TEXT("TruckIntGroup"), TruckRoot);
-	AddGroupTo(TEXT("truck/cab_interior"), TruckIntGroup, nullptr, true, { TEXT("STEER_WHEEL"), TEXT("MOD_Mirror_L"), TEXT("MOD_Mirror_R"), TEXT("MOD_Center_Display"), TEXT("MOD_CenterStack"), TEXT("MOD_Roof_Headliner") });
-	CabSteerPivot = AddPivotRig(TEXT("truck/cab_interior"), TEXT("STEER_WHEEL"), TruckIntGroup, FVector(58, 271, 248.5));
+	TArray<UStaticMeshComponent*> CabIntComps;
+	AddGroupTo(TEXT("truck/cab_interior"), TruckIntGroup, &CabIntComps, true, { TEXT("STEER_WHEEL"), TEXT("MOD_Mirror_L"), TEXT("MOD_Mirror_R"), TEXT("MOD_Center_Display"), TEXT("MOD_CenterStack"), TEXT("MOD_Roof_Headliner") });
+	// 0.10.3 first-person fix (user 2026-12-22): the authored cab put the instrument binnacle top (z=2.80) and steering
+	// wheel top (z=2.74) at eye height (z=2.78), so the cluster hood covered the horizon/road centre. Lower the whole
+	// driver-facing dashboard stack and wheel as rigid modules (no mesh distortion; the authored interior is only shown
+	// in First person): dash/trim/vents/start button -18 cm, column -14 cm, cluster binnacle -22 cm (+display -19 cm so
+	// the screen sits higher inside its hood), wheel pivot lowered 14 cm around its real centre. Third-person/exterior
+	// and camera parameters (eye 58,195,278 / FOV 96 / pitch -2.5) stay untouched; roof band stays ~10%.
+	{
+		int32 Shifted = 0;
+		for (UStaticMeshComponent* C : CabIntComps)
+		{
+			if (!C || !C->GetStaticMesh()) { continue; }
+			const FString N = C->GetStaticMesh()->GetName();
+			float Dz = 0.f;
+			if (N.Contains(TEXT("MOD_Dash_Assembly")) || N.Contains(TEXT("MOD_Dash_PassengerTrim")) || N.Contains(TEXT("MOD_Vent_")) || N.Contains(TEXT("MOD_Start_Button"))) { Dz = -18.f; }
+			else if (N.Contains(TEXT("MOD_Cluster_Binnacle"))) { Dz = -22.f; }
+			else if (N.Contains(TEXT("MOD_Cluster_Display"))) { Dz = -19.f; }
+			else if (N.Contains(TEXT("MOD_Steer_Column"))) { Dz = -14.f; }
+			if (Dz != 0.f) { C->SetRelativeLocation(FVector(0.f, 0.f, Dz)); ++Shifted; UE_LOG(LogTemp, Display, TEXT("[Truck] M5.2 cockpit layout: %s dz=%.0f cm"), *N, Dz); }
+		}
+		UE_LOG(LogTemp, Display, TEXT("[Truck] M5.2 cockpit layout: %d cab modules lowered (dash -18 / binnacle -22 / display -19 / column -14 / wheel -14 cm)"), Shifted);
+	}
+	{
+		// Wheel: authored geometry stays at its original coordinates (mesh offset -248.5) but is parented under a pivot
+		// moved down 14 cm, so steering rotation still happens around the actual wheel centre. Same pass scales the
+		// wheel (and its column/button pods) to 84% — the authored 52 cm wheel sat much closer/larger than a real cab
+		// wheel and dominated the lower half of the frame.
+		USceneComponent* WheelPivot = MakePivot(TEXT("STEER_WHEEL_pivot"), TruckIntGroup, FTransform(FVector(58.f, 271.f, 234.5f)));
+		WheelPivot->SetRelativeScale3D(FVector(0.84f));
+		MakeMeshComp(TEXT("truck/cab_interior"), TEXT("STEER_WHEEL"), WheelPivot, FTransform(FVector(-58.f, -271.f, -248.5f)), true);
+		for (UStaticMeshComponent* C : CabIntComps)
+		{
+			if (C && C->GetStaticMesh() && C->GetStaticMesh()->GetName().Contains(TEXT("MOD_Steer_Column")))
+			{
+				C->AttachToComponent(WheelPivot, FAttachmentTransformRules::KeepRelativeTransform);
+				C->SetRelativeLocation(FVector(-58.f, -271.f, -248.5f));
+				UE_LOG(LogTemp, Display, TEXT("[Truck] M5.2 cockpit layout: MOD_Steer_Column attached to scaled wheel pivot (0.84)"));
+				break;
+			}
+		}
+		CabSteerPivot = WheelPivot;
+	}
 	{
 		UPointLightComponent* L = NewObject<UPointLightComponent>(Stage, TEXT("CabFill"));
 		L->SetMobility(EComponentMobility::Movable);
