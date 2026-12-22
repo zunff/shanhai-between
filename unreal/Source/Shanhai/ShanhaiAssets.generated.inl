@@ -3507,6 +3507,7 @@ static const FShanhaiGlbMeshEntry GShanhaiGlbMeshes[] = {
 	{ TEXT("scan/S1_OldPlasterHouse"), TEXT("/Game/Shanhai/scan/S1_OldPlasterHouse/S1_OldPlasterHouse/StaticMeshes/S1_OldPlasterHouse.S1_OldPlasterHouse") },
 	{ TEXT("scan/S2_OldShopfront"), TEXT("/Game/Shanhai/scan/S2_OldShopfront/S2_OldShopfront/StaticMeshes/S2_OldShopfront.S2_OldShopfront") },
 	{ TEXT("scan/S3_NarrowTownhouse"), TEXT("/Game/Shanhai/scan/S3_NarrowTownhouse/S3_NarrowTownhouse/StaticMeshes/S3_NarrowTownhouse.S3_NarrowTownhouse") },
+	{ TEXT("scan/S4_MarketHouse"), TEXT("/Game/Shanhai/scan/S4_MarketHouse/S4_MarketHouse/StaticMeshes/S4_MarketHouse.S4_MarketHouse") },
 	{ TEXT("ship/boat"), TEXT("/Game/Shanhai/ship/boat/boat/StaticMeshes/FLAG.FLAG") },
 	{ TEXT("ship/boat"), TEXT("/Game/Shanhai/ship/boat/boat/StaticMeshes/HELM.HELM") },
 	{ TEXT("ship/boat"), TEXT("/Game/Shanhai/ship/boat/boat/StaticMeshes/KIT_Bollard_01.KIT_Bollard_01") },

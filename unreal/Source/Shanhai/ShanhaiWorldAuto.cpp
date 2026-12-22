@@ -137,7 +137,7 @@ namespace
 
 bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 {
-	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor"));
+	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor") || AutoName == TEXT("cockpit"));
 	if (!bWorldScript)
 	{
 		return false;
@@ -166,6 +166,45 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		return Fallback;
 	};
 	const FShanhaiCorridorRecipe* CorYX = ShanhaiWorld::FindCorridor(TEXT("chongqing_xian"));
+
+
+	// ---------------------------------------------------------------------------------------------------- first-person cockpit tour
+	if (AutoName == TEXT("cockpit"))
+	{
+		const float Spots[3] = { 1600.f, 2350.f, 3900.f };
+		const TCHAR* CockpitTags[3] = { TEXT("jfb-approach"), TEXT("jfb-centre"), TEXT("hongyadong-approach") };
+		if (AutoStep == 0)
+		{
+			WorldMenuSel = 0;
+			EnterWorldCity(TEXT("chongqing"));
+			View = EShanhaiView::First;
+			bCamInit = false;
+			bAutoDrive = false;
+			WorldPlaceTruck(Spots[0], 1.85f, 0.f);
+			NextStep(5.0f);
+			return true;
+		}
+		if (AutoStep >= 1 && AutoStep <= 6)
+		{
+			const int32 K = (AutoStep - 1) / 2;
+			if ((AutoStep - 1) % 2 == 0)
+			{
+				TakeShot(FString::Printf(TEXT("ue-wc-fp-%02d-%s.png"), K + 1, CockpitTags[K]));
+				NextStep(0.8f);
+			}
+			else if (K + 1 < 3)
+			{
+				bAutoDrive = false;
+				WorldPlaceTruck(Spots[K + 1], 1.85f, 0.f);
+				NextStep(3.8f);
+			}
+			else { NextStep(0.2f); }
+			return true;
+		}
+		if (AutoStep == 7) { UE_LOG(LogTemp, Display, TEXT("[World][Auto] cockpit tour complete: 3 first-person shots (partial zones; full-city PASS comes from chongqing script)")); ++AutoStep; return true; }
+		FPlatformMisc::RequestExit(false);
+		return true;
+	}
 
 	// ---------------------------------------------------------------------------------------------------- world
 	if (AutoName == TEXT("world"))

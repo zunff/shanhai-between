@@ -4305,5 +4305,8 @@
  ],
  "landmark/xian/xa_bingmayong": [
   "/Game/Shanhai/landmark/xian_xa_bingmayong/xa_bingmayong/StaticMeshes/xian_xa_bingmayong.xian_xa_bingmayong"
+ ],
+ "scan/S4_MarketHouse": [
+  "/Game/Shanhai/scan/S4_MarketHouse/S4_MarketHouse/StaticMeshes/S4_MarketHouse.S4_MarketHouse"
  ]
 }

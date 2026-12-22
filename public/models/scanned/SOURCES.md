@@ -152,3 +152,17 @@
 
 - 13 件源素材均为 **Quixel Megascans**，Fab 页面标注 **Free · Fab Standard License（Personal + Professional）· Generated with AI: No**；可用于个人/商业游戏项目（可修改、可随项目再分发为已整合资产），**不得单独转售/再分发源素材**。本仓库只入库**拼装后的派生 GLB**（`public/models/scanned/B1/B2/C1/C2/P_*`），原始 13 个 GLB 留在 `artifacts/fab/`（gitignore，不随仓库/包分发），符合该许可「作为游戏资产使用」范围。
 - 使用时保留出处：本文件 + [`docs/ASSET_SOURCES.md`](../../../docs/ASSET_SOURCES.md) §2g + [`docs/FAB_SCANS.md`](../../../docs/FAB_SCANS.md) + README 新章。
+
+## S4_MarketHouse（山海茶铺 · 2026-12-22 反馈优化轮）
+
+- **成品**：`public/models/scanned/S4_MarketHouse.glb` — 单 mesh，7.35×8.26×7.30 m，210,572 tris / 168,182 顶点，13 材质 / 37 贴图（≤1024²，部分 512²），13,153,976 B；正面 glTF +Y、底 z=0、原点同 S2（墙体中心/前缘），预览 `previews/S4_MarketHouse_{front,f34,stall}.png`。
+- **来源（全部为本项目已下载的 Free · Fab Standard License 扫描件/既有拼装件）**：
+  - `artifacts/fab/modular_wooden_wall_kit_wcusdaudw_high.glb`（Modular Wooden Wall Kit，Quixel Megascans）— 主墙/窗/木构
+  - `artifacts/fab/modular_shrine_roof_bottom_wkkmej0dw_high.glb`（Modular Shrine Roof Bottom，Quixel Megascans）— 瓦屋面/檐下木构
+  - `artifacts/fab_m4/historic_bazaar_basket_wicker_old_24_high.glb`（Historic Bazaar Basket Wicker Old 24，Quixel Megascans）— 茶摊藤篮
+  - `artifacts/fab_m4/historic_bazaar_sack_hemp_old_high.glb`（Historic Bazaar Sack Hemp Old，Quixel Megascans）— 麻袋
+  - `artifacts/fab_m4/historic_bazaar_kettle_clay_old_high.glb`（Historic Bazaar Kettle Clay Old，Quixel Megascans）— 陶壶/茶具
+  - 既有 `P_Crate / P_DecoLantern / P_Stove / P_ClayPitcher`（`public/models/scanned/`，源自 `artifacts/fab/` 的 old_wooden_crate / japanese_decorative_lantern / old_stove / clay_pitcher）
+  - 招牌“山海茶铺 / 盖碗 / 茶座”与装饰贴图：`tools/blender/scanned/build_s4_market.py`（Pillow + 项目字体栅格化，`S4_tea.png` 1024×512，项目原创）。
+- **拼装/重建**：`tools/blender/scanned/build_s4_market.py`（`downsample_glb.py` 先降采样到 1024/512，Blender 4.5 后台合并、去重、材质合并、导出单 GLB；`artifacts/scanned/s4/` 为本机中间文件，不入库）。UE 导入 key：`scan/S4_MarketHouse`。
+- **用途/限制**：作为三城老街的临街茶铺/市集节点（`ShanhaiWorldGen.cpp::BuildCityDepth`，每侧每区≤2 座，避让地标/停靠点/路口/河带）；原始 GLB 不得单独转售/再分发；商业发行前复核 Fab Standard License 与扫描素材使用条款。

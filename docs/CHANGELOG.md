@@ -8,6 +8,13 @@
 
 ---
 
+### 2026-12-22 反馈优化轮（未打包；r26 包仍对应旧版）
+
+- **中国地图**：主菜单换为 Natural Earth 公有领域数据烘焙的全国公路网（省界、河流、海岸线、三城节点、G65/G85 示意线路）+ 川渝陕区域放大图；点击地图城市/标签可选中并进入。图源/投影/限制见 [`FEEDBACK_OPTIMIZATION.md`](FEEDBACK_OPTIMIZATION.md) §1；G65/G85 为游戏路线示意，不是实测线形。
+- **第一人称**：眼点前移 18 cm / 抬高 14 cm（保持左舵 +58 cm）；默认 FOV 86°、俯仰 −3.5°，F4 显示=实际；碰撞震动降低约 80%；后视镜改为贴屏两侧、避开 HUD 的小幅 4:3 实时镜面；新增 `-ShanhaiScript=cockpit` 截 3 张第一人称。
+- **街景**：`BuildCityDepth` 增加第二排 CC0 楼、天际线、成组灌木/花境、小吃亭/垃圾桶，并以占地圆和地标视廊保护防压路压河；河带改 8 m 分段填岸/水面/堤岸（消除白洞）；移除整窗发光块；人行道加铺装缝、雨水篦子、路口盲道；行道树按组同树种。扫描茶铺 `S4_MarketHouse`（山海茶铺，13.15 MB / 210,572 tris）由既有 5 件 Megascans + 4 件扫描小道具拼装并导入（`docs/FAB_SCANS.md`、`public/models/scanned/SOURCES.md`）。
+- **验证**：`wc-chongqing-feedback.log` / `wc-xian-feedback.log` / `wc-chengdu-feedback.log` 三城均 `PASS (XL-A)`；`feedback-round2-world.log` 15 图并走廊 PASS；`feedback-cockpit-final.log` 3 图；截图归档 `docs/screenshots/165–177`。**未做**：r27 重新打包、bench 重测、16:9 物料、人工 QA；当前仍为 0.9.0 非商业原型（No-Go）。
+
 ## M4 — 连续世界重构（**0.9.0 原型版** · 2026-12-22）
 
 **主题**：推倒 M3 的「场景切换式」山海城，重做为一个 **truck-only 的同一无缝连续 World**——重庆、西安、成都三城 + 渝陕（G65）、成渝（G85）两条城际走廊；同步重做地标复刻 SOP、玩法 v4（动态运单市场 / 每日挑战 / 多停靠 / 探索·mastery·23 成就 / 经营）与全新存档 v4。旧内容不迁移，归档到 `legacy-shanhai-r25`。

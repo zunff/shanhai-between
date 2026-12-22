@@ -8,6 +8,7 @@
 #include "ShanhaiMarket.h"
 #include "ShanhaiExplore.h"
 #include "ShanhaiGameplayUI.h"
+#include "ShanhaiAtlas.h"
 
 #include "Camera/CameraActor.h"
 #include "Components/AudioComponent.h"
@@ -99,7 +100,7 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	// M4 world auto scripts (world-core): world / chongqing / xian / chengdu / corridor
-	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor"));
+	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor") || AutoName == TEXT("cockpit"));
 	// M4 truck-only: only world tours (world/chongqing/xian/chengdu/corridor), M4 gameplay scripts
 	// (market/explore/career/multistop) and `bench` remain. All legacy showcase scripts were retired with the old
 	// mountain / highway / coast / old-city / canal scenes; an unknown script just boots into the interactive world menu.
@@ -1285,6 +1286,8 @@ void AShanhaiGameMode::ReadInput()
 			}
 			if (bClick)
 			{
+				const int32 AtlasPick = ShanhaiAtlas::HitCity(D);
+				if (AtlasPick >= 0 && AtlasPick < 3) { WorldMenuSel = AtlasPick; EnterWorldCity(ShanhaiWorld::Cities()[AtlasPick].Id); return; }
 				for (int32 j = 0; j < 2; ++j)
 				{
 					if (WM.Route[j].IsInside(D))
@@ -1594,6 +1597,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		{
 			const ShanhaiUi::FWorldMenuLayout WM;
 			for (int32 i = 0; i < 3; ++i) { if (WM.Card[i].IsInside(HD)) { Ui.WorldHover = i; } }
+			const int32 AtlasHover = ShanhaiAtlas::HitCity(HD);
+			if (AtlasHover >= 0) { Ui.WorldHover = AtlasHover; }
 			if (Ui.WorldHover >= 0) { WorldMenuSel = Ui.WorldHover; }
 			for (int32 k = 0; k < 4; ++k) { if (WM.Side[k].IsInside(HD)) { Ui.WorldSideHover = k; } }
 			for (int32 j = 0; j < 2; ++j) { if (WM.Route[j].IsInside(HD)) { Ui.WorldRouteHover = j; } }
@@ -2091,7 +2096,7 @@ void AShanhaiGameMode::AdjustSeat(int32 Sel, float Dir)
 	case 1: SeatForward = FMath::Clamp(SeatForward + Dir * 2.f, -20.f, 10.f); break;
 	case 2: SeatHeight = FMath::Clamp(SeatHeight + Dir * 1.f, -12.f, 6.f); break;
 	case 3: SeatLateral = FMath::Clamp(SeatLateral + Dir * 1.f, -14.f, 14.f); break;
-	case 4: SeatPitch = FMath::Clamp(FMath::RoundToFloat((SeatPitch + Dir * 0.5f) * 2.f) * 0.5f, -12.f, 4.f); break;
+	case 4: SeatPitch = FMath::Clamp(FMath::RoundToFloat((SeatPitch + Dir * 0.5f) * 2.f) * 0.5f, -12.f, 6.f); break;
 	case 5: SeatHorizon = FMath::Clamp(SeatHorizon + Dir * 0.1f, 0.f, 1.f); break;
 	default: break;
 	}
@@ -2101,7 +2106,7 @@ void AShanhaiGameMode::AdjustSeat(int32 Sel, float Dir)
 
 void AShanhaiGameMode::ResetSeatSettings()
 {
-	SeatFov = 80.f; SeatForward = 0.f; SeatHeight = 0.f; SeatLateral = 0.f; SeatPitch = -6.8f; SeatHorizon = 0.f;
+	SeatFov = 86.f; SeatForward = 0.f; SeatHeight = 0.f; SeatLateral = 0.f; SeatPitch = -3.5f; SeatHorizon = 0.f;
 	ShowToast(TEXT("驾驶座已恢复默认"), TEXT("FOV 80°  ·  座椅居中  ·  俯角 -6.8°"), Amber, 1.8f);
 	SaveCockpitSettings();
 }
@@ -2126,11 +2131,11 @@ void AShanhaiGameMode::LoadCockpitSettings()
 		FParse::Value(*L, TEXT("Horizon="), SeatHorizon);
 		FParse::Value(*L, TEXT("Volume="), MasterVolume);
 	}
-	SeatFov = FMath::Clamp(SeatFov, 50.f, 100.f);
+	SeatFov = FMath::Clamp(SeatFov, 55.f, 100.f);
 	SeatForward = FMath::Clamp(SeatForward, -20.f, 10.f);
 	SeatHeight = FMath::Clamp(SeatHeight, -12.f, 6.f);
 	SeatLateral = FMath::Clamp(SeatLateral, -14.f, 14.f);
-	SeatPitch = FMath::Clamp(SeatPitch, -12.f, 4.f);
+	SeatPitch = FMath::Clamp(SeatPitch, -12.f, 6.f);
 	SeatHorizon = FMath::Clamp(SeatHorizon, 0.f, 1.f);
 	MasterVolume = FMath::Clamp(MasterVolume, 0.f, 1.f);
 }

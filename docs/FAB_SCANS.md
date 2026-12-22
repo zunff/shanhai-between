@@ -101,3 +101,20 @@
 
 > 以上 M4 素材台账与 `docs/ASSET_SOURCES.md` 顶部「M4 概览」配套；新素材登记规则见 `AGENTS.md` §2 与 `docs/LANDMARK_SOP.md` §2。
 
+## 反馈优化轮（2026-12-22 11:35 HKT）— S4_MarketHouse（由既有 M3/M4 扫描件拼装）
+
+> 本轮**没有新下载外部素材**（浏览器仅用于 Fab 页面检索/许可核对；Bamboo Chair 等页面已出现付费档，未购买）。新增成品 `public/models/scanned/S4_MarketHouse.glb`（“山海茶铺”）复用以下 5 个已在本机 `artifacts/` 的 Quixel Megascans 免费件 + 4 个既有扫描小道具：
+
+| 用途 | 源文件（本机，不入库） | 来源/许可 |
+|---|---|---|
+| 茶铺主墙身/窗/门框 | `artifacts/fab/modular_wooden_wall_kit_wcusdaudw_high.glb` | Modular Wooden Wall Kit · Quixel Megascans · Fab Standard（Free） |
+| 坡屋顶/檐下木构 | `artifacts/fab/modular_shrine_roof_bottom_wkkmej0dw_high.glb` | Modular Shrine Roof Bottom · Quixel Megascans · Fab Standard（Free） |
+| 茶摊藤篮 | `artifacts/fab_m4/historic_bazaar_basket_wicker_old_24_high.glb` | Historic Bazaar Basket Wicker Old 24 · Quixel Megascans · Fab Standard（Free） |
+| 茶摊麻袋 | `artifacts/fab_m4/historic_bazaar_sack_hemp_old_high.glb` | Historic Bazaar Sack Hemp Old · Quixel Megascans · Fab Standard（Free） |
+| 茶壶/陶器 | `artifacts/fab_m4/historic_bazaar_kettle_clay_old_high.glb` | Historic Bazaar Kettle Clay Old · Quixel Megascans · Fab Standard（Free） |
+| 木箱/纸灯/旧炉/陶壶 4 小件 | `public/models/scanned/P_{Crate,DecoLantern,Stove,ClayPitcher}.glb`（原始：`artifacts/fab/old_wooden_crate…` / `japanese_decorative_lantern…` / `old_stove…` / `clay_pitcher…`） | 既有扫描拼装件；Fab Standard（Free） |
+| 招牌/幌子文字 | `tools/blender/scanned/build_s4_market.py`（Pillow + 项目字体，`S4_tea.png` 1024×512） | 项目原创贴图 |
+
+**成品**：`S4_MarketHouse.glb` 13,153,976 B / 单 mesh / 210,572 tris / 168,182 顶点 / 7.35×8.26×7.30 m / 13 材质 / 37 贴图（≤1024²）；正面 +Y、底 z=0、原点同 S2。拼装脚本 `tools/blender/scanned/build_s4_market.py`（先 `downsample_glb.py` 1024/512 降采样，再 Blender 4.5 合并导出；检查报告 `artifacts/scanned/s4/report.json`，不入库）。预览 `public/models/scanned/previews/S4_MarketHouse_{front,f34,stall}.png`，归档 `docs/screenshots/177-scanned-s4-teahouse.png`。
+
+**导入**：`SHANHAI_IMPORT_ONLY=scan/S4_MarketHouse` 局部导入（`artifacts/ue/feedback-import-s4.log`）；`imported_assets.json` / `ShanhaiAssets.generated.inl` 各新增 1 条（`scan/S4_MarketHouse`）。商业发行前按项目口径复核许可；不得单独转售/再分发原始件。

@@ -360,18 +360,22 @@ void AShanhaiGameMode::UpdateTruckCamera(float Dt)
 		if (MirrorPods) MirrorPods->SetVisibility(true, true);
 		// ETS2-style cockpit camera: rigidly bolted to the cab. Seat position, FOV, pitch and the roll
 		// "horizontal lock" are adjustable in the F4 panel (persisted to Saved/shanhai_cockpit.txt).
-		// No artificial head-bob / high-frequency eye noise; an impact only adds a short decaying jolt.
+		// Keep a slightly wider default road view and level the eye-line; the seat controls remain additive
+		// around their existing persisted values, so old cockpit settings and the F4 panel still work.
 		const float IdleZ = 0.25f * FMath::Sin(TNow * 34.f) * (0.35f + 0.65f * FMath::Clamp(FMath::Abs(T.Speed) / 8.f, 0.f, 1.f));
 		const float Horizon = FMath::Clamp(SeatHorizon, 0.f, 1.f);
 		const FQuat QPitch(FVector(1, 0, 0), T.BodyPitch);
 		const FQuat QRoll(FVector(0, 1, 0), T.BodyRoll * (1.f - Horizon));
 		const FQuat QTruck = QYaw * QPitch * QRoll;
 		const FVector CabBase = Pos3 + FVector(0.f, 0.f, IdleZ);
-		FVector LocalEye(58.f + SeatLateral, 204.f - SeatForward, 292.f + SeatHeight);
-		LocalEye.X += FMath::Sin(TNow * 67.f) * T.Shake * 0.8f;
-		LocalEye.Z += FMath::Sin(TNow * 53.f + 1.1f) * T.Shake * 0.6f;
+		// Left-seat eye point, slightly above the wheel so the windscreen fills the upper frame.
+		FVector LocalEye(58.f + SeatLateral, 222.f - SeatForward, 306.f + SeatHeight);
+		// Collision shake should read as a small suspension jolt, not a vibrating camera.
+		LocalEye.X += FMath::Sin(TNow * 67.f) * T.Shake * 0.18f;
+		LocalEye.Z += FMath::Sin(TNow * 53.f + 1.1f) * T.Shake * 0.16f;
 		const FVector Eye = CabBase + QTruck.RotateVector(LocalEye);
-		const float PitchRad = FMath::DegreesToRadians(FMath::Clamp(SeatPitch, -20.f, 10.f));
+		// F4 seat pitch is the actual camera pitch: what the panel shows is what the driver sees.
+		const float PitchRad = FMath::DegreesToRadians(FMath::Clamp(SeatPitch, -12.f, 6.f));
 		const FVector LocalTarget = LocalEye + FVector(0.f, 2400.f, 2400.f * FMath::Tan(PitchRad));
 		const FVector Target = CabBase + QTruck.RotateVector(LocalTarget);
 		FQuat QR = (Target - Eye).Rotation().Quaternion();
@@ -379,11 +383,12 @@ void AShanhaiGameMode::UpdateTruckCamera(float Dt)
 		QR = QR * FQuat(FVector(0, 0, 1), LookYaw) * FQuat(FVector(0, 1, 0), LookPitch);
 		if (T.Shake > 0.001f)
 		{
-			QR = QR * FQuat(FVector(1, 0, 0), FMath::Sin(TNow * 49.f) * T.Shake * 0.030f)
-			        * FQuat(FVector(0, 1, 0), FMath::Sin(TNow * 61.f) * T.Shake * 0.022f);
+			QR = QR * FQuat(FVector(1, 0, 0), FMath::Sin(TNow * 49.f) * T.Shake * 0.006f)
+			        * FQuat(FVector(0, 1, 0), FMath::Sin(TNow * 61.f) * T.Shake * 0.004f);
 		}
 		CameraActor->SetActorLocationAndRotation(Eye, QR);
-		const float TargetFov = FMath::Clamp(SeatFov, 45.f, 105.f);
+		// Horizontal FOV is the persisted F4 value; 86° default gives a natural over-the-wheel view.
+		const float TargetFov = FMath::Clamp(SeatFov, 55.f, 100.f);
 		CamFov = bCamInit ? FMath::FInterpTo(CamFov, TargetFov, Dt, 8.f) : TargetFov;
 		CameraActor->GetCameraComponent()->SetFieldOfView(CamFov);
 		if (MirrorPods)
@@ -451,8 +456,11 @@ void AShanhaiGameMode::BuildTruckCockpitExtras()
 	// Two small live mirror pods fixed in camera space (X forward, Y right, Z up, cm). They sit at the upper
 	// left / right edges of the first-person frame, outboard of the road view and below the HUD header.
 	FShanhaiMeshBuf BufL, BufR, BufBez;
-	const float Dist = 62.f;
-	const float HalfW = 8.0f, HalfH = 6.25f, Cz = 8.0f, Cy = 41.0f;
+	// Keep the pods in front of the cab geometry (inside the near clip plane) so the driver-side
+	// mirror is never hidden behind the A-pillar/steering wheel when seated on the left.
+	const float Dist = 32.f;
+	const float PodK = Dist / 78.f;
+	const float HalfW = 6.4f * PodK, HalfH = 4.8f * PodK, Cz = 15.5f * PodK, Cy = 54.0f * PodK;
 	for (int32 i = 0; i < 2; ++i)
 	{
 		const float Side = i == 0 ? -1.f : 1.f; // screen right = +Y
@@ -462,12 +470,12 @@ void AShanhaiGameMode::BuildTruckCockpitExtras()
 		          FVector(Cx, Cc + HalfW, Cz - HalfH), FVector(Cx, Cc - HalfW, Cz - HalfH),
 		          FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1), FLinearColor::White);
 		// dark bezel + short mounting stalk, just behind the screen
-		const float BX = Cx + 0.35f;
-		const float BW = HalfW + 1.15f, BH = HalfH + 1.15f;
+		const float BX = Cx + 0.35f * PodK;
+		const float BW = HalfW + 1.15f * PodK, BH = HalfH + 1.15f * PodK;
 		BufBez.AddQuad(FVector(BX, Cc - BW, Cz + BH), FVector(BX, Cc + BW, Cz + BH),
 		               FVector(BX, Cc + BW, Cz - BH), FVector(BX, Cc - BW, Cz - BH),
 		               FVector2D(0, 0), FVector2D(1, 0), FVector2D(1, 1), FVector2D(0, 1), FLinearColor::White);
-		BufBez.AddBox(FTransform(FRotator(0.f, 0.f, 0.f), FVector(Cx + 0.9f, Cc, Cz - BH - 1.7f)), FVector(0.55f, 2.4f, 1.8f), FLinearColor::White, 1.f);
+		BufBez.AddBox(FTransform(FRotator(0.f, 0.f, 0.f), FVector(Cx + 0.9f * PodK, Cc, Cz - BH - 1.7f * PodK)), FVector(0.55f * PodK, 2.4f * PodK, 1.8f * PodK), FLinearColor::White, 1.f);
 	}
 
 	for (int32 i = 0; i < 2; ++i)
@@ -491,7 +499,7 @@ void AShanhaiGameMode::BuildTruckCockpitExtras()
 		Cap->RegisterComponent();
 		Cap->TextureTarget = RT;
 		Cap->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
-		Cap->FOVAngle = 58.f;
+		Cap->FOVAngle = 62.f;
 		Cap->bCaptureEveryFrame = false;
 		Cap->bCaptureOnMovement = false;
 		Cap->bAlwaysPersistRenderingState = true;
@@ -983,4 +991,3 @@ void AShanhaiGameMode::UpdateTraffic(float Dt)
 		}
 	}
 }
-

@@ -103,6 +103,21 @@ struct FShanhaiWorldGen
 	TMap<FString, TArray<FTransform>> Inst;
 
 	int32 NumBuildings = 0, NumTowers = 0, NumScanned = 0, NumLandmarks = 0, NumLandmarksMissing = 0, NumPeople = 0, NumProps = 0, NumVeh = 0, NumSigns = 0, NumTowersShadow = 0, NumStops = 0, NumInst = 0;
+	// World-space footprint guards cover the inside of bends as well as straight lots.
+	struct FFootprint { FVector2D Center; float Radius; };
+	TArray<FFootprint> Occupied;
+	void ReserveLot(float S, float Lat, float Width, float Depth)
+	{
+		Occupied.Add({At2(S, Lat), 0.5f * FMath::Sqrt(Width * Width + Depth * Depth)});
+	}
+	bool LotFree(const FVector2D& Center, float Radius) const
+	{
+		for (const FFootprint& Lot : Occupied)
+		{
+			if (FVector2D::DistSquared(Center, Lot.Center) < FMath::Square(Lot.Radius + Radius + 0.65f)) { return false; }
+		}
+		return true;
+	}
 
 	// ------------------------------------------------------------------------------------------------ route-space helpers
 	float CompS(float LS) const { return bReversed ? (Off + (LS1 - LS)) : (Off + (LS - LS0)); }
@@ -122,6 +137,8 @@ struct FShanhaiWorldGen
 	void Up(FShanhaiMeshBuf& B, float S0, float S1, float L0, float L1, float Z, const FLinearColor& Col = CW, float Tile = 6.f)
 	{
 		if (S1 - S0 < 0.001f || FMath::Abs(L1 - L0) < 0.001f) { return; }
+		// CompS decreases along reverse journeys. Preserve top faces for one-sided asphalt, grass and water.
+		if ((L0 > L1) != bReversed) { Swap(L0, L1); }
 		B.AddQuad(At(S0, L0, Z), At(S1, L0, Z), At(S1, L1, Z), At(S0, L1, Z),
 			FVector2D(L0 / Tile, S0 / Tile), FVector2D(L0 / Tile, S1 / Tile), FVector2D(L1 / Tile, S1 / Tile), FVector2D(L1 / Tile, S0 / Tile), Col);
 	}
@@ -140,7 +157,13 @@ struct FShanhaiWorldGen
 		else
 			B.AddQuad(At(S1, -LatAbs, Z0), At(S0, -LatAbs, Z0), At(S0, -LatAbs, Z1), At(S1, -LatAbs, Z1), FVector2D(U1, V1), FVector2D(U0, V1), FVector2D(U0, V0), FVector2D(U1, V0), Col);
 	}
-	void GlowFace(float S0, float S1, int32 Side, float LatAbs, float Z0, float Z1, const FLinearColor& Col) { Face(Glow, S0, S1, Side, LatAbs, Z0, Z1, Col, true); }
+	// Leave the imported doors, lattice and glazing visible. A recessed lintel light replaces the
+	// opaque emissive rectangles that previously covered entire windows even in broad daylight.
+	void GlowFace(float S0, float S1, int32 Side, float LatAbs, float Z0, float Z1, const FLinearColor& Col)
+	{
+		if (Col.R < 0.24f || S1 - S0 <= 0.4f) { return; }
+		Face(Glow, S0 + 0.12f, S1 - 0.12f, Side, LatAbs, FMath::Max(Z0, Z1 - 0.075f), Z1, Col * 0.48f, true);
+	}
 	// Flat glow quad perpendicular to the route at S.
 	void GlowFront(float S, float Lat0, float Lat1, float Z0, float Z1, const FLinearColor& Col, bool bFront = true)
 	{
@@ -396,14 +419,17 @@ struct FShanhaiWorldGen
 				if (B - A < 0.05f) { continue; }
 				const FShanhaiRiverBand* Active = nullptr;
 				for (const FShanhaiRiverBand& R : Rivers) { if (B > R.S0 + 0.01f && A < R.S1 - 0.01f) { Active = &R; break; } }
-				if (Active)
+				// A river band can span several kilometres and a 180-degree turn. A single quad
+				// between its endpoints left a white void behind the pavement on the whole bend.
+				for (float S = A; S < B; S += 8.f)
 				{
-					Up(GrassB, A, B, Active->Lat + 8.f, LeftEdge, -0.06f, CW, 9.f);
-					Up(WaterB, A, B, Active->Lat - Active->Width, Active->Lat + 8.f, -2.35f, CW, 10.f);
-				}
-				else
-				{
-					Up(GrassB, A, B, -260.f, LeftEdge, -0.06f, CW, 9.f);
+					const float E = FMath::Min(S + 8.f, B);
+					if (!Active) { Up(GrassB, S, E, -260.f, LeftEdge, -0.06f, CW, 9.f); continue; }
+					const float NearBank = Active->Lat + 8.f, FarBank = Active->Lat - Active->Width;
+					Up(GrassB, S, E, NearBank, LeftEdge, -0.06f, CW, 9.f);
+					Up(WaterB, S, E, FarBank - 0.5f, NearBank + 0.5f, -2.35f, CW, 10.f);
+					Up(GrassB, S, E, -260.f, FarBank, -0.06f, CW, 9.f);
+					Face(Conc, S, E, -1, -FarBank, -2.52f, -0.05f, CW);
 				}
 			}
 		}
@@ -449,6 +475,47 @@ struct FShanhaiWorldGen
 				const float E = FMath::Min(S + 7.5f, SEnd), M = 0.5f * (S + E), HL = 0.5f * (E - S) + 0.035f;
 				Box(Conc, M, Side * (Half + WalkW * 0.5f), 0.085f, HL, WalkW * 0.5f, 0.085f, CW, 1.8f);
 				Box(Conc, M, Side * (Half + 0.23f), 0.105f, HL, 0.23f, 0.105f, C_Kerb, 1.2f);
+			}
+			// Real streets have repeated paving joints and drainage details; break the unbroken sidewalk slab
+			// into readable bays without spawning separate components (all detail stays in the existing buffers).
+			for (float S = LS0 + 4.f; S < LS1 - 2.f; S += 3.2f)
+			{
+				if (NearCrossing(C, S, 4.5f)) { continue; }
+				// M_Concrete ignores vertex tint. Use the vertex-colour pass for joints and tactile tiles.
+				Up(Paint, S, S + 0.025f, Side * (Half + 0.48f), Side * (Half + WalkW - 0.18f), 0.178f,
+					FLinearColor(0.085f, 0.085f, 0.08f), 1.2f);
+			}
+			// Small recessed storm grates just inside the kerb. Spacing is intentionally sparse to avoid
+			// turning long city roads into a high-vertex patterned overlay.
+			for (float S = LS0 + 18.f; S < LS1 - 12.f; S += 31.f)
+			{
+				if (NearCrossing(C, S, 8.f)) { continue; }
+				const float DrainLat = Side * (Half + 0.72f);
+				Box(Paint, S, DrainLat, 0.181f, 0.34f, 0.24f, 0.012f, C_DarkTrim, 0.8f);
+				for (int32 Bar = -2; Bar <= 2; ++Bar)
+				{
+					Box(Conc, S, DrainLat + Side * (float)Bar * 0.075f, 0.196f, 0.27f, 0.018f, 0.008f,
+						FLinearColor(0.38f, 0.40f, 0.41f), 0.5f);
+				}
+			}
+		}
+		// Tactile warning paving on both sidewalk approaches to each zebra crossing. Its amber contrast
+		// and raised-dot pattern give close first-person views a familiar Chinese-city streetscape cue.
+		for (const float CS : C.Crossings)
+		{
+			if (CS < LS0 - 5.f || CS > LS1 + 5.f) { continue; }
+			for (int32 Side = -1; Side <= 1; Side += 2)
+			{
+				const float Lat0 = Side * (Half + 0.38f), Lat1 = Side * (Half + WalkW - 0.30f);
+				for (int32 Approach = -1; Approach <= 1; Approach += 2)
+				{
+					const float T0 = CS + Approach * 5.8f;
+					Up(Paint, T0 - 0.52f, T0 + 0.52f, Lat0, Lat1, 0.181f, FLinearColor(0.60f, 0.36f, 0.09f), 0.8f);
+					for (float Lat = Lat0 + Side * 0.22f; Side > 0 ? Lat < Lat1 - 0.12f : Lat > Lat1 + 0.12f; Lat += Side * 0.42f)
+					{
+						Box(Paint, T0, Lat, 0.195f, 0.045f, 0.045f, 0.014f, FLinearColor(0.86f, 0.58f, 0.22f), 0.25f);
+					}
+				}
 			}
 		}
 
@@ -509,7 +576,8 @@ struct FShanhaiWorldGen
 
 		// ---- street lamps + trees (both sides)
 		const float LampStep = FMath::Max(18.f, Rd.LampSpacing);
-		const TCHAR* TreeKeys[5] = { TEXT("veg/camphor"), TEXT("veg/ginkgo"), TEXT("veg/camphor"), TEXT("veg/maple"), TEXT("veg/bamboo") };
+		// Plant coherent runs instead of repeating a rainbow of unrelated species at every lamp.
+		const TCHAR* TreeKeys[5] = { TEXT("veg/camphor"), TEXT("veg/ginkgo"), TEXT("veg/camphor"), TEXT("veg/maple"), TEXT("veg/camphor") };
 		for (int32 Side = -1; Side <= 1; Side += 2)
 		{
 			int32 LampIdx = 0;
@@ -518,13 +586,13 @@ struct FShanhaiWorldGen
 				if (NearCrossing(C, S, 9.f)) { continue; }
 				const float LatP = Side * (Half + 0.62f);
 				Box(Paint, S, LatP, 4.4f, 0.10f, 0.10f, 4.4f, C_Pole, 1.f);
-				Box(Paint, S, Side * (Half + 1.65f), 8.74f, 0.07f, 1.05f, 0.07f, C_Pole, 1.f);
-				Box(Paint, S, Side * (Half + 2.72f), 8.74f, 0.30f, 0.20f, 0.08f, C_Pole, 1.f);
-				Box(Glow, S, Side * (Half + 2.72f), 8.64f, 0.26f, 0.16f, 0.035f, G_LampWarm);
+				Box(Paint, S, Side * (Half - 0.43f), 8.74f, 0.07f, 1.05f, 0.07f, C_Pole, 1.f);
+				Box(Paint, S, Side * (Half - 1.48f), 8.74f, 0.30f, 0.20f, 0.08f, C_Pole, 1.f);
+				Box(Glow, S, Side * (Half - 1.48f), 8.64f, 0.26f, 0.16f, 0.035f, G_LampWarm);
 				// every second lamp gets a real warm point light (budget: <= 34 per city zone)
 				if ((LampIdx & 1) == 0 && Lights.Num() < 34)
 				{
-					AddLight(S, Side * (Half + 2.5f), 7.9f, FLinearColor(1.0f, 0.72f, 0.44f), 120.f, 1350.f);
+					AddLight(S, Side * (Half - 1.48f), 7.9f, FLinearColor(1.0f, 0.72f, 0.44f), 120.f, 1350.f);
 				}
 				++LampIdx;
 			}
@@ -539,10 +607,19 @@ struct FShanhaiWorldGen
 					bool bGap = false;
 					for (const FShanhaiLandmarkDef& L : C.Landmarks) { if (L.S >= 0.f && S > L.S - L.Gap && S < L.S + L.Gap && FMath::Sign(L.Lat) == (float)Side) { bGap = true; break; } }
 					if (bGap) { continue; }
-					const FString Key = TreeKeys[(TreeIdx + (Side > 0 ? 0 : 2)) % 5];
+					const FString Key = TreeKeys[(TreeIdx / 6 + (Side > 0 ? 0 : 2)) % 5];
 					const float LatT = Side * (Half + 1.35f + 0.3f * Rnd.FRand());
 					const float Sc = 0.86f + 0.34f * Rnd.FRand();
-					Inst.FindOrAdd(Key).Add(FTransform(FQuat(FVector(0, 0, 1), Rnd.FRand() * 2.f * PI), At(S + Rnd.FRandRange(-2.f, 2.f), LatT, 0.17f), FVector(Sc)));
+					// Consume the same draws before opening sight lines: downstream lot choices stay identical.
+					const FTransform Tree(FQuat(FVector(0, 0, 1), Rnd.FRand() * 2.f * PI), At(S + Rnd.FRandRange(-2.f, 2.f), LatT, 0.17f), FVector(Sc));
+					bool bClearView = false;
+					for (const FShanhaiLandmarkDef& L : C.Landmarks)
+					{
+						if (L.S < 0.f || L.Lat * Side <= 0.f) { continue; }
+						const float Approach = FMath::Max(L.Gap + 16.f, 2.f * FMath::Abs(L.Lat) + 23.f);
+						if (FMath::Abs(S - L.S) < Approach) { bClearView = true; break; }
+					}
+					if (!bClearView) { AddInst(Key, Tree); }
 					++TreeIdx;
 				}
 			}
@@ -608,7 +685,7 @@ struct FShanhaiWorldGen
 		P.LatC = (float)Side * (LatFrontAbs + 0.02f + 0.5f * P.D);
 		const FTransform Xf(FQuat(FVector(0, 0, 1), Fr(SMid).Yaw + (Side < 0 ? HALF_PI : -HALF_PI)), At(SMid, P.LatC, 0.5f * P.H), FVector(Sc));
 		const FString Key = FString(TEXT("bld/")) + Sp.Slug;
-		if (AddStatic(Key, Xf, bShadow)) { ++NumBuildings; }
+		if (AddStatic(Key, Xf, bShadow)) { ++NumBuildings; ReserveLot(SMid, P.LatC, P.W, P.D); }
 		return P;
 	}
 
@@ -626,6 +703,7 @@ struct FShanhaiWorldGen
 		if (AddStatic(Key, Xf, bShadow))
 		{
 			++NumTowers;
+			ReserveLot(SMid, LatC, Sp.RawW * Sc, D);
 			if (bShadow) { ++NumTowersShadow; }
 			if (H > 58.f)
 			{
@@ -719,7 +797,11 @@ struct FShanhaiWorldGen
 		const float SMid = SStart + 0.5f * Sp.W;
 		const float LatC = (float)Side * (LatFrontAbs + 0.02f + 0.5f * Sp.D);
 		const FTransform Xf(FQuat(FVector(0, 0, 1), Fr(SMid).Yaw + (Side < 0 ? HALF_PI : -HALF_PI)), At(SMid, LatC, 0.f), FVector(1.f));
-		if (AddStatic(FString(TEXT("scan/")) + Sp.Slug, Xf, true)) { ++NumScanned; ++NumBuildings; }
+		if (AddStatic(FString(TEXT("scan/")) + Sp.Slug, Xf, true))
+		{
+			++NumScanned; ++NumBuildings;
+			ReserveLot(SMid, LatC, Sp.W + 0.5f, Sp.D + 0.7f);
+		}
 		const float Facade = LatFrontAbs + 0.02f - 0.14f;
 		Box(Paint, SMid, Side * (Facade - 0.04f), 3.02f, Sp.W * 0.5f - 0.2f, 0.055f, 0.44f, C_WoodDark, 2.f);
 		const int32 SignId = PickFasciaSign(SignSet);
@@ -932,7 +1014,7 @@ struct FShanhaiWorldGen
 				if (S > 12.f && S < 86.f && Side > 0) { continue; }
 				const bool bAncient = (PB.Theme == TEXT("tang") || PB.Theme == TEXT("old"));
 				const TCHAR* Slug = bAncient ? PeopleAncient[Rnd.RandRange(0, UE_ARRAY_COUNT(PeopleAncient) - 1)] : People[Rnd.RandRange(0, UE_ARRAY_COUNT(People) - 1)];
-				const float LatP = Side * (Half + 1.6f + 2.2f * Rnd.FRand());
+				const float LatP = Side * (Half + 1.75f + FMath::Max(0.f, Rd.Sidewalk - 2.20f) * Rnd.FRand());
 				const float YawOff = (Rnd.FRand() < 0.5f ? 0.f : PI) + Rnd.FRandRange(-0.7f, 0.7f);
 				AddPerson(Slug, S, LatP, WalkZ, Rnd.FRandRange(1.62f, 1.80f), YawOff);
 			}
@@ -971,11 +1053,155 @@ struct FShanhaiWorldGen
 			if (NearCrossing(C, S, 12.f)) { continue; }
 			const int32 Side = Rnd.FRand() < 0.5f ? 1 : -1;
 			const float LatP = Side * (Half + Rd.Sidewalk - 1.0f);
-			const int32 Kind = Rnd.RandRange(0, 2);
+			const int32 Kind = Rnd.RandRange(0, 3);
 			if (Kind == 0) { AddProp(TEXT("painted_wooden_bench"), S, LatP, WalkZ, Side > 0 ? -HALF_PI : HALF_PI); }
 			else if (Kind == 1) { AddProp(TEXT("utility_box_02"), S, LatP, WalkZ, 0.f, true, 1.f); }
-			else { AddProp(TEXT("planter_box_01"), S, LatP, WalkZ, 0.f, true, 1.f); }
+			else if (Kind == 2) { AddProp(TEXT("planter_box_01"), S, LatP, WalkZ, 0.f, true, 1.f); }
+			else { AddProp(TEXT("metal_trash_can"), S, LatP, WalkZ, 0.f, true, 0.9f); }
 		}
+
+	}
+
+	// All additions are batched by mesh; this pass never advances the authored lots/people RNG.
+	// The originals count towards the recipe budget, the three additional building classes are
+	// reported separately so the totals and provenance remain auditable.
+	void BuildCityDepth(const FShanhaiCityRecipe& C, const FShanhaiRoadSpline& Rd)
+	{
+		const float Edge = Rd.HalfWidth + Rd.Sidewalk;
+		const TArray<FShanhaiRiverBand> Rivers = RiversOf(C);
+		int32 Markets = 0, Kiosks = 0, Courtyards = 0, Skyline = 0, Plantings = 0;
+		const FString MarketKey(TEXT("scan/S4_MarketHouse"));
+		const bool bMarket = ShanhaiAssets::GetMeshPaths(MarketKey).Num() == 1;
+		auto RiverAt = [&Rivers](int32 Side, float S, float Margin) -> const FShanhaiRiverBand*
+		{
+			if (Side < 0)
+			{
+				for (const FShanhaiRiverBand& R : Rivers) { if (S >= R.S0 - Margin && S <= R.S1 + Margin) { return &R; } }
+			}
+			return nullptr;
+		};
+		auto Protected = [this, &C](int32 Side, float S, float Margin)
+		{
+			if (S < LS0 + Margin || S > LS1 - Margin || (Side > 0 && S < 94.f + Margin)) { return true; }
+			for (const FShanhaiLandmarkDef& L : C.Landmarks)
+			{
+				if (L.S < 0.f || Side * L.Lat <= 0.f) { continue; }
+				if (FMath::Abs(S - L.S) < FMath::Max(L.Gap, FMath::Abs(L.Lat) * 1.8f) + Margin) { return true; }
+			}
+			for (const FShanhaiStopDef& St : C.Stops)
+			{
+				if (Side * St.Lat > 0.f && FMath::Abs(St.S - S) < 14.f + Margin) { return true; }
+			}
+			return NearCrossing(C, S, 12.f + Margin);
+		};
+		// Centred mint pivots and ground-origin scanned pivots both land on the actual rendered
+		// surface. Front is the absolute lateral distance to the road-facing (+Y) edge, in metres.
+		auto Place = [this](const FString& Key, int32 Side, float S, float Front, float Ground, float Scale, bool bFar)
+		{
+			UStaticMesh* Mesh = ShanhaiAssets::FindMesh(Key, TEXT(""));
+			if (!Mesh) { return false; }
+			const FBox Bounds = Mesh->GetBoundingBox();
+			const FVector Ext = Bounds.GetExtent() * (Scale * 0.01f);
+			if (Ext.X <= 0.01 || Ext.Y <= 0.01 || Ext.Z <= 0.01 || (!bFar && Ext.Y > 9.0)) { return false; }
+			const float Radius = (float)Ext.Size2D();
+			const float Lat = Side * (Front + (float)Ext.Y);
+			const FVector2D Center = At2(S, Lat);
+			if (!LotFree(Center, Radius)) { return false; }
+			if (bFar)
+			{
+				// Far-bank clusters must not land on a parallel carriageway after a switchback.
+				float NearestS, NearestLat;
+				Route->Nearest(Center, NearestS, NearestLat);
+				if (FMath::Abs(NearestLat) < Radius + 30.f) { return false; }
+			}
+			const FQuat Q(FVector::UpVector, Fr(S).Yaw + (Side > 0 ? -HALF_PI : HALF_PI));
+			FVector Base = Bounds.GetCenter(); Base.Z = Bounds.Min.Z;
+			AddInst(Key, FTransform(Q, At(S, Lat, Ground) - Q.RotateVector(Base * Scale), FVector(Scale)));
+			Occupied.Add({Center, Radius});
+			return true;
+		};
+
+		for (int32 Side : {-1, 1})
+		{
+			FRandomStream Detail((int32)C.Seed ^ FMath::RoundToInt(LS0 * 17.f) ^ (Side > 0 ? 773 : 233));
+			// Spread independent groups over the full street; avoid consuming the entire skyline
+			// budget on the first few left-side lots. Alternate clusters with open views to the river.
+			for (float S = LS0 + Detail.FRandRange(64.f, 140.f); S < LS1 - 55.f; S += Detail.FRandRange(245.f, 325.f))
+			{
+				const FBandParams BP = ParamsAt(C, Rd, Side, S);
+				if (BP.Skyline < 0.1f || Protected(Side, S, 35.f)) { continue; }
+				const bool bLow = BP.Theme == TEXT("tang") || BP.Theme == TEXT("old");
+				const FShanhaiRiverBand* R = RiverAt(Side, S, 45.f);
+				if (R && (S < R->S0 + 40.f || S > R->S1 - 40.f)) { continue; }
+				const float Front = R ? -R->Lat + R->Width + 14.f : Detail.FRandRange(54.f, 78.f);
+				const int32 Index = bLow ? 1 : Detail.RandRange(0, 2);
+				const auto& Sp = ShanhaiBuildings::TowerCatalog()[Index];
+				const FString Key = FString(TEXT("bld/")) + Sp.Slug;
+				const float H = bLow ? 32.f : Detail.FRandRange(52.f, 102.f);
+				const float Sc = FMath::Min3(H / Sp.RawH, 31.f / Sp.RawW, 29.f / Sp.RawD);
+				if (Place(Key, Side, S, Front, -0.06f, Sc, true))
+				{
+					++Skyline;
+					if (!bLow && Detail.FRand() < 0.62f && Place(Key, Side, S + 36.f, Front + 9.f, -0.06f, Sc * 0.82f, true)) { ++Skyline; }
+				}
+			}
+			// One market candidate per neighbourhood, at most two scanned units per side/zone.
+			if (bMarket)
+			{
+				float Next = LS0 + 110.f;
+				for (int32 n = 0; n < 2; ++n)
+				{
+					for (; Next < LS1 - 30.f; Next += 49.f)
+					{
+						if (Protected(Side, Next, 10.f) || RiverAt(Side, Next, 10.f)) { continue; }
+						if (Place(MarketKey, Side, Next, Edge + 1.1f, 0.025f, 1.f, false)) { ++Markets; Next += Len * 0.5f; break; }
+					}
+				}
+			}
+			for (float S = LS0 + 115.f; S < LS1 - 25.f; S += Detail.FRandRange(195.f, 305.f))
+			{
+				if (Protected(Side, S, 6.f)) { continue; }
+				if (Place(TEXT("bld/street-food-kiosk"), Side, S, Edge + 1.55f, 0.025f, 1.26f, false)) { ++Kiosks; ++NumProps; }
+			}
+			// Recessed second row, leaving the original street fronts and all their signage intact.
+			for (float S = LS0 + 51.f; S < LS1 - 32.f; S += Detail.FRandRange(92.f, 146.f))
+			{
+				if (Protected(Side, S, 14.f) || RiverAt(Side, S, 20.f)) { continue; }
+				const FBandParams BP = ParamsAt(C, Rd, Side, S);
+				const bool bOld = BP.Theme == TEXT("tang") || BP.Theme == TEXT("old");
+				const auto& Sp = ShanhaiBuildings::StreetCatalog()[bOld ? (Detail.FRand() < 0.5f ? 9 : 13) : (Detail.FRand() < 0.5f ? 2 : 5)];
+				const float Sc = FMath::Min3(Sp.MaxH / Sp.RawH, 21.f / Sp.RawW, 17.f / Sp.RawD);
+				const float Front = Detail.FRandRange(26.f, 33.f);
+				if (Place(FString(TEXT("bld/")) + Sp.Slug, Side, S, Front, -0.06f, Sc, false)) { ++Courtyards; }
+			}
+			// Mixed-height verge planting sets off the pavement from the bare rear apron. Shrubs
+			// and flowers stay below the windows; tall species only go behind an empty forecourt.
+			for (float S = LS0 + 26.f; S < LS1 - 24.f; S += Detail.FRandRange(21.f, 41.f))
+			{
+				if (Protected(Side, S, 5.f)) { continue; }
+				const float Lat = Side * (Edge + Detail.FRandRange(2.2f, 4.2f));
+				if (!LotFree(At2(S, Lat), 4.7f)) { continue; }
+				const int32 N = Detail.RandRange(3, 5);
+				const float Start = S - 0.9f * (N - 1);
+				Up(GrassB, Start - 1.0f, 2.f * S - Start + 1.0f, Lat - 1.f, Lat + 1.f, 0.04f, CW, 2.f);
+				for (int32 j = 0; j < N; ++j)
+				{
+					const float FoliageS = Start + j * 1.8f, Sc = Detail.FRandRange(0.73f, 1.18f);
+					const FQuat Q(FVector::UpVector, Detail.FRand() * 2.f * PI);
+					AddInst(j == 1 ? TEXT("veg/flowers") : TEXT("veg/shrub"), FTransform(Q, At(FoliageS, Lat, 0.035f), FVector(Sc)));
+					++Plantings;
+				}
+				const float Back = Side * (Edge + 8.5f);
+				if (LotFree(At2(S, Back), 3.5f))
+				{
+					AddInst(RiverAt(Side, S, 0.f) ? TEXT("veg/willow") : TEXT("veg/camphor"),
+						FTransform(FQuat(FVector::UpVector, Detail.FRand() * 2.f * PI), At(S, Back, 0.025f), FVector(1.32f)));
+					++Plantings;
+				}
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("[World][Depth] zone=%s authoredStreet=%d authoredTowers=%d extraCC0Courts=%d extraCC0Skyline=%d extraScanS4=%d s4Registered=%d kiosks=%d planting=%d totalBuildingsInclTowers=%d"),
+			*Zone->Key, NumBuildings, NumTowers, Courtyards, Skyline, Markets, bMarket ? 1 : 0, Kiosks, Plantings, NumBuildings + NumTowers + Courtyards + Skyline + Markets);
 	}
 
 	// ------------------------------------------------------------------------------------------------ city zone entry (district range [LS0..LS1])
@@ -990,6 +1216,7 @@ struct FShanhaiWorldGen
 		BuildCityLots(C, Rd);
 		if (LS0 <= 10.f && LS1 >= 90.f) { BuildCityHub(C, Rd); }
 		BuildCityStopsAndLife(C, Rd);
+		BuildCityDepth(C, Rd);
 
 		// landmarks: exactly one zone owns each placement (by centre); street-front gaps apply on both sides of a boundary
 		for (const FShanhaiLandmarkDef& L : C.Landmarks)

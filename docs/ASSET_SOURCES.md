@@ -303,3 +303,11 @@
 ## 7. 旧 Web 原型（冻结参考）
 
 `src/` 等目录保留 Three.js r187 + TypeScript + Vite 版本与 WebAudio 合成音效；其依赖（Three.js、Vite 等）按各自许可证；Web 版未使用外部模型/贴图，全部为代码/Canvas 程序化或自建 GLB。
+
+## 8. 2026-12-22 反馈优化轮（未打包）
+
+| 类别 | 来源 / 位置 | 许可 | 用途 | 备注 |
+|---|---|---|---|---|
+| **Natural Earth 地理数据** | `artifacts/ue/ShanhaiAtlas-{countries,provinces,rivers,places}.zip`（本机，不入库）；烘焙产物 `unreal/Source/Shanhai/ShanhaiAtlasData.inl`，脚本 `tools/ShanhaiAtlas.py` | **Public Domain**（Natural Earth，naturalearthdata.com） | 主菜单中国公路网：国界/海岸、省界、主要河流、城市点；G65/G85 为用城际节点连的**游戏线路示意**，非真实公路线形；非导航地图 | 数据来源记录在 `docs/FEEDBACK_OPTIMIZATION.md` §1；菜单代码 `ShanhaiAtlas.h` + `ShanhaiAtlasMenu.inl` |
+| **S4_MarketHouse（山海茶铺）** | `public/models/scanned/S4_MarketHouse.glb`（13.15 MB）；源件为既有 `artifacts/fab/` 的 Modular Wooden Wall Kit / Modular Shrine Roof Bottom、`artifacts/fab_m4/` 的 Historic Bazaar Basket/Sack/Kettle、以及既有 `P_Crate/P_DecoLantern/P_Stove/P_ClayPitcher` | Quixel Megascans · Fab Standard（Free）；文字贴图项目原创 | 三城老街临街茶铺/市集节点（`ShanhaiWorldGen.cpp::BuildCityDepth`，每侧≤2 座/区）；S4 预览入 `docs/screenshots/177` | 逐件清单/尺寸/面数见 `docs/FAB_SCANS.md` 末节与 `public/models/scanned/SOURCES.md`；原始件在本机不入库 |
+| **本轮未新下载外部素材** | 浏览器/Edge 仅打开 Fab 页面核对候选；未购买/未下单 | — | 新能见到的产品变化来自本机既有扫描件与代码 | 下一轮若要接入写实卡车驾驶舱，需另找可下载且许可明确的模型并在接入前核验 |

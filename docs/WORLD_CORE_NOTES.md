@@ -255,3 +255,12 @@ void EnterWorldCorridor(CorridorId);                               void EnterWor
 - 重资产：`cd_kuanzhai` 715 / `cd_jinli` 771 / `cd_panda` 544 个静态组件（导入按 GLB 节点/材质拆 mesh）→ 首建 0.8–4.0 s、常驻 draw call 高；后续应合并/实例化或只保留主部件。
 - 走廊：LLM 扩容（17.04/16.38 km, 3 zones each, 2 服务区/条 + 隧道/大桥/兵马俑）由 corridor-builder 落盘 `ShanhaiCorridors.inl`。
 - 其余：各城专属招牌图集、高速指示牌文字、支路路网（`Roads[1..]` 未接入）、双向 journey 实拍（只测 CQ→XA）、夜景/晴/雨 mood 未做逐城截图、行人/车流为静态/8 车布局。
+
+## 10. 反馈优化轮（2026-12-22 · 未打包）
+
+- **地图**：`ShanhaiAtlasData.inl`（Natural Earth，公有领域）+ `ShanhaiAtlas.h` + `ShanhaiAtlasMenu.inl`；`ShanhaiUI.cpp` 世界菜单改为全国图（左）+ 川渝陕放大图（右上）；`ShanhaiGameMode.cpp` 地图点击/悬停接 `ShanhaiAtlas::HitCity`。地图路线为游戏示意，不用于导航。
+- **第一人称**：`ShanhaiTruck.cpp` 眼点 (58,222,306) cm、默认 FOV 86° / pitch −3.5°，F4 面板值与相机一致；碰撞震动大幅减小；两枚实时后视镜 pod 改为 6.4×4.8 cm（虚拟深度 32 cm，按 FOV 等比），贴屏两侧且避开 HUD；新 `-ShanhaiScript=cockpit`（`ShanhaiWorldAuto.cpp`）输出 `ue-wc-fp-01..03-*.png`。
+- **街景**：`BuildCityDepth()`（`ShanhaiWorldGen.cpp`）用独立 RNG 加第二排 CC0 楼/天际线/成组绿化/`bld/street-food-kiosk`/`metal_trash_can`，并以 `Occupied` 占地圆与 `Protected` 规则防止压路、压河、压地标/停靠；`BuildCityRoadAndGround` 河带按 8 m 分段补岸/水面/堤岸并修正反向绕序；`GlowFace` 去掉整窗不透明发光块；人行道增加铺装缝、雨水篦子、路口盲道；行道树按组同树种并为地标保留视廊。
+- **新扫描件**：`scan/S4_MarketHouse`（山海茶铺，13.15 MB / 210,572 tris）已导入并由 `BuildCityDepth` 放置（`[World][Depth]` 行有 `extraScanS4` 计数；`s4Registered=1`）。
+- **验证**（全部 1440×900，`-game -windowed`；`artifacts/ue/`）：`wc-chongqing-feedback.log`、`wc-xian-feedback.log`、`wc-chengdu-feedback.log` 三城 `PASS (XL-A)`；`feedback-round2-world.log` 完成 15 图 + 走廊 `PASS (full corridor)`；`feedback-cockpit-final.log` 3 张第一人称；**未重跑 bench、未重打包 r27**。新截图归档 `docs/screenshots/165–177`。
+- **注意**：`BuildCityDepth` 新增楼不计入 `[World][Assert]` 的 616/556/642 配方楼数（预算口径），而是单独记在 `[World][Depth]`；三城脚本输出中的 `maxBuildMs` 分别为 533/2503/6214 ms，其中成都 6.2 s 是首区/热资产下的最慢一次，下一轮若重跑 bench 需结合首建耗时评估。

@@ -429,11 +429,11 @@ private:
 	UPROPERTY() TObjectPtr<UAudioComponent> AudAmb;
 		bool bCockpitBuilt = false;
 	bool bAudioBuilt = false;
-	float SeatFov = 80.f;
+	float SeatFov = 86.f;
 	float SeatForward = 0.f;
 	float SeatHeight = 0.f;
 	float SeatLateral = 0.f;
-	float SeatPitch = -6.8f;
+	float SeatPitch = -3.5f;
 	float SeatHorizon = 0.f;
 	bool bSeatMenu = false;
 	int32 SeatSel = 0;
