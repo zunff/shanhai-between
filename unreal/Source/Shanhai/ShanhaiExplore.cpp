@@ -29,7 +29,9 @@ namespace ShanhaiExplore
 			{
 				FCityInfo C;
 				C.Id = Id; C.Name = Name; C.Short = Short; C.Tagline = Tagline; C.Mechanic = Mechanic;
-				C.RoadTarget = 1; C.LandmarkTarget = Landmarks; C.StopTarget = 8; C.ContractTarget = 8;
+				// M5: 重庆 = 主干道 + 4 支路 = 5 road targets；主停靠 35 + 支路 8 = 43 可发现 -> StopTarget 12（旧档 8 不会误满）。
+				C.RoadTarget = FString(Id) == TEXT("chongqing") ? 5 : 1;
+				C.LandmarkTarget = Landmarks; C.StopTarget = FString(Id) == TEXT("chongqing") ? 12 : 8; C.ContractTarget = 8;
 				C.Bronze = 25; C.Silver = 55; C.Gold = 80;
 				List.Add(C);
 			};
@@ -131,6 +133,25 @@ namespace ShanhaiExplore
 		case 3: return TEXT("金牌");
 		default: return TEXT("未定级");
 		}
+	}
+
+	const TArray<FString>& BranchRoads(const FString& CityId)
+	{
+		static TArray<FString> Cq = { TEXT("cq_airport_loop"), TEXT("cq_guanyinqiao_loop"), TEXT("cq_nanbin_loop"), TEXT("cq_ciqikou_loop") };
+		static TArray<FString> Empty;
+		return NormalizeCity(CityId) == TEXT("chongqing") ? Cq : Empty;
+	}
+
+	int32 BranchesFoundIn(const FShanhaiCareer& C, const FString& CityId)
+	{
+		const FString N = NormalizeCity(CityId);
+		if (N != TEXT("chongqing")) return 0;
+		int32 Count = 0;
+		for (const FString& Road : BranchRoads(N))
+		{
+			if (C.RoadsFound.Contains(FString::Printf(TEXT("%s|%s"), *N, *Road))) Count++;
+		}
+		return Count;
 	}
 
 	int32 RoadsFoundIn(const FShanhaiCareer& C, const FString& CityId)
@@ -243,6 +264,7 @@ namespace ShanhaiExplore
 		Card.bVisited = C.VisitedCities.Contains(Info->Id);
 		Card.ExplorePct = ExplorationPct(C, Info->Id);
 		Card.RoadsFound = RoadsFoundIn(C, Info->Id); Card.RoadTarget = Info->RoadTarget;
+		Card.BranchesFound = BranchesFoundIn(C, Info->Id); Card.BranchTarget = BranchRoads(Info->Id).Num();
 		Card.LandmarksFound = FMath::Min(LandmarksFoundIn(C, Info->Id), Info->LandmarkTarget); Card.LandmarkTarget = Info->LandmarkTarget;
 		Card.StopsFound = StopsFoundIn(C, Info->Id); Card.StopTarget = Info->StopTarget;
 		Card.ContractsDone = ContractsDoneIn(C, Info->Id); Card.ContractTarget = Info->ContractTarget;

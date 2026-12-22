@@ -2,6 +2,7 @@
 // M4 dynamic freight market + daily challenge + featured signature contracts.
 // Deterministic by construction: everything is a pure function of (market salt, date, refresh counter, churn, level snapshot).
 #include "ShanhaiMarket.h"
+#include "ShanhaiCompany.h"
 #include "ShanhaiExplore.h"
 #include "Misc/DateTime.h"
 #include "Algo/Sort.h"
@@ -99,6 +100,7 @@ namespace
 		float BaseWeight; // tonnes before the 0..3 t jitter
 		int32 MinLevel;
 		int32 Weight;     // draw weight
+		bool bOwnOnly = false; // M5: 6 new classes only appear in the own-trailer tab / company pool (base 16 stays on the 12 M4 classes)
 	};
 
 	const TArray<FCargoProfile>& CargoProfiles()
@@ -118,7 +120,14 @@ namespace
 				{ EShanhaiCargoType::Furniture, TEXT("家具"), 0.12f, 0.00f, 0.0f, 0.95f, 9.5f, 2, 6 },
 				{ EShanhaiCargoType::TeaLeaf, TEXT("茶叶"), 0.95f, 0.30f, 17.0f, 1.05f, 4.5f, 2, 8 },
 				{ EShanhaiCargoType::Seafood, TEXT("冰鲜"), 0.00f, 1.10f, 15.0f, 1.18f, 8.5f, 3, 8 },
-				{ EShanhaiCargoType::Electronics, TEXT("电子"), 0.90f, 0.00f, 0.0f, 1.12f, 6.0f, 3, 8 }
+				{ EShanhaiCargoType::Electronics, TEXT("电子"), 0.90f, 0.00f, 0.0f, 1.12f, 6.0f, 3, 8 },
+				// ---- M5: 6 new classes (own-trailer tab + company pool only; not drawn by the base 16 dynamic generator) ----
+				{ EShanhaiCargoType::SteelCoil, TEXT("钢材卷板"), 0.35f, 0.00f, 0.0f, 1.30f, 18.0f, 3, 0, true },
+				{ EShanhaiCargoType::CementPrecast, TEXT("水泥预制件"), 0.45f, 0.00f, 0.0f, 1.20f, 15.0f, 3, 0, true },
+				{ EShanhaiCargoType::GlassCurtain, TEXT("玻璃幕墙"), 1.20f, 0.00f, 0.0f, 1.38f, 9.5f, 4, 0, true },
+				{ EShanhaiCargoType::ExpressParcel, TEXT("快递包裹"), 0.10f, 0.00f, 0.0f, 1.16f, 5.5f, 2, 0, true },
+				{ EShanhaiCargoType::HomeAppliance, TEXT("大家电"), 0.75f, 0.00f, 0.0f, 1.18f, 8.5f, 3, 0, true },
+				{ EShanhaiCargoType::SeasonalFruit, TEXT("时令水果"), 0.30f, 0.90f, 15.0f, 1.22f, 7.0f, 2, 0, true }
 			};
 		}
 		return P;
@@ -228,12 +237,12 @@ namespace
 		// 2) cargo class (gated by level), weighted draw
 		const TArray<FCargoProfile>& CP = CargoProfiles();
 		int32 CargoW = 0;
-		for (const FCargoProfile& P : CP) { if (P.MinLevel <= LevelSnap) CargoW += P.Weight; }
+		for (const FCargoProfile& P : CP) { if (!P.bOwnOnly && P.MinLevel <= LevelSnap) CargoW += P.Weight; }
 		int32 CRoll = R.Range(CargoW);
 		int32 CargoIdx = 0;
 		for (int32 i = 0; i < CP.Num(); ++i)
 		{
-			if (CP[i].MinLevel > LevelSnap) continue;
+			if (CP[i].bOwnOnly || CP[i].MinLevel > LevelSnap) continue;
 			if (CRoll < CP[i].Weight) { CargoIdx = i; break; }
 			CRoll -= CP[i].Weight;
 		}
@@ -492,6 +501,18 @@ namespace ShanhaiMarket
 	void SetDateOverride(int32 YYYYMMDD) { GDateOverride = YYYYMMDD; }
 	int32 DateOverride() { return GDateOverride; }
 
+	// M5: game-clock date helpers. Scripts that call SetDateOverride keep the old deterministic behaviour.
+	int32 GameTodayKey(const FShanhaiCareer& C)
+	{
+		if (GDateOverride > 0) return GDateOverride;
+		return ShanhaiCompany::GameDateKey(C);
+	}
+	int64 GameNowSeconds(const FShanhaiCareer& C)
+	{
+		if (GDateOverride > 0) return FDateTime::UtcNow().ToUnixTimestamp();
+		return C.GameMinutes * 60;
+	}
+
 	int32 YesterdayOf(int32 DayKey)
 	{
 		const int32 Y = DayKey / 10000, M = (DayKey / 100) % 100, D = DayKey % 100;
@@ -516,10 +537,17 @@ namespace ShanhaiMarket
 	int32 MarketIntervalSec() { return 600; }
 	int32 GarageRefreshMinSec() { return 120; }
 
+	int32 SecondsToMidnight(const FShanhaiCareer& C)
+	{
+		if (GDateOverride > 0) return SecondsToMidnight();
+		const int32 Min = ShanhaiCompany::GameClockMinuteOfDay(C);
+		return (1440 - Min) * 60;
+	}
+
 	int32 SecondsToMarketRefresh(const FShanhaiCareer& C)
 	{
 		if (C.MarketLastRefreshUtc <= 0) return 0;
-		const int64 Now = FDateTime::UtcNow().ToUnixTimestamp();
+		const int64 Now = GameNowSeconds(C);
 		return (int32)FMath::Clamp<int64>(MarketIntervalSec() - (Now - C.MarketLastRefreshUtc), 0, MarketIntervalSec());
 	}
 
@@ -652,7 +680,7 @@ namespace ShanhaiMarket
 
 	TArray<FMarketOffer> MarketOffers(const FShanhaiCareer& C)
 	{
-		const int32 DateKey = C.MarketDay > 0 ? C.MarketDay : TodayKey();
+		const int32 DateKey = C.MarketDay > 0 ? C.MarketDay : GameTodayKey(C);
 		const int32 Refresh = C.MarketRefresh;
 		const int32 LevelSnap = C.MarketLevel > 0 ? C.MarketLevel : FMath::Clamp(C.Level, 1, 10);
 		const TArray<FMarketOffer> Base = GenerateBaseOffers(C, DateKey, Refresh, LevelSnap);
@@ -681,6 +709,149 @@ namespace ShanhaiMarket
 		return Out;
 	}
 
+	// ---------------- M5: 第 4 tab「自有挂车」专线（8 条） ----------------
+	// Deterministic per (salt, date, refresh, slot, owned trailer types). Cargo must be allowed by a trailer the player OWNS
+	// (TrailerMask & OwnedMask); pay is x1.35 and time limit x0.8 vs the base market. Completion churns the slot (ownChurn).
+	FMarketOffer MakeOwnOffer(uint32 Seed, int32 DateKey, int32 Refresh, int32 Slot, int32 ChurnIdx, int32 LevelSnap, int32 OwnedMask)
+	{
+		FRng R(Seed);
+		FMarketOffer O;
+		O.Slot = Slot; O.Refresh = Refresh; O.Churn = ChurnIdx; O.bReplacement = ChurnIdx > 0; O.bOwnTrailer = true;
+		FShanhaiContractDef D;
+		D.bDynamic = true; D.bOwnTrailer = true; D.FuelCost = 120;
+
+		// 1) cargo: any of the 18 classes allowed by an owned trailer; new 6 classes weighted 10, base 12 weighted 3
+		struct FCand { EShanhaiCargoType T; int32 W; };
+		TArray<FCand> Cands;
+		for (const FCargoProfile& P : CargoProfiles())
+		{
+			if ((ShanhaiCompany::CargoTrailerMask(P.Type) & OwnedMask) == 0) continue;
+			if (P.MinLevel > LevelSnap + 1) continue;
+			Cands.Add({ P.Type, P.bOwnOnly ? 10 : 3 });
+		}
+		if (Cands.Num() == 0) return O;
+		int32 TotalW = 0; for (const FCand& X : Cands) TotalW += X.W;
+		int32 Roll = R.Range(TotalW);
+		EShanhaiCargoType Type = Cands[0].T;
+		for (const FCand& X : Cands) { if (Roll < X.W) { Type = X.T; break; } Roll -= X.W; }
+		const FCargoProfile* P = CargoProfiles().FindByPredicate([Type](const FCargoProfile& X) { return X.Type == Type; });
+		if (!P) return O;
+
+		// 2) region (corridor only Lv>=3)
+		static const TCHAR* CityIds[4] = { TEXT("chongqing"), TEXT("xian"), TEXT("chengdu"), TEXT("corridor") };
+		static const int32 CityW[4] = { 30, 25, 25, 20 };
+		int32 TW = 0; for (int32 i = 0; i < 4; ++i) { if (i == 3 && LevelSnap < 3) continue; TW += CityW[i]; }
+		int32 CityIdx = 0; int32 CRoll = R.Range(TW);
+		for (int32 i = 0; i < 4; ++i) { if (i == 3 && LevelSnap < 3) continue; if (CRoll < CityW[i]) { CityIdx = i; break; } CRoll -= CityW[i]; }
+		const FString City = CityIds[CityIdx];
+		D.CityId = City;
+		float Km = 0.f;
+		const int32 Urgency = R.Range(100) < 50 ? 0 : (R.Range(100) < 78 ? 1 : 2);
+		if (City == TEXT("corridor"))
+		{
+			const bool bChengyu = R.Range(2) == 0;
+			const FString Orig = bChengyu ? (R.Range(2) == 0 ? TEXT("cd_ranch") : TEXT("cd_warehouse")) : (R.Range(2) == 0 ? TEXT("cq_ranch") : TEXT("cq_warehouse"));
+			const FString Dest = bChengyu ? (R.Range(2) == 0 ? TEXT("cq_warehouse") : TEXT("cq_nanbinlu")) : (R.Range(2) == 0 ? TEXT("xa_warehouse") : TEXT("xa_yongningmen"));
+			D.FromCity = bChengyu ? TEXT("chengdu") : TEXT("chongqing");
+			D.ToCity = bChengyu ? TEXT("chongqing") : TEXT("xian");
+			D.Stops.Add(MakeStop(Orig, TEXT("pickup"), 1, P->Name));
+			if (R.Range(100) < 40) D.Stops.Add(MakeStop(bChengyu ? TEXT("cor_chengyu_sa") : (R.Range(2) == 0 ? TEXT("cor_yushan_sa") : TEXT("cor_yushan_lintong")), TEXT("transfer"), 3, P->Name));
+			D.Stops.Add(MakeStop(Dest, TEXT("dropoff"), 1, P->Name));
+			Km = 18.5f + 0.1f * (float)R.Range(35);
+			D.bLongHaul = true;
+		}
+		else
+		{
+			D.FromCity = City; D.ToCity = City;
+			const TArray<FString>& Order = CityPoiOrder(City);
+			const int32 N = FMath::Max(3, Order.Num());
+			if (R.Range(100) < 30)
+			{
+				const int32 A = R.Range(N - 1), B = A + 1 + R.Range(FMath::Max(1, N - 1 - A));
+				D.Stops.Add(MakeStop(Order[A], TEXT("pickup"), 1, P->Name));
+				D.Stops.Add(MakeStop(Order[B], TEXT("dropoff"), 1, P->Name));
+				Km = 5.0f + 0.1f * (float)R.Range(26);
+			}
+			else
+			{
+				int32 A = R.Range(N), B = R.Range(N);
+				for (int32 Try = 0; Try < 8 && B == A; ++Try) B = R.Range(N);
+				if (A > B) { const int32 T = A; A = B; B = T; }
+				D.Stops.Add(MakeStop(Order[A], TEXT("pickup"), 1, P->Name));
+				if (B > A + 1 && R.Range(100) < 45) D.Stops.Add(MakeStop(Order[A + 1 + R.Range(B - A - 1)], TEXT("transfer"), 3, P->Name));
+				D.Stops.Add(MakeStop(Order[B], TEXT("dropoff"), 1, P->Name));
+				Km = 5.8f + 0.1f * (float)R.Range(38);
+			}
+		}
+		D.Title = FString::Printf(TEXT("自有挂车专线 · %s · %s"), *FlavourOf(City, R.Range(5)), P->Name);
+		D.Origin = D.Stops[0].Name; D.Dest = D.Stops.Last().Name;
+		D.OriginPoi = D.Stops[0].PoiId; D.DestPoi = D.Stops.Last().PoiId;
+		D.CargoType = Type; D.CargoName = P->Name;
+		D.Fragility = P->Frag; D.TempSensitivity = P->Temp; D.SafeSpeed = P->Safe;
+		D.WeightT = FMath::RoundToFloat((P->BaseWeight + 0.1f * (float)R.Range(21) + (City == TEXT("corridor") ? 1.0f : 0.f)) * 10.f) / 10.f;
+		D.Cargo = FString::Printf(TEXT("%s %.1f t"), P->Name, (float)D.WeightT);
+		D.DistanceKm = FMath::RoundToFloat(Km * 10.f) / 10.f;
+		D.Urgency = (float)Urgency;
+		D.Shift = R.Range(100) < 25 ? TEXT("morning") : (R.Range(100) < 70 ? TEXT("dusk") : TEXT("night"));
+		D.Weather = D.Shift == TEXT("night") ? TEXT("Night") : TEXT("Dusk");
+		D.MinLevel = FMath::Clamp(FMath::Max(P->MinLevel, 1 + FMath::FloorToInt(D.DistanceKm / 8.f)), 1, 10);
+		if (City == TEXT("corridor")) D.MinLevel = FMath::Max(D.MinLevel, 3);
+		const float UrgMul = Urgency == 0 ? 1.0f : (Urgency == 1 ? 1.15f : 1.30f);
+		D.BaseReward = Round10(FMath::RoundToInt((float)BasePriceFor(D.DistanceKm, P->Value, UrgMul, LevelSnap, R.Unit()) * 1.35f));
+		D.CleanBonus = Round10(FMath::RoundToInt((float)D.BaseReward * 0.25f));
+		D.TimeLimit = (float)FMath::Max(35, FMath::RoundToInt((City == TEXT("corridor")
+			? (D.DistanceKm * 1000.f / 16.f * 1.85f + 70.f)
+			: (D.DistanceKm * 1000.f / 12.5f * 1.55f + 25.f + (float)R.Range(15))) * 0.8f));
+		D.TimeBonus = Round10(FMath::RoundToInt((float)D.BaseReward * 0.15f));
+		D.TrailerMask = ShanhaiCompany::CargoTrailerMask(Type);
+		D.BonusReward = 0;
+		D.Id = ChurnIdx > 0 ? FString::Printf(TEXT("ownr_%d_%d_%d"), DateKey, Refresh, ChurnIdx) : FString::Printf(TEXT("own_%d_%d_%d"), DateKey, Refresh, Slot);
+		O.Def = D;
+		O.Urgency = Urgency;
+		return O;
+	}
+
+	TArray<FMarketOffer> OwnTrailerOffers(const FShanhaiCareer& C)
+	{
+		TArray<FMarketOffer> Out;
+		int32 OwnedMask = 0;
+		for (const FTrailerUnit& T : C.TrailerUnits) { const int32 Ti = ShanhaiCompany::TrailerTypeIndex(T.TypeId); if (Ti >= 0) OwnedMask |= (1 << Ti); }
+		if (OwnedMask == 0) return Out;
+		const int32 DateKey = C.MarketDay > 0 ? C.MarketDay : GameTodayKey(C);
+		const int32 Refresh = C.MarketRefresh;
+		const int32 LevelSnap = C.MarketLevel > 0 ? C.MarketLevel : FMath::Clamp(C.Level, 1, 10);
+		const uint32 SeedBase = ShanhaiCareer::MixSeed(ShanhaiCareer::MixSeed((uint32)C.MarketSalt ^ 0x0A11u, (uint32)DateKey), (uint32)Refresh * 2654435761u + 0x7717u);
+		for (int32 Slot = 0; Slot < 8; ++Slot)
+		{
+			const FMarketOffer O = MakeOwnOffer(ShanhaiCareer::MixSeed(SeedBase, (uint32)Slot * 0x9E3779B1u + 0x51u), DateKey, Refresh, Slot, 0, LevelSnap, OwnedMask);
+			if (O.Def.Id.IsEmpty() || C.OwnRemoved.Contains(O.Def.Id)) continue;
+			Out.Add(O);
+		}
+		const int32 Churn = FMath::Clamp(C.OwnChurn, 0, 8);
+		for (int32 c = 1; c <= Churn; ++c)
+		{
+			const FMarketOffer O = MakeOwnOffer(ShanhaiCareer::MixSeed(SeedBase, 0xC0FFEEu + (uint32)c * 7919u), DateKey, Refresh, 16 + c - 1, c, LevelSnap, OwnedMask);
+			if (O.Def.Id.IsEmpty() || C.OwnRemoved.Contains(O.Def.Id)) continue;
+			Out.Add(O);
+		}
+		return Out;
+	}
+
+	TArray<FMarketOffer> CompanyPoolOffers(const FShanhaiCareer& C)
+	{
+		TArray<FMarketOffer> Out;
+		for (const FCompanyOrder& Q : C.CompanyOrders)
+		{
+			if (Q.Status != 0 || Q.ExpireMin <= C.GameMinutes) continue;
+			FShanhaiContractDef D;
+			if (!ShanhaiCompany::BuildContractDef(C, Q, D)) continue;
+			FMarketOffer O;
+			O.Def = D; O.Slot = Q.Seq; O.Urgency = Q.Urgency; O.bOwnTrailer = Q.bOwnTrailer; O.bCompanyOrder = true;
+			Out.Add(O);
+		}
+		return Out;
+	}
+
 	const FShanhaiContractDef* DailyDef(int32 DateKey, int32 Index, FShanhaiContractDef& Out)
 	{
 		if (Index < 0 || Index > 2) return nullptr;
@@ -697,6 +868,8 @@ namespace ShanhaiMarket
 
 	bool IsDynamicOfferId(const FString& Id) { return Id.StartsWith(TEXT("dyn_")) || Id.StartsWith(TEXT("dynr_")); }
 	bool IsDailyOfferId(const FString& Id) { return Id.StartsWith(TEXT("daily_")); }
+	bool IsOwnTrailerOfferId(const FString& Id) { return Id.StartsWith(TEXT("own_")) || Id.StartsWith(TEXT("ownr_")); }
+	bool IsCompanyOrderId(const FString& Id) { return Id.StartsWith(TEXT("co_")); }
 
 	int32 DailyDateOf(const FString& Id)
 	{
@@ -754,26 +927,58 @@ namespace ShanhaiMarket
 		{
 			for (const FMarketOffer& O : MarketOffers(C)) { if (O.Def.Id == Id) { Out = O.Def; return true; } }
 		}
+		if (IsOwnTrailerOfferId(Id))
+		{
+			for (const FMarketOffer& O : OwnTrailerOffers(C)) { if (O.Def.Id == Id) { Out = O.Def; return true; } }
+		}
+		if (IsCompanyOrderId(Id))
+		{
+			if (const FCompanyOrder* Q = ShanhaiCompany::FindOrder(C, Id))
+			{
+				if (Q->Status == 0 || Q->Status == 2) return ShanhaiCompany::BuildContractDef(C, *Q, Out);
+			}
+		}
 		if (const FShanhaiContractDef* L = ShanhaiCareer::FindContract(Id)) { Out = *L; return true; }
+		return false;
+	}
+
+	// ---------------- M5: POI / cargo helpers for company orders & own-trailer offers ----------------
+	const TArray<FString>& CityPoiIds(const FString& CityId)
+	{
+		static TArray<FString> Empty;
+		const FString N = ShanhaiExplore::NormalizeCity(CityId);
+		if (N == TEXT("chongqing") || N == TEXT("xian") || N == TEXT("chengdu")) return CityPoiOrder(N);
+		return Empty;
+	}
+	FString PoiDisplayName(const FString& PoiId) { return PoiName(PoiId); }
+	bool CargoProfileOf(EShanhaiCargoType Type, float& OutFrag, float& OutTemp, float& OutSafe)
+	{
+		for (const FCargoProfile& P : CargoProfiles())
+		{
+			if (P.Type == Type) { OutFrag = P.Frag; OutTemp = P.Temp; OutSafe = P.Safe; return true; }
+		}
+		OutFrag = OutTemp = OutSafe = 0.f;
 		return false;
 	}
 
 	// ---------------- refresh state machine ----------------
 	void FullRefresh(FShanhaiCareer& C, int64 NowUtc)
 	{
-		const int32 Today = TodayKey();
+		const int32 Today = GameTodayKey(C);
 		if (C.MarketDay != Today) C.MarketDay = Today;
 		C.MarketRefresh = C.MarketRefresh + 1;
 		C.MarketChurn = 0;
 		C.MarketRemoved.Reset();
+		C.OwnChurn = 0;
+		C.OwnRemoved.Reset();
 		C.MarketLevel = FMath::Clamp(C.Level, 1, 10);
-		C.MarketLastRefreshUtc = NowUtc > 0 ? NowUtc : FDateTime::UtcNow().ToUnixTimestamp();
+		C.MarketLastRefreshUtc = NowUtc > 0 ? NowUtc : GameNowSeconds(C);
 	}
 
 	void EnsureFresh(FShanhaiCareer& C, int64 NowUtc)
 	{
-		const int64 Now = NowUtc > 0 ? NowUtc : FDateTime::UtcNow().ToUnixTimestamp();
-		const int32 Today = TodayKey();
+		const int64 Now = NowUtc > 0 ? NowUtc : GameNowSeconds(C);
+		const int32 Today = GameTodayKey(C);
 		if (C.DailyDay != Today)
 		{
 			if (C.DailyLastCompleteDay > 0 && C.DailyLastCompleteDay != YesterdayOf(Today)) C.DailyStreak = 0;
@@ -798,7 +1003,7 @@ namespace ShanhaiMarket
 
 	bool OnEnterGarage(FShanhaiCareer& C, int64 NowUtc)
 	{
-		const int64 Now = NowUtc > 0 ? NowUtc : FDateTime::UtcNow().ToUnixTimestamp();
+		const int64 Now = NowUtc > 0 ? NowUtc : GameNowSeconds(C);
 		const int32 Before = C.MarketRefresh;
 		EnsureFresh(C, Now);
 		if (Now - C.MarketLastRefreshUtc >= (int64)GarageRefreshMinSec()) FullRefresh(C, Now);
@@ -807,13 +1012,25 @@ namespace ShanhaiMarket
 
 	bool OnOfferCompleted(FShanhaiCareer& C, const FString& OfferId)
 	{
+		if (IsCompanyOrderId(OfferId)) return ShanhaiCompany::CompleteOrder(C, OfferId, true);
+		if (IsOwnTrailerOfferId(OfferId))
+		{
+			if (C.OwnRemoved.Contains(OfferId)) return false;
+			bool bFound = false;
+			for (const FMarketOffer& O : OwnTrailerOffers(C)) { if (O.Def.Id == OfferId) { bFound = true; break; } }
+			if (!bFound) return false;
+			C.OwnRemoved.Add(OfferId);
+			C.OwnChurn = C.OwnChurn + 1;
+			if (C.OwnChurn > 8) FullRefresh(C, 0);
+			return true;
+		}
 		if (!IsDynamicOfferId(OfferId)) return false;
 		bool bFound = false;
 		for (const FMarketOffer& O : MarketOffers(C)) { if (O.Def.Id == OfferId) { bFound = true; break; } }
 		if (!bFound) return false;
 		C.MarketRemoved.Add(OfferId);
 		C.MarketChurn = C.MarketChurn + 1;
-		if (C.MarketChurn > 15) FullRefresh(C, FDateTime::UtcNow().ToUnixTimestamp());
+		if (C.MarketChurn > 15) FullRefresh(C, 0);
 		return true;
 	}
 
@@ -828,14 +1045,14 @@ namespace ShanhaiMarket
 		const bool bAllDone = DailyDoneCount(C) >= 3;
 		if (bAllDone) return 0;
 		// Preview: completing today (if yesterday was complete -> next streak, else 1)
-		const int32 Today = TodayKey();
+		const int32 Today = GameTodayKey(C);
 		const int32 NextStreak = (C.DailyLastCompleteDay == YesterdayOf(Today)) ? FMath::Min(C.DailyStreak + 1, 99) : 1;
 		return DailyClearBonusForStreak(NextStreak);
 	}
 
 	int32 DailyDoneCount(const FShanhaiCareer& C)
 	{
-		const int32 Today = TodayKey();
+		const int32 Today = GameTodayKey(C);
 		if (C.DailyDay != Today) return 0;
 		int32 N = 0;
 		for (const FString& E : C.DailyDone) { if (E.StartsWith(FString::Printf(TEXT("daily_%d_"), Today))) N++; }
@@ -855,7 +1072,7 @@ namespace ShanhaiMarket
 	FDailyDoneResult CompleteDaily(FShanhaiCareer& C, const FString& OfferId, int32 Stars)
 	{
 		FDailyDoneResult R;
-		const int32 Today = TodayKey();
+		const int32 Today = GameTodayKey(C);
 		if (C.DailyDay != Today) return R; // only today's daily offers count
 		if (!IsDailyOfferId(OfferId)) return R;
 		if (DailyDateOf(OfferId) != Today) return R;

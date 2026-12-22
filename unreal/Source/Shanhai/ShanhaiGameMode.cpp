@@ -8,6 +8,10 @@
 #include "ShanhaiMarket.h"
 #include "ShanhaiExplore.h"
 #include "ShanhaiGameplayUI.h"
+#include "ShanhaiCompany.h"
+#include "ShanhaiSaveSlots.h"
+#include "ShanhaiNavUI.h"
+#include "ShanhaiM5OverlayUI.h"
 #include "ShanhaiAtlas.h"
 
 #include "Camera/CameraActor.h"
@@ -76,8 +80,36 @@ void AShanhaiGameMode::BeginPlay()
 	PC = GetWorld()->GetFirstPlayerController();
 	LoadProgress();
 	LoadCockpitSettings();
+	// M5: read the script name first. Auto scripts keep the legacy single-file load path (Saved/shanhai_career.json);
+	// the interactive game boots through the 3-slot manager (Saved/shanhai_slots/slot1..3.json).
+	{
+		FString ScriptTmp;
+		if (FCommandLine::IsInitialized() && FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), ScriptTmp)) AutoName = ScriptTmp;
+	}
 	ShanhaiCareer::FLoadReport LoadReport; // M5.2 DEF-04: recovery notice for the player + [Shanhai] Save log lines
-	Career = ShanhaiCareer::LoadOrMigrate(FPaths::ProjectSavedDir(), Money, TruckRuns, CanalRuns, BestTruck, BestCanal, &LoadReport);
+	const FString SavedDirBoot = FPaths::ProjectSavedDir();
+	if (!AutoName.IsEmpty())
+	{
+		Career = ShanhaiCareer::LoadOrMigrate(SavedDirBoot, Money, TruckRuns, CanalRuns, BestTruck, BestCanal, &LoadReport);
+	}
+	else
+	{
+		ShanhaiSaveSlots::Initialize(SavedDirBoot);
+		const int32 LastSlot = ShanhaiSaveSlots::LastUsedSlot(SavedDirBoot);
+		if (LastSlot >= 1 && ShanhaiSaveSlots::LoadSlot(SavedDirBoot, LastSlot, Career, nullptr))
+		{
+			CurrentSlot = LastSlot;
+			ShanhaiSaveSlots::ApplyGlobalSettings(SavedDirBoot, Career);
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] M5 slot %d loaded at boot: %s"), CurrentSlot, *ShanhaiCareer::DebugSummary(Career));
+		}
+		else
+		{
+			Career = ShanhaiCareer::Defaults();
+			ShanhaiSaveSlots::ApplyGlobalSettings(SavedDirBoot, Career);
+			CurrentSlot = 0;
+			UE_LOG(LogTemp, Display, TEXT("[Shanhai] M5 no save slot yet -> fresh defaults (boot on the save-slot page)"));
+		}
+	}
 	Money = Career.Money; TruckRuns = Career.TruckRuns; CanalRuns = Career.CanalRuns; BestTruck = Career.BestTruck; BestCanal = Career.BestCanal;
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career loaded: %s"), *ShanhaiCareer::DebugSummary(Career));
 	// M5.2 DEF-04: surface save recovery in-game. A plain first run (no main, no backup) stays silent.
@@ -100,7 +132,7 @@ void AShanhaiGameMode::BeginPlay()
 
 	const FString Script = FCommandLine::IsInitialized() ? FParse::Value(FCommandLine::Get(), TEXT("ShanhaiScript="), AutoName) ? AutoName : FString() : FString();
 	// M4 world auto scripts (world-core): world / chongqing / xian / chengdu / corridor
-	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor") || AutoName == TEXT("cockpit"));
+	const bool bWorldScript = (AutoName == TEXT("world") || AutoName == TEXT("chongqing") || AutoName == TEXT("xian") || AutoName == TEXT("chengdu") || AutoName == TEXT("corridor") || AutoName == TEXT("cockpit") || AutoName == TEXT("weather") || AutoName == TEXT("nav") || AutoName == TEXT("truck"));
 	// M4 truck-only: only world tours (world/chongqing/xian/chengdu/corridor), M4 gameplay scripts
 	// (market/explore/career/multistop) and `bench` remain. All legacy showcase scripts were retired with the old
 	// mountain / highway / coast / old-city / canal scenes; an unknown script just boots into the interactive world menu.
@@ -183,17 +215,27 @@ void AShanhaiGameMode::BeginPlay()
 	}
 
 	InitAudio();
+	// M5: the interactive game starts on the "公司存档" slot page; auto scripts keep their old world-menu entry.
 	EnterWorldMenu();
-	UE_LOG(LogTemp, Display, TEXT("[Shanhai] BeginPlay done. Script=%s worldMenu=%d"), *AutoName, bWorldMenu ? 1 : 0);
+	if (AutoScript == EAutoScript::None) { EnterSaveSlots(); }
+	AutoSaveAt = RealTime + 30.0;
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] BeginPlay done. Script=%s worldMenu=%d slot=%d state=%d"), *AutoName, bWorldMenu ? 1 : 0, CurrentSlot, (int32)State);
 }
 
 void AShanhaiGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	// M5: exiting the game autosaves (current contract snapshot + career) into the active slot.
+	if (AutoScript == EAutoScript::None && CurrentSlot >= 1)
+	{
+		if (State == EShanhaiState::Playing) { SaveResumeSnapshot(); }
+		SaveCareer(TEXT("exit"));
+	}
 	if (GEngine && GEngine->GameViewport && OverlayWidget.IsValid())
 	{
 		GEngine->GameViewport->RemoveViewportWidgetContent(OverlayWidget.ToSharedRef());
 	}
 	OverlayWidget.Reset();
+	Weather.Shutdown(); // M5: release the weather components / SSR override before the stage is torn down
 	ClearStage();
 	Super::EndPlay(EndPlayReason);
 }
@@ -228,6 +270,8 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 	// ------------------------------------------------------------- gameplay tick (player or autopilot inputs)
 	if (State == EShanhaiState::Playing)
 	{
+		// M5: 1 real second = 12 game seconds; only driving / free roam advances the clock (pause / menus / pages / nav map / facility panel stop it).
+		if (!bSettingsOpen && !Ui.NavMapOpen && !Ui.bFacilityOpen) { AdvanceGameClock(Dt); }
 		const bool bAuto = (AutoScript != EAutoScript::None);
 		const float Th = bAuto ? AutoThrottle : (bInThrottle ? 1.f : 0.f);
 		const float Br = bAuto ? AutoBrake : (bInBrake ? 1.f : 0.f);
@@ -238,14 +282,24 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 		UpdateTraffic(Dt);
 		UpdateTruckVisuals(Dt);
 		UpdateTruckCamera(Dt);
+		const bool bEPressed = (!bAuto && PC && PC->WasInputKeyJustPressed(EKeys::E));
 		if (bMultiStop && State == EShanhaiState::Playing)
 		{
 			// M4 multi-stop: E is edge-triggered and owned by the stop state machine (low speed + inside stop circle).
-			if (!bAuto && PC && PC->WasInputKeyJustPressed(EKeys::E)) { TryInteractStop(); }
+			if (bEPressed) { TryInteractStop(); }
+			// M5: a service area / depot beside the route can still be opened with E during a multi-stop contract.
+			if (bEPressed && State == EShanhaiState::Playing && Truck.Speed < 1.8f)
+			{
+				const int32 FP = FindFacilityPoiAtTruck();
+				if (FP != INDEX_NONE) { OpenFacilityPanel(FP); }
+			}
 		}
 		else if (!bAuto && bInInteract && Truck.bCanInteract)
 		{
-			FinishRun();
+			// M5: service areas / depots open the facility panel; plain delivery bays keep the legacy direct settle.
+			const int32 FP = FindFacilityPoiAtTruck();
+			if (FP != INDEX_NONE) { OpenFacilityPanel(FP); }
+			else { FinishRun(); }
 		}
 		if (!bAuto)
 		{
@@ -312,6 +366,16 @@ void AShanhaiGameMode::Tick(float DeltaSeconds)
 		TickWorld(Dt); // M4: zone streaming (pre-build / unload) + visit / landmark / road / stop discovery
 	}
 	UpdateAudio(Dt);
+	// M5 weather / time-of-day: drives sun/sky/fog/post + night lights + rain/wet road/windscreen/wipers from the career clock.
+	// (The clock itself is advanced by career-company; this only reads Career.GameMinutes / WeatherSeed / WeatherMode.)
+	{
+		const int64 WMinutes = WeatherDebugMinutes >= 0 ? WeatherDebugMinutes : Career.GameMinutes;
+		const int32 WMode = WeatherDebugMinutes >= 0 ? WeatherDebugMode : Career.WeatherMode;
+		Weather.Init(this); // idempotent: binds the runtime to this GameMode (needed before the first Update)
+		Weather.Update(Dt, WMinutes, Career.WeatherSeed, WMode, State == EShanhaiState::Menu, View == EShanhaiView::First, AutoScript != EAutoScript::None);
+	}
+	AutoSaveIfDue(Dt); // M5: 30 s rolling autosave into the active slot (interactive play only)
+	UpdateGuide();     // M5: mirror Career.GuideMask -> Ui.GuideStep/GuideDoneMask/bGuideActive
 	RefreshUi(Dt);
 	Bench.Sample(); // M4.1: no-op unless a bench window is open; first call after Begin() only latches the clock
 }
@@ -478,9 +542,9 @@ void AShanhaiGameMode::ApplyMood(EShanhaiMode Mood)
 }
 
 // M2.1: weather / time-of-day presets layered over the base mood. 0 keeps the legacy look (truck golden hour, canal afternoon).
-void AShanhaiGameMode::ApplyWeather(int32 Weather, EShanhaiMode Mood)
+void AShanhaiGameMode::ApplyWeather(int32 InWeather, EShanhaiMode Mood)
 {
-	if (!SunActor || !FogActor || !PostActor || !SkyActor || Weather <= 0)
+	if (!SunActor || !FogActor || !PostActor || !SkyActor || InWeather <= 0)
 	{
 		return;
 	}
@@ -488,7 +552,7 @@ void AShanhaiGameMode::ApplyWeather(int32 Weather, EShanhaiMode Mood)
 	UExponentialHeightFogComponent* F = FogActor->GetComponent();
 	USkyLightComponent* SL = SkyActor->GetLightComponent();
 	FPostProcessSettings& S = PostActor->Settings;
-	if (Weather == 1)
+	if (InWeather == 1)
 	{
 		// NOON: high hard sun, crisp valley, cool clear sky.
 		SunActor->SetActorRotation(FRotator(-58.f, 38.f, 0.f));
@@ -505,7 +569,7 @@ void AShanhaiGameMode::ApplyWeather(int32 Weather, EShanhaiMode Mood)
 		S.AutoExposureBias = 0.15f; S.BloomIntensity = 0.24f; S.VignetteIntensity = 0.30f; S.FilmGrainIntensity = 0.05f;
 		S.AutoExposureMinBrightness = 2.6f; S.AutoExposureMaxBrightness = 8.0f;
 	}
-	else if (Weather == 2)
+	else if (InWeather == 2)
 	{
 		// OVERCAST RAIN: dense cold mist, flat grey light, low contrast, heavier vignette/grain.
 		SunActor->SetActorRotation(FRotator(-34.f, 72.f, 0.f));
@@ -522,7 +586,7 @@ void AShanhaiGameMode::ApplyWeather(int32 Weather, EShanhaiMode Mood)
 		S.AutoExposureBias = 0.85f; S.BloomIntensity = 0.34f; S.VignetteIntensity = 0.54f; S.FilmGrainIntensity = 0.24f;
 		S.AutoExposureMinBrightness = 2.2f; S.AutoExposureMaxBrightness = 6.2f;
 	}
-	else if (Weather == 3)
+	else if (InWeather == 3)
 	{
 		// NIGHT: blue moon light, deep blue fog, warm interior/mirror contrast, moody exposure.
 		SunActor->SetActorRotation(FRotator(-21.f, 152.f, 0.f));
@@ -572,7 +636,25 @@ void AShanhaiGameMode::ClearStage()
 	StageComps.Reset();
 	TruckRoot = nullptr; TruckExtGroup = nullptr; TruckIntGroup = nullptr; TrailerRoot = nullptr; CabSteerPivot = nullptr;
 	CabLight = nullptr;
-	TruckWheels.Reset(); TrailerWheels.Reset();
+	TruckWheels.Reset(); TrailerWheels.Reset(); TrailerRoots.Reset(); TrailerGradeSmoothed = 0.f;
+	// The physical mirror assembly is parented to the current TruckRoot (and its live-glass captures to the stage),
+	// so rebuild it with the new cab after a city/menu stage swap.
+	if (MirrorPods)
+	{
+		MirrorPods->DestroyComponent();
+		MirrorPods = nullptr;
+	}
+	for (int32 i = 0; i < 2; ++i)
+	{
+		if (MirrorCap[i])
+		{
+			MirrorCap[i]->DestroyComponent();
+			MirrorCap[i] = nullptr;
+		}
+		MirrorRT[i] = nullptr;
+		MirrorMID[i] = nullptr;
+	}
+	bCockpitBuilt = false;
 	TrafficRoot = nullptr; TrafficCars.Reset(); TrafficComps.Reset();
 }
 
@@ -722,57 +804,38 @@ void AShanhaiGameMode::RestartMode()
 	if (State == EShanhaiState::Result || State == EShanhaiState::Paused)
 	{
 		const FString Id = Career.ActiveContract.IsEmpty() ? FString(TEXT("mtn_cold")) : Career.ActiveContract;
-		StartContract(Id);
+		FShanhaiContractDef Def;
+		if (ShanhaiMarket::ResolveContract(Career, Id, Def)) { StartContract(Id); }
+		else { EnterMarket(0); } // dynamic/own/company offers are consumed on completion -> go pick the next one
 	}
 }
 
-// M1.2: garage hub — hero truck backdrop + company/contract board overlay.
+// M1.2: garage hub — RETIRED in M5. All garage / fleet / finance / ledger functions now live in the "联运公司" page.
 void AShanhaiGameMode::EnterGarage()
 {
-	// M4 truck-only: the garage / contract board opens over the live world backdrop — no scene rebuild.
-	State = EShanhaiState::Garage;
-	GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, ShanhaiCareer::Contracts().Num() - 1));
-	if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.42f * MasterVolume, 1.0f);
+	EnterCompany(0);
 }
 
-// M1.5 / M1.6: ledger overlay (achievements, company stats, drivers roster); no world rebuild needed.
+// M1.5 / M1.6: ledger overlay — RETIRED in M5 (the ledger is Company tab 5).
 void AShanhaiGameMode::OpenLedger()
 {
-	if (State == EShanhaiState::Garage)
-	{
-		State = EShanhaiState::Ledger;
-		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, 1.14f);
-	}
+	EnterCompany(5);
 }
 
 void AShanhaiGameMode::CloseLedger()
 {
-	if (State == EShanhaiState::Ledger)
-	{
-		State = EShanhaiState::Garage;
-		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, 0.94f);
-	}
+	EnterCompany(0);
 }
 
-// M2.4: route network map overlay (world keeps rendering behind; no rebuild).
+// M2.4: legacy route-network map overlay — RETIRED in M5 (old R key removed; world navigation / atlas replaces it).
 void AShanhaiGameMode::OpenMap()
 {
-	if (State == EShanhaiState::Garage)
-	{
-		State = EShanhaiState::Map;
-		MapHover = -1;
-		MapSel = -1;
-		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, 1.12f);
-	}
+	ShowToast(TEXT("旧路线图已下线"), TEXT("请在世界菜单/联运公司页进入探索或使用新导航"), Amber, 2.2f);
 }
 
 void AShanhaiGameMode::CloseMap()
 {
-	if (State == EShanhaiState::Map)
-	{
-		State = EShanhaiState::Garage;
-		if (!bAutoQuit && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, 0.94f);
-	}
+	EnterCompany(0);
 }
 
 void AShanhaiGameMode::CycleCompanyName()
@@ -813,71 +876,39 @@ void AShanhaiGameMode::StartContract(const FString& Id)
 		if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.78f);
 		return;
 	}
+	// M5: a company-pool order is reserved for the player so drivers cannot take it; a previous unfinished company order is released.
+	if (ActiveContractDef.bCompanyOrder && ActiveContractDef.Id != Id && State == EShanhaiState::Playing)
+	{
+		ShanhaiCompany::ReleaseOrderForPlayer(Career, ActiveContractDef.Id);
+	}
+	if (D->bCompanyOrder)
+	{
+		const FCompanyOrder* Existing = ShanhaiCompany::FindOrder(Career, Id);
+		const bool bAlreadyMine = Existing && Existing->Status == 2;
+		if (!bAlreadyMine && !ShanhaiCompany::ReserveOrderForPlayer(Career, Id))
+		{
+			ShowToast(TEXT("公司运单不可接"), TEXT("该运单已被司机接走或已过期"), Amber, 2.4f);
+			return;
+		}
+	}
 	if (bM4 && D->CityId == TEXT("corridor") && !D->FromCity.IsEmpty() && D->FromCity != D->ToCity) { EnterWorldJourney(D->FromCity, D->ToCity); }
 	else if (bM4 && D->CityId != TEXT("corridor")) { EnterWorldCity(D->CityId); }
 	else if (bM4) { EnterWorldCity(D->FromCity.IsEmpty() ? FString(TEXT("chongqing")) : D->FromCity); }
 	else { EnterWorldCity(TEXT("chongqing")); } // legacy contracts -> deterministic 重庆主城 world session
 	Career.ActiveContract = Id;
 	BeginMultiStop(*D);
+	ShanhaiCompany::ClearResume(Career);
+	SaveResumeSnapshot(); // M5: a freshly accepted contract is immediately resumable (start position / stop 0 / full cargo)
+	Career.GuideMask |= 2; UpdateGuide(); // 公司起步 ② 接首单
 	ShowToast(TEXT("已接单 · ") + D->Title, bM4 ? FString::Printf(TEXT("%s  ·  %d 站  ·  %s → %s  ·  低速停靠按 E 装卸"), *D->Cargo, D->Stops.Num(), *D->Origin, *D->Dest) : FString::Printf(TEXT("%s  ·  %s → %s"), *D->Cargo, *D->Origin, *D->Dest), Amber, 3.6f);
 	SaveCareer(TEXT("start_contract"));
 }
 
-// M1.4: spend money in the garage — 0 power / 1 tank / 2 comfort upgrades, 3 second garage, 4 hire driver.
+// M1.4 legacy investments — RETIRED in M5 (single economy: fleet / trailers / tech upgrades live in the Company page).
 void AShanhaiGameMode::BuyInvestment(int32 Kind)
 {
-	static const int32 UpCost[3][3] = { { 3200, 5200, 7800 }, { 1800, 2800, 4200 }, { 2600, 4200, 6400 } };
-	static const TCHAR* UpNames[3] = { TEXT("动力升级"), TEXT("油箱扩容"), TEXT("座舱舒适") };
-	static const TCHAR* DriverNames[3] = { TEXT("阿海"), TEXT("阿云"), TEXT("阿岭") };
-	int32 Cost = 0; FString Title, Sub;
-	if (Kind >= 0 && Kind <= 2)
-	{
-		const int32 Lv = (Kind == 0) ? Career.UpPower : (Kind == 1 ? Career.UpTank : Career.UpComfort);
-		if (Lv >= 3) { ShowToast(TEXT("已满级"), FString::Printf(TEXT("%s 已是最高等级"), UpNames[Kind]), Amber, 2.2f); return; }
-		Cost = UpCost[Kind][Lv];
-		Title = FString::Printf(TEXT("已升级 · %s Lv.%d"), UpNames[Kind], Lv + 1);
-		Sub = (Kind == 0) ? TEXT("极速与加速提升 · 高速巡航更从容") : (Kind == 1 ? TEXT("油耗降低 10% · 续航更远") : TEXT("洁净奖励 +8% · 平稳驾驶回报更高"));
-	}
-	else if (Kind == 3)
-	{
-		// V card: first buys the 2nd garage (云岭山麓车场); once owned it switches to the 2nd truck (SH-0421).
-		if (Career.Garages.Num() < 2)
-		{
-			Cost = 15000; Title = TEXT("已购入 · 云岭山麓车场"); Sub = TEXT("第二车库启用 · 所有合同运费 +8%");
-		}
-		else if (Career.Trucks.Num() < 2)
-		{
-			Cost = 22000; Title = TEXT("已购入 · 第二辆车 SH-0421"); Sub = TEXT("车队扩编至 2 辆 · 强化重卡轮换出车");
-		}
-		else { ShowToast(TEXT("第二辆车已购入"), TEXT("车队已齐备 · 期待更多车型"), Amber, 2.2f); return; }
-	}
-	else if (Kind == 4)
-	{
-		if (Career.Drivers.Num() >= 3) { ShowToast(TEXT("司机已满员"), TEXT("车队现有 3 名司机"), Amber, 2.2f); return; }
-		Cost = 6000; Title = FString::Printf(TEXT("已雇佣 · 司机%s"), DriverNames[FMath::Clamp(Career.Drivers.Num(), 0, 2)]); Sub = TEXT("每趟结算 +¥260 被动收入");
-	}
-	else
-	{
-		return;
-	}
-	if (Career.Money < Cost)
-	{
-		ShowToast(TEXT("资金不足"), FString::Printf(TEXT("还差 ¥%s"), *FText::AsNumber(Cost - Career.Money).ToString()), Amber, 2.2f);
-		if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.74f);
-		return;
-	}
-	Career.Money -= Cost;
-	if (Kind == 0) Career.UpPower++;
-	else if (Kind == 1) Career.UpTank++;
-	else if (Kind == 2) Career.UpComfort++;
-	else if (Kind == 3) { if (Career.Garages.Num() < 2) Career.Garages.Add(TEXT("云岭山麓车场 · 第二车库")); else Career.Trucks.Add(TEXT("SH-0421 山海重卡 · 6×4 冷链牵引车")); }
-	else if (Kind == 4) Career.Drivers.Add(DriverNames[FMath::Clamp(Career.Drivers.Num(), 0, 2)]);
-	Money = Career.Money;
-	const TArray<FString> NewAch = ShanhaiCareer::EvaluateMeta(Career);
-	SaveCareer(TEXT("purchase")); // M5.2 DEF-04
-	if (SndChime) UGameplayStatics::PlaySound2D(this, SndChime, 0.50f * MasterVolume, 1.08f);
-	ShowToast(Title, NewAch.Num() > 0 ? FString::Printf(TEXT("%s  ·  成就解锁：%s"), *Sub, *NewAch[0]) : Sub, Amber, 3.0f);
-	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Purchase kind=%d cost=%d | %s"), Kind, Cost, *ShanhaiCareer::DebugSummary(Career));
+	(void)Kind;
+	ShowToast(TEXT("旧投资入口已下线"), TEXT("购车/挂车/车库/司机/技术升级请到「联运公司」页操作"), Amber, 2.6f);
 }
 
 void AShanhaiGameMode::TogglePause()
@@ -887,6 +918,8 @@ void AShanhaiGameMode::TogglePause()
 		PausedFrom = State;
 		State = EShanhaiState::Paused;
 		if (PC) PC->bShowMouseCursor = true;
+		// M5: pausing autosaves the in-progress contract snapshot + career (resume after restart).
+		if (AutoScript == EAutoScript::None) { SaveResumeSnapshot(); SaveCareer(TEXT("pause")); }
 	}
 	else if (State == EShanhaiState::Paused)
 	{
@@ -1079,6 +1112,11 @@ void AShanhaiGameMode::FinishRun()
 		{
 			ShowToast(FString::Printf(TEXT("成就解锁 · %s"), *Out.NewAchievements[0]), FString::Printf(TEXT("山海联运 · 已解锁 %d / %d"), Career.Achievements.Num(), ShanhaiCareer::Achievements().Num()), Amber, 3.2f);
 		}
+		// M5: contract finished -> no resume snapshot; a company order reservation that was not consumed is released.
+		if (Out.bCompanyOrder && ShanhaiCompany::FindOrder(Career, Career.ActiveContract)) ShanhaiCompany::ReleaseOrderForPlayer(Career, Career.ActiveContract);
+		ShanhaiCompany::ClearResume(Career);
+		Career.GuideMask |= 4; // 公司起步 ③ 交付首单
+		UpdateGuide();
 		SaveCareer(TEXT("settle")); // M5.2 DEF-04: failure toast overrides the achievement toast on purpose
 		UE_LOG(LogTemp, Display, TEXT("[Shanhai] Career settle: reward=%d base=%d clean=%d garage=%d weather=%d time=%d eco=%d streak=%d drivers=%d xpGain=%d lv=%d to %d ach=%d of %d cargo=%d cargoGrade=%d cargoPenalty=%d cargoOver=%.1f stars=%d starCargo=%d starTime=%d starClean=%d starsTotal=%d | %s"),
 			Out.Reward, Out.BaseReward, Out.CleanBonus, Out.GarageBonus, Out.WeatherBonus, Out.TimeBonus, Out.EcoBonus, Out.StreakBonus, Out.DriverIncome, (int32)FMath::RoundToInt(Out.XPAfter), Out.LevelBefore, Out.LevelAfter,
@@ -1090,6 +1128,12 @@ void AShanhaiGameMode::FinishRun()
 
 void AShanhaiGameMode::ReturnToMenu()
 {
+	// M5: returning to the menu autosaves (resume snapshot while driving + career into the active slot).
+	if (AutoScript == EAutoScript::None && CurrentSlot >= 1)
+	{
+		if (State == EShanhaiState::Playing) { SaveResumeSnapshot(); }
+		SaveCareer(TEXT("menu"));
+	}
 	// Always return to the truck hero backdrop (the menu orbit camera is authored around the truck start).
 	EnterMenu(EShanhaiMode::Truck);
 	State = EShanhaiState::Menu;
@@ -1107,7 +1151,19 @@ void AShanhaiGameMode::ShowToast(const FString& Text, const FString& Sub, const 
 // logged and surfaced as a toast so the player knows progress may not have been persisted.
 bool AShanhaiGameMode::SaveCareer(const TCHAR* Where)
 {
-	const bool bOk = ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	bool bOk = false;
+	if (AutoScript != EAutoScript::None || CurrentSlot <= 0)
+	{
+		// legacy path: auto scripts / before a slot has been chosen
+		bOk = ShanhaiCareer::Save(FPaths::ProjectSavedDir(), Career);
+	}
+	else
+	{
+		FString Msg;
+		bOk = ShanhaiSaveSlots::SaveSlot(FPaths::ProjectSavedDir(), CurrentSlot, Career, &Msg);
+		if (bOk) { ShanhaiSaveSlots::StoreGlobalSettingsFrom(FPaths::ProjectSavedDir(), Career); }
+		else { UE_LOG(LogTemp, Error, TEXT("[Shanhai] Slot save failed at %s: %s"), Where, *Msg); }
+	}
 	if (!bOk)
 	{
 		UE_LOG(LogTemp, Error, TEXT("[Shanhai] Save failed at %s"), Where);
@@ -1141,7 +1197,32 @@ void AShanhaiGameMode::ReadInput()
 	{
 		return;
 	}
-	if (State == EShanhaiState::Market || State == EShanhaiState::Explore || State == EShanhaiState::GarageOps)
+	// M5: new pages own their input (ShanhaiAutoGameplay.cpp); legacy M3 hub / ledger / map / garage-ops are retired.
+	if (Ui.bFacilityOpen) { ReadInputFacility(); return; }
+	if (Ui.NavMapOpen) { ReadInputNavMap(); return; }
+	if (State == EShanhaiState::Slots) { ReadInputSlots(); return; }
+	if (State == EShanhaiState::Company) { ReadInputCompany(); return; }
+	// M5: G toggles the 5-step company guide card (session only) while driving or on the Company page.
+	if ((State == EShanhaiState::Playing || State == EShanhaiState::Company) && !bSettingsOpen && PC->WasInputKeyJustPressed(EKeys::G))
+	{
+		bGuideHidden = !bGuideHidden;
+		UpdateGuide();
+		return;
+	}
+	// M5: V opens the full-screen navigation map while driving (not in seat menu / settings).
+	if (State == EShanhaiState::Playing && !bSettingsOpen && !bSeatMenu && PC->WasInputKeyJustPressed(EKeys::V))
+	{
+		Ui.NavDestSel = 0; Ui.NavMapScroll = 0; Ui.NavMapCityFilter = -1;
+		SetNavMapOpen(true);
+		if (PC) PC->bShowMouseCursor = true;
+		return;
+	}
+	if (State == EShanhaiState::Garage || State == EShanhaiState::Ledger || State == EShanhaiState::Map || State == EShanhaiState::GarageOps)
+	{
+		EnterCompany(0);
+		return;
+	}
+	if (State == EShanhaiState::Market || State == EShanhaiState::Explore)
 	{
 		ReadInputGameplay();
 		return;
@@ -1160,7 +1241,7 @@ void AShanhaiGameMode::ReadInput()
 	MousePos = FVector2D(MX, MY);
 	bClick = PC->WasInputKeyJustPressed(EKeys::LeftMouseButton);
 
-	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false, bA = false, bN = false, bTab = false, bT = false, bFive = false, bSix = false, bSeven = false, bEight = false, bO = false;
+	bool bC = false, bEsc = false, bR = false, bEnter = false, bSpace = false, bOne = false, bTwo = false, bM = false, bThree = false, bFour = false, bG = false, bZ = false, bX = false, bV = false, bB = false, bA = false, bN = false, bTab = false, bFive = false, bSix = false, bSeven = false, bEight = false, bO = false;
 	EdgePressed(PC, EKeys::C, bPrevView, bC);
 	EdgePressed(PC, EKeys::Escape, bPrevEsc, bEsc);
 	EdgePressed(PC, EKeys::R, bPrevRetry, bR);
@@ -1179,7 +1260,6 @@ void AShanhaiGameMode::ReadInput()
 	EdgePressed(PC, EKeys::A, bPrevA, bA);
 	EdgePressed(PC, EKeys::N, bPrevN, bN);
 	EdgePressed(PC, EKeys::Tab, bPrevTab, bTab);
-	EdgePressed(PC, EKeys::T, bPrevT, bT);
 	EdgePressed(PC, EKeys::Five, bPrevFive, bFive);
 	EdgePressed(PC, EKeys::Six, bPrevSix, bSix);
 	EdgePressed(PC, EKeys::Seven, bPrevSeven, bSeven);
@@ -1267,13 +1347,25 @@ void AShanhaiGameMode::ReadInput()
 			const bool bKD = PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down);
 			if (bKL && !bPrevWorldLeft) { WorldMenuSel = (WorldMenuSel + 2) % 3; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.10f); }
 			if (bKR && !bPrevWorldRight) { WorldMenuSel = (WorldMenuSel + 1) % 3; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.10f); }
-			if (bKU && !bPrevWorldUp) { WorldMenuSide = (WorldMenuSide + 3) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.26f * MasterVolume, 1.12f); }
-			if (bKD && !bPrevWorldDown) { WorldMenuSide = (WorldMenuSide + 1) % 4; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.26f * MasterVolume, 1.12f); }
+			if (bKU && !bPrevWorldUp) { WorldMenuSide = (WorldMenuSide + 4) % 5; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.26f * MasterVolume, 1.12f); }
+			if (bKD && !bPrevWorldDown) { WorldMenuSide = (WorldMenuSide + 1) % 5; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.26f * MasterVolume, 1.12f); }
 			bPrevWorldLeft = bKL; bPrevWorldRight = bKR; bPrevWorldUp = bKU; bPrevWorldDown = bKD;
 			if (bO || (bClick && WM.Side[3].IsInside(D))) { OpenSettings(); return; }
-			if (bG || (bClick && WM.Side[2].IsInside(D))) { EnterGarageOps(0); return; }
+			if (bG || (bClick && WM.Side[2].IsInside(D))) { EnterCompany(0); return; }
+			// M5: P = 探索/成就 (Explore finally has a production entry); side entry 4 (P) opens Explore, side entry 2 (G) the Company page.
+			if (PC->WasInputKeyJustPressed(EKeys::P) || (bClick && WM.Side[4].IsInside(D))) { EnterExplore(0); return; }
 			if (bC || (bClick && WM.Side[1].IsInside(D)))
 			{
+				if (ShanhaiCompany::HasResume(Career))
+				{
+					// M5: resume prompt for the saved in-progress contract ("继续本趟 / 放弃回车库")
+					EnterSaveSlots();
+					Ui.SlotSel = FMath::Clamp(CurrentSlot - 1, 0, 2);
+					Ui.SlotModal = 6;
+					Ui.bHasResume = true;
+					Ui.ResumeLabel = FString::Printf(TEXT("继续本趟 · %s"), *Career.Resume.ContractId);
+					return;
+				}
 				WorldMenuSel = FMath::Clamp(WorldVisitCity, 0, 2);
 				EnterWorldCity(ShanhaiWorld::Cities()[WorldMenuSel].Id);
 				return;
@@ -1310,165 +1402,6 @@ void AShanhaiGameMode::ReadInput()
 			if (bTwo) { WorldMenuSel = 1; EnterWorldCity(TEXT("xian")); return; }
 			if (bThree) { WorldMenuSel = 2; EnterWorldCity(TEXT("chengdu")); return; }
 			if (bEnter || bSpace) { EnterWorldCity(ShanhaiWorld::Cities()[FMath::Clamp(WorldMenuSel, 0, 2)].Id); return; }
-			return;
-		}
-		return;
-	}
-
-	if (State == EShanhaiState::Garage)
-	{
-		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
-		const ShanhaiUi::FLayout L((float)VX, (float)VY);
-		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
-		const TArray<FShanhaiContractDef>& Cs = ShanhaiCareer::Contracts();
-		const int32 N = Cs.Num();
-		const int32 PrevSel = GarageSel;
-		const bool bNowUp = PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up);
-		const bool bNowDown = PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down);
-		if (bNowUp && !bPrevGarageUp && N > 0) GarageSel = (GarageSel + N - 1) % N;
-		if (bNowDown && !bPrevGarageDown && N > 0) GarageSel = (GarageSel + 1) % N;
-		bPrevGarageUp = bNowUp; bPrevGarageDown = bNowDown;
-		if (bOne) GarageSel = 0; else if (bTwo) GarageSel = 1; else if (bThree) GarageSel = 2; else if (bFour) GarageSel = 3; else if (bFive) GarageSel = 4; else if (bSix) GarageSel = 5; else if (bSeven) GarageSel = 6; else if (bEight) GarageSel = 7;
-		GarageSel = FMath::Clamp(GarageSel, 0, FMath::Max(0, N - 1));
-		// M3.4: the board shows 6 rows from GarageScroll; click row r -> absolute contract FirstRow + r (RefreshUi keeps the window on the selection)
-		{
-			const int32 FirstRow = FMath::Clamp(GarageScroll, 0, FMath::Max(0, N - 6));
-			for (int32 r = 0; r < N && r < 6; ++r) { const int32 i = FirstRow + r; if (i >= N) break; if (bClick && L.ContractRow[r].IsInside(D)) GarageSel = i; }
-		}
-		if (GarageSel != PrevSel && SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 1.12f);
-		// M1.4 investments (keys Z/X/C/V/B or click on cards)
-		if (bZ) BuyInvestment(0);
-		if (bX) BuyInvestment(1);
-		if (bC) BuyInvestment(2);
-		if (bV) BuyInvestment(3);
-		if (bB) BuyInvestment(4);
-		if (bClick) { for (int32 k = 0; k < 5; ++k) { if (L.GarageBuy[k].IsInside(D)) BuyInvestment(k); } }
-		if (bR) { OpenMap(); return; }
-		if (bT || (bClick && L.GarageWeather.IsInside(D))) { CycleWeather(); return; }
-		if (bA || bTab || (bClick && L.GarageAch.IsInside(D))) { OpenLedger(); return; }
-		if (bEsc) { EnterMenu(EShanhaiMode::Truck); if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.32f * MasterVolume, 0.9f); return; }
-		if (bClick && L.GarageBack.IsInside(D)) { EnterMenu(EShanhaiMode::Truck); return; }
-		const int32 SelRow = FMath::Clamp(GarageSel - FMath::Clamp(GarageScroll, 0, FMath::Max(0, N - 6)), 0, 5);
-		if (Cs.IsValidIndex(GarageSel) && (bEnter || bSpace || (bClick && L.GarageGo.IsInside(D)) || (bClick && L.ContractRow[SelRow].IsInside(D) && (PC->IsInputKeyDown(EKeys::LeftShift) || PC->IsInputKeyDown(EKeys::RightShift)))))
-		{
-			if (Career.Level < Cs[GarageSel].MinLevel) StartContract(Cs[GarageSel].Id); // shows the locked toast
-			else StartContract(Cs[GarageSel].Id);
-		}
-		return;
-	}
-
-	if (State == EShanhaiState::Ledger)
-	{
-		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
-		const ShanhaiUi::FLayout L((float)VX, (float)VY);
-		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
-		if (bN) CycleBrand();
-		if (bM) CycleCompanyName();
-		if (bEsc || bA || bTab || (bClick && L.LedgerBack.IsInside(D))) CloseLedger();
-		return;
-	}
-
-	if (State == EShanhaiState::Map)
-	{
-		// M3.5 grouped route map: 5 line-group pills (one per line) + the selected line's 6-row contract list on the right.
-		//   click a group pill = select that line (list opens) · W/S (↑↓) = move the row cursor · ←/→ = switch line ·
-		//   Enter/Space or click a row = depart the picked contract · click a station node = depart its primary contract ·
-		//   1–8 = legacy direct launch of contracts 0..7 · Esc / R / Tab / A / 返回车库 = close (locked picks show a toast).
-		int32 VX = 0, VY = 0; PC->GetViewportSize(VX, VY);
-		const ShanhaiUi::FLayout L((float)VX, (float)VY);
-		const FVector2D D = L.ToDesign((float)MousePos.X, (float)MousePos.Y);
-		const TArray<FShanhaiContractDef>& Cs = ShanhaiCareer::Contracts();
-		auto TryMapPick = [&](int32 Idx)
-		{
-			if (!Cs.IsValidIndex(Idx))
-			{
-				return;
-			}
-			MapSel = Idx;
-			if (Career.Level < Cs[Idx].MinLevel)
-			{
-				ShowToast(TEXT("合同未解锁"), FString::Printf(TEXT("%s 需要联运等级 Lv.%d"), *Cs[Idx].Title, Cs[Idx].MinLevel), Amber, 2.4f);
-				if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.30f * MasterVolume, 0.78f);
-				return;
-			}
-			CloseMap();
-			StartContract(Cs[Idx].Id);
-		};
-		auto GroupIndices = [&](int32 G) -> TArray<int32>
-		{
-			TArray<int32> Out;
-			for (int32 i = 0; i < Cs.Num(); ++i) { if (ShanhaiCareer::RouteGroupOf(Cs[i]) == G) Out.Add(i); }
-			return Out;
-		};
-		auto DepartPick = [&]()
-		{
-			const TArray<int32> GI = GroupIndices(MapGroup);
-			if (GI.IsValidIndex(MapPick)) TryMapPick(GI[MapPick]);
-		};
-		// rising-edge list navigation: W/S/↑↓ row cursor; ←/→ switch line (A stays a close key)
-		const bool bNowUp = PC->IsInputKeyDown(EKeys::W) || PC->IsInputKeyDown(EKeys::Up);
-		const bool bNowDown = PC->IsInputKeyDown(EKeys::S) || PC->IsInputKeyDown(EKeys::Down);
-		const bool bNowLeft = PC->IsInputKeyDown(EKeys::Left);
-		const bool bNowRight = PC->IsInputKeyDown(EKeys::Right);
-		const bool bNavUp = bNowUp && !bPrevMapUp, bNavDown = bNowDown && !bPrevMapDown;
-		const bool bNavLeft = bNowLeft && !bPrevMapLeft, bNavRight = bNowRight && !bPrevMapRight;
-		bPrevMapUp = bNowUp; bPrevMapDown = bNowDown; bPrevMapLeft = bNowLeft; bPrevMapRight = bNowRight;
-		if (bNavLeft || bNavRight)
-		{
-			MapGroup = (MapGroup + (bNavRight ? 1 : ShanhaiCareer::NumRouteGroups - 1)) % ShanhaiCareer::NumRouteGroups;
-			MapPick = 0;
-			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.28f * MasterVolume, 1.06f);
-		}
-		if (bNavUp || bNavDown)
-		{
-			const int32 GN = GroupIndices(MapGroup).Num();
-			if (GN > 0) MapPick = (MapPick + (bNavDown ? 1 : GN - 1)) % GN;
-			if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.28f * MasterVolume, 1.12f);
-		}
-		if (bClick)
-		{
-			// 1) line-group pills select the line; 2) list rows depart; 3) station nodes depart their primary contract
-			for (int32 g = 0; g < ShanhaiCareer::NumRouteGroups; ++g)
-			{
-				if (L.MapPill[g].IsInside(D))
-				{
-					if (MapGroup != g) { MapGroup = g; MapPick = 0; if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.28f * MasterVolume, 1.06f); }
-					return;
-				}
-			}
-			for (int32 r = 0; r < 6; ++r)
-			{
-				if (!L.MapRow[r].IsInside(D)) continue;
-				const TArray<int32> GI = GroupIndices(MapGroup);
-				if (GI.IsValidIndex(r)) { MapPick = r; TryMapPick(GI[r]); }
-				return;
-			}
-			if (L.MapBack.IsInside(D) || !L.MapCanvas.IsInside(D))
-			{
-				CloseMap();
-				return;
-			}
-			static const int32 NodeContract[6] = { 0, 0, 5, 5, 2, 2 };
-			for (int32 n = 0; n < 6; ++n)
-			{
-				if (L.MapNode[n].IsInside(D)) { TryMapPick(NodeContract[n]); return; }
-			}
-			return;
-		}
-		if (bEnter || bSpace)
-		{
-			DepartPick();
-			return;
-		}
-		const int32 Pick = bOne ? 0 : (bTwo ? 1 : (bThree ? 2 : (bFour ? 3 : (bFive ? 4 : (bSix ? 5 : (bSeven ? 6 : (bEight ? 7 : -1)))))));
-		if (Pick >= 0)
-		{
-			TryMapPick(Pick);
-			return;
-		}
-		if (bEsc || bR || bTab || bA)
-		{
-			CloseMap();
 			return;
 		}
 		return;
@@ -1578,7 +1511,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	Ui.WorldRouteHover = WorldMenuHoverRoute;
 	Ui.WorldZoneLabel.Reset();
 	Ui.WorldJourneyLabel.Reset();
-	Ui.WorldWeatherLabel = ShanhaiCareer::WeatherName(bWorldMode ? ((WorldWeatherOverride >= 0) ? WorldWeatherOverride : WorldDefaultWeather) : Career.Weather);
+	Ui.WorldWeatherLabel = Weather.HudLabel(); // M5: "07:00 · 晴" from the live weather/time state
 	// M3.3: onboarding overlay + settings modal state for the Slate HUD. Auto scripts force Career.Onboarding=1 in memory,
 	// so only a real first run (or `onboard`) ever shows the welcome card.
 	Ui.bOnboarding = (State == EShanhaiState::Menu && Career.Onboarding < 1 && !bSettingsOpen && !bWorldMenu);
@@ -1666,7 +1599,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 	{
 		Ui.CompanyName = Career.CompanyName;
 		Ui.CompanyBrand = Career.Brand; Ui.CompanyBrandName = ShanhaiCareer::BrandName(Career.Brand);
-		Ui.WeatherName = ShanhaiCareer::WeatherName(Career.Weather);
+		Ui.WeatherName = Weather.HudLabel();
 		Ui.CompanyLevel = Career.Level; Ui.CompanyXp = Career.XP; Ui.CompanyXpNeed = Career.XPForNextLevel();
 		Ui.CompanyAch = Career.Achievements.Num(); Ui.CompanyAchTotal = ShanhaiCareer::Achievements().Num();
 		Ui.CompanyFleet = Career.Trucks.Num(); Ui.CompanyGarages = Career.Garages.Num(); Ui.CompanyDrivers = Career.Drivers.Num();
@@ -1810,7 +1743,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			if (!bLocked && BestS > 0) StateStr += TEXT(" · ") + ShanhaiCareer::StarString(BestS);
 			Ui.MapRows.Add(FString::Printf(TEXT("%s|%s|¥%s|%s|%d|%d"), *D.Title, *Sub, *FText::AsNumber(D.BaseReward + D.CleanBonus).ToString(), *StateStr, bLocked ? 1 : 0, Idx));
 		}
-		Ui.MapSub = FString::Printf(TEXT("已解锁 6 站  ·  车库 %d 座  ·  %s  ·  ¥%s"), Career.Garages.Num(), ShanhaiCareer::WeatherName(Career.Weather), *FText::AsNumber(Career.Money).ToString());
+		Ui.MapSub = FString::Printf(TEXT("已解锁 6 站  ·  车库 %d 座  ·  %s  ·  ¥%s"), Career.Garages.Num(), *Weather.HudLabel(), *FText::AsNumber(Career.Money).ToString());
 		Ui.MapSel = MapSel;
 		Ui.MapGarages = Career.Garages.Num();
 		// M3.5: hover highlight for group pills / list rows / station nodes (mouse-driven play only; auto scripts set MapHover* themselves).
@@ -1995,7 +1928,7 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			if (P.Type == TEXT("depot") && P.CityId == WorldRt.CurrentCityId && JourneyHub.IsEmpty()) { JourneyHub = P.Name; }
 		}
 		const bool bJourney = (WorldRt.SessionKind == TEXT("journey"));
-		const TCHAR* WeatherNow = ShanhaiCareer::WeatherName((WorldWeatherOverride >= 0) ? WorldWeatherOverride : WorldDefaultWeather);
+		const FString WeatherNow = Weather.HudLabel();
 		FString Where;
 		if (WC)
 		{
@@ -2004,8 +1937,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			Where = FString::Printf(TEXT("%s · %s"), *WC->Name, *Dist);
 			Ui.Title = FString::Printf(TEXT("%s  ·  %s"), *WC->Name, *Dist);
 			Ui.ModeTag = bJourney
-				? FString::Printf(TEXT("连续世界  ·  %s → %s  ·  %s"), WA ? *WA->Name : TEXT(""), WB ? *WB->Name : TEXT(""), WeatherNow)
-				: FString::Printf(TEXT("M4 城市篇  ·  %s  ·  %s"), *WC->EnName, WeatherNow);
+				? FString::Printf(TEXT("M5 联运  ·  连续世界  ·  %s → %s  ·  %s"), WA ? *WA->Name : TEXT(""), WB ? *WB->Name : TEXT(""), *WeatherNow)
+				: FString::Printf(TEXT("M5 联运  ·  城市  ·  %s  ·  %s"), *WC->EnName, *WeatherNow);
 			// journey: origin hub -> destination bay; city-only: hub -> delivery (CQ exits from its hub) or 入城口 -> hub (XA / CD enter the city)
 			if (bJourney) { Ui.StartLabel = JourneyHub.IsEmpty() ? (WA ? WA->Name : WC->Name) : JourneyHub; }
 			else { Ui.StartLabel = WC->bExitDirection ? (HubName.IsEmpty() ? WC->Name : HubName) : (WC->Name + TEXT(" · 入城口")); }
@@ -2021,8 +1954,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 			Ui.Title = FeatureName.IsEmpty() ? FString::Printf(TEXT("%s  ·  城际走廊"), *WK->Name) : FString::Printf(TEXT("%s  ·  %s"), *WK->Name, *FeatureName);
 			Where = Ui.Title;
 			Ui.ModeTag = bJourney
-				? FString::Printf(TEXT("连续世界  ·  %s → %s  ·  %s"), WA ? *WA->Name : TEXT(""), WB ? *WB->Name : TEXT(""), WeatherNow)
-				: FString::Printf(TEXT("M4 城际走廊  ·  %s  ·  %s"), *WK->Name, WeatherNow);
+				? FString::Printf(TEXT("M5 联运  ·  连续世界  ·  %s → %s  ·  %s"), WA ? *WA->Name : TEXT(""), WB ? *WB->Name : TEXT(""), *WeatherNow)
+				: FString::Printf(TEXT("M5 联运  ·  城际走廊  ·  %s  ·  %s"), *WK->Name, *WeatherNow);
 			const FShanhaiCityRecipe* KF = ShanhaiWorld::FindCity(WK->FromCity);
 			const FShanhaiCityRecipe* KT = ShanhaiWorld::FindCity(WK->ToCity);
 			Ui.StartLabel = bJourney ? (JourneyHub.IsEmpty() ? (WA ? WA->Name : WK->Name) : JourneyHub) : (KF ? KF->Name : WK->Name);
@@ -2030,8 +1963,8 @@ void AShanhaiGameMode::RefreshUi(float Dt)
 		}
 		Ui.WorldZoneLabel = Where;
 		Ui.WorldJourneyLabel = bJourney && WA && WB
-			? FString::Printf(TEXT("%s → %s  ·  约 %.1f km  ·  %s"), *WA->Name, *WB->Name, FMath::Max(0.f, TruckRoute.Length / 1000.f), WeatherNow)
-			: FString::Printf(TEXT("%s  ·  %s"), *Where, WeatherNow);
+			? FString::Printf(TEXT("%s → %s  ·  约 %.1f km  ·  %s"), *WA->Name, *WB->Name, FMath::Max(0.f, TruckRoute.Length / 1000.f), *WeatherNow)
+			: FString::Printf(TEXT("%s  ·  %s"), *Where, *WeatherNow);
 		// world-aware driving hint (kept short: the same line is also drawn inside the top-left progress panel next to "剩余 km")
 		if (Truck.bCanInteract) { Ui.Hint = FString::Printf(TEXT("已停靠 %s · 按 E 结算"), Dp ? *Dp->Name : TEXT("停靠位")); }
 		else if (Truck.S > Truck.DropS - 150.f && Truck.S <= Truck.DropS + 30.f) { Ui.Hint = FString::Printf(TEXT("即将抵达 %s · 靠右停靠"), Dp ? *Dp->Name : TEXT("目的地")); }
@@ -2106,7 +2039,7 @@ void AShanhaiGameMode::AdjustSeat(int32 Sel, float Dir)
 
 void AShanhaiGameMode::ResetSeatSettings()
 {
-	SeatFov = 86.f; SeatForward = 0.f; SeatHeight = 0.f; SeatLateral = 0.f; SeatPitch = -3.5f; SeatHorizon = 0.f;
+	SeatFov = 92.f; SeatForward = 0.f; SeatHeight = 0.f; SeatLateral = 0.f; SeatPitch = -2.5f; SeatHorizon = 0.f;
 	ShowToast(TEXT("驾驶座已恢复默认"), TEXT("FOV 80°  ·  座椅居中  ·  俯角 -6.8°"), Amber, 1.8f);
 	SaveCockpitSettings();
 }
@@ -2225,8 +2158,10 @@ void AShanhaiGameMode::SetQualitySetting(int32 Q)
 	Bench.ApplyPreset(GetWorld(), QualityPreset); // live: shadows / screen %% / post-process tier change immediately
 	if (SndClick) UGameplayStatics::PlaySound2D(this, SndClick, 0.34f * MasterVolume, Q == 2 ? 1.12f : 0.96f);
 	const TCHAR* Name = (Q == 0) ? TEXT("高") : (Q == 1 ? TEXT("中") : TEXT("低"));
-	ShowToast(FString::Printf(TEXT("画质预设 · %s"), Name), TEXT("已立即生效并写入存档"), Amber, 1.8f);
-	const bool bSaved = SaveCareer(TEXT("settings_quality"));
+	ShowToast(FString::Printf(TEXT("画质预设 · %s"), Name), TEXT("已立即生效并写入全局设置"), Amber, 1.8f);
+	// M5: settings are GLOBAL across the 3 save slots (shanhai_settings.json) — never written into a slot's career.
+	ShanhaiSaveSlots::SaveGlobalSettings(FPaths::ProjectSavedDir(), Career.Quality, Career.Volume, Career.Onboarding);
+	const bool bSaved = (AutoScript != EAutoScript::None || CurrentSlot >= 1) ? SaveCareer(TEXT("settings_quality")) : true;
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Settings quality -> %d (%s) saved=%d"), Q, (Q == 0 ? TEXT("High") : (Q == 1 ? TEXT("Medium") : TEXT("Low"))), bSaved ? 1 : 0);
 }
 
@@ -2236,8 +2171,9 @@ void AShanhaiGameMode::SetVolumeSetting(int32 Pct)
 	Career.Volume = Pct;
 	MasterVolume = (float)Pct / 100.f; // live: UpdateAudio multiplies every channel by MasterVolume
 	if (SndClick && MasterVolume > 0.001f) UGameplayStatics::PlaySound2D(this, SndClick, 0.42f * MasterVolume, 1.04f);
-	ShowToast(FString::Printf(TEXT("主音量 · %d%%"), Pct), TEXT("已立即生效并写入存档"), Teal, 1.5f);
-	const bool bSaved = SaveCareer(TEXT("settings_volume"));
+	ShowToast(FString::Printf(TEXT("主音量 · %d%%"), Pct), TEXT("已立即生效并写入全局设置"), Teal, 1.5f);
+	ShanhaiSaveSlots::SaveGlobalSettings(FPaths::ProjectSavedDir(), Career.Quality, Career.Volume, Career.Onboarding);
+	const bool bSaved = (AutoScript != EAutoScript::None || CurrentSlot >= 1) ? SaveCareer(TEXT("settings_volume")) : true;
 	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Settings volume -> %d%% (master=%.2f) saved=%d"), Pct, MasterVolume, bSaved ? 1 : 0);
 }
 

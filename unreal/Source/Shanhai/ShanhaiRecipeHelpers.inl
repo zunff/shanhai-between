@@ -53,4 +53,26 @@ namespace ShanhaiRecipes
 	{
 		FShanhaiRiverBand R; R.S0 = S0; R.S1 = S1; R.Lat = Lat; R.Width = Width; return R;
 	}
+
+	// M5 branch / loop road: world control points that start on the artery at StartS and rejoin it at EndS.
+	inline FShanhaiBranchRoad MkBranch(const TCHAR* Id, const TCHAR* Name, const TCHAR* DistrictId, int32 Side,
+		float StartS, float EndS, std::initializer_list<FVector2D> Control,
+		float HalfWidth = 6.2f, float SpeedLimit = 35.f, float ElevBumpM = 5.f, float InternalCrossing = 0.f,
+		float BuildDensity = 0.075f, float LotGap = 12.f)
+	{
+		FShanhaiBranchRoad B;
+		B.Id = Id; B.Name = Name; B.DistrictId = DistrictId; B.Side = Side; B.StartS = StartS; B.EndS = EndS;
+		for (const FVector2D& P : Control) { B.Control.Add(P); }
+		B.HalfWidth = HalfWidth; B.Sidewalk = 2.4f; B.Lanes = 2; B.SpeedLimit = SpeedLimit;
+		B.ElevBumpM = ElevBumpM; B.InternalCrossing = InternalCrossing; B.BuildDensity = BuildDensity; B.LotGap = LotGap;
+		return B;
+	}
+
+	// M5 elevation profile knots: (S metres, Z metres). Smooth Hermite between knots.
+	inline TArray<FVector2D> MkElev(std::initializer_list<FVector2D> Knots)
+	{
+		TArray<FVector2D> Out;
+		for (const FVector2D& K : Knots) { Out.Add(K); }
+		return Out;
+	}
 }

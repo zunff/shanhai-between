@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Shanhai Between. All Rights Reserved.
 // Career / meta-game state (M1): JSON persistence, contract catalog, rewards, XP/levels, achievements.
 #include "ShanhaiCareer.h"
+#include "ShanhaiCompany.h"
 #include "ShanhaiExplore.h"
 #include "ShanhaiMarket.h"
 #include "Dom/JsonObject.h"
@@ -45,6 +46,233 @@ namespace
 	{
 		double V = 0.0;
 		return (O.IsValid() && O->TryGetNumberField(Key, V)) ? V : Def;
+	}
+	bool ReadBool(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, bool Def)
+	{
+		bool V = false;
+		return (O.IsValid() && O->TryGetBoolField(Key, V)) ? V : Def;
+	}
+	FString SanitizePipe(const FString& S) { FString T = S; T.ReplaceInline(TEXT("|"), TEXT("/")); return T; }
+
+	TArray<int32> ReadIntArr(const TSharedPtr<FJsonObject>& O, const TCHAR* Key)
+	{
+		TArray<int32> Out;
+		const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+		if (O.IsValid() && O->TryGetArrayField(Key, V) && V)
+		{
+			for (const auto& E : *V) { if (E.IsValid() && E->Type == EJson::Number) Out.Add(FMath::RoundToInt(E->AsNumber())); }
+		}
+		return Out;
+	}
+
+	// ---------------- M5 v5 nested serialization (tractor units / trailers / driver states / orders / ledger / resume) ----------------
+	void WriteTractorUnits(const TSharedRef<FJsonObject>& O, const TArray<FTractorUnit>& A)
+	{
+		TArray<TSharedPtr<FJsonValue>> V;
+		for (const FTractorUnit& U : A)
+		{
+			TSharedRef<FJsonObject> X = MakeShared<FJsonObject>();
+			X->SetStringField(TEXT("uid"), U.Uid); X->SetStringField(TEXT("model"), U.ModelId); X->SetStringField(TEXT("plate"), U.Plate);
+			X->SetStringField(TEXT("city"), U.CityId); X->SetStringField(TEXT("driverId"), U.DriverId); X->SetBoolField(TEXT("bPlayer"), U.bPlayer);
+			X->SetNumberField(TEXT("condition"), U.Condition); X->SetNumberField(TEXT("boughtPrice"), U.BoughtPrice);
+			X->SetNumberField(TEXT("odometerKm"), U.OdometerKm); X->SetNumberField(TEXT("boughtGameMin"), (double)U.BoughtGameMin); X->SetBoolField(TEXT("bUsed"), U.bUsed);
+			V.Add(MakeShared<FJsonValueObject>(X));
+		}
+		O->SetArrayField(TEXT("tractorUnits"), V);
+	}
+	void ReadTractorUnits(const TSharedPtr<FJsonObject>& O, TArray<FTractorUnit>& A)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+		if (!O.IsValid() || !O->TryGetArrayField(TEXT("tractorUnits"), V) || !V) return;
+		for (const auto& E : *V)
+		{
+			if (!E.IsValid() || E->Type != EJson::Object) continue;
+			const TSharedPtr<FJsonObject> X = E->AsObject();
+			FTractorUnit U;
+			U.Uid = ReadStr(X, TEXT("uid"), FString()); if (U.Uid.IsEmpty()) continue;
+			U.ModelId = ReadStr(X, TEXT("model"), TEXT("sh_light")); U.Plate = ReadStr(X, TEXT("plate"), TEXT("渝A·H000"));
+			U.CityId = ReadStr(X, TEXT("city"), TEXT("chongqing")); U.DriverId = ReadStr(X, TEXT("driverId"), FString());
+			U.bPlayer = ReadBool(X, TEXT("bPlayer"), false); U.Condition = FMath::Clamp(ReadInt(X, TEXT("condition"), 100), 0, 100);
+			U.BoughtPrice = ReadInt(X, TEXT("boughtPrice"), 0); U.OdometerKm = (float)ReadNum(X, TEXT("odometerKm"), 0.0);
+			U.BoughtGameMin = (int64)ReadNum(X, TEXT("boughtGameMin"), 0.0); U.bUsed = ReadBool(X, TEXT("bUsed"), false);
+			A.Add(U);
+		}
+	}
+	void WriteTrailerUnits(const TSharedRef<FJsonObject>& O, const TArray<FTrailerUnit>& A)
+	{
+		TArray<TSharedPtr<FJsonValue>> V;
+		for (const FTrailerUnit& U : A)
+		{
+			TSharedRef<FJsonObject> X = MakeShared<FJsonObject>();
+			X->SetStringField(TEXT("uid"), U.Uid); X->SetStringField(TEXT("type"), U.TypeId); X->SetStringField(TEXT("plate"), U.Plate);
+			X->SetStringField(TEXT("city"), U.CityId); X->SetStringField(TEXT("driverId"), U.DriverId);
+			X->SetNumberField(TEXT("condition"), U.Condition); X->SetNumberField(TEXT("boughtPrice"), U.BoughtPrice);
+			X->SetNumberField(TEXT("odometerKm"), U.OdometerKm); X->SetNumberField(TEXT("boughtGameMin"), (double)U.BoughtGameMin); X->SetBoolField(TEXT("bLegacy"), U.bLegacy);
+			V.Add(MakeShared<FJsonValueObject>(X));
+		}
+		O->SetArrayField(TEXT("trailerUnits"), V);
+	}
+	void ReadTrailerUnits(const TSharedPtr<FJsonObject>& O, TArray<FTrailerUnit>& A)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+		if (!O.IsValid() || !O->TryGetArrayField(TEXT("trailerUnits"), V) || !V) return;
+		for (const auto& E : *V)
+		{
+			if (!E.IsValid() || E->Type != EJson::Object) continue;
+			const TSharedPtr<FJsonObject> X = E->AsObject();
+			FTrailerUnit U;
+			U.Uid = ReadStr(X, TEXT("uid"), FString()); if (U.Uid.IsEmpty()) continue;
+			U.TypeId = ReadStr(X, TEXT("type"), TEXT("box")); U.Plate = ReadStr(X, TEXT("plate"), TEXT("渝A·T000"));
+			U.CityId = ReadStr(X, TEXT("city"), TEXT("chongqing")); U.DriverId = ReadStr(X, TEXT("driverId"), FString());
+			U.Condition = FMath::Clamp(ReadInt(X, TEXT("condition"), 100), 0, 100); U.BoughtPrice = ReadInt(X, TEXT("boughtPrice"), 0);
+			U.OdometerKm = (float)ReadNum(X, TEXT("odometerKm"), 0.0); U.BoughtGameMin = (int64)ReadNum(X, TEXT("boughtGameMin"), 0.0); U.bLegacy = ReadBool(X, TEXT("bLegacy"), false);
+			A.Add(U);
+		}
+	}
+	void WriteDriverStates(const TSharedRef<FJsonObject>& O, const TArray<FDriverState>& A)
+	{
+		TArray<TSharedPtr<FJsonValue>> V;
+		for (const FDriverState& D : A)
+		{
+			TSharedRef<FJsonObject> X = MakeShared<FJsonObject>();
+			X->SetStringField(TEXT("id"), D.Id); X->SetBoolField(TEXT("hired"), D.bHired);
+			X->SetNumberField(TEXT("level"), D.Level); X->SetNumberField(TEXT("xp"), D.XP);
+			X->SetNumberField(TEXT("safety"), D.Safety); X->SetNumberField(TEXT("punctual"), D.Punctual); X->SetNumberField(TEXT("business"), D.Business);
+			X->SetStringField(TEXT("region"), D.Region); X->SetNumberField(TEXT("cargoPref"), D.CargoPref); X->SetBoolField(TEXT("acceptOrders"), D.bAcceptOrders);
+			X->SetStringField(TEXT("tractorUid"), D.TractorUid); X->SetStringField(TEXT("trailerUid"), D.TrailerUid); X->SetStringField(TEXT("orderId"), D.OrderId);
+			X->SetStringField(TEXT("origin"), D.Origin); X->SetStringField(TEXT("dest"), D.Dest); X->SetStringField(TEXT("cargoName"), D.CargoName);
+			X->SetNumberField(TEXT("cargoType"), D.CargoType); X->SetNumberField(TEXT("departMin"), (double)D.DepartMin); X->SetNumberField(TEXT("arriveMin"), (double)D.ArriveMin);
+			X->SetNumberField(TEXT("distanceKm"), D.DistanceKm); X->SetNumberField(TEXT("trips"), D.Trips);
+			X->SetNumberField(TEXT("netProfit"), D.NetProfit); X->SetNumberField(TEXT("totalFreight"), D.TotalFreight); X->SetNumberField(TEXT("totalWages"), D.TotalWages);
+			X->SetNumberField(TEXT("totalKm"), D.TotalKm); X->SetNumberField(TEXT("lastTripNet"), D.LastTripNet); X->SetNumberField(TEXT("lastTripFreight"), D.LastTripFreight);
+			X->SetNumberField(TEXT("lastTripWage"), D.LastTripWage); X->SetNumberField(TEXT("lastTripLossPct"), D.LastTripLossPct);
+			X->SetNumberField(TEXT("lastTripCargo"), D.LastTripCargo); X->SetNumberField(TEXT("lastTripMin"), D.LastTripMin); X->SetStringField(TEXT("lastTripTitle"), D.LastTripTitle);
+			V.Add(MakeShared<FJsonValueObject>(X));
+		}
+		O->SetArrayField(TEXT("driverStates"), V);
+	}
+	void ReadDriverStates(const TSharedPtr<FJsonObject>& O, TArray<FDriverState>& A)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+		if (!O.IsValid() || !O->TryGetArrayField(TEXT("driverStates"), V) || !V) return;
+		for (const auto& E : *V)
+		{
+			if (!E.IsValid() || E->Type != EJson::Object) continue;
+			const TSharedPtr<FJsonObject> X = E->AsObject();
+			FDriverState D;
+			D.Id = ReadStr(X, TEXT("id"), FString()); if (D.Id.IsEmpty()) continue;
+			D.bHired = ReadBool(X, TEXT("hired"), false); D.Level = FMath::Clamp(ReadInt(X, TEXT("level"), 1), 1, 10);
+			D.XP = (float)FMath::Max(0.0, ReadNum(X, TEXT("xp"), 0.0));
+			D.Safety = FMath::Clamp(ReadInt(X, TEXT("safety"), 1), 0, 5); D.Punctual = FMath::Clamp(ReadInt(X, TEXT("punctual"), 1), 0, 5); D.Business = FMath::Clamp(ReadInt(X, TEXT("business"), 1), 0, 5);
+			D.Region = ReadStr(X, TEXT("region"), TEXT("chongqing")); D.CargoPref = FMath::Clamp(ReadInt(X, TEXT("cargoPref"), -1), -1, 17);
+			D.bAcceptOrders = ReadBool(X, TEXT("acceptOrders"), true);
+			D.TractorUid = ReadStr(X, TEXT("tractorUid"), FString()); D.TrailerUid = ReadStr(X, TEXT("trailerUid"), FString()); D.OrderId = ReadStr(X, TEXT("orderId"), FString());
+			D.Origin = ReadStr(X, TEXT("origin"), FString()); D.Dest = ReadStr(X, TEXT("dest"), FString()); D.CargoName = ReadStr(X, TEXT("cargoName"), FString());
+			D.CargoType = ReadInt(X, TEXT("cargoType"), -1); D.DepartMin = (int64)ReadNum(X, TEXT("departMin"), 0.0); D.ArriveMin = (int64)ReadNum(X, TEXT("arriveMin"), 0.0);
+			D.DistanceKm = (float)ReadNum(X, TEXT("distanceKm"), 0.0); D.Trips = ReadInt(X, TEXT("trips"), 0);
+			D.NetProfit = ReadInt(X, TEXT("netProfit"), 0); D.TotalFreight = ReadInt(X, TEXT("totalFreight"), 0); D.TotalWages = ReadInt(X, TEXT("totalWages"), 0);
+			D.TotalKm = (float)ReadNum(X, TEXT("totalKm"), 0.0); D.LastTripNet = ReadInt(X, TEXT("lastTripNet"), 0); D.LastTripFreight = ReadInt(X, TEXT("lastTripFreight"), 0);
+			D.LastTripWage = ReadInt(X, TEXT("lastTripWage"), 0); D.LastTripLossPct = ReadInt(X, TEXT("lastTripLossPct"), 0);
+			D.LastTripCargo = ReadInt(X, TEXT("lastTripCargo"), -1); D.LastTripMin = ReadInt(X, TEXT("lastTripMin"), 0); D.LastTripTitle = ReadStr(X, TEXT("lastTripTitle"), FString());
+			A.Add(D);
+		}
+	}
+	void WriteOrders(const TSharedRef<FJsonObject>& O, const TArray<FCompanyOrder>& A)
+	{
+		TArray<TSharedPtr<FJsonValue>> V;
+		for (const FCompanyOrder& Q : A)
+		{
+			TSharedRef<FJsonObject> X = MakeShared<FJsonObject>();
+			X->SetStringField(TEXT("id"), Q.Id); X->SetNumberField(TEXT("seq"), Q.Seq); X->SetStringField(TEXT("region"), Q.Region);
+			X->SetNumberField(TEXT("cargoType"), Q.CargoType); X->SetStringField(TEXT("cargoName"), Q.CargoName); X->SetStringField(TEXT("title"), Q.Title);
+			X->SetNumberField(TEXT("weightT"), Q.WeightT); X->SetNumberField(TEXT("distanceKm"), Q.DistanceKm);
+			X->SetStringField(TEXT("fromCity"), Q.FromCity); X->SetStringField(TEXT("toCity"), Q.ToCity);
+			X->SetStringField(TEXT("originPoi"), Q.OriginPoi); X->SetStringField(TEXT("destPoi"), Q.DestPoi);
+			TArray<TSharedPtr<FJsonValue>> Stops;
+			for (const FContractStopDef& S : Q.Stops) Stops.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s|%s|%s|%d|%s"), *SanitizePipe(S.PoiId), *SanitizePipe(S.Name), *SanitizePipe(S.Action), S.RewardWeight, *SanitizePipe(S.CargoTag))));
+			X->SetArrayField(TEXT("stops"), Stops);
+			X->SetNumberField(TEXT("freight"), Q.Freight); X->SetNumberField(TEXT("urgency"), Q.Urgency); X->SetNumberField(TEXT("minLevel"), Q.MinLevel);
+			X->SetNumberField(TEXT("timeLimit"), Q.TimeLimit); X->SetNumberField(TEXT("timeBonus"), Q.TimeBonus);
+			X->SetBoolField(TEXT("ownTrailer"), Q.bOwnTrailer); X->SetNumberField(TEXT("trailerMask"), Q.TrailerMask);
+			X->SetNumberField(TEXT("createdMin"), (double)Q.CreatedMin); X->SetNumberField(TEXT("expireMin"), (double)Q.ExpireMin);
+			X->SetNumberField(TEXT("status"), Q.Status); X->SetStringField(TEXT("driverId"), Q.DriverId);
+			V.Add(MakeShared<FJsonValueObject>(X));
+		}
+		O->SetArrayField(TEXT("companyOrders"), V);
+	}
+	void ReadOrders(const TSharedPtr<FJsonObject>& O, TArray<FCompanyOrder>& A)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* V = nullptr;
+		if (!O.IsValid() || !O->TryGetArrayField(TEXT("companyOrders"), V) || !V) return;
+		for (const auto& E : *V)
+		{
+			if (!E.IsValid() || E->Type != EJson::Object) continue;
+			const TSharedPtr<FJsonObject> X = E->AsObject();
+			FCompanyOrder Q;
+			Q.Id = ReadStr(X, TEXT("id"), FString()); if (Q.Id.IsEmpty()) continue;
+			Q.Seq = ReadInt(X, TEXT("seq"), 0); Q.Region = ReadStr(X, TEXT("region"), TEXT("chongqing"));
+			Q.CargoType = FMath::Clamp(ReadInt(X, TEXT("cargoType"), 0), 0, 17); Q.CargoName = ReadStr(X, TEXT("cargoName"), FString()); Q.Title = ReadStr(X, TEXT("title"), FString());
+			Q.WeightT = (float)ReadNum(X, TEXT("weightT"), 8.0); Q.DistanceKm = (float)ReadNum(X, TEXT("distanceKm"), 10.0);
+			Q.FromCity = ReadStr(X, TEXT("fromCity"), Q.Region); Q.ToCity = ReadStr(X, TEXT("toCity"), Q.Region);
+			Q.OriginPoi = ReadStr(X, TEXT("originPoi"), FString()); Q.DestPoi = ReadStr(X, TEXT("destPoi"), FString());
+			for (const FString& S : ReadArr(X, TEXT("stops")))
+			{
+				TArray<FString> P; S.ParseIntoArray(P, TEXT("|"), false);
+				if (P.Num() >= 5) { FContractStopDef St; St.PoiId = P[0]; St.Name = P[1]; St.Action = P[2]; St.RewardWeight = FCString::Atoi(*P[3]); St.CargoTag = P[4]; Q.Stops.Add(St); }
+			}
+			Q.Freight = ReadInt(X, TEXT("freight"), 1000); Q.Urgency = FMath::Clamp(ReadInt(X, TEXT("urgency"), 0), 0, 2); Q.MinLevel = FMath::Clamp(ReadInt(X, TEXT("minLevel"), 1), 1, 10);
+			Q.TimeLimit = ReadInt(X, TEXT("timeLimit"), 0); Q.TimeBonus = ReadInt(X, TEXT("timeBonus"), 0);
+			Q.bOwnTrailer = ReadBool(X, TEXT("ownTrailer"), false); Q.TrailerMask = ReadInt(X, TEXT("trailerMask"), 0);
+			Q.CreatedMin = (int64)ReadNum(X, TEXT("createdMin"), 0.0); Q.ExpireMin = (int64)ReadNum(X, TEXT("expireMin"), 0.0);
+			Q.Status = FMath::Clamp(ReadInt(X, TEXT("status"), 0), 0, 3); Q.DriverId = ReadStr(X, TEXT("driverId"), FString());
+			A.Add(Q);
+		}
+	}
+	void WriteLedger(const TSharedRef<FJsonObject>& O, const TArray<FLedgerEntry>& A)
+	{
+		TArray<TSharedPtr<FJsonValue>> V;
+		for (const FLedgerEntry& E : A)
+		{
+			V.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%d|%lld|%d|%s|%s|%d|%d|%d|%d|%s"), E.Seq, E.GameMin, E.DateKey, *SanitizePipe(E.Category), *SanitizePipe(E.Title), E.Amount, E.BalanceAfter, E.Income, E.Expense, *SanitizePipe(E.RefId))));
+		}
+		O->SetArrayField(TEXT("ledger"), V);
+	}
+	void ReadLedger(const TSharedPtr<FJsonObject>& O, TArray<FLedgerEntry>& A)
+	{
+		for (const FString& S : ReadArr(O, TEXT("ledger")))
+		{
+			TArray<FString> P; S.ParseIntoArray(P, TEXT("|"), false);
+			if (P.Num() < 10) continue;
+			FLedgerEntry E;
+			E.Seq = FCString::Atoi(*P[0]); E.GameMin = FCString::Atoi64(*P[1]); E.DateKey = FCString::Atoi(*P[2]);
+			E.Category = P[3]; E.Title = P[4]; E.Amount = FCString::Atoi(*P[5]); E.BalanceAfter = FCString::Atoi(*P[6]);
+			E.Income = FCString::Atoi(*P[7]); E.Expense = FCString::Atoi(*P[8]); E.RefId = P[9];
+			A.Add(E);
+		}
+	}
+	void WriteResume(const TSharedRef<FJsonObject>& O, const FResumeState& R)
+	{
+		TSharedRef<FJsonObject> X = MakeShared<FJsonObject>();
+		X->SetBoolField(TEXT("active"), R.bActive); X->SetStringField(TEXT("contractId"), R.ContractId);
+		X->SetStringField(TEXT("cityId"), R.CityId); X->SetStringField(TEXT("fromCity"), R.FromCity); X->SetStringField(TEXT("toCity"), R.ToCity);
+		X->SetNumberField(TEXT("mode"), R.Mode); X->SetNumberField(TEXT("stopIndex"), R.StopIndex);
+		X->SetNumberField(TEXT("truckS"), R.TruckS); X->SetNumberField(TEXT("posX"), R.PosX); X->SetNumberField(TEXT("posY"), R.PosY); X->SetNumberField(TEXT("posZ"), R.PosZ); X->SetNumberField(TEXT("yaw"), R.Yaw);
+		X->SetNumberField(TEXT("cargoIntegrity"), R.CargoIntegrity); X->SetNumberField(TEXT("elapsedSec"), R.ElapsedSec); X->SetNumberField(TEXT("fuelLeft"), R.FuelLeft);
+		X->SetNumberField(TEXT("hits"), R.Hits); X->SetNumberField(TEXT("savedGameMin"), (double)R.SavedGameMin);
+		O->SetObjectField(TEXT("resume"), X);
+	}
+	void ReadResume(const TSharedPtr<FJsonObject>& O, FResumeState& R)
+	{
+		const TSharedPtr<FJsonObject>* P = nullptr;
+		if (!O.IsValid() || !O->TryGetObjectField(TEXT("resume"), P) || !P || !P->IsValid()) return;
+		const TSharedPtr<FJsonObject>& X = *P;
+		R = FResumeState();
+		R.bActive = ReadBool(X, TEXT("active"), false); R.ContractId = ReadStr(X, TEXT("contractId"), FString());
+		R.CityId = ReadStr(X, TEXT("cityId"), FString()); R.FromCity = ReadStr(X, TEXT("fromCity"), FString()); R.ToCity = ReadStr(X, TEXT("toCity"), FString());
+		R.Mode = ReadInt(X, TEXT("mode"), 0); R.StopIndex = FMath::Max(0, ReadInt(X, TEXT("stopIndex"), 0));
+		R.TruckS = (float)ReadNum(X, TEXT("truckS"), 0.0); R.PosX = (float)ReadNum(X, TEXT("posX"), 0.0); R.PosY = (float)ReadNum(X, TEXT("posY"), 0.0); R.PosZ = (float)ReadNum(X, TEXT("posZ"), 0.0); R.Yaw = (float)ReadNum(X, TEXT("yaw"), 0.0);
+		R.CargoIntegrity = (float)ReadNum(X, TEXT("cargoIntegrity"), 100.0); R.ElapsedSec = (float)ReadNum(X, TEXT("elapsedSec"), 0.0); R.FuelLeft = (float)ReadNum(X, TEXT("fuelLeft"), 1.0);
+		R.Hits = FMath::Max(0, ReadInt(X, TEXT("hits"), 0)); R.SavedGameMin = (int64)ReadNum(X, TEXT("savedGameMin"), 0.0);
 	}
 
 	// M4: raw version sniffing (so legacy v1/v2/v3 saves can be archived instead of parsed as v4).
@@ -95,7 +323,8 @@ namespace
 	{
 		Why.Reset();
 		if (Raw.IsEmpty()) { Why = TEXT("empty file"); return false; }
-		if (PeekVersionOfRaw(Raw) != 4) { Why = TEXT("not a v4 save"); return false; }
+		const int32 Ver = PeekVersionOfRaw(Raw);
+		if (Ver != 4 && Ver != 5) { Why = TEXT("not a v4/v5 save"); return false; }
 		TSharedPtr<FJsonObject> O;
 		if (!FJsonSerializer::Deserialize(TJsonReaderFactory<TCHAR>::Create(Raw), O) || !O.IsValid())
 		{
@@ -203,6 +432,29 @@ namespace
 		if (!CheckRange(TEXT("marketLevel"), 1.0, 10.0, false)) return Fail(TEXT("illegal field: marketLevel"));
 		if (!CheckRange(TEXT("marketLastRefreshUtc"), 0.0, 1.0e15, false)) return Fail(TEXT("illegal field: marketLastRefreshUtc"));
 		if (!CheckText(TEXT("currentTruck"), false)) return Fail(TEXT("illegal field: currentTruck"));
+		// ---- M5 v5 fields (optional when absent; wrong JSON type on a present field invalidates the save) ----
+		if (Ver == 5)
+		{
+			if (!CheckRange(TEXT("gameMinutes"), 0.0, 1.0e12, false)) return Fail(TEXT("illegal field: gameMinutes"));
+			if (!CheckRange(TEXT("gameStartDate"), 0.0, 99999999.0, false)) return Fail(TEXT("illegal field: gameStartDate"));
+			if (!CheckRange(TEXT("weatherSeed"), -2147483648.0, 2147483647.0, false)) return Fail(TEXT("illegal field: weatherSeed"));
+			if (!CheckRange(TEXT("weatherMode"), -1.0, 2.0, false)) return Fail(TEXT("illegal field: weatherMode"));
+			if (!CheckRange(TEXT("playMillis"), 0.0, 1.0e16, false)) return Fail(TEXT("illegal field: playMillis"));
+			if (!CheckRange(TEXT("clockRemainder"), 0.0, 999.0, false)) return Fail(TEXT("illegal field: clockRemainder"));
+			if (!CheckRange(TEXT("orderSeq"), 0.0, 1.0e9, false)) return Fail(TEXT("illegal field: orderSeq"));
+			if (!CheckRange(TEXT("orderDay"), 0.0, 99999999.0, false)) return Fail(TEXT("illegal field: orderDay"));
+			if (!CheckRange(TEXT("ledgerSeq"), 0.0, 1.0e9, false)) return Fail(TEXT("illegal field: ledgerSeq"));
+			if (!CheckStrArray(TEXT("ownRemoved"))) return Fail(TEXT("illegal v5 array field"));
+			if (!CheckRange(TEXT("ownChurn"), 0.0, 1000.0, false)) return Fail(TEXT("illegal field: ownChurn"));
+			static const TCHAR* const V5Arrays[] = { TEXT("tractorUnits"), TEXT("trailerUnits"), TEXT("driverStates"), TEXT("companyOrders"), TEXT("ledger") };
+			for (const TCHAR* K : V5Arrays)
+			{
+				const TSharedPtr<FJsonValue> F = O->TryGetField(K);
+				if (F.IsValid() && F->Type != EJson::Array) return Fail(TEXT("illegal v5 array field"));
+			}
+			const TSharedPtr<FJsonValue> RF = O->TryGetField(TEXT("resume"));
+			if (RF.IsValid() && RF->Type != EJson::Object) return Fail(TEXT("illegal field: resume"));
+		}
 
 		// ---- all validated: build the career (same defaults/fallbacks as the M1 reader) ----
 		FShanhaiCareer C = ShanhaiCareer::Defaults();
@@ -273,8 +525,53 @@ namespace
 		C.MarketChurn = FMath::Clamp(ReadInt(O, TEXT("marketChurn"), 0), 0, 15);
 		C.MarketRemoved = ReadArr(O, TEXT("marketRemoved"));
 		C.MarketLastRefreshUtc = (int64)FMath::RoundToDouble(ReadNum(O, TEXT("marketLastRefreshUtc"), 0.0));
-		C.Version = 4;
-		SyncMirrors(C);
+		// ---- M5 v5 fields ----
+		if (Ver == 5)
+		{
+			C.GameMinutes = (int64)FMath::RoundToDouble(ReadNum(O, TEXT("gameMinutes"), 420.0));
+			C.GameStartDate = ReadInt(O, TEXT("gameStartDate"), 20261222);
+			C.WeatherSeed = ReadInt(O, TEXT("weatherSeed"), 20261222);
+			C.WeatherMode = FMath::Clamp(ReadInt(O, TEXT("weatherMode"), -1), -1, 2);
+			C.PlayMillis = (int64)FMath::RoundToDouble(ReadNum(O, TEXT("playMillis"), 0.0));
+			C.ClockRemainder = FMath::Clamp(ReadInt(O, TEXT("clockRemainder"), 0), 0, 999);
+			// NB: C starts from Defaults() (1 tractor + 1 legacy trailer + 12 driver states) -> clear the runtime
+			// arrays before reading the saved ones, otherwise the defaults would be duplicated.
+			C.TractorUnits.Reset(); C.TrailerUnits.Reset(); C.DriverStates.Reset(); C.CompanyOrders.Reset(); C.Ledger.Reset();
+			ReadTractorUnits(O, C.TractorUnits);
+			C.CurrentTractor = ReadStr(O, TEXT("currentTractor"), FString());
+			ReadTrailerUnits(O, C.TrailerUnits);
+			C.CurrentTrailer = ReadStr(O, TEXT("currentTrailer"), FString());
+			ReadDriverStates(O, C.DriverStates);
+			ReadOrders(O, C.CompanyOrders);
+			C.OrderSeq = FMath::Max(0, ReadInt(O, TEXT("orderSeq"), 0));
+			C.OrderDay = FMath::Max(0, ReadInt(O, TEXT("orderDay"), 0));
+			C.OrderRefreshMin = (int64)FMath::RoundToDouble(ReadNum(O, TEXT("orderRefreshMin"), 0.0));
+			ReadLedger(O, C.Ledger);
+			C.LedgerSeq = FMath::Max(0, ReadInt(O, TEXT("ledgerSeq"), 0));
+			C.DriverTripsTotal = FMath::Max(0, ReadInt(O, TEXT("driverTripsTotal"), 0));
+			C.DriverNetTotal = ReadInt(O, TEXT("driverNetTotal"), 0);
+			C.CompanyOrdersDone = FMath::Max(0, ReadInt(O, TEXT("companyOrdersDone"), 0));
+			C.OwnOrdersDone = FMath::Max(0, ReadInt(O, TEXT("ownOrdersDone"), 0));
+			C.TrailersBought = FMath::Max(0, ReadInt(O, TEXT("trailersBought"), 0));
+			C.TractorsBought = FMath::Max(0, ReadInt(O, TEXT("tractorsBought"), 0));
+			C.CargoHauled = ReadIntArr(O, TEXT("cargoHauled"));
+			C.OwnChurn = FMath::Clamp(ReadInt(O, TEXT("ownChurn"), 0), 0, 100);
+			C.OwnRemoved = ReadArr(O, TEXT("ownRemoved"));
+			ReadResume(O, C.Resume);
+			C.GuideMask = FMath::Clamp(ReadInt(O, TEXT("guideMask"), 0), 0, 31);
+			C.bGuideDismissed = ReadBool(O, TEXT("guideDismissed"), false);
+			C.Version = 5;
+			// forward/backward safety: fill any missing v5 runtime structure from legacy fields
+			ShanhaiCompany::ResetV5State(C);
+			SyncMirrors(C);
+		}
+		else
+		{
+			// v4 save: upgrade in memory to v5 (money / level / exploration / achievements / hired drivers / garages / loan kept)
+			C.Version = 4;
+			SyncMirrors(C);
+			ShanhaiCompany::UpgradeV4ToV5(C);
+		}
 		Out = C;
 		return true;
 	}
@@ -400,6 +697,14 @@ namespace ShanhaiCareer
 			AddClass(EShanhaiCargoType::TeaLeaf, TEXT("tealeaf"), TEXT("明前茶叶"), TEXT("易碎 + 轻度防潮 · 怕震又怕闷"));
 			AddClass(EShanhaiCargoType::Seafood, TEXT("seafood"), TEXT("深冷冰鲜"), TEXT("强温控 · 冷链要求最高"));
 			AddClass(EShanhaiCargoType::Electronics, TEXT("electronics"), TEXT("精密电子"), TEXT("易碎 · 怕震怕磕，无温控"));
+			// ---- M5: 6 new cargo classes (自有挂车专线 / 公司承运单池) ----
+			AddClass(EShanhaiCargoType::SteelCoil, TEXT("steelcoil"), TEXT("钢材卷板"), TEXT("重货 · 仅平板挂车 · 怕潮怕磕"));
+			AddClass(EShanhaiCargoType::CementPrecast, TEXT("cementprecast"), TEXT("水泥预制件"), TEXT("重货 · 仅平板挂车 · 怕震裂"));
+			AddClass(EShanhaiCargoType::GlassCurtain, TEXT("glasscurtain"), TEXT("玻璃幕墙"), TEXT("易碎 + 重货 · 仅平板挂车 · 极怕急刹"));
+			AddClass(EShanhaiCargoType::ExpressParcel, TEXT("expressparcel"), TEXT("快递包裹"), TEXT("时效件 · 厢式或平板 · 轻抛货"));
+			AddClass(EShanhaiCargoType::HomeAppliance, TEXT("homeappliance"), TEXT("大家电"), TEXT("易碎 + 重货 · 厢式或平板"));
+			AddClass(EShanhaiCargoType::SeasonalFruit, TEXT("seasonalfruit"), TEXT("时令水果"), TEXT("温控时效 · 仅冷藏挂车 · 怕闷怕震"));
+			for (FShanhaiCargoClassDef& Cl : Classes) Cl.TrailerMask = ShanhaiCompany::CargoTrailerMask(Cl.Type);
 		}
 		return Classes;
 	}
@@ -509,6 +814,20 @@ namespace ShanhaiCareer
 			A.Emplace(TEXT("garage3"), TEXT("三城车库"));
 			A.Emplace(TEXT("driver5"), TEXT("司机班底"));
 			A.Emplace(TEXT("reputation"), TEXT("声望卓著"));
+			// ---- M5: 12 new company / fleet achievements (23 + 12 = 35) + 重庆四支路（阶段 2 世界线，一并登记） ----
+			A.Emplace(TEXT("first_driver"), TEXT("首名司机"));
+			A.Emplace(TEXT("first_trailer"), TEXT("首辆自有挂车"));
+			A.Emplace(TEXT("first_driver_trip"), TEXT("首趟司机出车"));
+			A.Emplace(TEXT("fleet9"), TEXT("满编九车"));
+			A.Emplace(TEXT("cargo18"), TEXT("十八货类"));
+			A.Emplace(TEXT("company_lv10"), TEXT("联运十级"));
+			A.Emplace(TEXT("driver9"), TEXT("九司满编"));
+			A.Emplace(TEXT("trailer3"), TEXT("三型挂车"));
+			A.Emplace(TEXT("tractor4"), TEXT("四款车头"));
+			A.Emplace(TEXT("garage_max"), TEXT("三城满级"));
+			A.Emplace(TEXT("own_order10"), TEXT("专线十单"));
+			A.Emplace(TEXT("capital100k"), TEXT("资产十万"));
+			A.Emplace(TEXT("cq_branches"), TEXT("重庆四支路"));
 		}
 		return A;
 	}
@@ -548,13 +867,13 @@ namespace ShanhaiCareer
 	FShanhaiCareer Defaults()
 	{
 		FShanhaiCareer C;
-		C.Version = 4;
+		C.Version = 5;
 		C.CompanyName = TEXT("山海联运");
 		C.Money = 17156;
 		C.Level = 1;
 		C.XP = 0.f;
 		C.ActiveContract = TEXT("feat_cq_libazi");
-		C.Trucks = { TEXT("山城轻骑 · 4×2 厢式轻卡") };
+		C.Trucks = { TEXT("山城轻骑 · 4×2 牵引车头") };
 		C.Garages = { TEXT("山城车库 · Lv.1") };
 		C.UnlockedRoutes = {};
 		C.OwnedTrucks = { TEXT("sh_light") };
@@ -563,6 +882,14 @@ namespace ShanhaiCareer
 		C.CreditScore = 600;
 		C.MarketSalt = 7621;
 		C.MarketLevel = 1;
+		// M5 v5 defaults: 07:00 clock, 1 tractor + 1 legacy box trailer, 12-driver roster (none hired), empty ledger.
+		C.GameMinutes = 420;
+		C.GameStartDate = 20261222;
+		C.WeatherSeed = 20261222;
+		C.WeatherMode = -1;
+		C.PlayMillis = 0;
+		C.ClockRemainder = 0;
+		ShanhaiCompany::ResetV5State(C);
 		return C;
 	}
 
@@ -587,7 +914,7 @@ namespace ShanhaiCareer
 		{
 			FString BakRaw;
 			if (!FFileHelper::LoadFileToString(BakRaw, *Bak)) return false;
-			if (PeekVersionOfRaw(BakRaw) != 4) return false;
+			if (PeekVersionOfRaw(BakRaw) != 4 && PeekVersionOfRaw(BakRaw) != 5) return false;
 			FString Why;
 			if (!ParseCareer(BakRaw, OutCareer, Why))
 			{
@@ -608,7 +935,7 @@ namespace ShanhaiCareer
 		if (FFileHelper::LoadFileToString(Raw, *File))
 		{
 			const int32 Ver = PeekVersionOfRaw(Raw);
-			if (Ver == 4)
+			if (Ver == 4 || Ver == 5)
 			{
 				FShanhaiCareer C;
 				FString Why;
@@ -653,6 +980,132 @@ namespace ShanhaiCareer
 		return C;
 	}
 
+	bool ParseJson(const FString& Raw, FShanhaiCareer& Out, FString* OutWhy)
+	{
+		FString Why;
+		if (!ParseCareer(Raw, Out, Why)) { if (OutWhy) *OutWhy = Why; return false; }
+		return true;
+	}
+
+	int32 VersionOfRaw(const FString& Raw) { return PeekVersionOfRaw(Raw); }
+
+	FString ToJson(const FShanhaiCareer& C)
+	{
+	TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+	O->SetNumberField(TEXT("version"), 5);
+	O->SetStringField(TEXT("company"), C.CompanyName);
+	O->SetNumberField(TEXT("brand"), C.Brand);
+	O->SetNumberField(TEXT("weather"), C.Weather);
+	O->SetNumberField(TEXT("onboarding"), C.Onboarding); // M3.3: first-run onboarding seen
+	O->SetNumberField(TEXT("quality"), C.Quality);       // M3.3: settings — 0 High / 1 Medium / 2 Low
+	O->SetNumberField(TEXT("volume"), C.Volume);         // M3.3: settings — master volume 0..100
+	O->SetNumberField(TEXT("money"), C.Money);
+	O->SetNumberField(TEXT("xp"), C.XP);
+	O->SetNumberField(TEXT("level"), C.Level);
+	O->SetStringField(TEXT("activeContract"), C.ActiveContract);
+	WriteArr(O, TEXT("trucks"), C.Trucks);
+	WriteArr(O, TEXT("garages"), C.Garages);
+	WriteArr(O, TEXT("drivers"), C.Drivers);
+	O->SetNumberField(TEXT("upPower"), C.UpPower);
+	O->SetNumberField(TEXT("upTank"), C.UpTank);
+	O->SetNumberField(TEXT("upComfort"), C.UpComfort);
+	WriteArr(O, TEXT("unlockedRoutes"), C.UnlockedRoutes);
+	O->SetNumberField(TEXT("truckRuns"), C.TruckRuns);
+	O->SetNumberField(TEXT("highwayRuns"), C.HighwayRuns);
+	O->SetNumberField(TEXT("canalRuns"), C.CanalRuns);
+	O->SetNumberField(TEXT("cleanRuns"), C.CleanRuns);
+	O->SetNumberField(TEXT("cleanStreak"), C.CleanStreak);
+	O->SetNumberField(TEXT("bestStreak"), C.BestStreak);
+	O->SetNumberField(TEXT("totalHits"), C.TotalHits);
+	O->SetNumberField(TEXT("totalKm"), C.TotalKm);
+	O->SetNumberField(TEXT("bestTruck"), C.BestTruck);
+	O->SetNumberField(TEXT("bestCanal"), C.BestCanal);
+	// M3.5 stars / streaks (optional on read -> old saves default to 0; Version 3)
+	O->SetNumberField(TEXT("totalStars"), C.TotalStars);
+	O->SetNumberField(TEXT("bestStars"), C.BestStars);
+	O->SetNumberField(TEXT("threeStarRuns"), C.ThreeStarRuns);
+	O->SetNumberField(TEXT("intactStreak"), C.IntactStreak);
+	O->SetNumberField(TEXT("bestIntactStreak"), C.BestIntactStreak);
+	WriteArr(O, TEXT("completedContracts"), C.CompletedContracts);
+	WriteArr(O, TEXT("achievements"), C.Achievements);
+	WriteArr(O, TEXT("contractStars"), C.ContractStars);
+	// ---- M4 v4 fields ----
+	O->SetNumberField(TEXT("version"), 5);
+	WriteArr(O, TEXT("visitedCities"), C.VisitedCities);
+	WriteArr(O, TEXT("landmarksFound"), C.LandmarksFound);
+	WriteArr(O, TEXT("roadsFound"), C.RoadsFound);
+	WriteArr(O, TEXT("stopsFound"), C.StopsFound);
+	WriteArr(O, TEXT("cityRuns"), C.CityRuns);
+	WriteArr(O, TEXT("ownedTrucks"), C.OwnedTrucks);
+	O->SetStringField(TEXT("currentTruck"), C.CurrentTruck);
+	WriteArr(O, TEXT("garagesV4"), C.GaragesV4);
+	WriteArr(O, TEXT("hiredDrivers"), C.HiredDrivers);
+	WriteArr(O, TEXT("driverPosts"), C.DriverPosts);
+	O->SetNumberField(TEXT("loanBalance"), C.LoanBalance);
+	O->SetNumberField(TEXT("loanBorrowed"), C.LoanBorrowed);
+	O->SetNumberField(TEXT("loanRepaid"), C.LoanRepaid);
+	O->SetNumberField(TEXT("creditScore"), C.CreditScore);
+	O->SetNumberField(TEXT("reputation"), C.Reputation);
+	O->SetNumberField(TEXT("longHaulRuns"), C.LongHaulRuns);
+	O->SetNumberField(TEXT("nightTimedRuns"), C.NightTimedRuns);
+	O->SetNumberField(TEXT("dailyDay"), C.DailyDay);
+	O->SetNumberField(TEXT("dailySeed"), C.DailySeed);
+	WriteArr(O, TEXT("dailyDone"), C.DailyDone);
+	O->SetNumberField(TEXT("dailyStreak"), C.DailyStreak);
+	O->SetNumberField(TEXT("dailyBestStreak"), C.DailyBestStreak);
+	O->SetNumberField(TEXT("dailyLastCompleteDay"), C.DailyLastCompleteDay);
+	O->SetNumberField(TEXT("dailyAllDone"), C.DailyAllDone);
+	O->SetNumberField(TEXT("dailyDoneDays"), C.DailyDoneDays);
+	O->SetNumberField(TEXT("marketSalt"), C.MarketSalt);
+	O->SetNumberField(TEXT("marketDay"), C.MarketDay);
+	O->SetNumberField(TEXT("marketLevel"), C.MarketLevel);
+	O->SetNumberField(TEXT("marketRefresh"), C.MarketRefresh);
+	O->SetNumberField(TEXT("marketChurn"), C.MarketChurn);
+	WriteArr(O, TEXT("marketRemoved"), C.MarketRemoved);
+	O->SetNumberField(TEXT("marketLastRefreshUtc"), (double)C.MarketLastRefreshUtc);
+	// ---- M5 v5 fields ----
+	O->SetNumberField(TEXT("version"), 5);
+	O->SetNumberField(TEXT("gameMinutes"), (double)C.GameMinutes);
+	O->SetNumberField(TEXT("gameStartDate"), C.GameStartDate);
+	O->SetNumberField(TEXT("weatherSeed"), C.WeatherSeed);
+	O->SetNumberField(TEXT("weatherMode"), C.WeatherMode);
+	O->SetNumberField(TEXT("playMillis"), (double)C.PlayMillis);
+	O->SetNumberField(TEXT("clockRemainder"), C.ClockRemainder);
+	WriteTractorUnits(O, C.TractorUnits);
+	O->SetStringField(TEXT("currentTractor"), C.CurrentTractor);
+	WriteTrailerUnits(O, C.TrailerUnits);
+	O->SetStringField(TEXT("currentTrailer"), C.CurrentTrailer);
+	WriteDriverStates(O, C.DriverStates);
+	WriteOrders(O, C.CompanyOrders);
+	O->SetNumberField(TEXT("orderSeq"), C.OrderSeq);
+	O->SetNumberField(TEXT("orderDay"), C.OrderDay);
+	O->SetNumberField(TEXT("orderRefreshMin"), (double)C.OrderRefreshMin);
+	WriteLedger(O, C.Ledger);
+	O->SetNumberField(TEXT("ledgerSeq"), C.LedgerSeq);
+	O->SetNumberField(TEXT("driverTripsTotal"), C.DriverTripsTotal);
+	O->SetNumberField(TEXT("driverNetTotal"), C.DriverNetTotal);
+	O->SetNumberField(TEXT("companyOrdersDone"), C.CompanyOrdersDone);
+	O->SetNumberField(TEXT("ownOrdersDone"), C.OwnOrdersDone);
+	O->SetNumberField(TEXT("trailersBought"), C.TrailersBought);
+	O->SetNumberField(TEXT("tractorsBought"), C.TractorsBought);
+	{
+		TArray<TSharedPtr<FJsonValue>> CV;
+		for (int32 i = 0; i < 18; ++i) CV.Add(MakeShared<FJsonValueNumber>(i < C.CargoHauled.Num() ? (double)C.CargoHauled[i] : 0.0));
+		O->SetArrayField(TEXT("cargoHauled"), CV);
+	}
+	O->SetNumberField(TEXT("ownChurn"), C.OwnChurn);
+	WriteArr(O, TEXT("ownRemoved"), C.OwnRemoved);
+	WriteResume(O, C.Resume);
+	O->SetNumberField(TEXT("guideMask"), C.GuideMask);
+	O->SetBoolField(TEXT("guideDismissed"), C.bGuideDismissed);
+	FString Out;
+	{
+		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
+		FJsonSerializer::Serialize(O, Writer);
+	}
+		return Out;
+	}
+
 	bool Save(const FString& SavedDir, const FShanhaiCareer& C)
 	{
 		// M5.2: (1) serialize + validate the payload (a bad state must never touch the existing save),
@@ -662,83 +1115,7 @@ namespace ShanhaiCareer
 		const FString Bak = File + TEXT(".bak");
 		const FString Tmp = File + TEXT(".tmp");
 		const FFileHelper::EEncodingOptions Enc = FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM;
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetNumberField(TEXT("version"), C.Version);
-		O->SetStringField(TEXT("company"), C.CompanyName);
-		O->SetNumberField(TEXT("brand"), C.Brand);
-		O->SetNumberField(TEXT("weather"), C.Weather);
-		O->SetNumberField(TEXT("onboarding"), C.Onboarding); // M3.3: first-run onboarding seen
-		O->SetNumberField(TEXT("quality"), C.Quality);       // M3.3: settings — 0 High / 1 Medium / 2 Low
-		O->SetNumberField(TEXT("volume"), C.Volume);         // M3.3: settings — master volume 0..100
-		O->SetNumberField(TEXT("money"), C.Money);
-		O->SetNumberField(TEXT("xp"), C.XP);
-		O->SetNumberField(TEXT("level"), C.Level);
-		O->SetStringField(TEXT("activeContract"), C.ActiveContract);
-		WriteArr(O, TEXT("trucks"), C.Trucks);
-		WriteArr(O, TEXT("garages"), C.Garages);
-		WriteArr(O, TEXT("drivers"), C.Drivers);
-		O->SetNumberField(TEXT("upPower"), C.UpPower);
-		O->SetNumberField(TEXT("upTank"), C.UpTank);
-		O->SetNumberField(TEXT("upComfort"), C.UpComfort);
-		WriteArr(O, TEXT("unlockedRoutes"), C.UnlockedRoutes);
-		O->SetNumberField(TEXT("truckRuns"), C.TruckRuns);
-		O->SetNumberField(TEXT("highwayRuns"), C.HighwayRuns);
-		O->SetNumberField(TEXT("canalRuns"), C.CanalRuns);
-		O->SetNumberField(TEXT("cleanRuns"), C.CleanRuns);
-		O->SetNumberField(TEXT("cleanStreak"), C.CleanStreak);
-		O->SetNumberField(TEXT("bestStreak"), C.BestStreak);
-		O->SetNumberField(TEXT("totalHits"), C.TotalHits);
-		O->SetNumberField(TEXT("totalKm"), C.TotalKm);
-		O->SetNumberField(TEXT("bestTruck"), C.BestTruck);
-		O->SetNumberField(TEXT("bestCanal"), C.BestCanal);
-		// M3.5 stars / streaks (optional on read -> old saves default to 0; Version 3)
-		O->SetNumberField(TEXT("totalStars"), C.TotalStars);
-		O->SetNumberField(TEXT("bestStars"), C.BestStars);
-		O->SetNumberField(TEXT("threeStarRuns"), C.ThreeStarRuns);
-		O->SetNumberField(TEXT("intactStreak"), C.IntactStreak);
-		O->SetNumberField(TEXT("bestIntactStreak"), C.BestIntactStreak);
-		WriteArr(O, TEXT("completedContracts"), C.CompletedContracts);
-		WriteArr(O, TEXT("achievements"), C.Achievements);
-		WriteArr(O, TEXT("contractStars"), C.ContractStars);
-		// ---- M4 v4 fields ----
-		O->SetNumberField(TEXT("version"), 4);
-		WriteArr(O, TEXT("visitedCities"), C.VisitedCities);
-		WriteArr(O, TEXT("landmarksFound"), C.LandmarksFound);
-		WriteArr(O, TEXT("roadsFound"), C.RoadsFound);
-		WriteArr(O, TEXT("stopsFound"), C.StopsFound);
-		WriteArr(O, TEXT("cityRuns"), C.CityRuns);
-		WriteArr(O, TEXT("ownedTrucks"), C.OwnedTrucks);
-		O->SetStringField(TEXT("currentTruck"), C.CurrentTruck);
-		WriteArr(O, TEXT("garagesV4"), C.GaragesV4);
-		WriteArr(O, TEXT("hiredDrivers"), C.HiredDrivers);
-		WriteArr(O, TEXT("driverPosts"), C.DriverPosts);
-		O->SetNumberField(TEXT("loanBalance"), C.LoanBalance);
-		O->SetNumberField(TEXT("loanBorrowed"), C.LoanBorrowed);
-		O->SetNumberField(TEXT("loanRepaid"), C.LoanRepaid);
-		O->SetNumberField(TEXT("creditScore"), C.CreditScore);
-		O->SetNumberField(TEXT("reputation"), C.Reputation);
-		O->SetNumberField(TEXT("longHaulRuns"), C.LongHaulRuns);
-		O->SetNumberField(TEXT("nightTimedRuns"), C.NightTimedRuns);
-		O->SetNumberField(TEXT("dailyDay"), C.DailyDay);
-		O->SetNumberField(TEXT("dailySeed"), C.DailySeed);
-		WriteArr(O, TEXT("dailyDone"), C.DailyDone);
-		O->SetNumberField(TEXT("dailyStreak"), C.DailyStreak);
-		O->SetNumberField(TEXT("dailyBestStreak"), C.DailyBestStreak);
-		O->SetNumberField(TEXT("dailyLastCompleteDay"), C.DailyLastCompleteDay);
-		O->SetNumberField(TEXT("dailyAllDone"), C.DailyAllDone);
-		O->SetNumberField(TEXT("dailyDoneDays"), C.DailyDoneDays);
-		O->SetNumberField(TEXT("marketSalt"), C.MarketSalt);
-		O->SetNumberField(TEXT("marketDay"), C.MarketDay);
-		O->SetNumberField(TEXT("marketLevel"), C.MarketLevel);
-		O->SetNumberField(TEXT("marketRefresh"), C.MarketRefresh);
-		O->SetNumberField(TEXT("marketChurn"), C.MarketChurn);
-		WriteArr(O, TEXT("marketRemoved"), C.MarketRemoved);
-		O->SetNumberField(TEXT("marketLastRefreshUtc"), (double)C.MarketLastRefreshUtc);
-		FString Out;
-		{
-			TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out);
-			FJsonSerializer::Serialize(O, Writer);
-		}
+		const FString Out = ToJson(C);
 		// (1) validate what we are about to write (same strict reader as LoadOrMigrate: catches NaN/negative/out-of-range)
 		{
 			FShanhaiCareer Check;
@@ -755,7 +1132,7 @@ namespace ShanhaiCareer
 		{
 			FShanhaiCareer Prev;
 			FString Why;
-			if (PeekVersionOfRaw(PrevRaw) == 4 && ParseCareer(PrevRaw, Prev, Why))
+			if ((PeekVersionOfRaw(PrevRaw) == 4 || PeekVersionOfRaw(PrevRaw) == 5) && ParseCareer(PrevRaw, Prev, Why))
 			{
 				const FString BakTmp = Bak + TEXT(".tmp");
 				if (FFileHelper::SaveStringToFile(PrevRaw, *BakTmp, Enc) && ReplaceFileAtomic(BakTmp, Bak))
@@ -809,16 +1186,20 @@ namespace ShanhaiCareer
 		Out.BaseReward = D ? D->BaseReward : DefBase;
 		Out.CityId = D ? D->CityId : FString();
 		Out.StopsTotal = D ? D->Stops.Num() : 0;
+		Out.CargoType = D ? (int32)D->CargoType : -1;
+		Out.bOwnTrailerOffer = D && D->bOwnTrailer;
+		Out.bCompanyOrder = D && D->bCompanyOrder;
 		Out.ReputationBefore = C.Reputation;
 		Out.CreditScoreBefore = C.CreditScore;
 		Out.CityRunsBefore = bM4 ? CityRunCount(C, D->CityId) : 0;
 		int32 CleanFull = D ? D->CleanBonus : 420;
 		CleanFull = FMath::RoundToInt((float)CleanFull * (1.f + 0.08f * (float)C.UpComfort));
 		Out.CleanBonus = (Hits == 0) ? CleanFull : (Hits <= 2 ? CleanFull / 3 : 0);
-		Out.DriverIncome = DriverIncome(C);
+		// M5: drivers earn only when they actually run company orders (settled in ShanhaiCompany::ProcessArrivals); no passive income.
+		Out.DriverIncome = 0;
 		Out.GarageBonus = (OwnedGarageCount(C) >= 2) ? FMath::RoundToInt(0.08f * (float)(Out.BaseReward + Out.CleanBonus)) : 0;
-		// M3.2 risk premium: dispatching in rain or at night pays +10% base freight.
-		Out.WeatherBonus = (C.Weather == 2 || C.Weather == 3) ? FMath::RoundToInt(0.10f * (float)Out.BaseReward) : 0;
+		// M5: legacy Career.Weather risk premium is RETIRED (single source = game clock / real weather; no cash bonus) — avoids dual track.
+		Out.WeatherBonus = 0;
 		// M3.2 timed dispatch: early delivery within the (truck-speed-adjusted) limit pays a flat bonus.
 		const float EffLimit = D ? EffectiveTimeLimit(C, *D) : 0.f;
 		Out.bTimeMet = D && D->TimeLimit > 0.f && Elapsed <= EffLimit;
@@ -883,15 +1264,30 @@ namespace ShanhaiCareer
 		Out.Reward = Out.BaseReward + Out.CleanBonus + Out.GarageBonus + Out.WeatherBonus + Out.TimeBonus + Out.EcoBonus + Out.StreakBonus
 			- Out.CargoPenalty + Out.StopBonus + Out.SpecialBonus + Out.DailyClearBonus + Out.LongHaulBonus;
 
-		C.Money += Out.Reward + Out.DriverIncome;
+		C.Money += Out.Reward;
 		C.TruckRuns++;
-		if (bHighway) C.HighwayRuns++;
+		if (bHighway || (D && D->bLongHaul)) C.HighwayRuns++;
 		if (Elapsed >= 20.f) C.BestTruck = (C.BestTruck <= 0.f) ? Elapsed : FMath::Min(C.BestTruck, Elapsed);
 		C.TotalHits += FMath::Max(0, Hits);
 		if (Hits == 0) C.CleanRuns++;
 		const float Km = D ? D->DistanceKm : 1.4f;
 		C.TotalKm += Km;
 		C.CompletedContracts.Add(ContractId);
+		// M5: cargo hauled counter (18 classes) + company ledger + market churn / own-trailer / company-order completion.
+		if (D)
+		{
+			if (C.CargoHauled.Num() != 18) C.CargoHauled.SetNumZeroed(18);
+			const int32 CT = (int32)D->CargoType;
+			if (CT >= 0 && CT < 18) C.CargoHauled[CT]++;
+		}
+		ShanhaiCompany::AddLedger(C, TEXT("运费收入"), FString::Printf(TEXT("%s · %s"), D ? *D->Title : *ContractId, *ContractId), Out.Reward, ContractId, Out.Reward, 0);
+		if (D && (D->bDynamic || D->bOwnTrailer || D->bCompanyOrder))
+		{
+			ShanhaiMarket::OnOfferCompleted(C, ContractId);
+			if (Out.bOwnTrailerOffer && !Out.bCompanyOrder) { C.OwnOrdersDone++; } // player-completed own-trailer dedicated offer
+		}
+		Out.OwnOrdersDoneAfter = C.OwnOrdersDone;
+		Out.CompanyOrdersDoneAfter = C.CompanyOrdersDone;
 
 		// M4 city / corridor run records + long-haul / night-timed counters
 		if (bM4 && D)
@@ -985,7 +1381,8 @@ namespace ShanhaiCareer
 		if (C.Money >= 50000) Unlock(TEXT("capital50k"));
 		if (Done >= 10) Unlock(TEXT("veteran10"));
 		if (C.TotalStars >= 15) Unlock(TEXT("star_collector"));
-		if ((CompletedRouteMask(C) & 0xF) == 0xF) Unlock(TEXT("all_routes"));
+		// M5: all_routes 改为 M4/M5 可达口径 —— 重庆 / 西安 / 成都 / 走廊 各完成 ≥1 单（旧四线 legacy 组不再作为条件）
+		if (CityRunCount(C, TEXT("chongqing")) >= 1 && CityRunCount(C, TEXT("xian")) >= 1 && CityRunCount(C, TEXT("chengdu")) >= 1 && CityRunCount(C, TEXT("corridor")) >= 1) Unlock(TEXT("all_routes"));
 		if (C.IntactStreak >= 3) Unlock(TEXT("clean_chain"));
 		if (CountNightOrTimedRuns(C) >= 3) Unlock(TEXT("night_owl"));
 		// ---- M4: 12 new achievements (exploration / daily / long-term) ----
@@ -1001,6 +1398,37 @@ namespace ShanhaiCareer
 		if (C.GaragesV4.Num() >= 3) Unlock(TEXT("garage3"));
 		if (C.HiredDrivers.Num() >= 5) Unlock(TEXT("driver5"));
 		if (C.Reputation >= 500) Unlock(TEXT("reputation"));
+		// ---- M5: 12 company / fleet achievements ----
+		int32 Hired = 0; for (const FDriverState& D : C.DriverStates) { if (D.bHired) Hired++; }
+		if (Hired < 1 && C.HiredDrivers.Num() > 0) Hired = C.HiredDrivers.Num();
+		if (Hired >= 1) Unlock(TEXT("first_driver"));
+		if (C.TrailersBought >= 1) Unlock(TEXT("first_trailer"));
+		if (C.DriverTripsTotal >= 1) Unlock(TEXT("first_driver_trip"));
+		if (C.TractorUnits.Num() >= 9) Unlock(TEXT("fleet9"));
+		if (C.Level >= ShanhaiCareer::MaxLevel) Unlock(TEXT("company_lv10"));
+		if (Hired >= 9) Unlock(TEXT("driver9"));
+		{
+			bool bBox = false, bReefer = false, bFlat = false;
+			for (const FTrailerUnit& T : C.TrailerUnits) { if (T.TypeId == TEXT("box")) bBox = true; else if (T.TypeId == TEXT("reefer")) bReefer = true; else if (T.TypeId == TEXT("flatbed")) bFlat = true; }
+			if (bBox && bReefer && bFlat) Unlock(TEXT("trailer3"));
+			bool bL = false, bM = false, bE = false, bH = false;
+			for (const FTractorUnit& T : C.TractorUnits) { if (T.ModelId == TEXT("sh_light")) bL = true; else if (T.ModelId == TEXT("sh_mid")) bM = true; else if (T.ModelId == TEXT("sh_eco")) bE = true; else if (T.ModelId == TEXT("sh_heavy")) bH = true; }
+			if (bL && bM && bE && bH) Unlock(TEXT("tractor4"));
+		}
+		if (GarageLevel(C, TEXT("chongqing")) >= 3 && GarageLevel(C, TEXT("xian")) >= 3 && GarageLevel(C, TEXT("chengdu")) >= 3) Unlock(TEXT("garage_max"));
+		if (C.OwnOrdersDone >= 10) Unlock(TEXT("own_order10"));
+		if (C.Money >= 100000) Unlock(TEXT("capital100k"));
+		{
+			int32 Have = 0;
+			if (C.CargoHauled.Num() >= 18) { for (int32 i = 0; i < 18; ++i) if (C.CargoHauled[i] > 0) Have++; }
+			if (Have >= 18) Unlock(TEXT("cargo18"));
+		}
+		{
+			static const TCHAR* const BranchRoads[4] = { TEXT("chongqing|cq_airport_loop"), TEXT("chongqing|cq_guanyinqiao_loop"), TEXT("chongqing|cq_nanbin_loop"), TEXT("chongqing|cq_ciqikou_loop") };
+			bool bAll = true;
+			for (const TCHAR* R : BranchRoads) if (!C.RoadsFound.Contains(R)) { bAll = false; break; }
+			if (bAll) Unlock(TEXT("cq_branches"));
+		}
 		return NewTitles;
 	}
 
@@ -1016,10 +1444,11 @@ namespace ShanhaiCareer
 				FShanhaiTruckDef D; D.Id = Id; D.Name = Name; D.Desc = Desc; D.Price = Price; D.MinLevel = MinLevel; D.Tier = Tier;
 				D.LoadT = LoadT; D.FuelFactor = FuelFactor; D.SpeedFactor = SpeedFactor; T.Add(D);
 			};
-			Add(TEXT("sh_light"), TEXT("山城轻骑 · 4×2 厢式轻卡"), TEXT("新档自带 · 省油灵活，城内轻货首选"), 0, 1, 0, 12.0f, 0.86f, 0.97f);
-			Add(TEXT("sh_mid"), TEXT("秦川中卡 · 6×2 冷链车"), TEXT("可拉 16–17t 重货 · 限时单余量 +3%"), 26000, 2, 1, 17.0f, 1.00f, 1.03f);
-			Add(TEXT("sh_eco"), TEXT("雾都电驱 · 4×2 城市电动"), TEXT("最省油（EcoBonus 最易拿）· 载重一般"), 38000, 3, 1, 14.0f, 0.68f, 1.01f);
-			Add(TEXT("sh_heavy"), TEXT("成渝重卡 · 6×4 干线牵引"), TEXT("24t 重载 + 长途干线 · 油耗偏高"), 46000, 4, 2, 24.0f, 1.12f, 1.06f);
+			// M5: 4 tractor heads (multi-purchase allowed; every driver must bind one; the player can switch their own).
+			Add(TEXT("sh_light"), TEXT("山城轻骑 · 4×2 牵引车头"), TEXT("入门车头 · 省油灵活，可换挂车 · 新档自带 1 辆"), 12000, 1, 0, 12.0f, 0.86f, 0.97f);
+			Add(TEXT("sh_mid"), TEXT("秦川中继 · 6×2 牵引车头"), TEXT("中档车头 · 可拉 16–17t 重货 · 限时单余量 +3%"), 26000, 2, 1, 17.0f, 1.00f, 1.03f);
+			Add(TEXT("sh_eco"), TEXT("雾都电驱 · 4×2 电动牵引车头"), TEXT("最省油（EcoBonus 最易拿）· 载重一般"), 38000, 3, 1, 14.0f, 0.68f, 1.01f);
+			Add(TEXT("sh_heavy"), TEXT("成渝重卡 · 6×4 干线牵引车头"), TEXT("24t 重载 + 长途干线 · 油耗偏高"), 46000, 4, 2, 24.0f, 1.12f, 1.06f);
 		}
 		return T;
 	}
@@ -1065,16 +1494,25 @@ namespace ShanhaiCareer
 		static TArray<FShanhaiDriverDef> D;
 		if (D.Num() == 0)
 		{
-			auto Add = [](const TCHAR* Id, const TCHAR* Name, const TCHAR* Desc, int32 Skill, int32 HireCost)
+			auto Add = [](const TCHAR* Id, const TCHAR* Name, const TCHAR* Desc, int32 Skill, int32 HireCost, int32 Safety, int32 Punctual, int32 Business, int32 WageBase, int32 WagePerKm, const TCHAR* Home)
 			{
-				FShanhaiDriverDef X; X.Id = Id; X.Name = Name; X.Desc = Desc; X.Skill = Skill; X.HireCost = HireCost; D.Add(X);
+				FShanhaiDriverDef X; X.Id = Id; X.Name = Name; X.Desc = Desc; X.Skill = Skill; X.HireCost = HireCost;
+				X.SkillSafety = Safety; X.SkillPunctual = Punctual; X.SkillBusiness = Business; X.WageBase = WageBase; X.WagePerKm = WagePerKm; X.HomeRegion = Home; D.Add(X);
 			};
-			Add(TEXT("drv_zhou"), TEXT("周师傅"), TEXT("山城老司机 · 坡道熟手"), 2, 6000);
-			Add(TEXT("drv_lin"), TEXT("林师傅"), TEXT("长安线熟手 · 夜班稳"), 3, 9000);
-			Add(TEXT("drv_tang"), TEXT("唐师傅"), TEXT("蓉城配送 · 城内活地图"), 3, 10000);
-			Add(TEXT("drv_he"), TEXT("何师傅"), TEXT("冷链专线 · 温控老手"), 4, 13000);
-			Add(TEXT("drv_ma"), TEXT("马师傅"), TEXT("长途干线 · 渝陕成渝"), 4, 15000);
-			Add(TEXT("drv_su"), TEXT("苏师傅"), TEXT("金牌司机 · 五星车组"), 5, 18000);
+			// ---- existing 6 (M4 roster kept; ids / names / hire costs unchanged) ----
+			Add(TEXT("drv_zhou"), TEXT("周师傅"), TEXT("山城老司机 · 坡道熟手"), 2, 6000, 3, 2, 1, 100, 10, TEXT("chongqing"));
+			Add(TEXT("drv_lin"), TEXT("林师傅"), TEXT("长安线熟手 · 夜班稳"), 3, 9000, 2, 4, 2, 120, 11, TEXT("xian"));
+			Add(TEXT("drv_tang"), TEXT("唐师傅"), TEXT("蓉城配送 · 城内活地图"), 3, 10000, 2, 3, 3, 120, 11, TEXT("chengdu"));
+			Add(TEXT("drv_he"), TEXT("何师傅"), TEXT("冷链专线 · 温控老手"), 4, 13000, 4, 3, 2, 150, 13, TEXT("chongqing"));
+			Add(TEXT("drv_ma"), TEXT("马师傅"), TEXT("长途干线 · 渝陕成渝"), 4, 15000, 3, 4, 3, 160, 14, TEXT("corridor"));
+			Add(TEXT("drv_su"), TEXT("苏师傅"), TEXT("金牌司机 · 五星车组"), 5, 18000, 4, 4, 5, 200, 16, TEXT("corridor"));
+			// ---- M5: 6 new drivers (12 total; max 9 hired at 3 cities Lv3, 3 remain on the bench) ----
+			Add(TEXT("drv_guo"), TEXT("郭师傅"), TEXT("山城夜班 · 稳字当头"), 3, 8000, 4, 2, 2, 110, 10, TEXT("chongqing"));
+			Add(TEXT("drv_shen"), TEXT("沈师傅"), TEXT("高速准点 · 时间观念强"), 3, 11000, 3, 4, 2, 140, 12, TEXT("xian"));
+			Add(TEXT("drv_han"), TEXT("韩师傅"), TEXT("商务议价 · 运费谈判高手"), 3, 12000, 2, 2, 4, 130, 13, TEXT("chengdu"));
+			Add(TEXT("drv_luo"), TEXT("罗师傅"), TEXT("冷链专线 · 温控与安全"), 4, 15000, 4, 3, 3, 170, 14, TEXT("chongqing"));
+			Add(TEXT("drv_wei"), TEXT("魏师傅"), TEXT("长途急运 · 守时标杆"), 4, 17000, 3, 5, 3, 180, 15, TEXT("corridor"));
+			Add(TEXT("drv_jiang"), TEXT("蒋师傅"), TEXT("金牌车长 · 三项全能"), 5, 24000, 5, 4, 5, 220, 18, TEXT("corridor"));
 		}
 		return D;
 	}
@@ -1100,35 +1538,20 @@ namespace ShanhaiCareer
 
 	FString DriverPost(const FShanhaiCareer& C, const FString& DriverId)
 	{
-		for (const FString& E : C.DriverPosts)
-		{
-			FString Id, Post;
-			if (E.Split(TEXT("|"), &Id, &Post) && Id == DriverId) return Post;
-		}
-		return FString();
+		// M5: read-only legacy helper (region). New economy lives in ShanhaiCompany.
+		return ShanhaiCompany::LegacyDriverPost(C, DriverId);
 	}
 
 	int32 DriverIncomeFor(const FShanhaiCareer& C, const FString& DriverId)
 	{
-		const FShanhaiDriverDef* D = FindDriver(DriverId);
-		if (!D) return 0;
-		const FString Post = DriverPost(C, DriverId);
-		if (Post.IsEmpty()) return 0;
-		float Income = 160.f + 60.f * (float)D->Skill;
-		if (Post == TEXT("corridor")) Income *= 1.15f;
-		else
-		{
-			const int32 Lv = GarageLevel(C, Post);
-			if (Lv <= 0) return 0; // city post without its garage -> the driver cannot dispatch
-			Income *= (1.f + 0.20f * (float)(Lv - 1));
-		}
-		return FMath::RoundToInt(Income);
+		// M5: deprecated passive-income estimate kept for old UI/scripts only — never paid by ApplyRun anymore.
+		return ShanhaiCompany::LegacyDriverIncomeFor(C, DriverId);
 	}
 
 	int32 DriverIncome(const FShanhaiCareer& C)
 	{
 		int32 Sum = 0;
-		for (const FString& Id : C.HiredDrivers) Sum += DriverIncomeFor(C, Id);
+		for (const FString& Id : C.HiredDrivers) Sum += ShanhaiCompany::LegacyDriverIncomeFor(C, Id);
 		return Sum;
 	}
 
@@ -1239,9 +1662,20 @@ namespace ShanhaiCareer
 			return false;
 		}
 		const FShanhaiTruckDef& T = CurrentTruck(C);
-		if ((float)D.WeightT > T.LoadT + 0.01f)
+		// M5: own-trailer offers (TrailerMask != 0) need the current trailer type; base 12-class cargo is 通用货源 (any/no trailer).
+		if (D.TrailerMask != 0)
 		{
-			if (OutWhy) *OutWhy = FString::Printf(TEXT("载重不足 · 需 %dt 车（当前 %.1ft）"), D.WeightT, (float)T.LoadT);
+			const int32 CurMask = ShanhaiCompany::TrailerMaskOfCurrent(C);
+			if ((D.TrailerMask & CurMask) == 0)
+			{
+				if (OutWhy) *OutWhy = FString::Printf(TEXT("挂车不匹配 · 需 %s挂车"), *ShanhaiCompany::TrailerTypeMaskLabel(D.TrailerMask));
+				return false;
+			}
+		}
+		const float Load = ShanhaiCompany::EffectiveLoadT(C); // tractor LoadT + current trailer LoadBonusT
+		if ((float)D.WeightT > Load + 0.01f)
+		{
+			if (OutWhy) *OutWhy = FString::Printf(TEXT("载重不足 · 需 %dt 车（当前 %.1ft）"), D.WeightT, Load);
 			return false;
 		}
 		return true;
@@ -1249,31 +1683,21 @@ namespace ShanhaiCareer
 
 	FBusinessResult BuyTruck(FShanhaiCareer& C, const FString& TruckId)
 	{
-		FBusinessResult R;
-		const FShanhaiTruckDef* T = FindTruck(TruckId);
-		if (!T) { R.Msg = TEXT("未知车型"); return R; }
-		if (C.OwnedTrucks.Contains(TruckId)) { R.Msg = TEXT("已拥有该车"); return R; }
-		if (C.Level < T->MinLevel) { R.Msg = FString::Printf(TEXT("需要公司等级 Lv.%d"), T->MinLevel); return R; }
-		if (C.Money < T->Price) { R.Msg = FString::Printf(TEXT("资金不足 · 还差 ¥%d"), T->Price - C.Money); return R; }
-		C.Money -= T->Price;
-		C.OwnedTrucks.Add(TruckId);
-		C.CurrentTruck = TruckId;
-		R.bOk = true; R.Cost = T->Price;
-		R.Msg = FString::Printf(TEXT("已购入并切换 · %s"), *T->Name);
-		SyncMirrors(C);
-		R.NewAchievements = EvaluateMeta(C);
-		return R;
+		// M5: legacy entry — buys a new tractor unit into the first owned city with a free slot (multiple units of one model allowed).
+		FString City;
+		for (const FString& E : C.GaragesV4)
+		{
+			FString Ci, Lv;
+			if (E.Split(TEXT("|"), &Ci, &Lv) && ShanhaiCompany::TractorCountInCity(C, Ci) < FMath::Clamp(FCString::Atoi(*Lv), 1, 3)) { City = Ci; break; }
+		}
+		if (City.IsEmpty()) { FBusinessResult R; R.Msg = TEXT("所有车库车位已满 · 请升级车库或在他城购买"); return R; }
+		return ShanhaiCompany::BuyTractor(C, TruckId, City, true);
 	}
 
 	FBusinessResult SelectTruck(FShanhaiCareer& C, const FString& TruckId)
 	{
-		FBusinessResult R;
-		if (!C.OwnedTrucks.Contains(TruckId)) { R.Msg = TEXT("尚未拥有该车"); return R; }
-		const FShanhaiTruckDef* T = FindTruck(TruckId);
-		if (!T) { R.Msg = TEXT("未知车型"); return R; }
-		C.CurrentTruck = TruckId;
-		R.bOk = true; R.Msg = FString::Printf(TEXT("已切换当前座驾 · %s"), *T->Name);
-		return R;
+		for (const FTractorUnit& U : C.TractorUnits) { if (U.ModelId == TruckId && U.DriverId.IsEmpty()) return ShanhaiCompany::SelectTractor(C, U.Uid); }
+		FBusinessResult R; R.Msg = TEXT("没有空闲的该款车头（可能已绑定司机或尚未拥有）"); return R;
 	}
 
 	FBusinessResult BuyOrUpgradeGarage(FShanhaiCareer& C, const FString& CityId)
@@ -1297,54 +1721,25 @@ namespace ShanhaiCareer
 		}
 		if (!bFound) C.GaragesV4.Add(FString::Printf(TEXT("%s|%d"), *N, 1));
 		R.bOk = true; R.Cost = Cost;
-		R.Msg = Lv == 0 ? FString::Printf(TEXT("已购入 %s"), *G->Name) : FString::Printf(TEXT("%s 升级至 Lv.%d"), *G->Name, Lv + 1);
+		R.Msg = Lv == 0 ? FString::Printf(TEXT("已购入 %s · 车位/司机位 +1"), *G->Name) : FString::Printf(TEXT("%s 升级至 Lv.%d · 车位/司机位 +1"), *G->Name, Lv + 1);
+		ShanhaiCompany::AddLedger(C, TEXT("车库"), R.Msg, -Cost, N, 0, Cost);
 		SyncMirrors(C);
 		R.NewAchievements = EvaluateMeta(C);
 		return R;
 	}
 
-	FBusinessResult HireDriver(FShanhaiCareer& C, const FString& DriverId)
+	FBusinessResult HireDriver(FShanhaiCareer& C, const FString& DriverId, const FString& Region)
 	{
-		FBusinessResult R;
-		const FShanhaiDriverDef* D = FindDriver(DriverId);
-		if (!D) { R.Msg = TEXT("未知司机"); return R; }
-		if (C.HiredDrivers.Contains(DriverId)) { R.Msg = TEXT("已雇佣该司机"); return R; }
-		if (C.HiredDrivers.Num() >= 6) { R.Msg = TEXT("司机已满员（6 名）"); return R; }
-		if (C.Money < D->HireCost) { R.Msg = FString::Printf(TEXT("资金不足 · 还差 ¥%d"), D->HireCost - C.Money); return R; }
-		C.Money -= D->HireCost;
-		C.HiredDrivers.Add(DriverId);
-		// default post: chongqing if owned, else the first owned garage / corridor
-		FString Post = TEXT("corridor");
-		if (GarageLevel(C, TEXT("chongqing")) > 0) Post = TEXT("chongqing");
-		else
-		{
-			for (const FString& E : C.GaragesV4) { FString City, Lv; if (E.Split(TEXT("|"), &City, &Lv)) { Post = City; break; } }
-		}
-		C.DriverPosts.Add(FString::Printf(TEXT("%s|%s"), *DriverId, *Post));
-		R.bOk = true; R.Cost = D->HireCost;
-		R.Msg = FString::Printf(TEXT("已雇佣 %s · 指派 %s · 每次结算 +¥%d"), *D->Name, *ShanhaiExplore::CityName(Post), DriverIncomeFor(C, DriverId));
-		SyncMirrors(C);
-		R.NewAchievements = EvaluateMeta(C);
-		return R;
+		// M5: 12-driver roster; driver slots = sum(garage levels) (max 9); a hired driver auto-binds an idle tractor if one exists.
+		return ShanhaiCompany::HireDriver(C, DriverId, Region);
 	}
 
 	FBusinessResult AssignDriver(FShanhaiCareer& C, const FString& DriverId, const FString& PostId)
 	{
-		FBusinessResult R;
-		if (!C.HiredDrivers.Contains(DriverId)) { R.Msg = TEXT("尚未雇佣该司机"); return R; }
-		const FString Post = ShanhaiExplore::NormalizeCity(PostId);
-		if (Post != TEXT("corridor") && GarageLevel(C, Post) <= 0) { R.Msg = TEXT("尚未拥有该城车库"); return R; }
-		if (Post != TEXT("corridor") && Post != TEXT("chongqing") && Post != TEXT("xian") && Post != TEXT("chengdu")) { R.Msg = TEXT("未知岗位"); return R; }
-		bool bFound = false;
-		for (FString& E : C.DriverPosts)
-		{
-			FString Id, Old;
-			if (E.Split(TEXT("|"), &Id, &Old) && Id == DriverId) { E = FString::Printf(TEXT("%s|%s"), *DriverId, *Post); bFound = true; break; }
-		}
-		if (!bFound) C.DriverPosts.Add(FString::Printf(TEXT("%s|%s"), *DriverId, *Post));
-		R.bOk = true;
-		R.Msg = FString::Printf(TEXT("已指派 %s → %s · 每次结算 +¥%d"), *FindDriver(DriverId)->Name, *ShanhaiExplore::CityName(Post), DriverIncomeFor(C, DriverId));
-		return R;
+		// M5: legacy post API -> region assignment (chongqing / xian / chengdu / corridor); a driver on the road finishes the trip first.
+		const FString N = ShanhaiExplore::NormalizeCity(PostId);
+		if (N != TEXT("corridor") && N != TEXT("chongqing") && N != TEXT("xian") && N != TEXT("chengdu")) { FBusinessResult R; R.Msg = TEXT("未知区域（重庆/西安/成都/走廊）"); return R; }
+		return ShanhaiCompany::AssignDriverRegion(C, DriverId, N);
 	}
 
 	FBusinessResult Borrow(FShanhaiCareer& C, int32 Amount)
@@ -1357,6 +1752,7 @@ namespace ShanhaiCareer
 		C.LoanBalance += Amount;
 		C.LoanBorrowed += Amount;
 		C.CreditScore = FMath::Max(300, C.CreditScore - 5);
+		ShanhaiCompany::AddLedger(C, TEXT("贷款"), FString::Printf(TEXT("借款 ¥%d · 待还 ¥%d"), Amount, C.LoanBalance), Amount, TEXT("loan"), Amount, 0);
 		R.bOk = true; R.Cost = -Amount;
 		R.Msg = FString::Printf(TEXT("已借款 ¥%d · 每次结算计息 %.1f%%"), Amount, LoanRate(C) * 100.f);
 		return R;
@@ -1373,11 +1769,11 @@ namespace ShanhaiCareer
 		C.LoanBalance -= Pay;
 		C.LoanRepaid += Pay;
 		C.CreditScore = FMath::Clamp(C.CreditScore + 4 + 2 * (Pay / 1000), 300, 850);
+		ShanhaiCompany::AddLedger(C, TEXT("还款"), FString::Printf(TEXT("还款 ¥%d · 剩余待还 ¥%d"), Pay, C.LoanBalance), -Pay, TEXT("loan"), 0, Pay);
 		R.bOk = true; R.Cost = Pay;
 		R.Msg = FString::Printf(TEXT("已还款 ¥%d · 剩余待还 ¥%d · 信用 %d"), Pay, C.LoanBalance, C.CreditScore);
 		return R;
 	}
-
 	// ================= M4: exploration / city events =================
 
 	namespace
@@ -1448,9 +1844,11 @@ namespace ShanhaiCareer
 	const TCHAR* AchievementGroup(const FString& Id)
 	{
 		if (Id == TEXT("first_job")) return TEXT("启程");
-		if (Id == TEXT("three_cities") || Id == TEXT("landmark_all") || Id == TEXT("explore_100")) return TEXT("探索");
+		if (Id == TEXT("three_cities") || Id == TEXT("landmark_all") || Id == TEXT("explore_100") || Id == TEXT("cq_branches")) return TEXT("探索");
 		if (Id == TEXT("daily_first") || Id == TEXT("daily_streak3")) return TEXT("每日");
-		if (Id == TEXT("level5") || Id == TEXT("fleet") || Id == TEXT("capital50k") || Id == TEXT("fleet3") || Id == TEXT("garage3") || Id == TEXT("driver5") || Id == TEXT("reputation")) return TEXT("经营");
+		if (Id == TEXT("level5") || Id == TEXT("fleet") || Id == TEXT("capital50k") || Id == TEXT("fleet3") || Id == TEXT("garage3") || Id == TEXT("driver5") || Id == TEXT("reputation")
+			|| Id == TEXT("first_driver") || Id == TEXT("first_trailer") || Id == TEXT("first_driver_trip") || Id == TEXT("fleet9") || Id == TEXT("cargo18") || Id == TEXT("company_lv10")
+			|| Id == TEXT("driver9") || Id == TEXT("trailer3") || Id == TEXT("tractor4") || Id == TEXT("garage_max") || Id == TEXT("own_order10") || Id == TEXT("capital100k")) return TEXT("经营");
 		return TEXT("驾驶");
 	}
 
@@ -1480,6 +1878,20 @@ namespace ShanhaiCareer
 		if (Id == TEXT("garage3")) return Ratio(C.GaragesV4.Num(), 3);
 		if (Id == TEXT("driver5")) return Ratio(C.HiredDrivers.Num(), 5);
 		if (Id == TEXT("reputation")) return Ratio(C.Reputation, 500);
+		// ---- M5 ----
+		if (Id == TEXT("first_driver")) { int32 H = 0; for (const FDriverState& D : C.DriverStates) if (D.bHired) H++; return Ratio(FMath::Max(H, C.HiredDrivers.Num()), 1); }
+		if (Id == TEXT("first_trailer")) return Ratio(C.TrailersBought, 1);
+		if (Id == TEXT("first_driver_trip")) return Ratio(C.DriverTripsTotal, 1);
+		if (Id == TEXT("fleet9")) return Ratio(C.TractorUnits.Num(), 9);
+		if (Id == TEXT("company_lv10")) return FString::Printf(TEXT("Lv.%d/10"), FMath::Clamp(C.Level, 1, 10));
+		if (Id == TEXT("driver9")) { int32 H = 0; for (const FDriverState& D : C.DriverStates) if (D.bHired) H++; return Ratio(FMath::Max(H, C.HiredDrivers.Num()), 9); }
+		if (Id == TEXT("trailer3")) { bool B = false, R = false, F = false; for (const FTrailerUnit& T : C.TrailerUnits) { if (T.TypeId == TEXT("box")) B = true; else if (T.TypeId == TEXT("reefer")) R = true; else if (T.TypeId == TEXT("flatbed")) F = true; } return Ratio((B ? 1 : 0) + (R ? 1 : 0) + (F ? 1 : 0), 3); }
+		if (Id == TEXT("tractor4")) { bool L = false, M = false, E = false, H = false; for (const FTractorUnit& T : C.TractorUnits) { if (T.ModelId == TEXT("sh_light")) L = true; else if (T.ModelId == TEXT("sh_mid")) M = true; else if (T.ModelId == TEXT("sh_eco")) E = true; else if (T.ModelId == TEXT("sh_heavy")) H = true; } return Ratio((L ? 1 : 0) + (M ? 1 : 0) + (E ? 1 : 0) + (H ? 1 : 0), 4); }
+		if (Id == TEXT("garage_max")) { int32 N = 0; for (const TCHAR* City : { TEXT("chongqing"), TEXT("xian"), TEXT("chengdu") }) if (GarageLevel(C, City) >= 3) N++; return Ratio(N, 3); }
+		if (Id == TEXT("own_order10")) return Ratio(C.OwnOrdersDone, 10);
+		if (Id == TEXT("capital100k")) return FString::Printf(TEXT("¥%d/100,000"), FMath::Min(C.Money, 100000));
+		if (Id == TEXT("cargo18")) { int32 N = 0; if (C.CargoHauled.Num() >= 18) for (int32 i = 0; i < 18; ++i) if (C.CargoHauled[i] > 0) N++; return Ratio(N, 18); }
+		if (Id == TEXT("cq_branches")) { int32 N = 0; for (const TCHAR* R : { TEXT("chongqing|cq_airport_loop"), TEXT("chongqing|cq_guanyinqiao_loop"), TEXT("chongqing|cq_nanbin_loop"), TEXT("chongqing|cq_ciqikou_loop") }) if (C.RoadsFound.Contains(R)) N++; return Ratio(N, 4); }
 		return FString();
 	}
 

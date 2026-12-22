@@ -106,9 +106,9 @@ for (int32 I=0; I<3; ++I)
         Caption(9,Cities[I].Name,At.X+29,At.Y+2,54,12,Selected?Ink:Cream,true,.5f);
     }
 }
-const TCHAR* Labels[] = { TEXT("L  ·  每日挑战"), TEXT("C  ·  继续上次行程"), TEXT("G  ·  联运车库"), TEXT("O  ·  设置") };
-const TCHAR* Subs[] = { TEXT("每日 3 单"), TEXT("上次城市"), TEXT("合同与经营"), TEXT("画质与音量") };
-for (int32 I=0; I<4; ++I)
+const TCHAR* Labels[] = { TEXT("L  ·  每日挑战"), TEXT("C  ·  继续上次行程"), TEXT("G  ·  联运公司"), TEXT("O  ·  设置"), TEXT("P  ·  探索与成就") };
+const TCHAR* Subs[] = { TEXT("每日 3 单"), TEXT("上次城市"), TEXT("车头·挂车·司机·账本"), TEXT("画质与音量"), TEXT("20 地标 · 35 成就") };
+for (int32 I=0; I<5; ++I)
 {
     const auto& A=WM.Side[I]; const float X=A.Min.X, Y=A.Min.Y;
     const bool Hot=U.WorldSideHover==I;

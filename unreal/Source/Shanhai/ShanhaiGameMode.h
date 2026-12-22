@@ -8,6 +8,8 @@
 #include "ShanhaiCareer.h"
 #include "ShanhaiBench.h"
 #include "ShanhaiWorld.h"
+#include "ShanhaiWeather.h"
+#include "ShanhaiNav.h"
 #include "ShanhaiGameMode.generated.h"
 
 struct FShanhaiWorldGen;
@@ -32,9 +34,18 @@ class UAudioComponent;
 class USoundBase;
 
 enum class EShanhaiMode : uint8 { Truck = 0 }; // M4 truck-only: the canal / boat mode was removed
-enum class EShanhaiState : uint8 { Menu, Garage, Ledger, Map, Playing, Paused, Result, Market, Explore, GarageOps };
+enum class EShanhaiState : uint8 { Menu, Garage, Ledger, Map, Playing, Paused, Result, Market, Explore, GarageOps, Slots, Company };
 enum class EShanhaiView : uint8 { Chase, Close, First };
 enum class EAutoScript : uint8 { None, Shots, Test };
+
+// M5: one slot card on the "公司存档" startup page (built by GameMode from ShanhaiSaveSlots::ListSlots).
+struct FShanhaiSlotCardUi
+{
+	int32 Slot = 1;
+	bool bExists = false, bCorrupt = false, bLegacy = false, bHasBackup = false;
+	int32 Money = 0, Level = 1, Brand = 0, BackupCount = 0;
+	FString CompanyName, BrandName, SavedAtLabel, PlayLabel, GameTimeLabel, StatusLabel, NoteLabel;
+};
 
 struct FShanhaiUi
 {
@@ -177,6 +188,45 @@ struct FShanhaiUi
 	FString HudNextStop;             // "下一站 ② 中转 · 朝天门 · 距离 128 m"
 	FString HudMultiLine;            // "站点 1 / 3 · 多站奖励 +¥435"
 	FString ResultM4Line;            // result page M4 line: city / stops / multistop / daily / loan
+	// ---- M5: 公司存档页（Slots） ----
+	int32 SlotSel = 0;               // 0..2
+	int32 SlotModal = 0;             // 0 无 / 1 新建 / 2 重命名 / 3 删除确认 / 4 恢复备份 / 5 另存为空槽 / 6 继续本趟确认
+	int32 SlotBackupSel = 0;
+	int32 SlotBrand = 0;             // 新建时选中的品牌色 0..2
+	int32 SlotModalInputMax = 12;
+	FString SlotInput;               // 输入缓冲（公司名）
+	FString SlotModalTitle, SlotModalSub;
+	TArray<FShanhaiSlotCardUi> SlotCards; // 固定 3 项（空槽也有卡片）
+	TArray<FString> SlotBackupLabels;     // 当前槽的 3 份备份标签（Modal=4 时刷新）
+	bool bHasResume = false;         // Career.Resume 有效（继续本趟 / 放弃回车库）
+	FString ResumeLabel;             // "继续本趟 · <合同名> · <城市> · 站点 2/3"
+	// ---- M5: 联运公司 6 tab（Company） ----
+	int32 CompanyTab = 0;            // 0 总览 / 1 车头 / 2 挂车 / 3 司机 / 4 财务 / 5 账本
+	int32 CompanyRow = 0;
+	int32 CompanyScroll = 0;
+	int32 CompanyCity = 0;           // 0 重庆 / 1 西安 / 2 成都
+	int32 CompanyModal = 0;          // 0 无 / 1 二次确认（卖出/解雇）
+	FString CompanyModalTitle, CompanyModalSub;
+	// ---- M5: navigation HUD + full-screen road map (world-nav-core fills; company-ui draws) ----
+	bool NavActive = false, NavMapOpen = false, NavOffRoute = false, NavArrived = false;
+	FString NavGuideText, NavGuideRoad, NavDestName;
+	int32 NavGuideTurn = 0;          // ShanhaiNav::ETurn 0..8: Straight,SlightLeft,Left,SharpLeft,SlightRight,Right,SharpRight,UTurn,Arrive
+	int32 NavDestSel = 0;            // selected row in the FILTERED destination list (see ShanhaiNav::FilteredDestinations)
+	int32 NavMapScroll = 0;          // first visible destination row
+	int32 NavMapCityFilter = -1;     // -1 全部 / 0 重庆 / 1 西安 / 2 成都 / 3 走廊
+	int32 NavReroutes = 0;
+	float NavNextDistM = 0.f, NavRemainingM = 0.f, NavRemainingTimeSec = 0.f;
+	TArray<FString> NavTargets;      // ordered target node ids
+	TArray<FString> NavTargetNames;  // display names in the same order
+	// ---- M5: company onboarding guide (5 steps) + facility panel (E) ----
+	bool bGuideActive = false;       // show the 5-step guide card
+	int32 GuideStep = 0;             // first unfinished step 0..4 (5 = all done)
+	int32 GuideDoneMask = 0;         // Career.GuideMask mirror
+	bool bFacilityOpen = false;      // facility modal open
+	int32 FacilityKind = 0;          // 0 服务区 / 1 货运站·仓库·门店 / 2 车库·车行
+	FString FacilityKicker, FacilityTitle, FacilitySub;
+	TArray<FString> FacilityRows;    // "Label|Sub|Enabled"
+	int32 FacilitySel = 0;
 };
 
 struct FPivotRig
@@ -260,8 +310,53 @@ public:
 	bool IsWorldMode() const { return bWorldMode; }
 	bool IsWorldMenu() const { return bWorldMenu; }
 
+	// ---- M5 navigation session (world-ui / auto scripts read these; state + planner live in ShanhaiNav) ----
+	bool IsNavActive() const { return bNavActive; }
+	bool IsNavMapOpen() const { return bNavMapOpen; }
+	const ShanhaiNav::FRoute& GetNavRoute() const { return NavRoute; }
+	const ShanhaiNav::FGuidance& GetNavGuidance() const { return NavGuide; }
+	const TArray<ShanhaiNav::FDestination>& GetNavDestinations() const { return NavDests; }
+	bool NavigateTo(const FString& Query, bool bVia = false);
+	bool NavigateToTargets(const TArray<FString>& Queries, bool bOptimizeOrder = true);
+	void ClearNavigation();
+	void SetNavMapOpen(bool bOpen) { bNavMapOpen = bOpen; }
+	void SelectNavDestination(int32 Idx);
+	bool ConfirmNavSelection();
+	void TickNavigation(float Dt);
+	FVector2D GetTruckWorldPos() const { return Truck.Pos; }
+	float GetTruckYaw() const { return Truck.Yaw; }
+	int32 NavDestSel = 0;
+	int32 NavRerouteEvents = 0;
+	bool bNavMapOpen = false;
+
+	// ================= M5 public hooks (company-ui / auto scripts) =================
+	int32 GetCurrentSlot() const { return CurrentSlot; }             // 1..3；0 = 尚未选定槽
+	bool SaveCareerNow(const TCHAR* Where = TEXT("manual")) { return SaveCareer(Where); }
+	bool EnterCompany(int32 Tab = 0);                                // 联运公司 6 tab（0 总览/1 车头/2 挂车/3 司机/4 财务/5 账本）
+	void EnterSaveSlots();                                           // 公司存档页
+	bool LoadSlotAndEnter(int32 Slot);                               // 读取槽（损坏自动回退备份）；有 Resume 时进 Slots + Modal=6
+	bool NewCareerInSlot(int32 Slot, const FString& Name, int32 Brand);
+	bool SaveToCurrentSlot(const TCHAR* Where = TEXT("manual"));     // 手动保存覆盖当前槽
+	bool SaveAsSlot(int32 Slot);                                     // 另存为空槽
+	bool DeleteSlot(int32 Slot);
+	bool RenameSlot(int32 Slot, const FString& Name);
+	bool RestoreBackup(int32 Slot, int32 BackupIndex);
+	void RefreshSlotCards();
+	void RefreshSlotBackups();
+	bool ResumeSavedContract();                                      // 继续本趟（读 Resume 快照恢复合同/位置/站点）
+	void AbandonSavedContract();                                     // 放弃回车库（清 Resume，回公司页）
+	// M5 weather / time-of-day (weather-time): read-only state for HUD / auto scripts + debug clock overrides.
+	const FShanhaiWeatherRuntime& GetWeather() const { return Weather; }
+	FString GetWeatherLabel() const { return Weather.HudLabel(); }
+	// Debug / auto-script clock override: InMinutes < 0 restores the career clock; InMode = -1 auto / 0 clear / 1 rain / 2 fog.
+	void SetWeatherDebugClock(int64 InMinutes, int32 InMode) { WeatherDebugMinutes = InMinutes; WeatherDebugMode = InMode; }
+	void ClearWeatherDebugClock() { WeatherDebugMinutes = -1; WeatherDebugMode = -1; }
+	int64 GetWeatherDebugMinutes() const { return WeatherDebugMinutes; }
+	int32 GetWeatherDebugMode() const { return WeatherDebugMode; }
+
 private:
 	friend struct FShanhaiWorldGen;
+	friend class FShanhaiWeatherRuntime;
 
 	// ---------------------------------------------------------------- core
 	void InitEnvironmentActors();
@@ -287,7 +382,7 @@ private:
 	void CloseMap();
 	void CycleBrand();
 	void CycleCompanyName();
-	void ApplyWeather(int32 Weather, EShanhaiMode Mood);
+	void ApplyWeather(int32 InWeather, EShanhaiMode Mood);
 	void CycleWeather();
 	void TogglePause();
 	void ToggleView();
@@ -336,6 +431,11 @@ private:
 	void UpdateTruckVisuals(float Dt);
 	void UpdateTruckCamera(float Dt);
 	float TerrainHeight(float X, float Z) const;
+	// ---- M5 world elevation + branch driving (ShanhaiWorldGen.cpp) ----
+	float WorldElevationAtCompS(float CompS) const;      // composed-route S -> elevation (zone -> city/corridor profile)
+	float WorldBranchElevationAt(const FString& BranchId, float BS) const;
+	float WorldElevationAtXY(float X, float Y) const;    // world-space elevation used by TerrainHeight()
+	void WorldPlaceTruckOnBranch(const FString& BranchId, float BS, float Lat, float Speed);
 
 	// ---------------------------------------------------------------- M4 world (ShanhaiWorldGen.cpp / ShanhaiWorldAuto.cpp)
 	void ResetWorldRuntime();
@@ -361,6 +461,22 @@ private:
 	void EnterWorldCity(const FString& CityId, bool bMenuBackdrop = false);
 	void EnterWorldJourney(const FString& FromCity, const FString& ToCity);
 	void EnterWorldCorridor(const FString& CorridorId);
+	// ---- M5: save slots / company flow / clock / resume / input (ShanhaiGameMode.cpp + ShanhaiAutoGameplay.cpp) ----
+	void AdvanceGameClock(float Dt);             // Playing/自由漫游时推进 1:12 游戏时钟 + 司机 tick
+	void SaveResumeSnapshot();                   // 把当前合同/车辆位置/多站进度/货损写入 Career.Resume
+	void ApplyCompanyActionByIndex(int32 Index, bool bConfirmed); // BuildCompanyActions 的 Index -> ShanhaiCompany 调用
+	bool ReadInputSlots();                       // 存档页输入（HitSlots）
+	bool ReadInputCompany();                     // 公司页输入（HitCompany）
+	void RefreshCompanyUi();                     // 同步 CompanyTab 等到 Ui + 刷新 ResumeLabel
+	void AutoSaveIfDue(float Dt);                // 定时自动保存（30 秒保底）
+	void RouteToCompanyOrMenu();                 // 旧页下线后的统一返回
+	// ---- M5: facility panel (E) / nav map (V) / 5-step company guide ----
+	bool ReadInputFacility();
+	bool ReadInputNavMap();
+	void OpenFacilityPanel(int32 PoiIndex);
+	void ExecuteFacilityAction(int32 Row);
+	void UpdateGuide();
+	int32 FindFacilityPoiAtTruck() const;
 	void ApplyWorldStartUi(const FShanhaiCityRecipe* A, const FShanhaiCityRecipe* B, const FString& Kind);
 	void BuildWorldTruckAndTraffic();
 	void ApplyWorldMood();
@@ -376,6 +492,7 @@ private:
 	void NotifyWorldEventLandmark(const FShanhaiWorldLandmark& M);
 	void NotifyWorldEventStop(const FShanhaiWorldPoi& P);
 	bool UpdateWorldAuto(float Dt);          // ShanhaiWorldAuto.cpp: `world` / `chongqing` / `xian` / `chengdu` / `corridor` scripts
+	bool UpdateWeatherAuto(float Dt);        // ShanhaiAuto.cpp: `weather` script (M5 time x weather shots + cockpit rain/wiper + assertions)
 
 	// ---------------------------------------------------------------- environment actor pointers
 	UPROPERTY() TObjectPtr<ACameraActor> CameraActor;
@@ -396,6 +513,15 @@ private:
 	USceneComponent* CabSteerPivot = nullptr;
 	TArray<FPivotRig> TruckWheels;
 	TArray<FPivotRig> TrailerWheels;
+	// M5: one child root per trailer type under TrailerRoot (index 0 box / 1 reefer / 2 flatbed). UpdateTruckVisuals shows
+	// only the player's current trailer type (ShanhaiCompany::CurrentTrailerType) and hides all when none is hitched.
+	// Legacy fallback (new groups not imported): a single entry = the old truck/trailer group, shown for any type.
+	TArray<USceneComponent*> TrailerRoots;
+	float TrailerGradeSmoothed = 0.f; // M5: road-grade pitch of the trailer (rad), low-passed so hairpin terrain samples do not pop
+	// M5 P1: the 4 tractor models (sh_light/mid/eco/heavy) share the Shacman exterior; its body paint slot
+	// (Procedural_Car_paint, Interchange M_ClearCoat BaseColorFactor) is tinted per current model in UpdateTruckVisuals.
+	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> TractorPaintMID;
+	FString TractorPaintModel;
 	UPointLightComponent* CabLight = nullptr;
 	float WheelSpinAccum = 0.f;
 	float CabSteerSmoothed = 0.f;
@@ -429,11 +555,11 @@ private:
 	UPROPERTY() TObjectPtr<UAudioComponent> AudAmb;
 		bool bCockpitBuilt = false;
 	bool bAudioBuilt = false;
-	float SeatFov = 86.f;
+	float SeatFov = 92.f;
 	float SeatForward = 0.f;
 	float SeatHeight = 0.f;
 	float SeatLateral = 0.f;
-	float SeatPitch = -3.5f;
+	float SeatPitch = -2.5f;
 	float SeatHorizon = 0.f;
 	bool bSeatMenu = false;
 	int32 SeatSel = 0;
@@ -449,6 +575,12 @@ private:
 	bool bWorldMode = false;                // world session / world menu backdrop active (replaces legacy scenes)
 	bool bWorldMenu = true;                 // city-select menu is the shipped main menu (legacy auto scripts clear it)
 	FShanhaiWorldRuntime WorldRt;
+	// M5 navigation session state (ShanhaiWorldGen.cpp: NavigateTo / TickNavigation)
+	bool bNavActive = false;
+	bool bNavArrived = false;
+	ShanhaiNav::FRoute NavRoute;
+	ShanhaiNav::FGuidance NavGuide;
+	TArray<ShanhaiNav::FDestination> NavDests;
 	float WorldStreamClock = 0.f;
 	int32 WorldDefaultWeather = 0;          // recipe default (0 golden hour / 1 noon / 2 rain / 3 night)
 	int32 WorldWeatherOverride = -1;        // T key / menu backdrop override (-1 = recipe default)
@@ -467,6 +599,25 @@ private:
 	float WorldAutoWait = 0.f;
 	bool bWorldAutoDrive = false;
 
+	// ---- M5 weather / time-of-day (ShanhaiWeather.*) ----
+	FShanhaiWeatherRuntime Weather;
+	int64 WeatherDebugMinutes = -1;   // >= 0: freeze the visual clock at this minute-of-day (auto scripts / console debug)
+	int32 WeatherDebugMode = -1;      // -1 auto / 0 clear / 1 rain / 2 fog (only used while WeatherDebugMinutes >= 0)
+	int32 WeatherFailCount = 0;       // `weather` auto script: failed assertions
+	float AutoWiperAngleA = 0.f;      // `weather` auto script: wiper angle at the first cockpit shot
+
+	// ---------------------------------------------------------------- M5: save slots / company state
+	int32 CurrentSlot = 0;                  // 1..3；0 = 未选槽（默认档在内存）
+	bool bSlotsBoot = false;                // 启动流程：先到公司存档页
+	int32 PendingCompanyKind = 0;           // 二次确认中的 action Kind / Target / Arg / Index
+	int32 PendingCompanyIndex = -1;
+	FString PendingCompanyTarget, PendingCompanyArg;
+	double AutoSaveAt = 0.0;                // 下次定时自动保存的 RealTime
+	float CompanyRefreshT = 0.f;
+	bool bResumePromptShown = false;
+	bool bGuideHidden = false;              // G toggles the guide card visibility (session only)
+	int32 FacilityPoiIndex = -1;            // world POI index that opened the facility panel
+	TArray<FString> FacilityActions;        // action ids parallel to Ui.FacilityRows
 	// ---------------------------------------------------------------- state
 	EShanhaiState State = EShanhaiState::Menu;
 	EShanhaiMode Mode = EShanhaiMode::Truck;

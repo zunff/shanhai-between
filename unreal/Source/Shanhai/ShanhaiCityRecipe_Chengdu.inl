@@ -155,5 +155,11 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeChengdu()
 	C.LocalCargo = { TEXT("川味火锅"), TEXT("串串鲜配"), TEXT("盖碗茶"), TEXT("熊猫文创"), TEXT("早茶点心") };
 	C.Mechanics = { TEXT("川西平原绿道环线"), TEXT("川味美食专送"), TEXT("熊猫文旅线") };
 	C.Blurb = TEXT("天府成都：26.9 km 绿道环线串起 8 大街区——熊猫基地的竹林、春熙路与太古里的霓虹、天府广场双子塔、宽窄巷子与锦里老街、安顺廊桥与九眼桥的锦江夜色、杜甫草堂浣花溪，最后开进环球中心；川味美食多停靠、熊猫文旅打卡线。");
+	// M5 global elevation: 1.8 m .. 9.0 m gentle basin undulation (西安/成都 0-10 m target). Portal (S=0) = 4.0 m
+	// connects to the 成渝 corridor's Chengdu end; hub (S=26.9 km) = 2.2 m. Knots are (S metres, Z metres).
+	C.ElevKnots = MkElev({
+		{0,4.0f},{3000,2.2f},{6000,3.8f},{9000,6.2f},{12000,4.6f},{15000,7.6f},{18000,9.0f},{21000,5.8f},
+		{24000,8.0f},{26890,2.2f},
+	});
 	return C;
 }

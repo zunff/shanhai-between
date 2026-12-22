@@ -41,7 +41,7 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeChongqing()
 	C.Id = TEXT("chongqing"); C.Name = TEXT("重庆"); C.EnName = TEXT("CHONGQING"); C.Badge = TEXT("渝");
 	C.Tagline = TEXT("8D 立体山城 · 两江夜景"); C.Province = TEXT("山城 · 长江与嘉陵江交汇");
 	C.HeroLine = TEXT("从解放碑的霓虹里出发，穿过洪崖洞与两江灯火，盘上黄桷湾立交开出城。");
-	C.PlayKm = TEXT("约 23.3 km · 8 街区 · 6 地标 · 35 停靠点");
+	C.PlayKm = TEXT("约 23.3 km + 4 环线 9.9 km · 8 街区 · 6 地标 · 35 停靠点");
 	C.MapPos = FVector2D(0.42f, 0.62f);
 	C.Seed = 20261222; C.DefaultWeather = 0; C.SignSet = 0; C.bExitDirection = true; C.SpawnS = 24.f;
 	C.DropStopId = TEXT("cq_nanbinlu"); C.StartStopId = TEXT("cq_warehouse"); C.HubStopId = TEXT("cq_warehouse");
@@ -185,8 +185,60 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeChongqing()
 		MkStop(TEXT("cq_panlong"), TEXT("盘龙立交"), TEXT("delivery"), 21950.f, 11.5f, TEXT("cq_pl"), TEXT("cq_panlong")),
 		MkStop(TEXT("cq_cuntan"), TEXT("寸滩"), TEXT("pickup"), 22500.f, 11.5f, TEXT("cq_pl"), TEXT("")),
 	};
+	// ---- M5 global elevation: 8 m (南滨路江岸) .. 62 m (李子坝山道/盘龙立交), 54 m relief. Long grades (2-3%), hairpins on
+	// the 李子坝 switchbacks, and multi-level ramps at 盘龙. 西安/成都 are 0-10 m gentle undulation (see their recipes).
+	C.ElevKnots = MkElev({
+		{0,34},{300,37},{900,42},{1600,46},{2350,50},{2900,46},{3100,36},{3500,26},
+		{3900,20},{4500,16},{5200,13},{6000,11},{6900,10},{7600,12},{8200,18},{8600,27},
+		{9000,38},{9400,50},{9800,58},{10200,62},{10600,55},{11000,44},{11300,38},{11800,34},
+		{12200,32},{12800,24},{13400,15},{13900,10},{14400,8},{15000,9},{15600,12},{16200,11},
+		{16800,13},{17190,16},{17600,22},{18100,30},{18600,38},{19100,43},{19890,46},{20400,52},
+		{21000,58},{21600,61},{22000,62},{22500,58},{22900,51},{23269.5,44},
+	});
+	// ---- M5 four driveable branch loop roads (each leaves the artery at StartS and rejoins it at EndS; together with the
+	// artery section between the two junctions it forms a real loop). World control points are generated from the artery's
+	// actual Catmull-Rom geometry and verified clear of the artery (>=42 m), stops (>=15 m) and crossings; min curve radius
+	// 82-467 m. Lengths: 2293 + 2369 + 2685 + 2528 = 9875 m (9.88 km). 4 signalised junctions (StartS of each branch,
+	// drawn by the branch builder) + 2 internal signalised crossings (空港 960 m, 观音桥 805 m) = 6 new signalised
+	// intersections. EndS junctions are unsignalised merges. Branch POIs are separate from the 35 artery stops.
+	{
+		FShanhaiBranchRoad B = MkBranch(TEXT("cq_airport_loop"), TEXT("渝北空港物流园环线"), TEXT("cq_pl"), -1, 21690.f, 23090.f, {
+			{-1240.6f,1170.5f},{-1321.9f,979.2f},{-1312.0f,836.9f},{-1228.5f,741.3f},{-1088.8f,690.2f},{-910.5f,681.4f},
+			{-710.9f,712.8f},{-507.6f,782.0f},{-318.1f,886.9f},{-159.8f,1025.3f},{-50.2f,1195.0f},{-6.7f,1393.7f},{-46.9f,1619.2f}
+		}, 6.4f, 35.f, 2.0f, 960.f, 0.085f, 11.f);
+		B.Stops.Add(MkStop(TEXT("cq_airport_logistics"), TEXT("空港物流园"), TEXT("pickup"), 1180.f, 5.4f, TEXT("cq_pl"), TEXT(""), 22.f));
+		B.Stops.Add(MkStop(TEXT("cq_airport_coldchain"), TEXT("空港冷链仓"), TEXT("delivery"), 1820.f, 5.4f, TEXT("cq_pl"), TEXT(""), 20.f));
+		C.Branches.Add(B);
+	}
+	{
+		FShanhaiBranchRoad B = MkBranch(TEXT("cq_guanyinqiao_loop"), TEXT("观音桥—九街商业环线"), TEXT("cq_jb"), -1, 17790.f, 19590.f, {
+			{-2426.0f,921.9f},{-2488.9f,710.4f},{-2481.4f,574.9f},{-2416.5f,508.7f},{-2307.4f,505.0f},{-2167.1f,557.3f},
+			{-2008.7f,658.8f},{-1845.3f,802.7f},{-1690.0f,982.5f},{-1555.8f,1191.5f},{-1455.9f,1422.8f},{-1403.3f,1669.9f},{-1411.1f,1926.0f}
+		}, 6.2f, 32.f, 2.0f, 805.f, 0.085f, 10.f);
+		B.Stops.Add(MkStop(TEXT("cq_jiujie_parking"), TEXT("九街停车场"), TEXT("service"), 1210.f, 5.4f, TEXT("cq_jb"), TEXT(""), 22.f));
+		B.Stops.Add(MkStop(TEXT("cq_jiujie_nightmarket"), TEXT("九街夜市"), TEXT("delivery"), 1860.f, 5.4f, TEXT("cq_jb"), TEXT(""), 20.f));
+		C.Branches.Add(B);
+	}
+	{
+		FShanhaiBranchRoad B = MkBranch(TEXT("cq_nanbin_loop"), TEXT("南滨路—海棠溪滨江环线"), TEXT("cq_nbl"), 1, 15370.f, 17070.f, {
+			{-3032.9f,3036.6f},{-2892.1f,3245.8f},{-2740.6f,3345.5f},{-2586.9f,3350.7f},{-2439.8f,3276.4f},{-2308.1f,3137.4f},
+			{-2200.4f,2948.8f},{-2125.5f,2725.6f},{-2092.1f,2482.5f},{-2108.9f,2234.7f},{-2184.6f,1997.0f},{-2328.0f,1784.3f},{-2547.8f,1611.8f}
+		}, 6.4f, 35.f, 1.5f, 0.f, 0.085f, 11.f);
+		B.Stops.Add(MkStop(TEXT("cq_haitangxi_pier"), TEXT("海棠溪码头"), TEXT("pickup"), 1480.f, 5.4f, TEXT("cq_nbl"), TEXT(""), 22.f));
+		B.Stops.Add(MkStop(TEXT("cq_haitangxi_view"), TEXT("海棠溪观景台"), TEXT("delivery"), 2180.f, 5.4f, TEXT("cq_nbl"), TEXT(""), 20.f));
+		C.Branches.Add(B);
+	}
+	{
+		FShanhaiBranchRoad B = MkBranch(TEXT("cq_ciqikou_loop"), TEXT("磁器口—沙坪坝老街环线"), TEXT("cq_cqk"), -1, 11280.f, 13380.f, {
+			{-2293.8f,-286.5f},{-2126.3f,-90.7f},{-2022.0f,84.7f},{-1976.3f,242.1f},{-1984.6f,384.3f},{-2042.3f,513.9f},
+			{-2144.7f,633.4f},{-2287.3f,745.4f},{-2465.4f,852.7f},{-2674.5f,957.8f},{-2909.9f,1063.2f},{-3166.9f,1171.7f},{-3441.1f,1285.9f}
+		}, 6.2f, 32.f, 2.0f, 0.f, 0.085f, 10.f);
+		B.Stops.Add(MkStop(TEXT("cq_shapingba_oldstreet"), TEXT("沙坪坝老街口"), TEXT("delivery"), 1400.f, 5.4f, TEXT("cq_cqk"), TEXT(""), 22.f));
+		B.Stops.Add(MkStop(TEXT("cq_shapingba_teahouse"), TEXT("沙坪坝老茶馆"), TEXT("pickup"), 2080.f, 5.4f, TEXT("cq_cqk"), TEXT(""), 20.f));
+		C.Branches.Add(B);
+	}
 	C.LocalCargo = { TEXT("火锅生鲜"), TEXT("重庆小面"), TEXT("涪陵榨菜"), TEXT("夜宵鲜配"), TEXT("家电百货"), TEXT("磁器口陈麻花") };
 	C.Mechanics = { TEXT("山城坡道"), TEXT("两江夜景急送"), TEXT("火锅生鲜冷链") };
-	C.Blurb = TEXT("8D 立体山城：23.3 km 连续干道串起 8 大街区——解放碑商圈的摩天霓虹、洪崖洞嘉陵江畔的吊脚楼老街、朝天门来福士的两江交汇、李子坝连续发卡弯山道、磁器口古镇青石板老街、南滨路滨江长河带与南山夜景、观音桥九街不夜城，最后盘上盘龙·黄桷湾立交的四层回环开出城；山城坡道、两江夜景急送、火锅生鲜冷链三机制贯穿全程。");
+	C.Blurb = TEXT("8D 立体山城：23.3 km 连续干道串起 8 大街区，海拔从南滨路江岸 8 m 一路盘升到李子坝山道与盘龙立交 62 m——解放碑商圈的摩天霓虹、洪崖洞嘉陵江畔的吊脚楼老街、朝天门来福士的两江交汇、李子坝连续发卡弯长坡、磁器口古镇青石板老街、南滨路滨江长河带与南山夜景、观音桥九街不夜城，最后盘上盘龙·黄桷湾立交的多层回环开出城；另有 4 条可驾驶支路环线（空港物流园 / 观音桥—九街 / 南滨路—海棠溪 / 磁器口—沙坪坝）共 9.9 km，6 个新信号交叉口与 8 个支路停靠点。");
 	return C;
 }

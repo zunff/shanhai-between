@@ -23,7 +23,14 @@ enum class EShanhaiCargoType : uint8
 	Furniture = 8,        // 实木家具：重货，极低易碎（几乎只怕硬撞）
 	TeaLeaf = 9,          // 明前茶叶：易碎 + 轻度防潮温控
 	Seafood = 10,         // 深冷冰鲜：强温控、强冷链
-	Electronics = 11      // 精密电子：易碎、怕震，无温控
+	Electronics = 11,      // 精密电子：易碎、怕震，无温控
+	// ---- M5: 6 new cargo classes (18 total) — 「自有挂车」专线 & 公司承运单池 ----
+	SteelCoil = 12,        // 钢材卷板：重货，仅平板挂车
+	CementPrecast = 13,    // 水泥预制件：重货，仅平板挂车
+	GlassCurtain = 14,     // 玻璃幕墙：易碎 + 重货，仅平板挂车
+	ExpressParcel = 15,    // 快递包裹：时效件，厢式或平板
+	HomeAppliance = 16,    // 大家电：易碎 + 重货，厢式或平板
+	SeasonalFruit = 17     // 时令水果：温控时效，仅冷藏挂车
 };
 
 // M3.5: one row of the player-facing cargo-class catalog (the "12 货类" headline). `TypeTag` lives in ShanhaiCargo::TypeTag so the
@@ -35,6 +42,7 @@ struct FShanhaiCargoClassDef
 	FString Name;   // 货类名: 重货普运 / 瓷陶器皿 / ...
 	FString Trait;  // 一句话特性: 高易碎 · 忌急刹 / 恒温 · 易碎 ...
 	FLinearColor Color = FLinearColor(0.8f, 0.82f, 0.86f);
+	int32 TrailerMask = 0; // M5: 允许挂车集合（bit0 厢式 / bit1 冷藏 / bit2 平板；0 = 通用货源，任意挂车）
 };
 
 // M4: one stop of a contract (1-3 per contract). Action = pickup / transfer / dropoff.
@@ -88,6 +96,148 @@ struct FShanhaiContractDef
 	FString Shift = TEXT("dusk"); // morning / dusk / night
 	bool bLongHaul = false;     // corridor long-haul (>15 km)
 	int32 BonusReward = 0;      // featured / daily extra reward
+	// ---- M5: trailer compatibility / own-trailer tab / company pool ----
+	int32 TrailerMask = 0;      // 0 = 通用货源（任意/无挂车）；否则 bit0 厢式 / bit1 冷藏 / bit2 平板（需当前挂车匹配）
+	bool bOwnTrailer = false;   // 市场第 4 tab「自有挂车」专线货源（报酬更高、时效更紧）
+	bool bCompanyOrder = false; // 公司承运单池订单（co_*；玩家/司机都可接）
+};
+
+// =====================================================================================================================
+//  M5: 联运公司 2.0 数据结构（车头 / 挂车 / 司机 / 公司承运单 / 账本 / 中途合同）
+// =====================================================================================================================
+inline constexpr int32 TrailerMaskBox = 1;      // 厢式
+inline constexpr int32 TrailerMaskReefer = 2;   // 冷藏
+inline constexpr int32 TrailerMaskFlatbed = 4;  // 平板
+inline constexpr int32 TrailerMaskAll = 7;
+
+enum class EShanhaiTrailerType : uint8
+{
+	Box = 0,     // 厢式：普货 / 快递 / 家电
+	Reefer = 1,  // 冷藏：冷链 / 医药 / 鲜花 / 水果
+	Flatbed = 2  // 平板：钢材 / 水泥预制件 / 玻璃幕墙 / 家具
+};
+
+struct FShanhaiTrailerDef
+{
+	FString TypeId;          // "box" / "reefer" / "flatbed"
+	FString Name;            // 厢式挂车 / 冷藏挂车 / 平板挂车
+	FString Desc;
+	EShanhaiTrailerType Type = EShanhaiTrailerType::Box;
+	int32 Price = 6000;
+	float LoadBonusT = 2.f;  // 挂车附加载重（车头 LoadT + 本值 = 有效载重）
+	int32 ResalePct = 60;    // 二手残值基准（% of Price）
+};
+
+struct FTractorUnit
+{
+	FString Uid;             // "tr_1"
+	FString ModelId;         // sh_light / sh_mid / sh_eco / sh_heavy
+	FString Plate;           // 车牌
+	FString CityId;          // 归属城
+	FString DriverId;        // 绑定司机（空 = 空闲/玩家）
+	bool bPlayer = false;    // 玩家当前座驾
+	int32 Condition = 100;   // 车况 0..100
+	int32 BoughtPrice = 0;
+	float OdometerKm = 0.f;
+	int64 BoughtGameMin = 0;
+	bool bUsed = false;      // 二手购入
+};
+
+struct FTrailerUnit
+{
+	FString Uid;             // "tl_1"
+	FString TypeId;          // box / reefer / flatbed
+	FString Plate;
+	FString CityId;
+	FString DriverId;        // 绑定司机（空 = 空闲/玩家）
+	int32 Condition = 100;
+	int32 BoughtPrice = 0;
+	float OdometerKm = 0.f;
+	int64 BoughtGameMin = 0;
+	bool bLegacy = false;    // 旧 v4 档补发的旧厢式挂车
+};
+
+struct FDriverState
+{
+	FString Id;
+	bool bHired = false;
+	int32 Level = 1;
+	float XP = 0.f;
+	int32 Safety = 1;        // 安全 0..5：降货损/异常
+	int32 Punctual = 1;      // 守时 0..5：缩在途时间
+	int32 Business = 1;      // 商务 0..5：提运费议价
+	FString Region = TEXT("chongqing"); // chongqing / xian / chengdu / corridor
+	int32 CargoPref = -1;    // -1 不限 / EShanhaiCargoType 0..17
+	bool bAcceptOrders = true; // 可用公司运单
+	FString TractorUid;      // 绑定车头
+	FString TrailerUid;      // 选配挂车（空 = 无挂车，仅通用货源）
+	FString OrderId;         // 当前公司运单（空 = 待命）
+	FString Origin, Dest, CargoName;
+	int32 CargoType = -1;
+	int64 DepartMin = 0;
+	int64 ArriveMin = 0;
+	float DistanceKm = 0.f;
+	int32 Trips = 0;
+	int32 NetProfit = 0, TotalFreight = 0, TotalWages = 0;
+	float TotalKm = 0.f;
+	int32 LastTripNet = 0, LastTripFreight = 0, LastTripWage = 0, LastTripLossPct = 0;
+	int32 LastTripCargo = -1;
+	int32 LastTripMin = 0;
+	FString LastTripTitle;
+};
+
+struct FCompanyOrder
+{
+	FString Id;              // "co_<seq>"
+	int32 Seq = 0;
+	FString Region;          // chongqing / xian / chengdu / corridor
+	int32 CargoType = 0;
+	FString CargoName, Title;
+	float WeightT = 8.f;
+	float DistanceKm = 12.f;
+	FString FromCity, ToCity;
+	FString OriginPoi, DestPoi;
+	TArray<FContractStopDef> Stops;
+	int32 Freight = 0;
+	int32 Urgency = 0;
+	int32 MinLevel = 1;
+	int32 TimeLimit = 0;
+	int32 TimeBonus = 0;
+	bool bOwnTrailer = false;
+	int32 TrailerMask = 0;
+	int64 CreatedMin = 0;
+	int64 ExpireMin = 0;
+	int32 Status = 0;        // 0 待接 / 1 司机在途 / 2 玩家已接 / 3 已完成
+	FString DriverId;
+};
+
+struct FLedgerEntry
+{
+	int32 Seq = 0;
+	int64 GameMin = 0;
+	int32 DateKey = 0;
+	FString Category;
+	FString Title;
+	int32 Amount = 0;        // 净额（正=收入，负=支出）
+	int32 BalanceAfter = 0;
+	int32 Income = 0;
+	int32 Expense = 0;
+	FString RefId;
+};
+
+struct FResumeState
+{
+	bool bActive = false;
+	FString ContractId;
+	FString CityId, FromCity, ToCity;
+	int32 Mode = 0;          // EShanhaiMode as int (0 = Truck)
+	int32 StopIndex = 0;
+	float TruckS = 0.f;
+	float PosX = 0.f, PosY = 0.f, PosZ = 0.f, Yaw = 0.f;
+	float CargoIntegrity = 100.f, ElapsedSec = 0.f, FuelLeft = 1.f;
+	int32 Hits = 0;
+	int64 SavedGameMin = 0;
+	bool bValid() const { return bActive && !ContractId.IsEmpty(); }
 };
 
 // M3.5: badge colour for a cargo class on the contract board (not persisted).
@@ -178,6 +328,37 @@ struct FShanhaiCareer
 	// achievements: id -> unlocked
 	TArray<FString> Achievements;
 
+	// ================= M5 v5: game clock / company 2.0 / fleet / ledger / resume =================
+	int64 GameMinutes = 420;         // 自 Day0 00:00 起的游戏分钟；新档 07:00 = 420；1 现实分钟 = 12 游戏分钟
+	int32 GameStartDate = 20261222;  // Day0 的 YYYYMMDD（新档取创建当天）
+	int32 WeatherSeed = 20261222;    // 每槽天气种子（weather-time 读取）
+	int32 WeatherMode = -1;          // -1 自动 / 0 锁晴 / 1 锁雨 / 2 锁雾
+	int64 PlayMillis = 0;            // 现实游玩毫秒（展示游戏时长）
+	int32 ClockRemainder = 0;        // 时钟小数余量（千分之一游戏分钟）
+	TArray<FTractorUnit> TractorUnits;   // 车头实例（4 款可多辆）
+	FString CurrentTractor;              // 玩家当前车头 Uid
+	TArray<FTrailerUnit> TrailerUnits;   // 挂车实例（box/reefer/flatbed）
+	FString CurrentTrailer;              // 玩家当前挂车 Uid（空 = 不挂）
+	TArray<FDriverState> DriverStates;   // 12 名司机的成长/任务/绑定状态（含未雇）
+	TArray<FCompanyOrder> CompanyOrders; // 公司承运单池
+	int32 OrderSeq = 0;
+	int32 OrderDay = 0;
+	int64 OrderRefreshMin = 0;
+	TArray<FLedgerEntry> Ledger;         // 公司账本（最近 200 条）
+	int32 LedgerSeq = 0;
+	int32 DriverTripsTotal = 0;
+	int32 DriverNetTotal = 0;
+	int32 CompanyOrdersDone = 0;
+	int32 OwnOrdersDone = 0;
+	int32 TrailersBought = 0;
+	int32 TractorsBought = 0;
+	TArray<int32> CargoHauled;           // 18 货类累计承运次数（玩家 + 司机）
+	int32 OwnChurn = 0;                  // 自有挂车 tab 局部补位计数
+	TArray<FString> OwnRemoved;          // 自有挂车 tab 已完成 offer id
+	FResumeState Resume;                 // 中途合同恢复快照
+	int32 GuideMask = 0;                 // M5 公司起步 5 步引导：bit0 取旧挂车 / bit1 接首单 / bit2 交付 / bit3 服务区休整 / bit4 雇司机并派车
+	bool bGuideDismissed = false;        // 旧档升级 / 全部完成 / 玩家关闭 -> 不再显示引导
+
 	// stats snapshot used by the legacy UI fields
 	int32 CompletedRuns() const { return TruckRuns + CanalRuns; }
 	float XPForNextLevel() const { return 600.f * (float)Level; }
@@ -226,6 +407,12 @@ namespace ShanhaiCargo
 		case EShanhaiCargoType::TeaLeaf: return TEXT("茶叶");
 		case EShanhaiCargoType::Seafood: return TEXT("冰鲜");
 		case EShanhaiCargoType::Electronics: return TEXT("电子");
+		case EShanhaiCargoType::SteelCoil: return TEXT("钢材");
+		case EShanhaiCargoType::CementPrecast: return TEXT("水泥件");
+		case EShanhaiCargoType::GlassCurtain: return TEXT("幕墙");
+		case EShanhaiCargoType::ExpressParcel: return TEXT("快递");
+		case EShanhaiCargoType::HomeAppliance: return TEXT("家电");
+		case EShanhaiCargoType::SeasonalFruit: return TEXT("水果");
 		default: return TEXT("重货");
 		}
 	}
@@ -245,6 +432,12 @@ namespace ShanhaiCargo
 		case EShanhaiCargoType::TeaLeaf: return FLinearColor(0.60f, 0.84f, 0.46f);
 		case EShanhaiCargoType::Seafood: return FLinearColor(0.38f, 0.68f, 0.96f);
 		case EShanhaiCargoType::Electronics: return FLinearColor(0.72f, 0.62f, 0.98f);
+		case EShanhaiCargoType::SteelCoil: return FLinearColor(0.56f, 0.62f, 0.70f);
+		case EShanhaiCargoType::CementPrecast: return FLinearColor(0.74f, 0.72f, 0.66f);
+		case EShanhaiCargoType::GlassCurtain: return FLinearColor(0.52f, 0.78f, 0.92f);
+		case EShanhaiCargoType::ExpressParcel: return FLinearColor(0.96f, 0.74f, 0.36f);
+		case EShanhaiCargoType::HomeAppliance: return FLinearColor(0.62f, 0.82f, 0.66f);
+		case EShanhaiCargoType::SeasonalFruit: return FLinearColor(0.98f, 0.48f, 0.40f);
 		default: return FLinearColor(0.70f, 0.76f, 0.84f);
 		}
 	}
@@ -309,6 +502,12 @@ namespace ShanhaiCareer
 	// Returns false (without clobbering the previous save) on serialization / write / replace failure so callers can toast.
 	bool Save(const FString& SavedDir, const FShanhaiCareer& Career);
 
+	// M5: JSON codec shared by Save/Load and ShanhaiSaveSlots. ParseJson accepts v4 (upgrades in memory to v5) and v5.
+	// VersionOfRaw returns the raw "version" field (0 = not JSON / missing).
+	bool ParseJson(const FString& Raw, FShanhaiCareer& Out, FString* OutWhy = nullptr);
+	FString ToJson(const FShanhaiCareer& C);
+	int32 VersionOfRaw(const FString& Raw);
+
 	// Result of finishing a run: reward breakdown + newly unlocked achievements (for UI/toast/log).
 	struct FRunOutcome
 	{
@@ -357,6 +556,12 @@ namespace ShanhaiCareer
 		int32 DailyDoneTotal = 3;
 		int32 CityRunsBefore = 0, CityRunsAfter = 0;
 		int32 RankBefore = 0;        // legacy rank placeholder (unused)
+		// ---- M5: own-trailer / company order settlement flags ----
+		int32 CargoType = -1;            // EShanhaiCargoType
+		bool bOwnTrailerOffer = false;   // 自有挂车专线单
+		bool bCompanyOrder = false;      // 公司承运单池订单
+		int32 OwnOrdersDoneAfter = 0;
+		int32 CompanyOrdersDoneAfter = 0;
 	};
 	// Apply a finished run to the career (updates money, XP/level, records, achievements). Contract id selects base reward.
 	FRunOutcome ApplyRun(FShanhaiCareer& Career, const FString& ContractId, bool bCanal, bool bHighway, int32 Hits, float Elapsed, float FuelLeft, float HullOrCondition, float CargoIntegrity = 100.f);
@@ -383,7 +588,10 @@ namespace ShanhaiCareer
 	struct FShanhaiDriverDef
 	{
 		FString Id, Name, Desc;
-		int32 Skill = 1, HireCost = 6000;
+		int32 Skill = 1, HireCost = 6000; // legacy: Skill 用于旧被动收入/展示
+		int32 SkillSafety = 1, SkillPunctual = 1, SkillBusiness = 1; // M5: 三技能初始 0..5
+		int32 WageBase = 100, WagePerKm = 10; // M5: 每趟工资 = (WageBase + km*WagePerKm) * (1 + 0.05*(Level-1))
+		FString HomeRegion = TEXT("chongqing"); // 默认区域
 	};
 	struct FBusinessResult
 	{
@@ -420,7 +628,7 @@ namespace ShanhaiCareer
 	FBusinessResult BuyTruck(FShanhaiCareer& C, const FString& TruckId);
 	FBusinessResult SelectTruck(FShanhaiCareer& C, const FString& TruckId);
 	FBusinessResult BuyOrUpgradeGarage(FShanhaiCareer& C, const FString& CityId);
-	FBusinessResult HireDriver(FShanhaiCareer& C, const FString& DriverId);
+	FBusinessResult HireDriver(FShanhaiCareer& C, const FString& DriverId, const FString& Region = FString());
 	FBusinessResult AssignDriver(FShanhaiCareer& C, const FString& DriverId, const FString& PostId);
 	FBusinessResult Borrow(FShanhaiCareer& C, int32 Amount);
 	FBusinessResult Repay(FShanhaiCareer& C, int32 Amount);

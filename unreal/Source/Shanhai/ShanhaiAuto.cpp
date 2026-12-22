@@ -89,6 +89,13 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		return;
 	}
 
+	// -------- M5 weather / time-of-day script (implemented below in this file): 12 time x weather shots + cockpit rain/wiper --------
+	if (AutoScript == EAutoScript::Test && AutoName == TEXT("weather"))
+	{
+		UpdateWeatherAuto(Dt);
+		return;
+	}
+
 	// -------- M4 world scripts (ShanhaiWorldAuto.cpp): world / chongqing / xian / chengdu / corridor --------
 	if (UpdateWorldAuto(Dt))
 	{
@@ -155,6 +162,9 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 			// Fixed weather 0 (golden hour on both scenes), chase camera, no screenshots.
 			WorldWeatherOverride = 0;
 			ApplyWorldMood();
+			// M5: the real day/night system replaces the legacy preset; pin golden-hour clear for every bench task so the
+			// numbers stay comparable with the M4 baseline (the weather runtime overrides ApplyWorldMood on the next Tick).
+			SetWeatherDebugClock(16 * 60 + 30, 0);
 			View = EShanhaiView::Chase;
 			bCamInit = false;
 
@@ -196,8 +206,156 @@ void AShanhaiGameMode::UpdateAuto(float Dt)
 		default:
 			WorldWeatherOverride = -1; // in-memory only (no Save); process exits below
 			Career.Weather = BenchSavedWeather;
+			ClearWeatherDebugClock();
 			FPlatformMisc::RequestExit(false);
 			break;
 		}
 	}
+}
+
+// =====================================================================================================================
+//  M5 WEATHER / TIME-OF-DAY SCRIPT (-ShanhaiScript=weather)
+//  Runs the pure-model self-test, then shoots 4 times of day x 3 weather kinds from the same Chongqing street spot,
+//  plus first-person rain/wiper (two wiper phases, noon + dusk) and a close wet-road/puddle view. Every shot logs
+//  the live runtime state; a final [Weather][Assert] ALL PASS/FAIL line summarises the run.
+//  Screenshots: artifacts/ue/ue-weather-*.png (lead copies selected ones to docs/screenshots).
+// =====================================================================================================================
+bool AShanhaiGameMode::UpdateWeatherAuto(float Dt)
+{
+	auto NextStep = [this](float Wait) { AutoWait = Wait; ++AutoStep; };
+
+	static const int32 Times[4] = { 7 * 60, 12 * 60, 17 * 60, 21 * 60 + 30 };
+	static const TCHAR* TimeTags[4] = { TEXT("0700-dawn"), TEXT("1200-noon"), TEXT("1700-dusk"), TEXT("2130-night") };
+	static const int32 Modes[3] = { 0, 1, 2 };
+	static const TCHAR* ModeTags[3] = { TEXT("clear"), TEXT("rain"), TEXT("fog") };
+	const int32 NCombos = 12;
+
+	// AutoStep layout: 0 init -> 1..24 combos (set, shot) -> 25..32 cockpit / wet-road shots -> 33 summary -> exit.
+	if (AutoStep == 0)
+	{
+		TArray<FString> Lines;
+		const bool bSelf = ShanhaiWeather::RunSelfTest(Lines, Career.WeatherSeed);
+		for (const FString& L : Lines) { UE_LOG(LogTemp, Display, TEXT("%s"), *L); }
+		UE_LOG(LogTemp, Display, TEXT("[Weather][SelfTest] %s (%d checks) seed=%d"), bSelf ? TEXT("PASS") : TEXT("FAIL"), Lines.Num(), Career.WeatherSeed);
+		WeatherFailCount = bSelf ? 0 : 1;
+
+		WorldMenuSel = 0;
+		EnterWorldCity(TEXT("chongqing"));
+		bAutoDrive = false;
+		View = EShanhaiView::Chase;
+		bCamInit = false;
+		WorldPlaceTruck(120.f, 1.85f, 0.f);
+		SetWeatherDebugClock(Times[0], Modes[0]);
+		NextStep(6.5f); // zone build + material / texture settle + first rain-free weather frame
+		return true;
+	}
+
+	const int32 Step = AutoStep - 1;
+	if (Step < NCombos * 2)
+	{
+		const int32 C = Step / 2;
+		const int32 TI = C / 3, MI = C % 3;
+		if (Step % 2 == 0)
+		{
+			SetWeatherDebugClock(Times[TI], Modes[MI]);
+			bCamInit = false;
+			NextStep(Modes[MI] == 0 ? 4.2f : 5.0f);
+			return true;
+		}
+		TakeShot(FString::Printf(TEXT("ue-weather-%02d-%s-%s.png"), C + 1, TimeTags[TI], ModeTags[MI]));
+		const ShanhaiWeather::FState& S = Weather.GetState();
+		bool bOk = ((int32)S.Kind == Modes[MI]);
+		if (Modes[MI] == 1) { bOk = bOk && S.Wetness > 0.9f && Weather.IsRainVisible() && Weather.RoadMatCount() > 0; }
+		if (Modes[MI] == 2) { bOk = bOk && S.FogDensity > 0.03f && S.FogMaxOpacity > 0.9f; }
+		if (Modes[MI] == 0) { bOk = bOk && S.Wetness < 0.02f && !Weather.IsRainVisible(); }
+		UE_LOG(LogTemp, Display, TEXT("[Weather][Shot] %02d %s %s ok=%d | %s"), C + 1, TimeTags[TI], ModeTags[MI], bOk ? 1 : 0, *Weather.DebugSummary());
+		if (!bOk) { ++WeatherFailCount; }
+		NextStep(0.7f);
+		return true;
+	}
+
+	// ---- first-person windscreen rain + wipers ----
+	if (AutoStep == 25)
+	{
+		SetWeatherDebugClock(17 * 60 + 10, 1); // blue-hour rain: lamps just on, bright enough to read the glass + wiper silhouette
+		View = EShanhaiView::First;
+		bCamInit = false;
+		Weather.ResetSweepCounter();
+		NextStep(4.8f);
+		return true;
+	}
+	if (AutoStep == 26)
+	{
+		TakeShot(TEXT("ue-weather-13-cockpit-rain-wiper-a.png"));
+		UE_LOG(LogTemp, Display, TEXT("[Weather][Shot] 13 cockpit-rain-wiper-a | %s"), *Weather.DebugSummary());
+		AutoWiperAngleA = Weather.WiperAngle();
+		NextStep(0.45f);
+		return true;
+	}
+	if (AutoStep == 27)
+	{
+		TakeShot(TEXT("ue-weather-14-cockpit-rain-wiper-b.png"));
+		const bool bGlass = Weather.IsGlassVisible();
+		const bool bRig = Weather.IsWiperRigVisible();
+		const bool bSwept = Weather.WiperSweepCount() > 0;
+		const bool bMoved = FMath::Abs(Weather.WiperAngle() - AutoWiperAngleA) > 0.04f;
+		UE_LOG(LogTemp, Display, TEXT("[Weather][Assert] cockpit rain: glass=%d wiperRig=%d sweeps=%d angleA=%.2f angleB=%.2f moved=%d -> %s | %s"),
+			bGlass ? 1 : 0, bRig ? 1 : 0, Weather.WiperSweepCount(), AutoWiperAngleA, Weather.WiperAngle(), bMoved ? 1 : 0,
+			(bGlass && bRig && bSwept && bMoved) ? TEXT("PASS") : TEXT("FAIL"), *Weather.DebugSummary());
+		if (!(bGlass && bRig && bSwept && bMoved)) { ++WeatherFailCount; }
+		NextStep(0.5f);
+		return true;
+	}
+	if (AutoStep == 28)
+	{
+		SetWeatherDebugClock(12 * 60, 1); // noon rain in the cab: bright sky, rain layer + wipers still visible
+		bCamInit = false;
+		NextStep(4.2f);
+		return true;
+	}
+	if (AutoStep == 29)
+	{
+		TakeShot(TEXT("ue-weather-15-cockpit-rain-noon.png"));
+		UE_LOG(LogTemp, Display, TEXT("[Weather][Shot] 15 cockpit-rain-noon | %s"), *Weather.DebugSummary());
+		NextStep(0.6f);
+		return true;
+	}
+	// ---- wet road / shallow puddle close view ----
+	if (AutoStep == 30)
+	{
+		SetWeatherDebugClock(17 * 60 + 10, 1);
+		View = EShanhaiView::Close;
+		bCamInit = false;
+		NextStep(4.2f);
+		return true;
+	}
+	if (AutoStep == 31)
+	{
+		TakeShot(TEXT("ue-weather-16-wet-road-close.png"));
+		UE_LOG(LogTemp, Display, TEXT("[Weather][Shot] 16 wet-road-close | %s"), *Weather.DebugSummary());
+		NextStep(0.6f);
+		return true;
+	}
+	// ---- summary ----
+	if (AutoStep == 32)
+	{
+		// environment / integration checks that do not depend on a single shot
+		const bool bRoad = Weather.RoadMatCount() > 0;
+		const bool bLights = Weather.LitLightCount() > 0;
+		const bool bGlow = Weather.GlowMatCount() > 0;
+		const bool bDrops = Weather.RainDropCount() > 0;
+		const bool bSSR = Weather.IsSSREnabled(); // still in rain -> SSR must be on for High (QualityPreset 0)
+		const bool bIntegr = bRoad && bLights && bGlow && bDrops;
+		UE_LOG(LogTemp, Display, TEXT("[Weather][Assert] integration: roadMats=%d glowMats=%d worldLights=%d rainDrops=%d ssr=%d -> %s"),
+			Weather.RoadMatCount(), Weather.GlowMatCount(), Weather.LitLightCount(), Weather.RainDropCount(), bSSR ? 1 : 0, bIntegr ? TEXT("PASS") : TEXT("FAIL"));
+		if (!bIntegr) { ++WeatherFailCount; }
+		UE_LOG(LogTemp, Display, TEXT("[Weather][Assert] final: fails=%d quality=%d -> %s"), WeatherFailCount, QualityPreset, WeatherFailCount == 0 ? TEXT("ALL PASS") : TEXT("HAS FAILURES"));
+		View = EShanhaiView::Chase;
+		bCamInit = false;
+		ClearWeatherDebugClock();
+		++AutoStep;
+		return true;
+	}
+	FPlatformMisc::RequestExit(false);
+	return true;
 }

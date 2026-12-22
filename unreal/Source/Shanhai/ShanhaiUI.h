@@ -32,7 +32,7 @@ namespace ShanhaiUi
 	{
 		FBox2D Card[3];     // city cards, bottom row
 		FBox2D Route[2];    // inter-city journey shortcuts: 0 渝陕线 重庆⇄西安, 1 成渝线 成都⇄重庆
-		FBox2D Side[4];     // 0 每日挑战 / 1 继续 / 2 车库 / 3 设置
+		FBox2D Side[5];     // M5: 0 每日挑战(L) / 1 继续(C) / 2 联运公司(G) / 3 设置(O) / 4 探索与成就(P)
 		FBox2D Info;        // left info card
 		FWorldMenuLayout();
 	};

@@ -87,6 +87,13 @@ inline TArray<FShanhaiCorridorRecipe> ShanhaiBuildCorridorRecipes()
 			MkStop(TEXT("cor_yushan_sa2"), TEXT("华蓥山服务区"), TEXT("service"), 9104.0f, 12.0f, TEXT(""), TEXT(""), 20.0f),
 			MkStop(TEXT("cor_yushan_lintong"), TEXT("临潼服务区"), TEXT("service"), 13154.0f, 12.0f, TEXT(""), TEXT(""), 20.0f),
 		};
+		// M5 elevation: starts at the 重庆 portal (22,1780) at 44 m, climbs over 华蓥山 (~66 m at the tunnel), drops to the
+		// 西安 portal at 8.0 m (must match 重庆 CityElevation(23269.5)=44 and 西安 CityElevation(0)=8.0).
+		C.ElevKnots = MkElev({
+			{0,44.0f},{1500,48.0f},{3000,58.0f},{4300,66.0f},{4560,64.0f},{5600,56.0f},{6800,40.0f},{7200,32.0f},
+			{7480,30.0f},{8500,36.0f},{9800,44.0f},{11200,48.0f},{12500,40.0f},{13700,28.0f},{14800,20.0f},
+			{15800,14.0f},{16600,10.0f},{17040,8.0f},
+		});
 		C.Blurb = TEXT("重庆 → 西安：渝北服务区、华蓥山隧道、嘉陵江特大桥、华蓥山服务区、临潼服务区（兵马俑）、陕界龙门架。");
 		Out.Add(C);
 	}
@@ -153,6 +160,12 @@ inline TArray<FShanhaiCorridorRecipe> ShanhaiBuildCorridorRecipes()
 			MkStop(TEXT("cor_chengyu_sa"), TEXT("大足服务区"), TEXT("service"), 1554.0f, 12.0f, TEXT(""), TEXT(""), 20.0f),
 			MkStop(TEXT("cor_chengyu_sa2"), TEXT("内江服务区"), TEXT("service"), 8904.0f, 12.0f, TEXT(""), TEXT(""), 20.0f),
 		};
+		// M5 elevation: starts at the 成都 portal at 4.0 m, rolling basin up to ~20 m, descends to the 重庆 portal at 44 m
+		// (must match 成都 CityElevation(0)=4.0 and 重庆 CityElevation(23269.5)=44).
+		C.ElevKnots = MkElev({
+			{0,4.0f},{1500,8.0f},{3000,12.0f},{4500,16.0f},{6000,10.0f},{7000,7.0f},{7260,6.0f},{8200,10.0f},
+			{9000,14.0f},{10500,20.0f},{12000,28.0f},{13200,34.0f},{14200,38.0f},{15200,41.0f},{16380,44.0f},
+		});
 		C.Blurb = TEXT("成都 → 重庆：大足服务区、沱江特大桥、缙云山隧道、内江服务区，穿越川中丘陵进入山城。");
 		Out.Add(C);
 	}

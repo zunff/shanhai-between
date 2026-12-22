@@ -14,7 +14,16 @@ def log(*a):
 # key -> source glb (relative to public/models)
 ITEMS = [
     ("truck/tractor", "truck/tractor.glb"),
+    # M5 P1: realistic domestic tractor (Shacman X6000 4x2, CC BY 4.0, SHANHAI livery, 4 WHEEL_ nodes; merged 8-mesh
+    # variant: body + 2 decals + badge + 4 wheels -> 12 visible components instead of 101).
+    # truck/tractor above stays as the fallback when this group is not imported.
+    ("truck/tractor_shacman", "truck/m5/shacman_tractor.glb"),
     ("truck/trailer", "truck/trailer.glb"),
+    # M5: three distinguishable Plan B trailers (box / reefer / flatbed, kingpin-root contract identical to truck/trailer).
+    # truck/trailer above stays as the legacy fallback for old Content / old saves.
+    ("truck/trailer_box", "truck/m5/trailer_box.glb"),
+    ("truck/trailer_reefer", "truck/m5/trailer_reefer.glb"),
+    ("truck/trailer_flatbed", "truck/m5/trailer_flatbed.glb"),
     ("truck/cab_interior", "truck/cab_interior.glb"),
     ("ship/boat", "ship/boat.glb"),
     ("ship/wheelhouse", "ship/wheelhouse.glb"),

@@ -28,6 +28,9 @@ namespace ShanhaiExplore
 	FString NormalizeCity(const FString& In);
 
 	const TCHAR* TierName(int32 Tier); // 0 未定级 / 1 铜 / 2 银 / 3 金
+	// M5: 重庆 4 条新支路（road id 由 world-nav 上报 NotifyRoad(Career,"chongqing",<id>)）；旧档缺这些 id -> 0/4，不会误解锁。
+	const TArray<FString>& BranchRoads(const FString& CityId);       // 重庆 4 条；其它城市空
+	int32 BranchesFoundIn(const FShanhaiCareer& C, const FString& CityId);
 	int32 RoadsFoundIn(const FShanhaiCareer& C, const FString& CityId);
 	int32 LandmarksFoundIn(const FShanhaiCareer& C, const FString& CityId); // any cq_/xa_/cd_ slug (capped for %)
 	int32 OfficialLandmarksFound(const FShanhaiCareer& C, const FString& CityId);
@@ -48,6 +51,7 @@ namespace ShanhaiExplore
 		bool bVisited = false;
 		int32 ExplorePct = 0;
 		int32 RoadsFound = 0, RoadTarget = 1;
+		int32 BranchesFound = 0, BranchTarget = 0; // M5: 重庆 4 支路（探索度已计入 RoadTarget=5）
 		int32 LandmarksFound = 0, LandmarkTarget = 6;
 		int32 StopsFound = 0, StopTarget = 8;
 		int32 ContractsDone = 0, ContractTarget = 8;

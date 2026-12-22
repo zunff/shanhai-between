@@ -19,6 +19,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "ShanhaiRoute.h"
 
 class UActorComponent;
 
@@ -62,6 +63,31 @@ struct FShanhaiStopDef
 	float Lat = 11.5f;                // + right of travel / - left (m)
 	float Radius = 18.f;              // interaction radius (m)
 	bool bDiscoverable = true;
+};
+
+// M5: a real, driveable branch / loop road hanging off a city artery. Its world control points start on the artery at
+// `StartS` and rejoin it at `EndS` (both recipe-local S on Roads[0]); together with that artery section it forms a loop.
+// Branch geometry is owned by the district zone that contains its midpoint (streaming safe: while the truck drives the
+// branch, Truck.S is pinned to the branch junction). Stops here are branch-local (S = branch arc length, Lat = branch
+// right side); they are also exposed as World POIs / nav destinations and count in the separate branch statistics.
+struct FShanhaiBranchRoad
+{
+	FString Id;                       // road id for NotifyRoad ("cq_airport_loop")
+	FString Name;                     // "渝北空港物流园环线"
+	FString DistrictId;               // owning district (by junction S)
+	TArray<FVector2D> Control;        // world metres; first = artery at StartS, last = artery at EndS
+	float StartS = 0.f, EndS = 0.f;   // junction S on the city artery (recipe-local)
+	int32 Side = 1;                   // side of the artery the branch leaves (+1 right / -1 left)
+	float HalfWidth = 6.2f;           // asphalt half-width (2 lanes)
+	float Sidewalk = 2.4f;
+	int32 Lanes = 2;
+	float SpeedLimit = 35.f;
+	float ElevBumpM = 5.f;            // smooth rise above the junction elevation at the loop's midpoint (m)
+	float InternalCrossing = 0.f;     // 0 = none; otherwise branch-local S of an internal signalised crossing
+	float BuildDensity = 0.075f;      // sparse street-front lots along the branch (counted separately from the artery)
+	float LotGap = 12.f;
+	float DiscoverRadius = 90.f;
+	TArray<FShanhaiStopDef> Stops;    // branch-local POIs (S = branch arc length, Lat = branch right side)
 };
 
 // A landmark placement. `Slug` doubles as the career discovery id (cq_hongyadong …). The landmark GLB is looked up as
@@ -167,6 +193,10 @@ struct FShanhaiCityRecipe
 	TArray<FShanhaiDistrictDef> Districts;
 	TArray<FShanhaiLandmarkDef> Landmarks;
 	TArray<FShanhaiStopDef> Stops;
+	// M5 terrain elevation profile of the artery: (S metres, absolute Z metres). Smooth Hermite between knots. Empty = flat.
+	TArray<FVector2D> ElevKnots;
+	// M5 driveable branch / loop roads (world control points; see FShanhaiBranchRoad).
+	TArray<FShanhaiBranchRoad> Branches;
 	TArray<FString> LocalCargo;       // local specialities (market / contract board copy)
 	TArray<FString> Mechanics;        // signature mechanics for the city
 	FString StartStopId;              // nearest POI to the spawn (hub)
@@ -190,6 +220,7 @@ struct FShanhaiCorridorRecipe
 	TArray<FShanhaiRoadSpline> Roads; // Roads[0] = the corridor carriageway (From portal -> To portal)
 	TArray<FShanhaiCorridorFeatureDef> Features;
 	TArray<FShanhaiStopDef> Stops;    // service-area POIs (cor_yushan_sa / cor_yushan_lintong / cor_chengyu_sa)
+	TArray<FVector2D> ElevKnots;      // M5 elevation profile: (S metres, absolute Z metres)
 	FString Blurb;
 };
 
@@ -224,6 +255,12 @@ struct FShanhaiWorldStats
 	int32 ZonesBuilt = 0;             // zone builds so far this session (may exceed zone count when revisiting)
 	int32 PathBuildings = 0, Scanned = 0, Towers = 0, LandmarksPlaced = 0, LandmarksMissing = 0;
 	int32 Stops = 0, People = 0, Vehicles = 0, Lights = 0, HismInstances = 0, Signs = 0;
+	// M5 separate branch / elevation categories ("新增分类另记"): not part of the XL-A artery budgets above.
+	int32 BranchRoads = 0, BranchSignals = 0, BranchStops = 0, BranchBuildings = 0, BranchPois = 0, BranchTrees = 0;
+	int32 BranchPeople = 0, BranchVehicles = 0;
+	float BranchKm = 0.f;             // total driveable branch length in this zone's city (km)
+	float BranchMaxGradePct = 0.f;    // steepest grade on the branch network (%)
+	float ElevMinM = 0.f, ElevMaxM = 0.f; // elevation range sampled along the artery (m)
 	float LastBuildMs = 0.f, MaxBuildMs = 0.f, TotalBuildMs = 0.f;
 };
 
@@ -233,9 +270,13 @@ struct FShanhaiWorldPoi
 	FString Id, Name, Type, CityId, LandmarkSlug, CorridorId;
 	float CompS = 0.f, Lat = 0.f, Radius = 18.f;
 	FVector2D WorldPos = FVector2D::ZeroVector;   // world metres
+	float WorldZ = 0.f;                           // M5: ground elevation at WorldPos (m)
 	bool bCorridor = false;
 	bool bVisited = false;
 	int32 Segment = 0;
+	bool bBranch = false;                         // M5: branch-road POI (not part of the 35/32/32 artery stop count)
+	FString BranchId;                             // owning branch road id
+	float BranchS = 0.f;                          // branch-local arc length
 };
 
 // A landmark placement of the active session (city landmark or corridor landmark such as 临潼兵马俑).
@@ -267,6 +308,10 @@ struct FShanhaiWorldRuntime
 	TMap<FString, FShanhaiWorldStats> Stats;   // keyed by city id / corridor id
 	int32 VisitEvents = 0, LandmarkEvents = 0, StopEvents = 0; // discovery callbacks that returned "new"
 	FString LastVisitCity;            // last city that fired NotifyVisit/NotifyRoad (district changes do not re-fire)
+	// M5 branch driving state (set by TickTruck's network projection; used for streaming pin + elevation + discovery).
+	FString NavRoadId;                // "" = artery; otherwise the branch road the truck currently drives on
+	float NavRoadS = 0.f;             // branch-local arc length (0 on the artery)
+	FString LastDiscoveryRoadId;      // last road id reported through NotifyRoad (M5 branch discovery edge-trigger)
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -296,4 +341,26 @@ namespace ShanhaiWorld
 	// World coordinates (metres) of a recipe-space point on a road (S local, Lat) — for the world map / POI markers.
 	FVector2D RoadPointWorld(const FShanhaiRoadSpline& Road, float S, float Lat);
 	float RoadLength(const FShanhaiRoadSpline& Road);
+
+	// ---- M5 terrain elevation (pure, data-driven) ----
+	// Smooth elevation profile: Hermite interpolation through (S, Z) knots; empty profile = 0.
+	float ElevAtKnots(const TArray<FVector2D>& Knots, float S);
+	float CityElevation(const FShanhaiCityRecipe& C, float S);          // artery elevation at recipe-local S (m)
+	float CorridorElevation(const FShanhaiCorridorRecipe& C, float S);
+	// Branch elevation: junction elevation + a smooth bump that is 0 at both junctions (so the branch meets the artery).
+	float BranchElevation(const FShanhaiCityRecipe& C, const FShanhaiBranchRoad& B, float BS);
+	// Elevation at an arbitrary world (x, y) inside a city: nearest artery S -> CityElevation.
+	float CityElevationAtXY(const FShanhaiCityRecipe& C, float X, float Y);
+	// Nearest artery arc-length S to a world (x, y) inside a city (used to pin branch POIs to the artery for streaming/HUD).
+	float CityNearestS(const FShanhaiCityRecipe& C, float X, float Y);
+
+	// ---- M5 branch roads ----
+	const TArray<FShanhaiBranchRoad>& CityBranches(const FString& CityId);
+	const FShanhaiBranchRoad* FindBranch(const FString& BranchId);
+	TArray<const FShanhaiStopDef*> CityBranchStops(const FString& CityId);
+	float BranchLength(const FShanhaiBranchRoad& B);
+	FVector2D BranchPointWorld(const FShanhaiBranchRoad& B, float S, float Lat);
+	FShanhaiRouteFrame BranchFrameAt(const FShanhaiBranchRoad& B, float S);
+	// Nearest branch point: OutDist = distance from (X,Y) to the branch centreline, OutS = branch arc length.
+	bool NearestBranchPoint(const FShanhaiBranchRoad& B, float X, float Y, float& OutS, float& OutDist, float& OutLat);
 }

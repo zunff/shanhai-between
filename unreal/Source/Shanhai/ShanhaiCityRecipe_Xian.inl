@@ -127,5 +127,11 @@ inline FShanhaiCityRecipe ShanhaiBuildRecipeXian()
 	C.LocalCargo = { TEXT("兵马俑文创"), TEXT("腊汁肉夹馍"), TEXT("凉皮"), TEXT("文物复刻"), TEXT("泾阳茯茶"), TEXT("临潼石榴") };
 	C.Mechanics = { TEXT("古城墙环线"), TEXT("文物易碎专运"), TEXT("文旅夜游线") };
 	C.Blurb = TEXT("古都西安 24.8 km 环城八区：永宁门城墙与护城河、钟鼓楼、回民街与书院门扫描老街、大雁塔·大唐不夜城、曲江池与长安物流园。城墙内 40 km/h 慢行；文物易碎专运、文旅夜游多停靠。");
+	// M5 global elevation: 2.4 m .. 9.2 m gentle undulation (西安/成都 0-10 m target). Portal (S=0) = 8.0 m connects to
+	// the 渝陕 corridor's Xian end; hub (S=24.8 km) = 3.6 m. Knots are (S metres, Z metres).
+	C.ElevKnots = MkElev({
+		{0,8.0f},{2500,6.6f},{5000,4.4f},{7500,5.8f},{10000,8.2f},{12500,9.2f},{15000,7.0f},{17500,5.0f},
+		{20000,6.4f},{22500,3.2f},{24770,3.6f},
+	});
 	return C;
 }
