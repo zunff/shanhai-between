@@ -1,10 +1,25 @@
 # 更新日志 / Changelog — M5
 
 > **项目**：《山海之间 · 中国公路模拟》 / *Shanhai Between: China Trucking*（暂定英文名）｜ Windows PC · Unreal Engine 5.9 原生版
-> **当前条目**：M5「联运公司 2.0 + 路网/驾驶真实化」——**0.10.0 原型版（非商业原型，未发布、暂不售卖；No-Go 未达可上架）** ｜ 版本号：**0.10.0**（`DefaultGame.ini ProjectVersion=0.10.0`，已由 0.9.0 更新）
-> **事实基线**：M5 改动与证据已提交并推送 `origin/main`：`f8b042a`（源码/资产/文档）+ `5a73443`（161 张截图/日志）+ `1944084`（终版文档）；r28 Dev/Shipping 打包完成（见 §打包结果）；实跑证据（2026-12-22 14:12–16:14 HKT；`docs/screenshots/m5-*/`）+ [`M5_ACCEPTANCE.md`](M5_ACCEPTANCE.md)。
-> **口径**：只有已进入源码/仓库、并有实跑或审计证据的内容才写「已完成」。M5 各系统脚本、旧玩法回归、bench（干态）、r28 Dev/Shipping 打包/brand/冒烟、commit/push 均已完成；**雨态/雾态 bench、人工 QA、16:9 物料、可上架合规未做**。**当前为 No-Go（0.10.0 非商业原型，未达可上架；暂不售卖）**。
+> **当前条目**：**M5.1 第一人称视野优化（0.10.1）** + M5「联运公司 2.0 + 路网/驾驶真实化」（0.10.0）——**非商业原型，未发布、暂不售卖；No-Go 未达可上架** ｜ 版本号：**0.10.1**（`DefaultGame.ini ProjectVersion=0.10.1`）
+> **事实基线**：M5（0.10.0）已提交并推送 `f8b042a` + `5a73443`（161 张截图/日志）+ `1944084`；**0.10.1（M5.1 第一人称优化）改动/证据/r29 Dev+Shipping 打包/校验/冒烟/commit/push 已完成并推送 `origin/main`**（见下方 M5.1 条目、[`M5_ACCEPTANCE.md`](M5_ACCEPTANCE.md) §7/§8、[`M5_FIRST_PERSON.md`](M5_FIRST_PERSON.md)；精确提交号以 `git log` 为准）。
+> **口径**：只有已进入源码/仓库、并有实跑或审计证据的内容才写「已完成」。**雨态/雾态 bench、人工 QA、16:9 物料、可上架合规、设施面板生产入口/司机地图标记/天气锁定设置等已记录缺口仍未做**。**当前为 No-Go（0.10.1 非商业原型，未达可上架；暂不售卖）**。
 > **旧版**：M4（0.9.0）完整条目保留在下方；M3 及以前（0.9.0 RC，山海城 / 山路 / 高速 / 海岸 / 运河 + Web 原型）历史见 git tag **`legacy-shanhai-r25`**（`95d1ac3`）与 [`docs/legacy/CHANGELOG.md`](legacy/CHANGELOG.md)。
+
+---
+
+## M5.1 — 第一人称视野优化（**0.10.1 原型版** · 2026-12-22）
+
+**触发**：用户反馈「目前我看的是第一人称视角，视野还是不够开阔，搜点欧卡2的第一视角图片来对比一下」。
+
+- **参考**：抓取 ETS2 官方 Steam 截图（DAF 雨天第一人称 `s04`、左看后视镜 `s35`、商店 highway `ss_6acc`），归档 [`docs/refs/m5_first_person/`](refs/m5_first_person/SOURCES.md)（SCS Software 版权，仅内部构图对照、不入游戏/包）；提炼指标：顶棚遮挡 ≤15–20%、挡风玻璃/道路占 50%+、轮盘顶在下 1/3、实体镜侧边可见、眼点远离顶棚。
+- **诊断**：0.10.0 眼点 `(40,150,290)` 距顶棚底约 10 cm、距挡风玻璃约 1.5 m；顶棚/遮阳板下沿约 y=290/900（32%），前窗中心只露约 260 px（29%）；A 柱贴近中心。
+- **改动**：默认眼点 `(58,195,278)`（沿驾驶员线 X+18、前移 +45、下移 −12 cm）；水平 FOV **96°**；俯仰 −2.5° 不变；实体后视镜重调 左 `(150,330,263)` / 右 `(−128,390,263)` 与镜臂、DriverEye(58,195,278)；F4 范围扩为 FOV 55–105 / Forward −35…25 / Height −18…12 / Lateral ±20；重置文案修正为 FOV 96°/默认坐姿/−2.5°；旧 `shanhai_cockpit.txt`（无 `Layout=2`）一次性重置座位字段、保留 Volume；`cockpit` 脚本固定 12:00 晴。第三人称 Chase/Close、世界、天气逻辑不改。
+- **结果**：顶棚遮挡 **32%→10%**（约 290→90 px）；前窗/外景中心可见区约 **29%→40%**（y≈90–450），两侧门窗打开；A 柱外移、轮盘居中；左镜完整在画（x≈130–250），右镜贴右缘部分入画（可右键拖动）。
+- **验证**：`fp-final-truck2.log` **ALL PASS**（11 图，cockpit regression interior=1 exteriorHidden=1 mirrorPods=1 trailerVisibleInMirrors=1）；`weather-run7.log` **ALL PASS**（16 图；cockpit rain wiper `sweeps=2 angleA=1.02 angleB=0.38 moved=1`）；`cockpit` 3 图（晴 12:00）；旧 Layout 迁移 `fp-legacy-cockpit.log` → `Layout=0 Fov=96 ... (eye 58,195,278)`。未重跑 `chongqing`/`bench`/`ui`（未触及其路径，见 M5_FIRST_PERSON §5）。
+- **证据**：`docs/screenshots/m5-fp/` 19 文件（ETS2 参考 2、旧默认 3 含 r27 旧眼位 `01b-before-r27-fp.png`、新默认/雨战 6、对比图 3、日志 5 含 `pkg-r29-dev-smoke.log`）；同步更新 `m5-truck/07-cockpit-first.png`、`m5-weather/13–15`（run7）。对比图 `10-compare-before-vs-after.png`、`11-compare-ets2-vs-after.png`、`12-compare-before-vs-after-rain.png`。
+- **r29 打包/校验/冒烟**：**Dev** `artifacts\package_r29_dev\Windows` — 55 文件 / 2,689,698,424 B = 2,565.1 MiB（BuildCookRun 293.87 s）；`verify-r29-dev.log` brand **0.10.1 2/2 OK**；根启动器 `cockpit` 冒烟 **3 图**（`pkg-r29-dev-smoke.log`，0 Fatal/Assertion，新 FOV 12:00 晴）→ 清理后恢复 55 文件。**Shipping** `artifacts\package_r29_ship\Windows` — 39 文件 / 2,467,526,424 B = 2,353.2 MiB（BuildCookRun 242.39 s）；`verify-r29-ship.log` brand **0.10.1 2/2 OK**；`Shanhai-Win64-Shipping.exe -ShanhaiScript=world` 冒烟 **exit=0、15 图** → 清理后恢复 39 文件。日志归档 `docs/screenshots/m5-regression/pkg-r29-*.log`、`verify-r29-*.log`。旧 r28/r27/r26 包保留。
+- **commit/push**：0.10.1 源码/文档/对比图/包日志已提交并推送 `origin/main`（提交号见 `git log` 顶部两条）；包内未重携 README/CREDITS（与 0.10.0 同口径，许可文件随包；商业发行前需重打并复核）。
 
 ---
 

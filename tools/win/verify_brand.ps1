@@ -4,7 +4,7 @@
 
 .DESCRIPTION
   对一个或多个打包输出目录（...\Windows 或其上级目录）逐个 exe 校验：
-   1) pe_brand.py --verify：VS_VERSION_INFO（FileVersion=0.10.0.0 / ProductVersion=0.10.0 / 产品名 / 公司 / 版权 /
+   1) pe_brand.py --verify：VS_VERSION_INFO（FileVersion=0.10.1.0 / ProductVersion=0.10.1 / 产品名 / 公司 / 版权 /
        FileDescription / OriginalFilename / InternalName / VS_FIXEDFILEINFO）、RT_GROUP_ICON + RT_ICON 与
        unreal\art_src\app_icon\app.ico 逐字节一致、PE 头/节表与 .rsrc 正常（需 Python 3.8+；可用 -Python 或 DSH_PYTHON 指定）。
     2) .NET [System.Diagnostics.FileVersionInfo]::GetVersionInfo：Windows 自己的版本回读（与资源管理器「属性→详细信息」同源）。
@@ -23,7 +23,7 @@
 #>
 param(
     [Parameter(Mandatory = $true)][string[]]$Out,
-    [string]$Version = '0.10.0',
+    [string]$Version = '0.10.1',
     [string]$Product = '山海之间 / Shanhai Between',
     [string]$Company = 'Shanhai Workshop',
     [string]$Copyright = '© 2026 Shanhai Workshop',

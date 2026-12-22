@@ -1,4 +1,4 @@
-# M5 验收报告（0.10.0 原型 · 2026-12-22）
+# M5 验收报告（0.10.0 原型 → 0.10.1 第一人称优化 · 2026-12-22）
 
 > 口径：只写**已实跑**的结果；日志在 `artifacts/ue/`，归档副本在 `docs/screenshots/m5-*/`。每项给出命令/脚本、日志、截图、结论与缺口。旧 r27 保留，新包为 r28。
 
@@ -89,6 +89,7 @@
 - `docs/screenshots/m5-regression/`：29 文件（旧 4 脚本 M5 回归图 + company/slots/weather/truck/nav6/bench? 见目录）。
 - `docs/screenshots/m5-world/`：nav 8 + elev 4 + 重庆 33 + `regression/` 43 图 + 日志。
 - 合计新截图 **>120 张**（要求 ≥40）。
+- 日志说明：仓库 `.gitignore` 默认忽略 `*.log`；0.10.1 的关键验证日志（`m5-fp/*.log`、`weather-run7.log`、`pkg-r29-*.log`、`verify-r29-*.log`）已显式强制入库；0.10.0 的原始日志保留在本机 `artifacts/ue/` 并曾在 `m5-*/` 本地归档，仓库留存对应截图与 `.out.txt`/文档摘要。
 
 ## 5. 未完成/限制（截至本报告生成）
 - 自动 T 口物理转向未自动化（手测项）；雨态 bench 未单列；Shacman 同外观四涂装、非 4 独立车模。
@@ -109,3 +110,24 @@
   6. 写实车头用国产 Shacman 外观 + 自建完整内饰；4 车头同外观不同涂装；Scania 内饰低模未采用；源模型残留中文车牌/小铭牌。
   7. 默认 Chase 为左后 3/4，挂车尾约 3m 出画；`Close` 可见全车头+挂车；`Cockpit` 不变。
   8. 非商业原型 Release No-Go：人工 QA、16:9 物料、安装器/签名、法务/商标复核、Win10 干净机未做。
+
+## 7. 0.10.1 第一人称视野优化（M5.1 · 2026-12-22 晚）
+
+- **触发/参考**：用户反馈第一人称不够开阔；抓取 ETS2 官方 Steam 截图 3 张（s04 雨天 DAF、s35 左看镜、商店 `ss_6acc` highway）作为构图对照，归档 `docs/refs/m5_first_person/`（SCS Software 版权，仅内部参考、不入包）；详见 [`M5_FIRST_PERSON.md`](M5_FIRST_PERSON.md)。
+- **改动**：默认眼点 `(40,150,290)` → `(58,195,278)` cm；FOV 92° → **96°**；pitch −2.5° 不变；实体后视镜左 `(150,330,263)` / 右 `(−128,390,263)`、MountTop/Low 与 DriverEye(58,195,278) 同步重调；F4 范围 FOV 55–105 / Forward −35…25 / Height −18…12 / Lateral ±20；`ResetSeatSettings` 文案修正；`shanhai_cockpit.txt` 增 `Layout=2`，旧 `Layout<2` 自动重置座位字段（保留 Volume）；`cockpit` 脚本固定 12:00 晴。
+- **结果（1440×900 目测像素）**：顶棚/遮阳板下沿 y≈290→**≈90 px**（占高 32%→10%）；前窗外景中心可见区 y≈300–560（29%）→**≈90–450（40%）**，两侧门窗打开；轮盘居中（x≈700）、顶 y≈470–490；左实体镜 x≈130–250 完整可见、右镜贴边；对照 ETS2 s04（顶棚 11–16%、外景 55–60%）。对比图 `docs/screenshots/m5-fp/10-compare-before-vs-after.png`、`11-compare-ets2-vs-after.png`、`12-compare-before-vs-after-rain.png`。
+- **验证**：
+  - `cockpit`（`fp-final-cockpit.log`）：3 图、done=True、fatal=0、otherError=0；12:00 晴（旧图受存档 18:28 雨影响，已固定）；产物 `04-after-fp01…`、`05…`、`06…`（归档 m5-fp；旧 r27/r28 归档 `01b`/`02`/`03`）。
+  - `truck`（`fp-final-truck2.log`）：**ALL PASS (failures=0)**，11 图，`cockpit regression: interior=1 exteriorHidden=1 mirrorPods=1 trailerVisibleInMirrors=1 => PASS`。
+  - `weather`（`weather-run7.log`）：**16 图 ALL PASS**（`final: fails=0 quality=0`），`cockpit rain: glass=1 wiperRig=1 sweeps=2 angleA=1.02 angleB=0.38 moved=1 => PASS`；`docs/screenshots/m5-weather/` 已用 run7 覆盖。
+  - 旧设置迁移：无 Layout 的旧 `Fov=92…` → 日志 `Layout=0 Fov=96 Forward=0 Height=0 Lateral=0 Pitch=-2.5 (eye 58,195,278)`（`fp-legacy-cockpit.log`）。
+- **未重跑/未覆盖**：`chongqing`、`bench`（Chase 固定，不经 First 分支）、`ui`、`company`、`slots` 未在 0.10.1 上重跑（其路径未改；0.10.0 证据仍为 `wc-chongqing-nav3.log`、`m5-bench.log`、`m5-ui.log`、`m5-company.log`、`m5-slots.log`）；原生键鼠人工长时间驾驶未做；右镜默认贴边部分出画（可右键拖动/调 F4）；未增加天气锁定 UI/设施/司机地图缺口（仍见 §6）。
+- **截图/日志归档**：`docs/screenshots/m5-fp/` 19 文件（14 图 + 5 日志）；m5-truck 07、m5-weather 13–15 更新；m5-regression 增 r29 包日志 5 个；全仓 m5 截图 PNG 173 张（0.10.1 无新增 PNG 目录外）。
+
+## 8. r29 打包与最终交付（0.10.1）
+
+- **r29 Dev**：`artifacts/package_r29_dev/Windows`，**55 文件 / 2,689,698,424 B = 2,565.1 MiB**；BuildCookRun 293.87 s；`pkg-r29-dev.log`；`verify-r29-dev.log` `verify_brand` **0.10.1 2/2 OK**；根启动器 `cockpit` 冒烟 **3 图**（新 FOV，12:00 晴，0 Fatal/Assertion，`pkg-r29-dev-smoke.log`）；清 `Windows/artifacts`、`Windows/Shanhai/Saved` 后恢复 55 文件。
+- **r29 Shipping**：`artifacts/package_r29_ship/Windows`，**39 文件 / 2,467,526,424 B = 2,353.2 MiB**；BuildCookRun 242.39 s；`pkg-r29-ship.log`；`verify-r29-ship.log` **0.10.1 2/2 OK**；`Shanhai-Win64-Shipping.exe -ShanhaiScript=world` 冒烟 **exit=0、15 图**（菜单 3 + 三城 + 走廊 + journey 抵西安）；清 `Windows/artifacts`、`Windows/Shanhai/Saved` 后恢复 39 文件。
+- **旧包**：r28 Dev/Shipping（0.10.0）、r27 Dev、r26 Dev/Shipping 保留；r29 未重打包内 README/CREDITS；`package.ps1`/`verify_brand.ps1` 已恢复无 BOM。
+- **commit/push**：0.10.1 改动+证据+包日志/文档已提交并推送 `origin/main`；推送经重试（HTTP/1.1）并 `git ls-remote` 核对；精确提交号见 `git log` 顶部。
+- **仍未完成（延续）**：设施面板生产入口齐全、司机全屏地图动态位置/路线、天气锁定设置 UI、自动 T 口物理转向、雨态/雾态三档 bench、人工 QA、16:9 物料、安装器/签名/法务复核/Win10 干净机、在线联运/驾驶生存。当前仍为 **0.10.1 非商业原型 No-Go**。

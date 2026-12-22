@@ -48,14 +48,14 @@ Write-Host "字体许可: $(Join-Path $WinOut 'Licenses\Fonts')"
 
 # >>> brand block begin >>>
 # ---------------------------------------------------------------------------
-# 打包后品牌化（DEF-19）：向输出目录的 exe 写入版本资源（0.10.0 + 产品/公司/版权/描述）与应用图标。
+# 打包后品牌化（DEF-19）：向输出目录的 exe 写入版本资源（0.10.1 + 产品/公司/版权/描述）与应用图标。
 #   * 工具：tools\win\pe_brand.py（仅 Python 标准库 ctypes：BeginUpdateResourceW/UpdateResourceW/EndUpdateResourceW）
 #   * 目标：$Out\Windows\Shanhai.exe（root 启动器）+ $Out\Windows\Shanhai\Binaries\Win64\*.exe（游戏体）
 #   * 开发/Shipping 两分支共用；只改输出目录里的 exe；工具在临时副本上原子写入并回读校验，失败不改原 exe。
 #   * 失败/缺依赖只发明确 Warning（[brand] ...），不会静默吞掉；成功时逐个打印 FileVersion/ProductVersion 回读。
 #   * 若以后加代码签名：必须先品牌化、再签名（改 PE 资源会使 Authenticode 签名失效）。
 # ---------------------------------------------------------------------------
-$BrandVersion = '0.10.0'
+$BrandVersion = '0.10.1'
 try {
     $BrandIni = Join-Path $Root 'unreal\Config\DefaultGame.ini'
     if (Test-Path -LiteralPath $BrandIni) {

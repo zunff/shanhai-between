@@ -449,9 +449,10 @@ void AShanhaiGameMode::UpdateTruckCamera(float Dt)
 		const FQuat QRoll(FVector(0, 1, 0), T.BodyRoll * (1.f - Horizon));
 		const FQuat QTruck = QYaw * QPitch * QRoll;
 		const FVector CabBase = Pos3 + FVector(0.f, 0.f, IdleZ);
-		// Seated eye point (not perched on the dashboard): steering wheel, dash, A-pillars and headliner
-		// frame the road the way a real cab does, while FOV 92 keeps the forward road dominant.
-		FVector LocalEye(40.f + SeatLateral, 150.f - SeatForward, 290.f + SeatHeight);
+		// Seated eye point: forward of the old (40,150,290) and lower, so the roof header drops to a thin top band
+		// (about 10% of the 1440x900 frame) and the windscreen opens like ETS2's seated cab view. X=58 is the
+		// driver's left-hand seat line: the wheel stays centred, the A-pillar moves to the side like the reference.
+		FVector LocalEye(58.f + SeatLateral, 195.f - SeatForward, 278.f + SeatHeight);
 		// Collision shake should read as a small suspension jolt, not a vibrating camera.
 		LocalEye.X += FMath::Sin(TNow * 67.f) * T.Shake * 0.18f;
 		LocalEye.Z += FMath::Sin(TNow * 53.f + 1.1f) * T.Shake * 0.16f;
@@ -469,8 +470,8 @@ void AShanhaiGameMode::UpdateTruckCamera(float Dt)
 			        * FQuat(FVector(0, 1, 0), FMath::Sin(TNow * 61.f) * T.Shake * 0.004f);
 		}
 		CameraActor->SetActorLocationAndRotation(Eye, QR);
-		// Horizontal FOV is the persisted F4 value; 92° default matches the wide seated-cab framing.
-		const float TargetFov = FMath::Clamp(SeatFov, 55.f, 100.f);
+		// Horizontal FOV is the persisted F4 value; 96° default matches the wide seated-cab framing.
+		const float TargetFov = FMath::Clamp(SeatFov, 55.f, 105.f);
 		CamFov = bCamInit ? FMath::FInterpTo(CamFov, TargetFov, Dt, 8.f) : TargetFov;
 		CameraActor->GetCameraComponent()->SetFieldOfView(CamFov);
 		// The mirror assembly is hard-mounted in truck space at the cab corners (not camera space);
@@ -565,13 +566,15 @@ void AShanhaiGameMode::BuildTruckCockpitExtras()
 	// Two physical mirror assemblies mounted at the cab corners (truck local cm: +X = left/driver side,
 	// +Y = forward, +Z = up): tall dark painted-metal housing, back cover, thin bezel, two mounting arms
 	// and a portrait live-glass quad. The driver-side mirror is on the left door; the far-side mirror sits
-	// on a longer forward arm so both are in the seated driver's 92-degree forward view.
+	// on a longer forward arm so both are in the seated driver's wide 96-degree forward view.
 	FShanhaiMeshBuf BufL, BufR, BufShell;
 	FShanhaiMeshBuf* Bufs[2] = { &BufL, &BufR };
-	const FVector MirrorC[2] = { FVector(160.f, 305.f, 266.f), FVector(-122.f, 362.f, 266.f) };
-	const FVector MountTop[2] = { FVector(122.f, 300.f, 298.f), FVector(-118.f, 336.f, 298.f) };
-	const FVector MountLow[2] = { FVector(122.f, 302.f, 268.f), FVector(-118.f, 338.f, 268.f) };
-	const FVector DriverEye(40.f, 150.f, 290.f);
+	// Retuned for the 0.10.x forward driver eye (58,195,278): both pods stay fully inside the 96-degree frame
+	// (left centre ~x=278, right centre ~x=1338 at 1440 wide), beside the A-pillars instead of clipped at the edges.
+	const FVector MirrorC[2] = { FVector(150.f, 330.f, 263.f), FVector(-128.f, 390.f, 263.f) };
+	const FVector MountTop[2] = { FVector(118.f, 318.f, 300.f), FVector(-112.f, 370.f, 298.f) };
+	const FVector MountLow[2] = { FVector(118.f, 320.f, 268.f), FVector(-112.f, 372.f, 268.f) };
+	const FVector DriverEye(58.f, 195.f, 278.f);
 	const float HalfGlassW = 11.8f, HalfGlassH = 22.2f; // 23.6 x 44.4 cm real mirror glass
 
 	auto Beam = [&BufShell](const FVector& A, const FVector& B, float HalfThick)

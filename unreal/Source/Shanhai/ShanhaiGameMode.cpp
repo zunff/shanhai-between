@@ -2025,10 +2025,10 @@ void AShanhaiGameMode::AdjustSeat(int32 Sel, float Dir)
 {
 	switch (Sel)
 	{
-	case 0: SeatFov = FMath::Clamp(SeatFov + Dir * 2.f, 50.f, 100.f); break;
-	case 1: SeatForward = FMath::Clamp(SeatForward + Dir * 2.f, -20.f, 10.f); break;
-	case 2: SeatHeight = FMath::Clamp(SeatHeight + Dir * 1.f, -12.f, 6.f); break;
-	case 3: SeatLateral = FMath::Clamp(SeatLateral + Dir * 1.f, -14.f, 14.f); break;
+	case 0: SeatFov = FMath::Clamp(SeatFov + Dir * 2.f, 55.f, 105.f); break;
+	case 1: SeatForward = FMath::Clamp(SeatForward + Dir * 2.f, -35.f, 25.f); break;
+	case 2: SeatHeight = FMath::Clamp(SeatHeight + Dir * 1.f, -18.f, 12.f); break;
+	case 3: SeatLateral = FMath::Clamp(SeatLateral + Dir * 1.f, -20.f, 20.f); break;
 	case 4: SeatPitch = FMath::Clamp(FMath::RoundToFloat((SeatPitch + Dir * 0.5f) * 2.f) * 0.5f, -12.f, 6.f); break;
 	case 5: SeatHorizon = FMath::Clamp(SeatHorizon + Dir * 0.1f, 0.f, 1.f); break;
 	default: break;
@@ -2039,8 +2039,8 @@ void AShanhaiGameMode::AdjustSeat(int32 Sel, float Dir)
 
 void AShanhaiGameMode::ResetSeatSettings()
 {
-	SeatFov = 92.f; SeatForward = 0.f; SeatHeight = 0.f; SeatLateral = 0.f; SeatPitch = -2.5f; SeatHorizon = 0.f;
-	ShowToast(TEXT("驾驶座已恢复默认"), TEXT("FOV 80°  ·  座椅居中  ·  俯角 -6.8°"), Amber, 1.8f);
+	SeatFov = 96.f; SeatForward = 0.f; SeatHeight = 0.f; SeatLateral = 0.f; SeatPitch = -2.5f; SeatHorizon = 0.f;
+	ShowToast(TEXT("驾驶座已恢复默认"), TEXT("FOV 96°  ·  默认坐姿  ·  俯仰 -2.5°"), Amber, 1.8f);
 	SaveCockpitSettings();
 }
 
@@ -2054,6 +2054,7 @@ void AShanhaiGameMode::LoadCockpitSettings()
 	}
 	TArray<FString> Lines;
 	Raw.ParseIntoArrayLines(Lines, true);
+	int32 Layout = 0;
 	for (const FString& L : Lines)
 	{
 		FParse::Value(*L, TEXT("Fov="), SeatFov);
@@ -2063,20 +2064,29 @@ void AShanhaiGameMode::LoadCockpitSettings()
 		FParse::Value(*L, TEXT("Pitch="), SeatPitch);
 		FParse::Value(*L, TEXT("Horizon="), SeatHorizon);
 		FParse::Value(*L, TEXT("Volume="), MasterVolume);
+		FParse::Value(*L, TEXT("Layout="), Layout);
 	}
-	SeatFov = FMath::Clamp(SeatFov, 55.f, 100.f);
-	SeatForward = FMath::Clamp(SeatForward, -20.f, 10.f);
-	SeatHeight = FMath::Clamp(SeatHeight, -12.f, 6.f);
-	SeatLateral = FMath::Clamp(SeatLateral, -14.f, 14.f);
+	// Layout 2 (0.10.x wide cab framing): pre-M5 first-person settings were tuned for the old rear/high eye;
+	// reset those seat fields once so an existing shanhai_cockpit.txt cannot keep the cramped view, keep volume.
+	if (Layout < 2)
+	{
+		SeatFov = 96.f; SeatForward = 0.f; SeatHeight = 0.f; SeatLateral = 0.f; SeatPitch = -2.5f; SeatHorizon = 0.f;
+	}
+	SeatFov = FMath::Clamp(SeatFov, 55.f, 105.f);
+	SeatForward = FMath::Clamp(SeatForward, -35.f, 25.f);
+	SeatHeight = FMath::Clamp(SeatHeight, -18.f, 12.f);
+	SeatLateral = FMath::Clamp(SeatLateral, -20.f, 20.f);
 	SeatPitch = FMath::Clamp(SeatPitch, -12.f, 6.f);
 	SeatHorizon = FMath::Clamp(SeatHorizon, 0.f, 1.f);
 	MasterVolume = FMath::Clamp(MasterVolume, 0.f, 1.f);
+	UE_LOG(LogTemp, Display, TEXT("[Shanhai] Cockpit settings loaded: Layout=%d Fov=%.0f Forward=%.0f Height=%.0f Lateral=%.0f Pitch=%.1f (eye %.0f,%.0f,%.0f)"),
+		Layout, SeatFov, SeatForward, SeatHeight, SeatLateral, SeatPitch, 58.f + SeatLateral, 195.f - SeatForward, 278.f + SeatHeight);
 }
 
 void AShanhaiGameMode::SaveCockpitSettings()
 {
 	const FString File = FPaths::ProjectSavedDir() / TEXT("shanhai_cockpit.txt");
-	FString Out = FString::Printf(TEXT("Fov=%.2f\nForward=%.2f\nHeight=%.2f\nLateral=%.2f\nPitch=%.2f\nHorizon=%.2f\nVolume=%.2f\n"),
+	FString Out = FString::Printf(TEXT("Fov=%.2f\nForward=%.2f\nHeight=%.2f\nLateral=%.2f\nPitch=%.2f\nHorizon=%.2f\nVolume=%.2f\nLayout=2\n"),
 		SeatFov, SeatForward, SeatHeight, SeatLateral, SeatPitch, SeatHorizon, MasterVolume);
 	FFileHelper::SaveStringToFile(Out, *File);
 }

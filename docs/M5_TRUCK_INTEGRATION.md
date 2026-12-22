@@ -12,7 +12,7 @@
 | **P0-2 三类挂车导入 + 切换** | ✅ | 新增 `truck/trailer_box` / `truck/trailer_reefer` / `truck/trailer_flatbed` 三组（Plan B 山海涂装，各 6 个 `WHEEL_trailer_*` pivot，共 18 个）；按 `ShanhaiCompany::CurrentTrailerType(Career)` 只显示当前类型（实测 visible=21/0/0、0/23/0、0/0/26）；无当前挂车 → 全隐藏（0/0/0）；旧 `truck/trailer` 自动后备 |
 | **P0-3 挂车随路面坡度俯仰** | ✅ | 牵引销 vs 后轴组（后 10 m）路面高差求俯仰（±5° 限幅 + 低通）；S=9200（李子坝 3.0% 上坡）实测 `gradePitch=1.81°`，后轮贴地不穿不浮；`TrailerWheels` 随 `WheelSpin` 滚动 |
 | **P0-4 默认第三人称整车追尾（Chase）** | ✅（lead 批准改 Chase） | 旧 Chase（车后 2.6 m / 高 7.6 m）看不到挂车；先试 23.5 m 正后（`05b-chase-behind-23m-before.png`）只看到挂车尾——**Shacman 驾驶室 3.57 m 高 / 2.71 m 宽 < 挂车 4.30 m 高 / 2.94 m 宽，正后任何高度车头都被挡**。最终 **左后 3/4 整车追尾**：车后 **13.5 m**、左 **9.0 m**、高 **8.6 m**、看车头前 7 m、FOV 88–93，沿路中线跟车（分支环路 fallback 12.5 m / 4.2 m / 7.8 m 留在 2 车道内）→ 车头（门贴+前轮）+ 挂车前 ~10 m（涂装+后轮）+ 前方路同框；`Close` 侧后近景 / `Cockpit` 不变 |
-| **P1 写实牵引车外观（Shacman X6000 4×2）** | ✅ | `truck/tractor_shacman` 组（CC BY 4.0，山海藏蓝，merged 8-mesh：207,261 tris / 8.39 MiB / 12 可见组件）；4 轮表按实测 hub；鞍座 (0,1.36,−1.05) 对齐挂车；**第一人称仍自建 `cab_interior.glb`**（外饰隐藏；后视镜/雨刷/眼点未动）；旧 6×4 `truck/tractor` 自动后备 |
+| **P1 写实牵引车外观（Shacman X6000 4×2）** | ✅ | `truck/tractor_shacman` 组（CC BY 4.0，山海藏蓝，merged 8-mesh：207,261 tris / 8.39 MiB / 12 可见组件）；4 轮表按实测 hub；鞍座 (0,1.36,−1.05) 对齐挂车；**第一人称仍自建 `cab_interior.glb`**（外饰隐藏；**0.10.1 已重调眼点/FOV/实体后视镜，见 [`M5_FIRST_PERSON.md`](M5_FIRST_PERSON.md)**；内饰/雨刷结构未改）；旧 6×4 `truck/tractor` 自动后备 |
 | **P1 4 车头涂装区分** | ✅ | 取 Shacman 车身 `Procedural_Car_paint` 槽（Interchange MIC → `MI_ClearCoat_Opaque_DS`，参数 `BaseColorFactor`）包成 MID，按当前车头 model 换色：`sh_light` 海蓝 / `sh_mid` 赤橙 / `sh_eco` 青绿 / `sh_heavy` 玄铁；`UpdateTruckVisuals` 每帧跟随 `CurrentTractor`（公司页换车即变）；4 张实拍 + `[Truck][Paint] … PASS` |
 | 性能 | ⚠️ 待 bench | Shacman 207k tris / 24 材质槽 vs 旧自建 69k / 39 材质；挂车三组常驻（仅一组可见，60.9k/63.7k/54.3k tris）。需 lead 最终 bench 验证 High ≥60fps；不达标可回退旧 `truck/tractor`（不导入 `tractor_shacman` 即自动回退，代码无需改）或换低面数版 |
 
@@ -54,7 +54,7 @@
 - 根 `tractor`；原点 = 纵向中心线 × 地面；车底 y=0；前 +Z / 左 +X；鞍座 (0, 1.36, −1.05)；bbox 2.709 × 3.568 × 5.498 m。
 - 4 轮（UE cm）：`WHEEL_steer_L (93.8, 193.0, 61.6)`、`WHEEL_steer_R (−92.1, 193.0, 61.6)`（转向）；`WHEEL_drive_L (81.4, −147.8, 61.6)`、`WHEEL_drive_R (−79.8, −147.8, 61.6)`；R=61.5 cm。
 - 组件：`shacman_body`（1 个 StaticMesh，24 材质槽）+ `shacman_decal_L/R` + `shacman_badge_front` + 4 轮 → 12 个可见组件（4 车身 + 4 轮 mesh + 4 pivot）。未用 97 节点分件版（101 组件）。
-- 第一人称：`TruckExtGroup` 隐藏（`UpdateTruckVisuals`），`TruckIntGroup`（`cab_interior.glb`）显示，`MirrorPods` 显示，挂车保持可见供实时后视镜；**未改眼点 / 后视镜 / 雨刷 / 内饰**。
+- 第一人称：`TruckExtGroup` 隐藏（`UpdateTruckVisuals`），`TruckIntGroup`（`cab_interior.glb`）显示，`MirrorPods` 显示，挂车保持可见供实时后视镜；**0.10.0 时未改眼点/后视镜/雨刷/内饰；0.10.1 已按欧卡2对照重调眼点 `(58,195,278)`、FOV 96°、实体后视镜位置并保留自建内饰/雨刷，详见 [`M5_FIRST_PERSON.md`](M5_FIRST_PERSON.md)**。
 - 旧 `truck/tractor`（6×4，6 轮）在 `tractor_shacman` 未导入时自动后备。
 
 ### 2.3 4 车头涂装（运行时 MID）

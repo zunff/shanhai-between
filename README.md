@@ -1,13 +1,15 @@
 # 山海之间 · 中国公路模拟
 
 > 一款「不赶时间」的中国卡车模拟（Unreal Engine 5.9 原生 PC）——**同一张无缝连续大地图**：重庆 · 西安 · 成都 + 2 条压缩城际走廊。
-> 当前阶段：**M5 联运公司 2.0 + 路网/驾驶真实化 · 原型 0.10.0（2026-12-22）**——3 存档槽 v5、12 司机真出车/公司承运单池/6-tab 公司页/账本、4 牵引车头 + 3 挂车 + 18 货类 + 自有挂车市场、Shacman X6000 国产写实外观 + 自建完整内饰 + 4 车头涂装、重庆 4 支路 + 全局高程、A*/Dijkstra 自由导航/多途经点/偏离重算、1:12 时钟/真实昼夜/晴雨雾/雨刷/湿路积水、服务区休整/设施交互/5 步引导/36 成就/20 地标口径；仍为**非商业原型、暂不售卖（Release No-Go，见下方「当前结论（M5 · 0.10.0）」）**。旧 M4（0.9.0）内容保留为历史；M3 山海城/山路/高速/海岸/运河内容归档到 git tag `legacy-shanhai-r25`，历史文档在 [`docs/legacy/`](docs/legacy/)。
+> 当前阶段：**M5 联运公司 2.0 + 路网/驾驶真实化 · 原型 0.10.1（2026-12-22）**——0.10.0 的 3 存档槽 v5、12 司机真出车/公司承运单池/6-tab 公司页/账本、4 牵引车头 + 3 挂车 + 18 货类 + 自有挂车市场、Shacman X6000 国产写实外观 + 自建完整内饰 + 4 车头涂装、重庆 4 支路 + 全局高程、A*/Dijkstra 自由导航/多途经点/偏离重算、1:12 时钟/真实昼夜/晴雨雾/雨刷/湿路积水、服务区休整/设施交互/5 步引导/36 成就/20 地标口径；**0.10.1 新增：对照欧卡2官方第一人称实机图重调驾驶室眼点/FOV/实体后视镜，顶棚遮挡 32%→10%、左镜完整入画，新增 `m5-fp` 对比图与 `cockpit` 晴日固定机位**；仍为**非商业原型、暂不售卖（Release No-Go，见下方「当前结论（M5.1 · 0.10.1）」）**。旧 M4（0.9.0）内容保留为历史；M3 山海城/山路/高速/海岸/运河内容归档到 git tag `legacy-shanhai-r25`，历史文档在 [`docs/legacy/`](docs/legacy/)。
 >
-> **M5 文档入口**：[玩家向玩法说明](docs/M5_GAMEPLAY.md) · [规格](docs/M5_SPEC.md) · [验收报告](docs/M5_ACCEPTANCE.md) · [实时状态](docs/M5_STATUS.md) · [署名与许可](docs/CREDITS.md) · [更新日志](docs/CHANGELOG.md) · [素材来源](docs/ASSET_SOURCES.md)。
+> **M5 文档入口**：[玩家向玩法说明](docs/M5_GAMEPLAY.md) · [规格](docs/M5_SPEC.md) · [验收报告](docs/M5_ACCEPTANCE.md) · [第一人称优化](docs/M5_FIRST_PERSON.md) · [实时状态](docs/M5_STATUS.md) · [署名与许可](docs/CREDITS.md) · [更新日志](docs/CHANGELOG.md) · [素材来源](docs/ASSET_SOURCES.md)。
 
 ## M5 概览（0.10.0 · 2026-12-22）
 
 **主题**：把「车库经营」升级为**联运公司 2.0**，同时把世界/驾驶真实化。版本 `0.10.0`（`DefaultGame.ini ProjectVersion=0.10.0`，已由 0.9.0 更新）；**仍为非商业原型、暂不售卖**。逐项验收/日志/缺口见 [`docs/M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md)，玩家怎么玩见 [`docs/M5_GAMEPLAY.md`](docs/M5_GAMEPLAY.md)。
+
+> **0.10.1 / r29 更新（2026-12-22 晚）**：用户反馈第一人称不够开阔；对照欧卡2官方第一人称实机图（[`docs/refs/m5_first_person/`](docs/refs/m5_first_person/SOURCES.md)）发现旧眼点 `(40,150,290)/FOV 92°` 离顶棚仅约 10 cm、顶棚/遮阳板占画面顶部约 32%、前窗只露约 29%。新默认 **眼点 `(58,195,278)` / FOV 96° / 俯仰 −2.5°**，顶棚带降到约 10%，天空/楼群/道路成为主画面，轮盘居中、左镜完整可见、右镜贴边；重调实体后视镜与镜臂，旧 `shanhai_cockpit.txt` 自动重置座位字段（保留音量），F4 可调范围扩大、Reset 文案修正；`cockpit` 脚本固定 12:00 晴以消除存档天气/时段干扰。详述/实测对比/实拍见 [`docs/M5_FIRST_PERSON.md`](docs/M5_FIRST_PERSON.md)，对比图 [`10-compare-before-vs-after.png`](docs/screenshots/m5-fp/10-compare-before-vs-after.png)、[`11-compare-ets2-vs-after.png`](docs/screenshots/m5-fp/11-compare-ets2-vs-after.png)。`truck` ALL PASS、`weather-run7` ALL PASS、`cockpit` 3 图通过。**r29 Dev 55 文件/2,565.1 MiB、Shipping 39 文件/2,353.2 MiB，brand 0.10.1 2/2 OK；Dev `cockpit` 冒烟 3 图、Shipping `world` 冒烟 15 图通过；已提交推送（见 §r29 与 git log）。**
 
 | 模块 | 内容 | 实跑证据 |
 |---|---|---|
@@ -21,6 +23,7 @@
 | 设施 / 引导 / 成就 / 地标 | 服务区休整 +1h/+6h/到次日 06:00；车库设施面板；5 步「公司起步」引导（G 收起）；36 成就（旧 23 + 新 12 + 重庆四支路）；20 官方地标口径（含临潼兵马俑） | `m5-ui-11/14/15`；`m5-company.log`（36 成就）；`m5-old-explore.log` |
 | bench（干态，16:30 晴） | 2 场景 × 3 档 × 2 轮、25 s/轮：**High avg 98.3–107.7 / 1% low 63.6–94.8 / p99 10.35–12.77 ms；Medium 131.6–138.5；Low 161.3–174.4；12/12 PASS** | `m5-bench.log`；[`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) §3；**雨态/雾态未单独 bench** |
 | 打包 r28 | **Dev 55 文件 / 2,565.1 MiB；Shipping 39 文件 / 2,353.2 MiB**；两包 brand 0.10.0 **2/2 OK**；Dev `chongqing` 冒烟 PASS（XL-A/elevation/branches，33 图）；Shipping `world` 冒烟 15 图 | 见「验收与打包（r28 · lead 更新）」与 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) §6 |
+| 第一人称视野（0.10.1） | 眼点 (40,150,290)→**(58,195,278)**；FOV 92°→**96°**；俯仰 −2.5°不变；左镜 (150,330,263)、右镜 (−128,390,263)、DriverEye (58,195,278)；顶棚遮挡 **32%→10%**；A 柱外移、左镜完整入画；F4 范围扩大 + Layout=2 迁移 | `fp-final-truck2.log` `ALL PASS`、`weather-run7.log` `ALL PASS`（16 图）、`fp-final-cockpit.log`（3 图）、`fp-legacy-cockpit.log`；[`M5_FIRST_PERSON.md`](docs/M5_FIRST_PERSON.md)、[`docs/screenshots/m5-fp/`](docs/screenshots/m5-fp/) |
 
 ### 已完成并实跑 PASS（证据）
 
@@ -35,7 +38,7 @@
   - 重庆：`PASS (XL-A)` 23.27 km / 8 区 / 593 栋 / 6 地标 / 35 停靠；`PASS (M5 elevation)` 8.0–62.0 m（relief 54.0 m）；`PASS (M5 branches)` 4/4、9.87 km、6 信号、8 POI、8 stops、211 栋 / 1068 树。
   - 西安 `m5-xian.log`：`PASS (XL-A)` 24.77 km / 556 栋 / 5 地标 / 32 停靠 / relief 6.0 m；成都 `m5-chengdu.log`：`PASS (XL-A)` 26.89 km / 642 栋 / 8 地标 / 32 停靠 / relief 6.8 m；`m5-corridor.log`：`PASS (full corridor)`（渝陕+成渝）；43 张回归图在 `docs/screenshots/m5-world/regression/`。
   - **自动脚本的 21690 岔口 61.5° 左转未自动化**：脚本以入口重置上支路（已写 `M5_WORLD_NAV_SPEC.md` §4/7/8）；T 口物理转向列为手测项/未自动化（`EndS` 汇入同样建议手测）。
-- **截图**：6 个新目录 `docs/screenshots/m5-{ui,weather,truck,company,regression,world}/` 共 **161 张 PNG（1440×900）**：m5-ui 18、m5-weather 16、m5-truck 12（11 实拍 + 1 对比）、m5-company 9（6 company + 3 slots）、m5-regression 18、m5-world 88（nav 8 + elev 4 + 重庆 33 + 回归 43）。
+- **截图**：0.10.0 的 6 个新目录 `docs/screenshots/m5-{ui,weather,truck,company,regression,world}/` 共 **161 张 PNG（1440×900）**：m5-ui 18、m5-weather 16、m5-truck 12（11 实拍 + 1 对比）、m5-company 9（6 company + 3 slots）、m5-regression 18、m5-world 88（nav 8 + elev 4 + 重庆 33 + 回归 43）；**0.10.1 新增 `m5-fp/`（14 图含 3 张 ETS2 参考 + 5 日志）**，并同步更新 m5-truck 07、m5-weather 13–15 为 run7 新镜头。
 
 ### 未完成 / 限制（如实）
 
@@ -51,7 +54,7 @@
 - **存档/旧档**：中文公司名 IME 未接（预设名 + ASCII）；旧 v4 升级后探索目标扩为 5 路/12 停靠/20 地标，旧档探索百分比会下降（不丢进度、按新目标重算）；旧档不触发 5 步引导；旧档超出新车库容量的车头/司机保留但不强制清退；`ui` 截图用 82,500 测试档，非正式档（新档默认 ¥17,156 / Lv.1）。设置面板暂无「锁晴/锁雨/锁雾」入口（可用控制台命令/存档字段）。
 - **口径**：**20 个官方地标**（含临潼兵马俑；城市断言仍 6/5/8）；旧 M4 的 19/19 为历史口径。**旧三项升级**（动力/油箱/舒适 → 公司页「技术升级」动力/节油/洁净）已并入新体系、不再双轨；旧 `WeatherBonus`、旧被动 `DriverIncome` 废弃；旧 M3 Hub/Contract Board/R 地图/A·Tab 账本/Z·X·C·V·B 投资入口已下线（旧字段保留兼容读）。
 
-## 验收与打包（r28 · lead 更新）
+## 验收与打包（r28 → r29 · lead 更新）
 
 > r28 收尾数据以 [`M5_ACCEPTANCE.md`](docs/M5_ACCEPTANCE.md) 与仓库最终记录为准；本节数据已按实跑/打包结果填齐。
 
@@ -60,9 +63,16 @@
 - **r28 Shipping 包**：✅ 已过 — **39 文件 / 2,353.2 MiB**；`verify_brand` 品牌 0.10.0 **2/2 OK**（`verify-r28-ship.log`）；根启动器 `world` 冒烟跑完 **15 图**（菜单 3 + 三城 + 走廊 + 渝陕 journey 抵西安）；两包冒烟产物已清理。构建 4 分 31 秒，`pkg-r28-ship.log`。
 - **commit / push**：✅ 已推送 `origin/main` → **`1944084`**（代码/资产/文档 `f8b042a`，161 张截图/日志 `5a73443`，文档终版 `1944084`；旧 M4 `1eef35d`/`3d87c24` 一并推送）。旧 r27 Dev 包不含 M5、r26 为 M4 包，均保留。两包 `Licenses\Fonts`/`Content\Fonts`/`NOTICES.txt` 合规文件随包；Shacman CC BY 署名见 [`CREDITS.md`](docs/CREDITS.md)（包内后续可随 README/CREDITS 更新，本轮未重打）。
 
+### r29 打包与校验（0.10.1 · 2026-12-22 晚）
+
+- **r29 Dev**：`artifacts\package_r29_dev\Windows`，**55 文件 / 2,689,698,424 B = 2,565.1 MiB**；BuildCookRun 293.87 s（`pkg-r29-dev.log`）；`verify-r29-dev.log` `verify_brand` 品牌 **0.10.1 2/2 OK**（launcher `Shanhai.exe` + `Shanhai\Binaries\Win64\Shanhai.exe`）。根启动器 `cockpit` 冒烟 **3 图**（`ue-wc-fp-01..03`，12:00 晴，新 FOV；`pkg-r29-dev-smoke.log`，0 Fatal/Assertion）；冒烟后清 `Windows\artifacts`、`Windows\Shanhai\Saved`，恢复 55 文件。
+- **r29 Shipping**：`artifacts\package_r29_ship\Windows`，**39 文件 / 2,467,526,424 B = 2,353.2 MiB**；BuildCookRun 242.39 s（`pkg-r29-ship.log`）；`verify-r29-ship.log` 品牌 **0.10.1 2/2 OK**（launcher + `Shanhai-Win64-Shipping.exe`）。`Shanhai-Win64-Shipping.exe -ShanhaiScript=world` 冒烟 **exit=0、15 图**（菜单 3 + 三城 + 走廊 + journey 抵西安）；冒烟产物已清，恢复 39 文件。
+- **旧包**：r28 Dev/Shipping（0.10.0）、r27 Dev、r26 Dev/Shipping 保留不覆盖；旧 r27/r28 均不含 0.10.1 第一人称优化。**r29 包内未重打 README/CREDITS**（文档在仓库；包内许可文件随包）；`package.ps1`/`verify_brand.ps1` 已恢复无 BOM。
+- **commit / push**：0.10.1 改动与证据已提交并推送 `origin/main`（`git log` 最新 0.10.1 提交；推送经重试成功，`git ls-remote origin main` 核对）。
+
 ## 实机画面（M5 · 0.10.0）
 
-**6 个新目录 / 161 张 1440×900（`docs/screenshots/m5-*/`）**，均来自 M5 实跑；`m5-world`、`m5-regression` 另含回归图与日志。精选：
+**7 个目录：0.10.0 的 6 个目录 / 161 张 1440×900 + 0.10.1 `m5-fp`（14 图：ETS2 参考 3、旧默认 3、新默认/雨战 6、对比图 3 + 日志 5）**，均来自实跑；`m5-world`、`m5-regression` 另含回归图与日志。精选：
 
 | 联运公司 · 总览（6 tab 之一） | 司机（12 名 / 真出车） |
 |---|---|
@@ -316,7 +326,7 @@ UnrealEditor.exe "C:\code\driver\unreal\Shanhai.uproject" -game -windowed -ResX=
   -abslog=C:\code\driver\artifacts\ue\m5-ui.log -ShanhaiScript=ui -DisableAllScreenMessages
 ```
 - 截图/日志输出在 `artifacts/`（gitignore）；原档备份 `artifacts/ue/orig-save/`（SHA-256 `72ABABD9…`）、M5 UI 测试档备份 `artifacts/ue/m5-ui-save-backup/`。
-- 打包脚本 `package.ps1`（Dev/Shipping，品牌版本取 `DefaultGame.ini ProjectVersion`，当前 **0.10.0**）；`tools/win/verify_brand.ps1` 校验；**r28 打包/校验/冒烟由 lead 统一执行**（见「验收与打包（r28 · lead 更新）」；旧 r27 Dev/r26 保留）。
+- 打包脚本 `package.ps1`（Dev/Shipping，品牌版本取 `DefaultGame.ini ProjectVersion`，当前 **0.10.1**）；`tools/win/verify_brand.ps1` 校验；**r29 打包/校验/冒烟由 lead 统一执行**（见「验收与打包（r28 › r29）」；旧 r28/r27/r26 保留）。
 - 资产导入：`python unreal/scripts/import_assets.py`（`SHANHAI_IMPORT_ONLY=<group>` 增量合并；`unreal/Content/Shanhai/` 为生成物，不入库）。
 - M5 车头/挂车导入组：`SHANHAI_IMPORT_ONLY=truck/tractor_shacman,truck/trailer_box,truck/trailer_reefer,truck/trailer_flatbed`（细节见 [`M5_TRUCK_INTEGRATION.md`](docs/M5_TRUCK_INTEGRATION.md) §7）。
 
@@ -335,7 +345,7 @@ docs/                        方案/设计/素材/地标参考图与审计；leg
   LANDMARK_SOP.md            地标复刻 SOP 细则
   ASSET_SHOPPING_LIST.md     素材需求与拼装规划；ASSET_CANDIDATES_M4.md 候选；FAB_SCANS.md / ASSET_SOURCES.md 台账
   landmark_refs/<city>/      每地标：参考图 *_ref*.jpg、SOURCES.md、*_plan.md、*_review.md、*_compare.png
-  screenshots/               M4 实机截图（114–177）+ M5 实机截图（m5-*/：ui/weather/truck/company/regression/world，共 161 张）
+  screenshots/               M4 实机截图（114–177）+ M5 实机截图（m5-*/：ui/weather/truck/company/regression/world 161 张 + 0.10.1 m5-fp 14 图/5 日志）
 unreal/Source/Shanhai/       游戏源码（World*/CityRecipes/WorldGen/Truck/GameMode/UI/Career/Market/Explore/Auto…）
 unreal/scripts/              import_assets.py 等
 public/models/               运行时 GLB：landmarks/<city>/、scanned/、city_assets/、vehicles/、people/、props/、truck/（含 m5/ Shacman + 三挂车）、architecture/、bridges/、logistics/、vegetation/（含 SOURCES）
@@ -358,10 +368,10 @@ assets/                      CC0 源贴图/音频；artifacts/ = 下载池/日�
 - **已从当前主线移除**：旧 Three.js Web 原型（`src/`、`index.html`、`package.json`、`node_modules/`、`dist/`、`vite`/`ts` 配置、`scripts/final-verify.mjs`）；船/运河资产（`public/models/ship`、`tools/blender/ship-*`、`unreal/Content/Shanhai/ship`）；旧 `tools/asset-scout`；旧截图 `docs/screenshots/01–113`；M3 阶段文档移入 `docs/legacy/`（`ROADMAP_V2.md`、`STORE_PAGE.md`、`QA_CHECKLIST.md`、`PERF_*`、`DESIGN_M3_CARGO.md`、`FONT_PLAN.md`、`CONTENT_PLAN.md` 等 13 份）。
 - **规范**：`artifacts/`、`unreal/Content|Saved|Intermediate|Binaries` 不入库；源码 UTF-8 无 BOM/CRLF；提交只 `git add` 自己文件。
 
-## 当前结论（M5 · 0.10.0）
+## 当前结论（M5.1 · 0.10.1）
 
-**发布结论：No-Go（0.10.0 · 非商业原型，暂不售卖；未达可上架标准）**
-- 已完成：见上文「M5 概览 › 已完成并实跑 PASS（证据）」——存档/公司/UI/天气/车辆/世界/导航/旧回归均实跑 PASS，bench 干态 12/12 PASS，r28 Dev（55 文件/2,565.1 MiB）与 Shipping（39 文件/2,353.2 MiB）均已打包、brand 0.10.0 2/2 OK、冒烟通过；新截图 161 张；已推送 `origin/main` `1944084`。
+**发布结论：No-Go（0.10.1 · 非商业原型，暂不售卖；未达可上架标准）**
+- 已完成：见上文「M5 概览 › 已完成并实跑 PASS（证据）」——存档/公司/UI/天气/车辆/世界/导航/旧回归均实跑 PASS，bench 干态 12/12 PASS，r28 Dev/Shipping 已过；**0.10.1 第一人称视野优化**（对照欧卡2官方图；眼点/FOV/后视镜重调；`truck`、`weather-run7`、`cockpit` 全过）与 **r29 Dev（55 文件/2,565.1 MiB）/ Shipping（39 文件/2,353.2 MiB）** 已打包、brand 0.10.1 2/2 OK、冒烟通过；新截图 m5-fp/ 等；已推送 `origin/main`（0.10.1 提交，见 git log / 最终答复）。
 - 未完成：雨态/雾态 bench、人工 QA、16:9 物料、可上架合规；无在线联运/油费/维修/疲劳/生存；其余限制见「未完成 / 限制（如实）」。
 - 与「可上架」的差距：无安装器/卸载器、无代码签名、无 16:9 商店图/Logo/胶囊/Key Art/预告片/Press Kit、无人工键鼠全流程 QA/Win10 干净机测试、无英文 UI/手柄；**商业发行前须复核真实地标/参考图/CC-BY 署名（Shacman）/商标与素材许可**（当前仅内部非商业原型，用户口径「暂不售卖」）。
 - 本 README 的「完成」仅指 **M5 工程里程碑（可运行原型 + 实跑验证 + 文档）**，不代表可公开发售。完整门禁见 [`RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)、[`QA_CHECKLIST.md`](docs/QA_CHECKLIST.md)（M4/0.9.0 口径，发布前需按 M5 更新）。

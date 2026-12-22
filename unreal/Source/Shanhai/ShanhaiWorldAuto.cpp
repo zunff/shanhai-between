@@ -497,6 +497,7 @@ bool AShanhaiGameMode::UpdateWorldAuto(float Dt)
 		{
 			WorldMenuSel = 0;
 			EnterWorldCity(TEXT("chongqing"));
+			SetWeatherDebugClock(12 * 60, 0); // deterministic clear noon for the first-person framing reference shots
 			View = EShanhaiView::First;
 			bCamInit = false;
 			bAutoDrive = false;
